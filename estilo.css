@@ -318,3 +318,10 @@ h1,h2,h3,p{margin:0}
 .porExtenso{margin-right:-12px;padding-right:12px}
 /* o tremor do golpe não cria barra de rolagem na página */
 body:has(#mesa .terreno){overflow:hidden}
+
+/* tabuleiro: Vale do Fim, uma imagem para cada posição da tela */
+body:has(#mesa .terreno){background:linear-gradient(#0a151c73,#0a151c73),url("imagens/tabuleiro-em-pe.webp") 50% 50%/cover no-repeat var(--mata)}
+@media(orientation:landscape){body:has(#mesa .terreno){background:linear-gradient(#0a151c73,#0a151c73),url("imagens/tabuleiro-deitado.webp") 50% 40%/cover no-repeat var(--mata)}}
+.linha .esp,.tras .esp:not(.cheio):not(.virada),.zona:not(.cheio){background:#0f1a1c8c}
+.barra,.faixa .diz{text-shadow:0 1px 3px #000,0 0 6px #000c}
+.faixa .diz,.faixa .diz span{color:var(--claro)}
