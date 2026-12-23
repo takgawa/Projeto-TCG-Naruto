@@ -304,8 +304,9 @@ function criarPartida(cfg) {
     const P = G.j[p], r = [];
     for (const c of P.mao) {
       const f = face(p, c), b = { k: 'jogar', uid: c.uid, custo: f.custo, nome: f.nome };
-      if (f.categoria === 'armadilha') { if (livresTras(p).length) r.push({ k: 'colocar', uid: c.uid, nome: f.nome, txt: `Colocar ${f.nome}` }); continue; }
       if (f.custo > P.ch) continue;
+      // Decisão do projeto: a armadilha é paga ao ser colocada e ativa sem custo.
+      if (f.categoria === 'armadilha') { if (livresTras(p).length) r.push({ k: 'colocar', uid: c.uid, custo: f.custo, nome: f.nome, txt: `Colocar ${f.nome}` }); continue; }
       if (f.categoria === 'personagem') livres(p).forEach(s => r.push(Object.assign({ slot: s, txt: `Invocar no espaço ${s + 1}` }, b)));
       else if (f.categoria === 'tecnica') {
         const t = TEC[f.id];
@@ -350,8 +351,8 @@ function criarPartida(cfg) {
       if (d.id === 'vento-casulo-de-areia') ninjas(p).filter(n => !n.casulo).forEach(n => r.push(Object.assign({ alvo: n.uid, txt: `${d.nome} em ${rotulo(n)}` }, b)));
     }
     P.tras.forEach(s => {
-      if (!s || !s.virada || s.turno === G.turno || C[s.id].custo > P.ch) return;
-      if (s.id === 'neutra-fio-com-kunais' && defendo) r.push({ k: 'armadilha', uid: s.uid, id: s.id, custo: C[s.id].custo, nome: C[s.id].nome, alvo: dele.uid, txt: `${C[s.id].nome}: 2 de dano em ${nome(dele)}` });
+      if (!s || !s.virada || s.turno === G.turno) return;
+      if (s.id === 'neutra-fio-com-kunais' && defendo) r.push({ k: 'armadilha', uid: s.uid, id: s.id, custo: 0, nome: C[s.id].nome, alvo: dele.uid, txt: `${C[s.id].nome}: 2 de dano em ${nome(dele)}` });
     });
     r.push(...opsAtiva(p));
     return r;
@@ -413,7 +414,7 @@ function criarPartida(cfg) {
     if (op.k === 'ativa') { const fx = pagarAtiva(p, op); yield* cadeia(p, fx, { tipo: 'ativa', txt: `${quem(p)} usa ${op.nome}` }); return; }
     const i = P.mao.findIndex(c => c.uid === op.uid), carta = P.mao[i], f = face(p, carta);
     P.mao.splice(i, 1);
-    if (op.k === 'colocar') { P.tras[livresTras(p)[0]] = { uid: carta.uid, id: carta.id, virada: true, turno: G.turno }; reg(`${quem(p)} coloca uma carta virada para baixo.`); return; }
+    if (op.k === 'colocar') { P.ch -= f.custo; P.tras[livresTras(p)[0]] = { uid: carta.uid, id: carta.id, virada: true, turno: G.turno }; reg(`${quem(p)} coloca uma carta virada para baixo.`); return; }
     P.ch -= f.custo;
     if (f.custo >= 7) { const r = temNinja(p, RASA); if (r) enfileirar(p, 0, r.ordem, function* () { reg(`Tesouro da Vila: ${quem(p)} compra 1 carta.`); comprar(p); }); }
     ev({ t: 'usa', p, nome: f.nome });

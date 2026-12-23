@@ -42,6 +42,7 @@ function entrarSala(s) {
   rede = REDE.conectar(s, {
     pronta(cfg) { abrirMesa(cfg, s.eu); },
     mudou() { receber(); },
+    versao() { REDE.esquecer(); menu(); erroNet = 'Essa sala é de outra versão do jogo. Atualizem a página e criem uma sala nova.'; menu(); },
     conexao(t) { if (t !== aviso) { aviso = t; const e = $('#aviso'); if (e) { e.textContent = t || ''; e.hidden = !t; } } },
   });
 }
@@ -240,8 +241,8 @@ function painel() {
   if (t.length) {
     if (ks.length > 1) a += `<div class="ops">${ks.map(k => `<button class="bt ${k === modo ? 'forte' : ''}" data-modo="${k}">${k === 'atacar' ? 'Atacar' : t.find(o => o.k === k).nome + ` [${t.find(o => o.k === k).custo}]`}</button>`).join('')}</div>`;
     const direto = m.find(o => o.alvo === undefined && o.slot === undefined);
-    a += direto ? `<div class="ops"><button class="bt forte" data-op="${direto.i}">${direto.txt}${direto.k === 'ativa' ? ` [${direto.custo}]` : ''}</button></div>` : m[0].k === 'atacar' ? `<p class="dica">Escolha quem atacar: toque no alvo ou arraste até ele.${guardioes().length ? ` ${guardioes().map(n => C[n.id].nome).join(' e ')} tem Guardião e precisa ser atacado antes dos outros.` : ''}</p>` : `<p class="dica">${m[0].k === 'ativa' ? m[0].nome + ` [${m[0].custo}]: toque` : 'Toque'} em ${m[0].slot !== undefined ? 'um espaço destacado para invocar' : 'um alvo destacado'}.</p>`;
-  } else if (f && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? 'Você poderá usar quando o rival agir ou num ataque.' : f.categoria !== 'armadilha' && f.custo > M.G.j[eu].ch ? 'Chakra insuficiente.' : 'Não dá para jogar agora.'}</p>`;
+    a += direto ? `<div class="ops"><button class="bt forte" data-op="${direto.i}">${direto.txt}${direto.k === 'ativa' || direto.k === 'colocar' ? ` [${direto.custo}]` : ''}</button></div>` : m[0].k === 'atacar' ? `<p class="dica">Escolha quem atacar: toque no alvo ou arraste até ele.${guardioes().length ? ` ${guardioes().map(n => C[n.id].nome).join(' e ')} tem Guardião e precisa ser atacado antes dos outros.` : ''}</p>` : `<p class="dica">${m[0].k === 'ativa' ? m[0].nome + ` [${m[0].custo}]: toque` : 'Toque'} em ${m[0].slot !== undefined ? 'um espaço destacado para invocar' : 'um alvo destacado'}.</p>`;
+  } else if (f && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? 'Você poderá usar quando o rival agir ou num ataque.' : f.custo > M.G.j[eu].ch ? 'Chakra insuficiente.' : 'Não dá para jogar agora.'}</p>`;
   return `<section class="painel"><button class="x" data-faz="fechar" aria-label="Fechar">×</button>${detalhe(id, n, f, a, m.length > 0 && m[0].k === 'atacar')}</section>`;
 }
 function desenhar() {

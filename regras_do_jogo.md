@@ -72,7 +72,7 @@ Cada jogador tem:
 
 ## 5. Chakra
 
-1. Chakra paga invocações, Técnicas, Respostas, Suportes, Campos, ativação de Armadilhas e habilidades ativas.
+1. Chakra paga invocações, Técnicas, Respostas, Suportes, Campos, Armadilhas (ao serem colocadas) e habilidades ativas.
 2. No primeiro turno de cada jogador, ele tem 1 de Chakra. No segundo tem 2, e assim por diante até 10.
 3. O Chakra volta só no início do próprio turno. O que foi gasto não volta no mesmo turno, salvo efeito de carta.
 4. O Chakra que sobra no próprio turno pode pagar respostas no turno do adversário, mas **não acumula** para o próximo turno próprio.
@@ -127,8 +127,8 @@ Cada jogador tem:
 2. Paga o custo, resolve e vai para o cemitério.
 
 ### 7.4 Armadilha
-1. Colocada virada para baixo na fileira de trás, na fase principal. Colocar é grátis e não abre resposta.
-2. O Chakra é pago ao ativar. Sem Chakra, ela não ativa e continua virada.
+1. Colocada virada para baixo na fileira de trás, na fase principal. O custo em Chakra é pago ao colocar. Colocar não abre resposta.
+2. Ativar não custa Chakra: o custo já foi pago ao colocar.
 3. Não ativa no turno em que foi colocada. Depois disso, pode ativar em qualquer turno, quando o gatilho acontecer.
 4. Ativa sempre como elo de uma cadeia, resolve e vai para o cemitério.
 5. O dono não pode descartá-la por vontade própria. Ela ocupa o espaço até ser ativada ou destruída.

@@ -32,7 +32,7 @@ function pensar(M) {
       case 'encerrar': return -1;
       case 'batalha': return 0.2;
       case 'moeda': return P.mao.some(c => M.face(p, c).custo === P.ch + 1) && G.fase !== 'batalha' ? 20 : -5;
-      case 'colocar': return 15;
+      case 'colocar': return 9;
       case 'jogar': {
         const c = P.mao.find(x => x.uid === o.uid), f = M.face(p, c), ini = M.ninjas(1 - p);
         if (f.categoria === 'personagem') return 10 + f.custo * 2 - o.slot * 0.01;

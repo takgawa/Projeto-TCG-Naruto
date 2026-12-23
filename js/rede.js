@@ -4,7 +4,7 @@
  */
 (function (raiz) {
 'use strict';
-const BANCO = 'https://duelo-de-vilas-default-rtdb.firebaseio.com', VERSAO = 1, GUARDA = 'duelo-online';
+const BANCO = 'https://duelo-de-vilas-default-rtdb.firebaseio.com', VERSAO = 2, GUARDA = 'duelo-online';
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const url = (c, p) => `${BANCO}/salas/${c}${p ? '/' + p : ''}.json`;
 const sorte = n => { const a = new Uint32Array(n); crypto.getRandomValues(a); return a; };
@@ -55,6 +55,7 @@ function conectar(s, av) {
     const p = (sala.presenca || {})[1 - s.eu]; if (p !== ultima) { ultima = p; visto = Date.now(); }
     situacao();
     const a = ler(sala.dados), b = ler(sala.visitante);
+    if (a && a.v !== VERSAO) { av.versao(); return; }
     if (!a || !b) return;
     if (!iniciada) { iniciada = true; av.pronta({ decks: [a.deck, b.deck], semente: (a.semente ^ b.semente) >>> 0 }); }
     av.mudou();
