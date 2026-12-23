@@ -2,7 +2,7 @@
  * O texto entra sempre por textContent, nunca como HTML. */
 (function (raiz) {
 'use strict';
-const $ = s => document.querySelector(s), larga = matchMedia('(min-width:1080px)');
+const $ = s => document.querySelector(s), larga = matchMedia('(min-width:1240px)');
 let rede = null, aberta = false, vistas = 0, mostradas = 0, some = null, pronto = false, pendentes = [];
 const painel = () => $('#chat'), bt = () => $('#abreChat'), balao = () => $('#balao');
 
@@ -22,7 +22,7 @@ function montar() {
   larga.addEventListener('change', () => { if (rede) alternar(larga.matches); });
 }
 // Com o teclado aberto, a gaveta usa só a parte visível da tela.
-function ajustar() { const v = raiz.visualViewport, p = painel(); if (!v || larga.matches) { p.style.height = p.style.top = ''; return; } p.style.height = v.height + 'px'; p.style.top = v.offsetTop + 'px'; }
+function ajustar() { const v = raiz.visualViewport, p = painel(); if (!v || larga.matches) { p.style.height = p.style.top = ''; return; } p.style.height = v.height + 'px'; p.style.top = v.offsetTop + 'px'; const f = p.querySelector('.falas'); if (f) f.scrollTop = f.scrollHeight; }
 
 function alternar(sim, semFoco) {
   aberta = sim; painel().hidden = !sim; bt().hidden = sim; document.body.classList.toggle('com-chat', sim); balao().hidden = true;
