@@ -21,7 +21,7 @@ async function gravar(c, p, v) {
 async function buscar(c) { const r = await fetch(url(c)); if (!r.ok) throw new Error('rede ' + r.status); return obj(await r.json()); }
 
 const salvo = () => ler(localStorage.getItem(GUARDA));
-const guardar = s => localStorage.setItem(GUARDA, JSON.stringify(s));
+const guardar = s => { s.quando = Date.now(); localStorage.setItem(GUARDA, JSON.stringify(s)); };
 const esquecer = () => localStorage.removeItem(GUARDA);
 
 async function criar(deck) {
@@ -31,20 +31,27 @@ async function criar(deck) {
   }
   throw new Error('Não consegui criar a sala.');
 }
-async function entrar(codigo, deck) {
+/* Olha a sala antes de entrar: quem está nela e se este aparelho já tem um lugar. */
+async function espiar(codigo) {
   codigo = codigo.trim().toUpperCase();
   if (codigo.length !== 6) throw new Error('O código tem 6 letras ou números.');
-  const s0 = salvo(); if (s0 && s0.codigo === codigo) return s0;
-  const sala = await buscar(codigo), d = sala && ler(sala.dados);
+  const s0 = salvo(); if (s0 && s0.codigo === codigo) return { codigo, meu: s0 };
+  const sala = await buscar(codigo), d = sala && ler(sala.dados), v = sala && ler(sala.visitante);
   if (!d) throw new Error('Não achei essa sala. Confira o código.');
   if (d.v !== VERSAO) throw new Error('Vocês estão com versões diferentes do jogo. Atualizem a página.');
-  if (sala.visitante || !await gravar(codigo, 'visitante', JSON.stringify({ deck, semente: sorte(1)[0] }))) throw new Error('Essa sala já está cheia.');
+  const on = j => Math.abs(Date.now() - ((sala.presenca || {})[j] || 0)) < 40000;
+  return { codigo, decks: [d.deck, v && v.deck], online: [on(0), on(1)] };
+}
+/* Retoma um lugar que já é da pessoa, vindo de outro navegador ou aparelho. */
+function assumir(codigo, eu) { const s = { codigo, eu }; guardar(s); return s; }
+async function entrar(codigo, deck) {
+  if ( !await gravar(codigo, 'visitante', JSON.stringify({ deck, semente: sorte(1)[0] }))) throw new Error('Essa sala já está cheia.');
   const s = { codigo, eu: 1 }; guardar(s); return s;
 }
 
 /* av: { pronta({decks, semente}), mudou(), conexao(texto|null) } */
 function conectar(s, av) {
-  let sala = {}, fonte = null, viva = true, iniciada = false, visto = Date.now(), ultima = null, fila = Promise.resolve(), falhou = false, caiu = false;
+  let sala = {}, fonte = null, viva = true, iniciada = false, visto = Date.now(), ultima = null, fila = Promise.resolve(), filaChat = Promise.resolve(), falhou = false, caiu = false, sinal = Date.now();
   const por = (caminho, v) => {
     const ks = caminho.split('/').filter(Boolean); v = obj(v);
     if (!ks.length) { sala = v || {}; return; }
@@ -56,38 +63,70 @@ function conectar(s, av) {
     situacao();
     const a = ler(sala.dados), b = ler(sala.visitante);
     if (a && a.v !== VERSAO) { av.versao(); return; }
+    if (!a) { av.sumiu(); return; }
     if (!a || !b) return;
     if (!iniciada) { iniciada = true; av.pronta({ decks: [a.deck, b.deck], semente: (a.semente ^ b.semente) >>> 0 }); }
-    av.mudou();
+    av.mudou(); av.chat();
   }
   function situacao() { av.conexao(caiu || falhou ? 'Sem conexão. Tentando de novo…' : iniciada && Date.now() - visto > 45000 ? 'O rival parece desconectado' : null); }
   function abrir() {
     if (fonte) fonte.close();
-    fonte = new EventSource(url(s.codigo));
-    fonte.addEventListener('put', e => { if (!viva) return; const m = JSON.parse(e.data); caiu = false; por(m.path, m.data); tratar(); });
+    sinal = Date.now(); fonte = new EventSource(url(s.codigo));
+    fonte.addEventListener('keep-alive', () => { sinal = Date.now(); });
+    fonte.addEventListener('put', e => { if (!viva) return; const m = JSON.parse(e.data); caiu = false; sinal = Date.now(); por(m.path, m.data); tratar(); });
     fonte.addEventListener('patch', e => { if (!viva) return; const m = JSON.parse(e.data); Object.entries(m.data).forEach(([k, v]) => por(m.path + '/' + k, v)); tratar(); });
     fonte.onerror = () => { if (!viva) return; caiu = true; situacao(); if (fonte.readyState === 2) setTimeout(() => viva && caiu && abrir(), 3000); };
   }
-  const bater = () => { if (viva && !document.hidden) gravar(s.codigo, 'presenca/' + s.eu, Date.now()).catch(() => {}); situacao(); };
-  const voltou = () => { if (viva && !document.hidden) { bater(); if (caiu || fonte.readyState === 2) abrir(); } };
+  const bater = () => {
+    if (viva && !document.hidden) {
+      gravar(s.codigo, 'presenca/' + s.eu, Date.now()).catch(() => {});
+      const g = salvo(); if (g && g.codigo === s.codigo && g.eu === s.eu) guardar(g);
+      if (Date.now() - sinal > 80000) abrir();                 // o servidor dá sinal a cada 30 s: passou disso, a conexão morreu calada
+    }
+    situacao();
+  };
+  // Ao voltar para a aba, reconecta sempre: o celular pode ter congelado a conexão sem avisar.
+  const voltou = () => { if (viva && !document.hidden) { visto = Date.now(); bater(); abrir(); } };
+  const reviver = e => { if (e.persisted) voltou(); };
   const relogio = setInterval(bater, 15000);
-  document.addEventListener('visibilitychange', voltou); addEventListener('online', voltou);
+  document.addEventListener('visibilitychange', voltou); addEventListener('online', voltou); addEventListener('pageshow', reviver);
   abrir(); bater();
+  const naSala = async p => { const r = await fetch(url(s.codigo, p)); if (!r.ok) throw new Error('rede ' + r.status); return ler(await r.json()); };
   function enviar(chave, v) {                                  // em ordem, repetindo até chegar
-
     fila = fila.then(async () => {
-      for (let t = 0; viva || t < 30; t++) { try { await gravar(s.codigo, 'jogadas/' + chave, JSON.stringify(v)); falhou = false; break; } catch (e) { falhou = true; situacao(); await espera(2000); } }
+      for (let t = 0; viva || t < 30; t++) { try {
+        const ok = await gravar(s.codigo, 'jogadas/' + chave, JSON.stringify(v)); falhou = false;
+        // Já havia outra jogada nesse número: a pessoa também está jogando em outro aparelho.
+        if (!ok && viva && JSON.stringify(await naSala('jogadas/' + chave)) !== JSON.stringify(v)) av.conflito();
+        break;
+      } catch (e) { falhou = true; situacao(); await espera(2000); } }
       if (viva) situacao();
     });
     return fila;
   }
+  /* Chat: fica em jogadas/c0001, c0002… O banco não deixa sobrescrever, então o número também dá a ordem. */
+  const chave = n => 'c' + String(n).padStart(4, '0');
+  const conversa = () => { const l = []; for (let n = 1, m; (m = ler((sala.jogadas || {})[chave(n)] || null)); n++) l.push({ j: m[0], txt: String(m[1]) }); return l; };
+  function falar(txt) {
+    const m = JSON.stringify([s.eu, txt, sorte(1)[0]]);
+    const p = filaChat.then(async () => {
+      let n = conversa().length + 1;
+      for (let t = 0; t < 15; t++) {                           // segue mesmo se a sala reconectar no meio
+        try { if (await gravar(s.codigo, 'jogadas/' + chave(n), m) || JSON.stringify(await naSala('jogadas/' + chave(n))) === m) return true; n++; }
+        catch (e) { await espera(2000); }
+      }
+      return false;
+    });
+    filaChat = p.catch(() => {}); return p;
+  }
   return {
+    conversa, falar,
     eu: s.eu, codigo: s.codigo,
     jogada: n => { const v = (sala.jogadas || {})[n]; return v === undefined ? null : ler(v); },
     desistiu: j => !!(sala.jogadas || {})['desiste' + j],
     enviar,
-    fechar() { viva = false; clearInterval(relogio); if (fonte) fonte.close(); document.removeEventListener('visibilitychange', voltou); removeEventListener('online', voltou); },
+    fechar() { viva = false; clearInterval(relogio); if (fonte) fonte.close(); document.removeEventListener('visibilitychange', voltou); removeEventListener('online', voltou); removeEventListener('pageshow', reviver); },
   };
 }
-raiz.REDE = { criar, entrar, conectar, salvo, esquecer };
+raiz.REDE = { criar, espiar, assumir, entrar, conectar, salvo, esquecer };
 })(window);

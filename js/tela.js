@@ -21,10 +21,10 @@ const op = { deck: D.decks[0].id, rival: 'sorte', codigo: (new URLSearchParams(l
 
 // ---------- menu ----------
 function menu() {
-  M = null; clearTimeout(relogio); semSeta(); if (rede) { rede.fechar(); rede = null; } aviso = null; const s = REDE.salvo(); $('#mesa').hidden = true; $('#camada').hidden = true; $('#menu').hidden = false;
+  M = null; clearTimeout(relogio); semSeta(); if (rede) { rede.fechar(); rede = null; } aviso = null; CHAT.fechar(); const s = REDE.salvo(); $('#mesa').hidden = true; $('#camada').hidden = true; $('#menu').hidden = false;
   $('#menu').innerHTML = `<h1>Duelo de Vilas</h1>
   <h2>Seu deck</h2><div class="decks">${D.decks.map(d => `<button class="deck" style="--cor:${cor(d.principal)}" data-deck="${d.id}" aria-pressed="${op.deck === d.id}">${arte(d.principal, 'capa') || `<span class="kanji">${kanji(d.principal)}</span>`}<b>${d.nome}</b><small>${d.titulo}</small><small>${d.arquetipo}</small></button>`).join('')}</div>
-  <h2>Contra um amigo</h2><div class="amigo">${s ? `<button class="bt forte" data-faz="retomar">Voltar à sala ${s.codigo}</button>` : ''}<button class="bt" data-faz="criarSala" ${ocupado ? 'disabled' : ''}>Criar sala</button><form class="entrar"><input name="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sala" value="${op.codigo.replace(/[^A-Z0-9]/g, '')}"><button class="bt" data-faz="entrarSala" ${ocupado ? 'disabled' : ''}>Entrar na sala</button></form><p role="status" class="erroNet">${erroNet}</p></div>
+  <h2>Contra um amigo</h2><div class="amigo">${s ? `<button class="bt forte" data-faz="retomar">Voltar à sala ${s.codigo}</button><button class="bt" data-faz="esquecerSala">Esquecer essa sala</button>` : ''}<button class="bt" data-faz="criarSala" ${ocupado ? 'disabled' : ''}>Criar sala</button><form class="entrar"><input name="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sala" value="${op.codigo.replace(/[^A-Z0-9]/g, '')}"><button class="bt" data-faz="entrarSala" ${ocupado ? 'disabled' : ''}>Entrar na sala</button></form><p role="status" class="erroNet">${erroNet}</p></div>
   <h2>Contra o computador</h2><div class="rivais">${[{ id: 'sorte', nome: 'Sortear' }, ...D.decks].map(d => `<button class="bt" data-rival="${d.id}" aria-pressed="${op.rival === d.id}">${d.nome}</button>`).join('')}</div>
   <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button></div>`;
 }
@@ -47,10 +47,15 @@ async function naRede(f) {
   ocupado = false; menu(); if (s) entrarSala(s);
 }
 function entrarSala(s) {
+  if (rede) { rede.fechar(); rede = null; }
+  primeiraCarga = true; M = null; history.replaceState(null, '', `?sala=${s.codigo}`);
   if (s.eu === 0) telaEspera(s.codigo);
   rede = REDE.conectar(s, {
-    pronta(cfg) { abrirMesa(cfg, s.eu); },
+    pronta(cfg) { abrirMesa(cfg, s.eu); CHAT.abrir(rede); },
     mudou() { receber(); },
+    chat() { CHAT.atualizar(); },
+    sumiu() { REDE.esquecer(); erroNet = 'Essa sala não existe mais. Crie uma nova.'; menu(); },
+    conflito() { entrarSala(s); },
     versao() { REDE.esquecer(); menu(); erroNet = 'Essa sala é de outra versão do jogo. Atualizem a página e criem uma sala nova.'; menu(); },
     conexao(t) { if (t !== aviso) { aviso = t; const e = $('#aviso'); if (e) { e.textContent = t || ''; e.hidden = !t; } } },
   });
@@ -69,11 +74,26 @@ function receber() {
 }
 function telaEspera(c) {
   const l = `${location.origin}${location.pathname}?sala=${c}`;
-  abrir(`<h2>Sala criada</h2><p>Mande o código ou o link para seu amigo. O duelo começa quando ele entrar.</p><p class="codigo" aria-label="Código ${c.split('').join(' ')}">${c}</p><div class="lado"><button class="bt forte" data-faz="copiar" data-link="${l}">Copiar link</button><button class="bt" data-faz="sairSala">Cancelar</button></div>`);
+  abrir(`<h2>Sala criada</h2><p>Mande o código ou o link para seu amigo. O duelo começa quando ele entrar.</p><p class="codigo" aria-label="Código ${c.split('').join(' ')}">${c}</p><div class="lado"><button class="bt forte" data-faz="copiar" data-link="${l}">Copiar link</button><button class="bt" data-faz="menu">Voltar ao menu</button></div><p>Pode sair desta tela para mandar o link. A sala continua guardada.</p>`);
+}
+/* Código digitado ou link aberto num aparelho que ainda não tem lugar na sala. */
+let sala = null;
+async function procurarSala() {
+  if (ocupado) return; ocupado = true; erroNet = 'Conectando…'; menu();
+  let i = null; try { i = await REDE.espiar(op.codigo); erroNet = ''; } catch (e) { erroNet = e instanceof TypeError || /^rede/.test(e.message) ? 'Sem conexão com o servidor. Tente de novo.' : e.message; }
+  ocupado = false; menu(); if (!i) return;
+  if (i.meu) { entrarSala(i.meu); return; }
+  sala = i; const nome = id => { const d = D.decks.find(x => x.id === id); return d ? d.nome + ', ' + d.titulo : id; };
+  const lugar = (j, t) => `<button class="bt" data-assento="${j}">${t}: ${nome(i.decks[j])}${i.online[j] ? ' (conectado agora)' : ''}</button>`;
+  abrir(i.decks[1] ? `<h2>Sala ${i.codigo}</h2><p>Os dois lugares já têm dono. Se você estava nessa partida, toque no seu para voltar.</p><div class="assentos">${lugar(0, 'Criei a sala')}${lugar(1, 'Fui convidado')}</div><button class="bt" data-faz="menu">Não sou nenhum dos dois</button>`
+    : `<h2>Sala ${i.codigo}</h2><p>Você vai jogar com <b>${nome(op.deck)}</b> contra <b>${nome(i.decks[0])}</b>.</p><div class="assentos"><button class="bt forte" data-assento="novo">Entrar no duelo</button><button class="bt" data-assento="0">Fui eu que criei esta sala</button></div><button class="bt" data-faz="menu">Trocar de deck</button>`);
 }
 
 // ---------- andamento ----------
-function responder(i) { if (rede) rede.enviar(M.respostas.length, [eu, i]); M.responder(i); sel = modo = fechado = null; seguir(); }
+function responder(i) {
+  if (!M.pedido || M.pedido.j !== eu) return;                  // toque repetido: a vez já passou
+  const n = M.respostas.length; M.responder(i); if (rede) rede.enviar(n, [eu, i]);
+  sel = modo = fechado = null; seguir(); }
 async function seguir() {
   const minha = M, novos = M.G.eventos.slice(lido); lido = M.G.eventos.length;
   clearTimeout(relogio);
@@ -276,7 +296,7 @@ function telaFim() {
   abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '<button class="bt forte" data-faz="menu">Voltar ao menu</button>' : '<button class="bt forte" data-faz="jogar">Jogar de novo</button><button class="bt" data-faz="menu">Trocar de deck</button>'}</div>`);
 }
 function telaRegistro() {
-  abrir(`<h2>Registro da partida</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao jogo</button>${M.G.fim ? '' : '<button class="bt" data-faz="desistir">Desistir da partida</button>'}</div>`);
+  abrir(`<h2>Registro da partida</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao jogo</button>${M.G.fim ? '' : (rede ? '<button class="bt" data-faz="menu">Sair sem desistir</button>' : '') + '<button class="bt" data-faz="desistir">Desistir da partida</button>'}</div>`);
   const r = $('.registro'); r.scrollTop = r.scrollHeight;
 }
 function telaCemiterio(p) { const c = M.G.j[p].cemiterio; abrir(`<h2>Cemitério: ${M.G.j[p].nome}</h2>${c.length ? `<div class="troca">${c.map(id => cartaHTML(id, { face: { nome: C[id].nome, custo: C[id].custo, categoria: C[id].categoria } })).join('')}</div>` : '<p>Nenhuma carta ainda.</p>'}<button class="bt forte" data-faz="voltar">Voltar ao jogo</button>`); }
@@ -290,9 +310,10 @@ document.addEventListener('click', e => {
   if (d.faz === 'jogar') { vendo = null; comecar(); return; }
   if (d.faz === 'menu') { menu(); return; }
   if (d.faz === 'criarSala') { primeiraCarga = true; naRede(() => REDE.criar(op.deck)); return; }
+  if (d.assento) { const c = sala.codigo; if (d.assento === 'novo') naRede(() => REDE.entrar(c, op.deck)); else entrarSala(REDE.assumir(c, +d.assento)); return; }
   if (d.faz === 'entrarSala') return;                          // o formulário cuida
   if (d.faz === 'retomar') { primeiraCarga = true; entrarSala(REDE.salvo()); return; }
-  if (d.faz === 'sairSala') { REDE.esquecer(); menu(); return; }
+  if (d.faz === 'esquecerSala') { REDE.esquecer(); menu(); return; }
   if (d.faz === 'copiar') { navigator.clipboard.writeText(d.link).then(() => { b.textContent = 'Link copiado'; }, () => { b.textContent = 'Copie o código acima'; }); return; }
   if (!M) return;
   if (d.faz === 'registro') return telaRegistro();
@@ -319,9 +340,13 @@ document.addEventListener('click', e => {
     desenhar();
   }
 });
-document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.target.codigo.value.toUpperCase(); primeiraCarga = true; naRede(() => REDE.entrar(op.codigo, op.deck)); });
+document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.target.codigo.value.toUpperCase(); procurarSala(); });
 document.addEventListener('input', e => { if (e.target.name === 'codigo') op.codigo = e.target.value.toUpperCase(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && M) { if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
 window.TELA = { get M() { return M; }, get eu() { return eu; } };
 menu();
+{ // recarregou a página no meio de um duelo recente: volta sozinho
+  const s = REDE.salvo();
+  if (s && Date.now() - (s.quando || 0) < 30 * 60000 && (!op.codigo || op.codigo === s.codigo)) { erroNet = 'Voltando à sala…'; menu(); erroNet = ''; entrarSala(s); }
+}
 })();
