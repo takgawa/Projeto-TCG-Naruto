@@ -1,0 +1,316 @@
+/* Tela do jogo. Lê o estado do motor e manda de volta só o índice da opção escolhida. */
+(function () {
+'use strict';
+const { criarPartida, C, D } = MOTOR, $ = s => document.querySelector(s);
+const KANJI = { 'matsuri': '祭', 'minato-namikaze': '閃', 'rock-lee': '蓮', 'naruto-uzumaki-jin': '狐', 'naruto-uzumaki-genin': '影', 'clone-das': '影', 'sasuke': '雷', 'itachi-uchiha-akatsuki': '月', 'itachi-uchiha-renegado': '烏', 'gaara': '砂', 'rasa': '金', 'garimpeiro': '金', 'konohamaru': '孫', 'hayate': '剣', 'iwashi': '衛', 'genma': '針', 'raido': '刀', 'ficha-guarda': '兵', 'guarda-do-kaz': '衛', 'kiba': '牙', 'tsume': '爪', 'kakashi': '写', 'genin-da': '学', 'iruka': '師', 'kurenai': '幻', 'choji': '丸', 'choza': '棍', 'kotetsu': '門', 'matilha': '犬', 'sakura': '桜', 'gamakichi': '蛙', 'policial': '警', 'membro-do': '眼', 'fugaku': '長', 'marionete': '偶', 'maki': '布', 'yashamaru': '夜', 'sentinela': '壁', 'pakura': '灼', 'shamon': '紋', 'shukaku': '狸', 'golpe-surpresa': '襲', 'kunai-do': '苦', 'convocar': '召', 'grande-bola': '火', 'dragao': '龍', 'vila-da-folha': '葉', 'shuriken': '手', 'fio-com': '罠', 'jutsu-da-sombra': '縛', 'pergaminho': '巻', 'casulo': '繭', 'lamina': '風', 'vila-da-areia': '里', 'quatro-pilares': '結' };
+const kanji = id => { const b = id.startsWith('vento-braco') ? '腕' : null; if (b) return b; const k = Object.keys(KANJI).find(x => id.includes(x)); return k ? KANJI[k] : '忍'; };
+const cor = id => `var(--${C[id].pais === 'neutra' ? 'neutra' : C[id].pais})`;
+const PC = { impeto: 'Ímpeto', guardiao: 'Guardião', genjutsu: 'Genjutsu', golpe_em_area: 'Área', paralisia: 'Paralisia', ataque_duplo: '2 ataques', regeneracao: 'Regen.' };
+const TIPO = { tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' };
+
+let M = null, eu = 0, sel = null, modo = null, fechado = null, lido = 0, relogio = null, trocas = [], anim = [], rede = null, aviso = null, erroNet = '', ocupado = false, animando = false, arrasto = null, arrastou = false;
+const op = { deck: D.decks[0].id, rival: 'sorte', codigo: (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 6) };
+
+// ---------- menu ----------
+function menu() {
+  M = null; clearTimeout(relogio); semSeta(); if (rede) { rede.fechar(); rede = null; } aviso = null; const s = REDE.salvo(); $('#mesa').hidden = true; $('#camada').hidden = true; $('#menu').hidden = false;
+  $('#menu').innerHTML = `<h1>Duelo de Vilas</h1>
+  <h2>Seu deck</h2><div class="decks">${D.decks.map(d => `<button class="deck" style="--cor:${cor(d.principal)}" data-deck="${d.id}" aria-pressed="${op.deck === d.id}"><span class="kanji">${kanji(d.principal)}</span><b>${d.nome}</b><small>${d.titulo}</small><small>${d.arquetipo}</small></button>`).join('')}</div>
+  <h2>Contra um amigo</h2><div class="amigo">${s ? `<button class="bt forte" data-faz="retomar">Voltar à sala ${s.codigo}</button>` : ''}<button class="bt" data-faz="criarSala" ${ocupado ? 'disabled' : ''}>Criar sala</button><form class="entrar"><input name="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sala" value="${op.codigo.replace(/[^A-Z0-9]/g, '')}"><button class="bt" data-faz="entrarSala" ${ocupado ? 'disabled' : ''}>Entrar na sala</button></form><p role="status" class="erroNet">${erroNet}</p></div>
+  <h2>Contra o computador</h2><div class="rivais">${[{ id: 'sorte', nome: 'Sortear' }, ...D.decks].map(d => `<button class="bt" data-rival="${d.id}" aria-pressed="${op.rival === d.id}">${d.nome}</button>`).join('')}</div>
+  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button></div>>`;
+}
+function comecar() {
+  const r = op.rival === 'sorte' ? D.decks[Math.floor(Math.random() * D.decks.length)].id : op.rival;
+  const a = new Uint32Array(1); crypto.getRandomValues(a);
+  abrirMesa({ semente: a[0], decks: [op.deck, r] }, 0); seguir();
+}
+function abrirMesa(cfg, lado) {
+  M = criarPartida(Object.assign(cfg, { nomes: lado ? ['Rival', 'Você'] : ['Você', 'Rival'] }));
+  animando = false; arrasto = null; semSeta(); eu = lado; vendo = null; sel = modo = fechado = null; lido = 0; trocas = []; anim = [];
+  $('#menu').hidden = true; $('#mesa').hidden = false; $('#camada').hidden = true;
+}
+
+// ---------- online ----------
+async function naRede(f) {
+  if (ocupado) return; ocupado = true; erroNet = 'Conectando…'; menu();
+  let s = null; try { s = await f(); erroNet = ''; } catch (e) { erroNet = e instanceof TypeError || /^rede/.test(e.message) ? 'Sem conexão com o servidor. Tente de novo.' : e.message; }
+  ocupado = false; menu(); if (s) entrarSala(s);
+}
+function entrarSala(s) {
+  if (s.eu === 0) telaEspera(s.codigo);
+  rede = REDE.conectar(s, {
+    pronta(cfg) { abrirMesa(cfg, s.eu); },
+    mudou() { receber(); },
+    conexao(t) { if (t !== aviso) { aviso = t; const e = $('#aviso'); if (e) { e.textContent = t || ''; e.hidden = !t; } } },
+  });
+}
+let primeiraCarga = true;
+function receber() {
+  if (!M || M.G.fim || animando) return;
+  let mudou = !M.respostas.length && primeiraCarga, falta = 0;
+  while (rede.jogada(M.respostas.length + falta)) falta++;
+  const tudo = falta > 4;                                      // voltou de uma queda: sem reprisar animações
+  try { for (let j, k = 0; M.pedido && (tudo || k < 1) && (j = rede.jogada(M.respostas.length)); mudou = true, k++) { if (j[0] !== M.pedido.j) throw new Error('vez trocada'); M.responder(j[1]); } }
+  catch (e) { abrir('<h2>A partida perdeu a sincronia</h2><p>Os dois precisam estar na mesma versão do jogo. Recarregue a página para tentar de novo.</p><button class="bt forte" data-faz="menu">Voltar ao menu</button>'); return; }
+  if (tudo || !falta) [0, 1].forEach(j => { if (rede.desistiu(j)) { M.desistir(j); mudou = true; } });
+  if (tudo) lido = M.G.eventos.length;
+  if (mudou) { primeiraCarga = false; sel = modo = null; seguir(); }
+}
+function telaEspera(c) {
+  const l = `${location.origin}${location.pathname}?sala=${c}`;
+  abrir(`<h2>Sala criada</h2><p>Mande o código ou o link para seu amigo. O duelo começa quando ele entrar.</p><p class="codigo" aria-label="Código ${c.split('').join(' ')}">${c}</p><div class="lado"><button class="bt forte" data-faz="copiar" data-link="${l}">Copiar link</button><button class="bt" data-faz="sairSala">Cancelar</button></div>`);
+}
+
+// ---------- andamento ----------
+function responder(i) { if (rede) rede.enviar(M.respostas.length, [eu, i]); M.responder(i); sel = modo = fechado = null; seguir(); }
+async function seguir() {
+  const minha = M, novos = M.G.eventos.slice(lido); lido = M.G.eventos.length;
+  clearTimeout(relogio);
+  if (M.G.fim && rede) REDE.esquecer();
+  const mostrar = () => { if (M === minha) { anim = novos; desenhar(); } }, imp = novos.find(e => e.t === 'impacto');
+  if (imp && !document.hidden) {
+    animando = true;
+    try { await investida(imp, mostrar); } finally { animando = false; }
+    if (M !== minha) return;
+  } else mostrar();
+  if (rede) { receber(); return; }
+  const q = M.pedido;
+  if (!rede && q && q.j !== eu) relogio = setTimeout(() => { if (M === minha && M.pedido) { M.responder(COMPUTADOR.pensar(M)); seguir(); } }, q.tipo === 'mulligan' ? 0 : imp ? 500 : novos.length ? 950 : 350);
+}
+
+// ---------- ataque: mira, seta e investida ----------
+const lugar = (p, s) => s === 'jogador' ? $(`.barra[data-jog="${p}"]`) : $(`[data-lugar="${p}-${s}"]`);
+const centro = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+// A espera tem limite próprio: em segundo plano o navegador pode congelar animações.
+const animar = (e, q, o) => { const a = e.animate(q, Object.assign({ fill: 'forwards' }, o)); return Promise.race([a.finished.catch(() => {}), pausa(o.duration + 120)]).then(() => a); };
+function seta(a, b) {
+  const mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.12, my = (a.y + b.y) / 2, g = Math.atan2(b.y - my, b.x - mx), t = 20;
+  const p = (k, d) => `${b.x - Math.cos(g + k) * d},${b.y - Math.sin(g + k) * d}`;
+  $('#seta').innerHTML = `<path class="fundo" d="M${a.x},${a.y} Q${mx},${my} ${p(0, t * .7)}"/><path class="fluxo" d="M${a.x},${a.y} Q${mx},${my} ${p(0, t * .7)}"/><polygon points="${b.x},${b.y} ${p(.5, t)} ${p(-.5, t)}"/>`;
+}
+const semSeta = () => { $('#seta').innerHTML = ''; };
+function setaDoAtaque() {                                      // ataque declarado, esperando resposta
+  const c = M.pedido && M.pedido.ctx; semSeta();
+  if (!c || c.tipo !== 'ataque' || !M.achar(c.att.uid)) return;
+  const a = lugar(c.att.dono, c.att.slot), b = lugar(1 - c.att.dono, c.alvo ? c.alvo.slot : 'jogador');
+  if (a && b) { a.classList.add('flutua'); seta(centro(a), centro(b)); }
+}
+function explosao(c) {
+  const d = document.createElement('div'); d.className = 'explosao'; d.style.left = c.x + 'px'; d.style.top = c.y + 'px';
+  d.innerHTML = '<i class="clarao"></i><i class="anel"></i>' + Array.from({ length: 10 }, (_, i) => `<i class="risco" style="--g:${i * 36 + 9}deg"></i>`).join('');
+  $('#efeitos').append(d); setTimeout(() => d.remove(), 700);
+}
+async function investida(e, mostrar) {
+  const a = lugar(e.p, e.slot), b = lugar(1 - e.p, e.alvo);
+  if (!a || !b || !a.querySelector('.carta')) { mostrar(); return; }
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { seta(centro(a), centro(b)); await pausa(500); semSeta(); mostrar(); return; }
+  const pn = $('.painel'); if (pn) pn.remove();
+  a.classList.remove('flutua');
+  const A = centro(a), B = centro(b), dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  const d = Math.max(0, L - (e.alvo === 'jogador' ? A.h * .35 : A.h * .55)), X = ux * d, Y = uy * d, giro = Math.max(-14, Math.min(14, ux * 16));
+  a.style.zIndex = 24; b.classList.add('mirado'); seta(A, B);
+  const T = (x, y, s, r) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+  // flutua
+  await animar(a, [{ transform: T(0, 0, 1, 0), filter: 'drop-shadow(0 0 0 #0000)' }, { transform: T(0, -9, 1.13, -1.5), filter: 'drop-shadow(0 18px 9px #000a)', offset: .45 }, { transform: T(0, -4, 1.12, 1.2), filter: 'drop-shadow(0 13px 8px #000a)', offset: .75 }, { transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }], { duration: 560, easing: 'ease-in-out' });
+  semSeta();
+  // recua e dispara, cada vez mais rápido
+  await animar(a, [{ transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }, { transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5), filter: 'drop-shadow(0 20px 10px #000a)' }], { duration: 170, easing: 'ease-out' });
+  await animar(a, [{ transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5) }, { transform: T(X, Y, 1.08, giro) }], { duration: 210, easing: 'cubic-bezier(.75,0,1,.45)' });
+  // impacto: o estado novo aparece junto com o golpe
+  explosao({ x: A.x + ux * (d + A.h * .4), y: A.y + uy * (d + A.h * .4) });
+  mostrar();
+  const mesa = $('#mesa'), k = i => ({ transform: `translate(${ux * i}px,${uy * i}px)` });
+  mesa.animate([k(0), k(7), k(-5), k(3), k(0)], { duration: 260 });
+  const n = lugar(1 - e.p, e.alvo), v = lugar(e.p, e.slot);
+  if (n) n.animate([k(0), k(15), k(-4), k(0)], { duration: 330, easing: 'ease-out' });
+  if (v && v.querySelector('.carta')) { v.style.zIndex = 24; const f = await animar(v, [{ transform: T(X, Y, 1.08, giro) }, { transform: T(X * .93, Y * .93, 1.08, giro), offset: .25 }, { transform: 'none' }], { duration: 380, easing: 'ease-in-out' }); f.cancel(); v.style.zIndex = ''; } else await pausa(380);
+}
+// Arrastar do ninja até o alvo
+const opsAtaque = u => minhasOps().filter(o => o.k === 'atacar' && o.uid === u);
+function marcar(ops, sim) { document.querySelectorAll('#mesa .mira').forEach(x => x.classList.remove('mira', 'alvo', 'sobre')); if (sim) ops.forEach(o => { const x = o.alvo === 'jogador' ? $(`.barra[data-jog="${1 - eu}"]`) : $(`#mesa .linha .carta[data-uid="${o.alvo}"]`); if (x) x.classList.add('mira', 'alvo'); }); }
+function sob(e) {
+  const x = document.elementFromPoint(e.clientX, e.clientY), b = x && x.closest('.carta,.barra'); if (!b) return null;
+  return { b, op: arrasto.ops.find(o => o.alvo === 'jogador' ? b.dataset.jog === String(1 - eu) : b.dataset.uid === String(o.alvo)) };
+}
+document.addEventListener('pointerdown', e => {
+  arrastou = false; if (!M || animando || !e.isPrimary || e.button) return;
+  const c = e.target.closest('#mesa .linha .carta[data-uid]'); if (!c) return;
+  const ops = opsAtaque(+c.dataset.uid); if (ops.length) arrasto = { ops, c, x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
+});
+document.addEventListener('pointermove', e => {
+  if (!arrasto || e.pointerId !== arrasto.id) return;
+  if (!arrasto.on) { if (Math.hypot(e.clientX - arrasto.x, e.clientY - arrasto.y) < 10) return; arrasto.on = true; arrasto.c.parentElement.classList.add('flutua'); const p = $('.painel'); if (p) p.remove(); marcar(arrasto.ops, true); }
+  const s = sob(e); document.querySelectorAll('#mesa .sobre').forEach(x => x.classList.remove('sobre')); if (s && s.op) s.b.classList.add('sobre');
+  seta(centro(arrasto.c), s && s.op ? centro(s.b) : { x: e.clientX, y: e.clientY });
+});
+function soltar(e) {
+  if (!arrasto || e.pointerId !== arrasto.id) return; const a = arrasto, s = a.on && e.type === 'pointerup' ? sob(e) : null; arrasto = null;
+  if (!a.on) return;
+  arrastou = true; setTimeout(() => { arrastou = false; }, 60); semSeta();
+  if (s && s.op) { vendo = null; responder(s.op.i); return; }
+  sel = null; desenhar(); const n = s && M.achar(+s.b.dataset.uid); if (n && n.dono !== eu) avisarGuardiao();
+}
+document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar);
+const guardioes = () => M.ninjas(1 - eu).filter(n => M.kw(n, 'guardiao'));
+let relAviso = null;
+function avisarGuardiao() {
+  const g = guardioes(), e = $('#aviso'); if (!g.length || !e) return;
+  e.textContent = `Ataque primeiro o Guardião: ${g.map(n => C[n.id].nome).join(' ou ')}`; e.hidden = false; clearTimeout(relAviso);
+  relAviso = setTimeout(() => { const x = $('#aviso'); if (x) { x.textContent = aviso || ''; x.hidden = !aviso; } }, 2200);
+}
+
+// ---------- desenho ----------
+function cartaHTML(id, o) {
+  const d = C[id], f = o.face, n = o.n, camp = d.campeao;
+  const st = f && f.categoria !== 'personagem' ? `<span class="tipo">${f.assinatura ? 'Assinatura' : TIPO[f.categoria]}</span>` : `<span>${n ? M.atk(n) : d.atk}</span><span class="hp ${n && n.hp < M.maxHp(n) ? 'ferido' : ''}">${n ? n.hp : d.hp}</span>`;
+  const marcas = [];
+  if (n) {
+    if (n.par) marcas.push(['Paralisado', 1]); if (n.ilusao) marcas.push(['Em ilusão', 1]); if (n.amaterasu) marcas.push(['Amaterasu', 1]);
+    if (n.caudas) marcas.push([n.caudas + '/9 caudas']); if (n.portoes) marcas.push([n.portoes + 'º portão']); if (n.hira) marcas.push(['Hiraishin']);
+    for (const k of ['guardiao', 'impeto', 'genjutsu', 'golpe_em_area', 'paralisia', 'ataque_duplo']) if (marcas.length < 3 && M.kw(n, k) && (k !== 'impeto' || n.enjoo)) marcas.push([PC[k]]);
+    if (marcas.length < 3 && n.enjoo && !M.kw(n, 'impeto')) marcas.push(['Novo']);
+  }
+  const cls = ['carta', camp && 'campeao', n && M.kw(n, 'guardiao') && 'guardiao', n && n.barreira && 'barreira', n && (n.par || n.ilusao) && 'preso', o.cls].filter(Boolean).join(' ');
+  const nome = f ? f.nome : d.nome;
+  return `<button class="${cls}" style="--cor:${cor(id)}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}"><span class="n">${nome}</span><span class="kanji" aria-hidden="true">${kanji(id)}</span><span class="st">${st}</span>${f ? `<span class="custo">${f.custo}</span>` : ''}<span class="marcas">${marcas.map(m => `<span class="marca ${m[1] ? 'ruim' : ''}">${m[0]}</span>`).join('')}</span></button>`;
+}
+const minhasOps = () => M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao' ? M.pedido.ops.map((o, i) => Object.assign({ i }, o)) : [];
+function opsSel() {
+  const t = minhasOps().filter(o => o.uid === sel); if (!t.length) return { t, m: [] };
+  const ks = [...new Set(t.map(o => o.k))]; if (!ks.includes(modo)) modo = ks.includes('atacar') ? 'atacar' : ks[0];
+  return { t, ks, m: t.filter(o => o.k === modo) };
+}
+function num(p, slot) {
+  const e = anim.filter(x => x.p === p && x.slot === slot);
+  const d = e.filter(x => x.t === 'dano').reduce((s, x) => s + x.v, 0), c = e.filter(x => x.t === 'cura').reduce((s, x) => s + x.v, 0);
+  return d ? `<span class="num">-${d}</span>` : c ? `<span class="num cura">+${c}</span>` : e.some(x => x.t === 'barreira') ? '<span class="num outro">Barreira</span>' : e.some(x => x.t === 'perdido') ? '<span class="num outro">Ataque perdido</span>' : e.some(x => x.t === 'morte') ? '<span class="num outro">Derrotado</span>' : '';
+}
+function barra(p, alvos) {
+  const P = M.G.j[p], al = p !== eu && alvos.has('jogador');
+  return `<button data-jog="${p}" class="barra ${al ? 'alvo mira' : ''}" ${al ? 'data-alvo="jogador"' : `data-cem="${p}"`} aria-label="${P.nome}: ${P.vida} de vida${al ? ', atacar' : ', ver cemitério'}"><span class="vida">${Math.max(0, P.vida)}</span><span class="nome ${M.G.ativo === p ? 'vez' : ''}">${P.nome}${al ? ' (atacar)' : ''}</span>${P.gedo ? `<span><i>Selos</i> ${P.gedo}/9</span>` : ''}<span class="ch">${P.ch}/${P.maxCh}${P.moeda ? ' +1' : ''} chakra</span>${p !== eu ? `<span><i>Mão</i> ${P.mao.length}</span>` : ''}<span><i>Deck</i> ${P.deck.length}</span>${num(p, 'jogador')}</button>`;
+}
+function frente(p, alvos, slots) {
+  const ops = minhasOps(), mirando = modo === 'atacar' && sel !== null && alvos.size > 0;
+  return `<div class="linha">${M.G.j[p].frente.map((n, s) => {
+    const x = num(p, s);
+    if (!n) return slots.has(s) && p === eu ? `<button class="esp alvo" data-slot="${s}" aria-label="Espaço ${s + 1}">${x}</button>` : `<div class="esp" data-lugar="${p}-${s}">${x}</div>`;
+    const cl = [alvos.has(n.uid) && (mirando ? 'alvo mira' : 'alvo'), mirando && p !== eu && !alvos.has(n.uid) && 'bloq', sel === n.uid && 'sel', ops.some(o => o.uid === n.uid) && 'pronta'].filter(Boolean).join(' ');
+    return `<div class="lugar ${mirando && sel === n.uid ? 'flutua' : ''}" data-lugar="${p}-${s}">${cartaHTML(n.id, { n, cls: cl, attr: `data-uid="${n.uid}"` })}${x}</div>`;
+  }).join('')}</div>`;
+}
+function tras(p) {
+  const P = M.G.j[p];
+  return `<div class="tras">${P.tras.map(s => !s ? '<div class="esp"></div>' : s.virada && p !== eu ? '<div class="esp cheio virada" role="img" aria-label="Carta virada"></div>' : `<button class="esp cheio ${s.virada ? 'virada' : ''}" data-ver="${s.id}">${C[s.id].nome}</button>`).join('')}${P.campo ? `<button class="esp cheio" data-ver="${P.campo.id}">${C[P.campo.id].nome}</button>` : '<div class="esp">Campo</div>'}</div>`;
+}
+const FASES = { principal1: 'fase principal', batalha: 'batalha', principal2: 'segunda fase principal', inicio: 'início', fim: 'fim do turno', mulligan: 'troca inicial', acabou: 'fim' };
+function faixa() {
+  const G = M.G, q = M.pedido, ult = G.registro.filter(l => !l.startsWith('—')).slice(-5).map(l => `<span>${l}</span>`).join('');
+  let b = '';
+  if (q && q.j === eu && q.tipo === 'acao') {
+    const i = k => q.ops.findIndex(o => o.k === k), bt = (k, t, f) => i(k) >= 0 ? `<button class="bt ${f ? 'forte' : ''}" data-op="${i(k)}">${t}</button>` : '';
+    b = bt('moeda', 'Moeda +1') + bt('fimBatalha', G.mobilizar && !G.mobUsado ? 'Segunda Batalha' : 'Fim da batalha', 1) + bt('batalha', 'Batalhar', 1) + bt('encerrar', 'Encerrar', i('batalha') < 0);
+  }
+  return `<div class="faixa"><button class="diz" data-faz="registro" aria-label="Abrir registro da partida"><b>${G.ativo === eu ? 'Sua vez' : 'Vez do rival'}: ${FASES[G.fase]}${q && q.j !== eu && rede && G.ativo === eu ? ' (esperando o rival)' : ''}</b>${ult}</button><div class="acoes">${b}</div>${painel()}</div>`;
+}
+function detalhe(id, n, f, acoes, curto) {
+  const d = C[id], est = [];
+  if (n) {
+    if (n.barreira) est.push('Barreira ativa'); if (n.par) est.push('Paralisado: não ataca nem usa a ativa'); if (n.ilusao) est.push('Em ilusão: não ataca, não revida e perde efeitos');
+    if (n.amaterasu) est.push('Amaterasu: sofre 1 por turno e não pode ser curado'); if (n.enjoo && !M.kw(n, 'impeto')) est.push('Chegou agora: ataca no próximo turno');
+    M.G.j[n.dono].tras.forEach(s => { if (s && s.ligado === n.uid) est.push('Equipado com ' + C[s.id].nome); });
+  }
+  const s = d.magia_de_assinatura, ac = f && f.assinatura;
+  return `<h3>${ac ? f.nome : d.nome} <small>${ac ? 'Magia de assinatura' : d.titulo || TIPO[d.categoria] || ''} [${ac ? f.custo : d.custo}]${n ? ` · ${M.atk(n)}/${n.hp} (máx. ${M.maxHp(n)})` : d.categoria === 'personagem' && !ac ? ` · ${d.atk}/${d.hp}` : ''}</small></h3>${acoes || ''}${curto ? '' : `<p>${ac ? f.texto : d.texto || 'Sem efeito.'}</p>${s && !ac ? `<p><b>Assinatura, ${s.nome} [${s.custo}]:</b> ${s.texto}</p>` : ''}`}${est.length ? `<p class="dica">${est.join('. ')}.</p>` : ''}`;
+}
+let vendo = null;
+function painel() {
+  const q = M.pedido;
+  if (q && q.j === eu && (q.tipo === 'resposta' || q.tipo === 'escolha')) {
+    const v = vendo ? detalhe(vendo.id, vendo.n) : '';
+    return `<section class="painel pergunta" role="dialog" aria-label="${q.tipo === 'resposta' ? 'Responder' : 'Escolher'}"><h3>${q.txt}${q.tipo === 'resposta' ? '. Quer responder?' : ''}</h3><div class="ops">${q.ops.map((o, i) => `<button class="bt ${o.k === 'passar' ? 'forte' : ''}" data-op="${i}">${o.txt}${o.custo ? ` [${o.custo}]` : ''}</button>`).join('')}</div>${v}</section>`;
+  }
+  if (sel === null && !vendo) return '';
+  const { t, ks, m } = opsSel();
+  let id, n = null, f = null;
+  if (vendo && sel === null) { id = vendo.id; n = vendo.n; }
+  else { n = M.achar(sel); const c = !n && M.G.j[eu].mao.find(x => x.uid === sel); if (n) id = n.id; else if (c) { id = c.id; f = M.face(eu, c); } else return ''; }
+  let a = '';
+  if (t.length) {
+    if (ks.length > 1) a += `<div class="ops">${ks.map(k => `<button class="bt ${k === modo ? 'forte' : ''}" data-modo="${k}">${k === 'atacar' ? 'Atacar' : t.find(o => o.k === k).nome + ` [${t.find(o => o.k === k).custo}]`}</button>`).join('')}</div>`;
+    const direto = m.find(o => o.alvo === undefined && o.slot === undefined);
+    a += direto ? `<div class="ops"><button class="bt forte" data-op="${direto.i}">${direto.txt}${direto.k === 'ativa' ? ` [${direto.custo}]` : ''}</button></div>` : m[0].k === 'atacar' ? `<p class="dica">Escolha quem atacar: toque no alvo ou arraste até ele.${guardioes().length ? ` ${guardioes().map(n => C[n.id].nome).join(' e ')} tem Guardião e precisa ser atacado antes dos outros.` : ''}</p>` : `<p class="dica">${m[0].k === 'ativa' ? m[0].nome + ` [${m[0].custo}]: toque` : 'Toque'} em ${m[0].slot !== undefined ? 'um espaço destacado para invocar' : 'um alvo destacado'}.</p>`;
+  } else if (f && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? 'Você poderá usar quando o rival agir ou num ataque.' : f.categoria !== 'armadilha' && f.custo > M.G.j[eu].ch ? 'Chakra insuficiente.' : 'Não dá para jogar agora.'}</p>`;
+  return `<section class="painel"><button class="x" data-faz="fechar" aria-label="Fechar">×</button>${detalhe(id, n, f, a, m.length > 0 && m[0].k === 'atacar')}</section>`;
+}
+function desenhar() {
+  const G = M.G, q = M.pedido, { m } = opsSel(), alvos = new Set(m.map(o => o.alvo).filter(x => x !== undefined)), slots = new Set(m.map(o => o.slot).filter(x => x !== undefined));
+  if (q && q.j === eu && q.tipo === 'escolha') q.ops.forEach(o => o.alvo && alvos.add(o.alvo));
+  const rola = $('.mao') ? $('.mao').scrollLeft : 0, ops = minhasOps(), el = 1 - eu;
+  const mao = G.j[eu].mao.map(c => { const f = M.face(eu, c), ok = ops.some(o => o.uid === c.uid); return cartaHTML(c.id, { face: f, cls: (sel === c.uid ? 'sel ' : '') + (ok ? 'pronta' : 'cara'), attr: `data-uid="${c.uid}"` }); }).join('');
+  $('#mesa').innerHTML = barra(el, alvos) + tras(el) + frente(el, alvos, slots) + faixa() + frente(eu, alvos, slots) + tras(eu) + barra(eu, alvos) + `<div class="mao">${mao}</div><p id="aviso" role="status" ${aviso ? '' : 'hidden'}>${aviso || ''}</p>`;
+  $('.mao').scrollLeft = rola; anim = []; setaDoAtaque();
+  if (q && q.tipo === 'mulligan' && q.j === eu) telaTroca();
+  else if (G.fim) setTimeout(telaFim, 700);
+}
+const abrir = h => { $('#camada').innerHTML = `<div class="folha" role="dialog">${h}</div>`; $('#camada').hidden = false; };
+const fecharCamada = () => { $('#camada').hidden = true; };
+function telaTroca() {
+  const G = M.G;
+  abrir(`<h2>Troca inicial</h2><p>${G.primeiro === eu ? 'Você começa.' : 'O rival começa. Você tem 1 carta a mais e a moeda de Chakra.'} Toque nas cartas que quer trocar.</p><div class="troca">${G.j[eu].mao.map(c => cartaHTML(c.id, { face: M.face(eu, c), attr: `data-troca="${c.uid}" aria-pressed="${trocas.includes(c.uid)}"` })).join('')}</div>${vendo ? `<div>${detalhe(vendo.id)}</div>` : ''}<button class="bt forte" data-faz="trocar">${trocas.length ? `Trocar ${trocas.length} e começar` : 'Ficar com a mão'}</button>`);
+}
+function telaFim() {
+  if (!M || !M.G.fim) return; const f = M.G.fim;
+  abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '<button class="bt forte" data-faz="menu">Voltar ao menu</button>' : '<button class="bt forte" data-faz="jogar">Jogar de novo</button><button class="bt" data-faz="menu">Trocar de deck</button>'}</div>`);
+}
+function telaRegistro() {
+  abrir(`<h2>Registro da partida</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao jogo</button>${M.G.fim ? '' : '<button class="bt" data-faz="desistir">Desistir da partida</button>'}</div>`);
+  const r = $('.registro'); r.scrollTop = r.scrollHeight;
+}
+function telaCemiterio(p) { const c = M.G.j[p].cemiterio; abrir(`<h2>Cemitério: ${M.G.j[p].nome}</h2>${c.length ? `<div class="troca">${c.map(id => cartaHTML(id, { face: { nome: C[id].nome, custo: C[id].custo, categoria: C[id].categoria } })).join('')}</div>` : '<p>Nenhuma carta ainda.</p>'}<button class="bt forte" data-faz="voltar">Voltar ao jogo</button>`); }
+
+// ---------- toques ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (animando || arrastou) { arrastou = false; return; }
+  if (d.deck) { op.deck = d.deck; menu(); return; }
+  if (d.rival) { op.rival = d.rival; menu(); return; }
+  if (d.faz === 'jogar') { vendo = null; comecar(); return; }
+  if (d.faz === 'menu') { menu(); return; }
+  if (d.faz === 'criarSala') { primeiraCarga = true; naRede(() => REDE.criar(op.deck)); return; }
+  if (d.faz === 'entrarSala') return;                          // o formulário cuida
+  if (d.faz === 'retomar') { primeiraCarga = true; entrarSala(REDE.salvo()); return; }
+  if (d.faz === 'sairSala') { REDE.esquecer(); menu(); return; }
+  if (d.faz === 'copiar') { navigator.clipboard.writeText(d.link).then(() => { b.textContent = 'Link copiado'; }, () => { b.textContent = 'Copie o código acima'; }); return; }
+  if (!M) return;
+  if (d.faz === 'registro') return telaRegistro();
+  if (d.faz === 'voltar') return fecharCamada();
+  if (d.faz === 'desistir') { if (rede) { rede.enviar('desiste' + eu, 1); REDE.esquecer(); } M.desistir(eu); clearTimeout(relogio); fecharCamada(); desenhar(); return; }
+  if (d.faz === 'fechar') { sel = vendo = null; desenhar(); return; }
+  if (d.faz === 'trocar') { const t = trocas; trocas = []; vendo = null; fecharCamada(); responder(t); return; }
+  if (d.troca) { const u = +d.troca; trocas = trocas.includes(u) ? trocas.filter(x => x !== u) : trocas.concat(u); vendo = { id: M.G.j[eu].mao.find(c => c.uid === u).id }; telaTroca(); return; }
+  if (d.cem) return telaCemiterio(+d.cem);
+  if (d.modo) { modo = d.modo; desenhar(); return; }
+  if (d.op) { vendo = null; responder(+d.op); return; }
+  if (d.ver) { sel = null; vendo = { id: d.ver }; desenhar(); return; }
+  const { m } = opsSel();
+  if (d.alvo || d.slot) { const o = m.find(x => d.alvo ? x.alvo === d.alvo : x.slot === +d.slot); if (o) { vendo = null; responder(o.i); } return; }
+  if (d.uid) {
+    const u = +d.uid, q = M.pedido;
+    if (q && q.j === eu && q.tipo === 'escolha') { const i = q.ops.findIndex(o => o.alvo === u); if (i >= 0) { vendo = null; responder(i); return; } }
+    const o = sel !== null && m.find(x => x.alvo === u); if (o) { vendo = null; responder(o.i); return; }
+    const n = M.achar(u);
+    if (n && n.dono !== eu && modo === 'atacar' && m.length) { avisarGuardiao(); return; }
+    if (sel === u) { sel = vendo = null; }
+    else if (n && (n.dono !== eu || !minhasOps().some(x => x.uid === u))) { sel = null; vendo = { id: n.id, n }; }
+    else { sel = u; modo = vendo = null; }
+    desenhar();
+  }
+});
+document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.target.codigo.value.toUpperCase(); primeiraCarga = true; naRede(() => REDE.entrar(op.codigo, op.deck)); });
+document.addEventListener('input', e => { if (e.target.name === 'codigo') op.codigo = e.target.value.toUpperCase(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && M) { if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
+window.TELA = { get M() { return M; }, get eu() { return eu; } };
+menu();
+})();
