@@ -137,3 +137,12 @@ h1,h2,h3,p{margin:0}
 @keyframes anel{from{transform:scale(.4);opacity:1}to{transform:scale(2.9);opacity:0;border-width:1px}}
 @keyframes risco{from{transform:rotate(var(--g)) translateX(14px) scaleX(.4);opacity:1}to{transform:rotate(var(--g)) translateX(78px) scaleX(.9);opacity:0}}
 @media(prefers-reduced-motion:reduce){.flutua,.mira::after,.mirado::after,#seta .fluxo{animation:none}}
+
+/* ilustrações */
+.carta .ilus{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.carta.arte .n{position:relative;height:auto;align-self:start;padding:2px 3px 3px;background:#f7eed8eb}
+.carta.arte .st{position:relative;grid-row:3;padding:0 2px 2px}
+.carta.arte .st span{background:#f7eed8f2;border-radius:4px;padding:2px 4px}
+.deck .capa{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 35%;border-radius:4px;margin-bottom:6px}
+.painel .retrato{position:absolute;left:10px;top:10px;width:84px;border-radius:5px}
+.painel.com-retrato{padding-left:106px;min-height:132px;align-content:start}

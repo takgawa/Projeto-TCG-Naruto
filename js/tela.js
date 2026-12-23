@@ -4,6 +4,14 @@
 const { criarPartida, C, D } = MOTOR, $ = s => document.querySelector(s);
 const KANJI = { 'matsuri': '祭', 'minato-namikaze': '閃', 'rock-lee': '蓮', 'naruto-uzumaki-jin': '狐', 'naruto-uzumaki-genin': '影', 'clone-das': '影', 'sasuke': '雷', 'itachi-uchiha-akatsuki': '月', 'itachi-uchiha-renegado': '烏', 'gaara': '砂', 'rasa': '金', 'garimpeiro': '金', 'konohamaru': '孫', 'hayate': '剣', 'iwashi': '衛', 'genma': '針', 'raido': '刀', 'ficha-guarda': '兵', 'guarda-do-kaz': '衛', 'kiba': '牙', 'tsume': '爪', 'kakashi': '写', 'genin-da': '学', 'iruka': '師', 'kurenai': '幻', 'choji': '丸', 'choza': '棍', 'kotetsu': '門', 'matilha': '犬', 'sakura': '桜', 'gamakichi': '蛙', 'policial': '警', 'membro-do': '眼', 'fugaku': '長', 'marionete': '偶', 'maki': '布', 'yashamaru': '夜', 'sentinela': '壁', 'pakura': '灼', 'shamon': '紋', 'shukaku': '狸', 'golpe-surpresa': '襲', 'kunai-do': '苦', 'convocar': '召', 'grande-bola': '火', 'dragao': '龍', 'vila-da-folha': '葉', 'shuriken': '手', 'fio-com': '罠', 'jutsu-da-sombra': '縛', 'pergaminho': '巻', 'casulo': '繭', 'lamina': '風', 'vila-da-areia': '里', 'quatro-pilares': '結' };
 const kanji = id => { const b = id.startsWith('vento-braco') ? '腕' : null; if (b) return b; const k = Object.keys(KANJI).find(x => id.includes(x)); return k ? KANJI[k] : '忍'; };
+// Ilustrações de js/imagens.js; carta sem imagem continua com o kanji.
+const IMG = new Set(window.IMAGENS || []), LARG = { ilus: 'min(18.2vw, 112px)', capa: '(min-width:700px) 200px, 45vw', retrato: '84px' };
+const fontes = id => [120, 240, 480].map(w => `imagens/${id}-${w}.webp ${w}w`).join(', ');
+// Carrega antes as artes dos dois decks, para não piscar a cada redesenho.
+let prontas = [];
+const preparar = decks => { const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras']); D.decks.filter(d => decks.includes(d.id)).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
+const daFace = (id, f) => f && f.assinatura && IMG.has(id + '--assinatura') ? id + '--assinatura' : id;
+const arte = (id, cl) => IMG.has(id) ? `<img class="${cl}" sizes="${LARG[cl]}" srcset="${fontes(id)}" src="imagens/${id}-240.webp" alt="" draggable="false" decoding="sync">` : '';
 const cor = id => `var(--${C[id].pais === 'neutra' ? 'neutra' : C[id].pais})`;
 const PC = { impeto: 'Ímpeto', guardiao: 'Guardião', genjutsu: 'Genjutsu', golpe_em_area: 'Área', paralisia: 'Paralisia', ataque_duplo: '2 ataques', regeneracao: 'Regen.' };
 const TIPO = { tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' };
@@ -15,10 +23,10 @@ const op = { deck: D.decks[0].id, rival: 'sorte', codigo: (new URLSearchParams(l
 function menu() {
   M = null; clearTimeout(relogio); semSeta(); if (rede) { rede.fechar(); rede = null; } aviso = null; const s = REDE.salvo(); $('#mesa').hidden = true; $('#camada').hidden = true; $('#menu').hidden = false;
   $('#menu').innerHTML = `<h1>Duelo de Vilas</h1>
-  <h2>Seu deck</h2><div class="decks">${D.decks.map(d => `<button class="deck" style="--cor:${cor(d.principal)}" data-deck="${d.id}" aria-pressed="${op.deck === d.id}"><span class="kanji">${kanji(d.principal)}</span><b>${d.nome}</b><small>${d.titulo}</small><small>${d.arquetipo}</small></button>`).join('')}</div>
+  <h2>Seu deck</h2><div class="decks">${D.decks.map(d => `<button class="deck" style="--cor:${cor(d.principal)}" data-deck="${d.id}" aria-pressed="${op.deck === d.id}">${arte(d.principal, 'capa') || `<span class="kanji">${kanji(d.principal)}</span>`}<b>${d.nome}</b><small>${d.titulo}</small><small>${d.arquetipo}</small></button>`).join('')}</div>
   <h2>Contra um amigo</h2><div class="amigo">${s ? `<button class="bt forte" data-faz="retomar">Voltar à sala ${s.codigo}</button>` : ''}<button class="bt" data-faz="criarSala" ${ocupado ? 'disabled' : ''}>Criar sala</button><form class="entrar"><input name="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sala" value="${op.codigo.replace(/[^A-Z0-9]/g, '')}"><button class="bt" data-faz="entrarSala" ${ocupado ? 'disabled' : ''}>Entrar na sala</button></form><p role="status" class="erroNet">${erroNet}</p></div>
   <h2>Contra o computador</h2><div class="rivais">${[{ id: 'sorte', nome: 'Sortear' }, ...D.decks].map(d => `<button class="bt" data-rival="${d.id}" aria-pressed="${op.rival === d.id}">${d.nome}</button>`).join('')}</div>
-  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button></div>>`;
+  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button></div>`;
 }
 function comecar() {
   const r = op.rival === 'sorte' ? D.decks[Math.floor(Math.random() * D.decks.length)].id : op.rival;
@@ -26,6 +34,7 @@ function comecar() {
   abrirMesa({ semente: a[0], decks: [op.deck, r] }, 0); seguir();
 }
 function abrirMesa(cfg, lado) {
+  preparar(cfg.decks);
   M = criarPartida(Object.assign(cfg, { nomes: lado ? ['Rival', 'Você'] : ['Você', 'Rival'] }));
   animando = false; arrasto = null; semSeta(); eu = lado; vendo = null; sel = modo = fechado = null; lido = 0; trocas = []; anim = [];
   $('#menu').hidden = true; $('#mesa').hidden = false; $('#camada').hidden = true;
@@ -173,9 +182,9 @@ function cartaHTML(id, o) {
     for (const k of ['guardiao', 'impeto', 'genjutsu', 'golpe_em_area', 'paralisia', 'ataque_duplo']) if (marcas.length < 3 && M.kw(n, k) && (k !== 'impeto' || n.enjoo)) marcas.push([PC[k]]);
     if (marcas.length < 3 && n.enjoo && !M.kw(n, 'impeto')) marcas.push(['Novo']);
   }
-  const cls = ['carta', camp && 'campeao', n && M.kw(n, 'guardiao') && 'guardiao', n && n.barreira && 'barreira', n && (n.par || n.ilusao) && 'preso', o.cls].filter(Boolean).join(' ');
+  const cls = ['carta', IMG.has(id) && 'arte', camp && 'campeao', n && M.kw(n, 'guardiao') && 'guardiao', n && n.barreira && 'barreira', n && (n.par || n.ilusao) && 'preso', o.cls].filter(Boolean).join(' ');
   const nome = f ? f.nome : d.nome;
-  return `<button class="${cls}" style="--cor:${cor(id)}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}"><span class="n">${nome}</span><span class="kanji" aria-hidden="true">${kanji(id)}</span><span class="st">${st}</span>${f ? `<span class="custo">${f.custo}</span>` : ''}<span class="marcas">${marcas.map(m => `<span class="marca ${m[1] ? 'ruim' : ''}">${m[0]}</span>`).join('')}</span></button>`;
+  return `<button class="${cls}" style="--cor:${cor(id)}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}<span class="n">${nome}</span>${IMG.has(id) ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}<span class="st">${st}</span>${f ? `<span class="custo">${f.custo}</span>` : ''}<span class="marcas">${marcas.map(m => `<span class="marca ${m[1] ? 'ruim' : ''}">${m[0]}</span>`).join('')}</span></button>`;
 }
 const minhasOps = () => M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao' ? M.pedido.ops.map((o, i) => Object.assign({ i }, o)) : [];
 function opsSel() {
@@ -243,7 +252,8 @@ function painel() {
     const direto = m.find(o => o.alvo === undefined && o.slot === undefined);
     a += direto ? `<div class="ops"><button class="bt forte" data-op="${direto.i}">${direto.txt}${direto.k === 'ativa' || direto.k === 'colocar' ? ` [${direto.custo}]` : ''}</button></div>` : m[0].k === 'atacar' ? `<p class="dica">Escolha quem atacar: toque no alvo ou arraste até ele.${guardioes().length ? ` ${guardioes().map(n => C[n.id].nome).join(' e ')} tem Guardião e precisa ser atacado antes dos outros.` : ''}</p>` : `<p class="dica">${m[0].k === 'ativa' ? m[0].nome + ` [${m[0].custo}]: toque` : 'Toque'} em ${m[0].slot !== undefined ? 'um espaço destacado para invocar' : 'um alvo destacado'}.</p>`;
   } else if (f && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? 'Você poderá usar quando o rival agir ou num ataque.' : f.custo > M.G.j[eu].ch ? 'Chakra insuficiente.' : 'Não dá para jogar agora.'}</p>`;
-  return `<section class="painel"><button class="x" data-faz="fechar" aria-label="Fechar">×</button>${detalhe(id, n, f, a, m.length > 0 && m[0].k === 'atacar')}</section>`;
+  const curto = m.length > 0 && m[0].k === 'atacar', retrato = curto ? '' : arte(daFace(id, f), 'retrato');
+  return `<section class="painel ${retrato ? 'com-retrato' : ''}">${retrato}<button class="x" data-faz="fechar" aria-label="Fechar">×</button>${detalhe(id, n, f, a, curto)}</section>`;
 }
 function desenhar() {
   const G = M.G, q = M.pedido, { m } = opsSel(), alvos = new Set(m.map(o => o.alvo).filter(x => x !== undefined)), slots = new Set(m.map(o => o.slot).filter(x => x !== undefined));
