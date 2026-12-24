@@ -15,6 +15,13 @@ function avaliar(M) {
     if (n.dono !== p) return s;
     return n.id.includes('jinchuriki') && !n.barreira && n.hp > v && v === 1 ? 5 : -9;
   };
+  // Esferas de Vácuo: a melhor divisão dos pontos que faltam, dado o que já foi escolhido.
+  const esferas = ja => {
+    const l = M.ninjas(1 - p).concat(M.ninjas(p).filter(n => n.id.includes('jinchuriki')));
+    const soma = us => [...new Set(us)].reduce((s, u) => s + danoEm(achar(u), us.filter(x => x === u).length), 0);
+    const ir = (us, i) => us.length >= 3 ? soma(us) : l.slice(i).reduce((m, n, k) => Math.max(m, ir(us.concat(n.uid), i + k)), -99);
+    return ir(ja, 0);
+  };
   const buff = n => n && n.dono === p ? 3 + M.atk(n) * 0.5 : -9;
 
   function trocar(att, alvo, bA, bV) {            // saldo de um combate
@@ -40,6 +47,15 @@ function avaliar(M) {
         if (f.subtipo === 'equipamento') return a.enjoo && !M.kw(a, 'impeto') ? 6 + M.atk(a) : 3;
         if (f.subtipo === 'jutsu_continuo') return P.tras.some(s => s && s.id === f.id) ? -5 : 7;
         const quei = M.ninjas(p).some(x => x.id.includes('sasuke-uchiha-genin')) ? 2 : 0;
+        if (f.id === 'fogo-clone-explosivo') { const s = danoEm(a, 3) - 2; return s > 3 ? s : -2; }
+        if (f.id === 'fogo-lamina-voadora') {    // só vale se mudar o resultado de um ataque deste turno
+          if (G.fase !== 'principal1' || !M.podeAtacar(a)) return -2;
+          if (!ini.length) return M.atk(a) + 2 >= O.vida ? 50 : 1;
+          const gs = ini.filter(x => M.kw(x, 'guardiao')), forca = M.atk(a);
+          return (gs.length ? gs : ini).some(x => x.hp <= forca + 2 && (x.barreira || x.hp > forca)) ? 6 + forca * 0.5 : -2;
+        }
+        if (o.prop === 'esfera') { const s = esferas([a.uid]); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
+        if (f.id === 'fogo-ondas-de-vacuo-em-serie') return ini.reduce((s, x) => s + (x.hp <= (x.barreira ? 1 : 2) ? val(x) : 1.5), 0) - 4 + quei * 2;
         if (o.prop === 'dano') { const s = danoEm(a, o.valor); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
         if (o.prop === 'buff') return buff(a) + 2;
         if (f.id === 'fogo-dragao-de-fogo') return ini.reduce((s, x) => s + (x.hp <= 2 ? val(x) : 1.5), 0) - 4 + quei * 2;
@@ -70,6 +86,10 @@ function avaliar(M) {
         if (o.id === 'vento-lamina-de-vento') return danoEm(a, 2) > 3 ? 6 : -1;
         if (o.id === 'fogo-jutsu-da-sombra') return (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
         if (o.id === 'vento-casulo-de-areia') return x.tipo === 'ataque' && a === x.alvo && trocar(x.att, x.alvo).mata ? 6 : -2;
+        if (o.id === 'fogo-clone-na-frente') {    // salva o Naruto que cairia: ele vive e ganha a cauda
+          const r = x.att === a ? x.alvo : x.att, f = r.ilusao ? 0 : M.atk(r) + (x.bonus.get(r.uid) || 0);
+          return !a.barreira && a.hp <= f && a.hp > Math.max(1, f - 3) ? 9 : -1;
+        }
         if (o.id === 'neutra-golpe-surpresa') {
           if (x.bonus.get(a.uid)) return -1;
           if (!x.alvo) return M.atk(a) + 2 >= O.vida ? 50 : -1;
@@ -78,7 +98,7 @@ function avaliar(M) {
         }
         return -1;
       }
-      case 'alvo': return q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
+      case 'alvo': return q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
       case 'busca': return o.id === 'fogo-dragao-de-fogo' && P.maxCh >= 4 ? 2 : 1;
     }
     return 0;

@@ -169,7 +169,7 @@ function guardar() {
   clima();
 }
 const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
-const POR_NOME = { 'Grande Bola de Fogo': ['katon'], 'Dragão de Fogo': ['katon', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Tsukuyomi': ['genjutsu', 1, 'hab'], 'Caixão de Areia': ['areia', 1, 'hab'] };
+const POR_NOME = { 'Grande Bola de Fogo': ['katon'], 'Dragão de Fogo': ['katon', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Tsukuyomi': ['genjutsu', 1, 'hab'], 'Caixão de Areia': ['areia', 1, 'hab'] };
 const POR_CAMPEAO = [[/sasuke/, 'raiton'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9]];
 Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CAMPEAO.find(q => q[0].test(d.id)); if (r) POR_NOME[s.nome] = [r[1], r[2] || 1, 'ass', d.id]; else if (s && !POR_NOME[s.nome]) POR_NOME[s.nome] = null; });
 const DONO_HAB = { 'Tsukuyomi': /itachi-uchiha-akatsuki/, 'Caixão de Areia': /gaara-kazekage/ };

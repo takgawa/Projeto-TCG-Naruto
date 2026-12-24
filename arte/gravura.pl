@@ -364,3 +364,34 @@ carta('fogo-vila-da-folha',$S{dia},['#d98a55',240,190,130],
 carta('vento-vila-da-areia',$S{areia},['#c8502c',240,220,150],
  P('M-20 420L60 250L120 330L170 290L230 380H-20ZM500 420L430 240L370 330L320 300L250 380H500Z','areia2'),
  (map{ my($x,$y,$e)=@$_; G("translate($x $y) scale($e)",P('M-70 130V0C-70 -90 70 -90 70 0V130Z','#e0bd7c'),Li('M-70 20H70M-52 -36C-20 -20 20 -20 52 -36',3.5),(map{Ci($_,48,11,$L,0)}(-40,0,40)),P('M-16 130V96C-16 78 16 78 16 96V130Z','marrom',4),Li('M0 -68V-96',5)) }([100,420,.9],[380,420,.9],[240,400,1.25],[40,520,.8],[440,520,.8],[160,530,.85],[320,530,.85])),dunas('areia2','areia'));
+
+# ---------- cartas do Naruto Jinchūriki (24/12/2026)
+{ my @n=(tras=>'espeto',cab=>'ocre',cab2=>'ocre2',marca=>$BIG,faixa=>faixa(),fr=>'pontas');
+ my $braco=P('M150 470C90 470 20 452 -70 418L-96 478C-30 530 60 566 140 574Z','lar').P('M-70 418C-84 408 -98 410 -106 420L-130 484C-122 494 -108 494 -96 478Z','claro',4).P('M-108 424C-134 400 -160 396 -168 410L-146 428L-184 420C-194 428 -190 438 -178 442L-150 448L-184 458C-188 470 -176 476 -164 474L-138 468L-150 486C-142 496 -126 492 -126 480Z','pele',4);
+ carta('fogo-clone-na-frente',$S{tarde},['#c13a24',240,230,206],
+  G('translate(116 18) scale(.52)',cabeca(@n,olhos=>olhos('bravo','verm',pupila=>'fenda',sobr=>'brava'),boca=>'seria',corpo=>corpo('manto','lar','claro'))),
+  nuvem(60,360,.9),nuvem(424,360,.9),
+  G('translate(76 196) scale(.68)',esp($braco),cabeca(@n,olhos=>olhos('normal','#2f6fa8',cs=>'#7a5210',sobr=>'brava'),boca=>'brava',corpo=>corpo('manto','lar','claro'))),
+  nuvem(70,612,1.1),nuvem(410,612,1.1));
+ carta('fogo-clone-explosivo',$S{sangue},undef,
+  estrela('translate(240 320) rotate(8)',14,330,190,'#d9542a'),estrela('translate(240 320) rotate(20)',12,262,160,'lar'),estrela('translate(240 320)',11,214,140,'ocre'),
+  G('translate(72 118) scale(.7)',cabeca(@n,olhos=>olhos('normal','#2f6fa8',cs=>'#7a5210',sobr=>'brava'),boca=>'riso',corpo=>'')),
+  P('M116 214L58 172L74 222L30 236L92 262ZM366 200L430 152L416 212L462 222L396 254Z','ocre2',4),
+  P('M122 430L84 470L112 474L96 520L150 484ZM360 424L402 462L372 470L394 512L338 486Z','lar',4),
+  Li('M150 150L176 210L160 238L186 280M344 160L316 214L336 244L312 276',5,'claro'),
+  nuvem(240,512,1.05),nuvem(90,560,1.25),nuvem(400,560,1.25),nuvem(240,604,1.5),nuvem(70,120,.7),nuvem(330,96,.6)); }
+
+{ my $b=sub{ my($t,$c)=@_; G($t,P('M-214 120C-170 -50 20 -170 220 -130C100 -100 -70 -40 -214 120Z',$c),Li('M-160 44C-90 -50 20 -110 140 -122M-120 34C-70 -20 -10 -58 60 -84',4)) };
+ carta('fogo-lamina-voadora',$S{dia},['#8fb6a4',@SOL],folhas(18,'verde'),
+  P('M60 660V430L104 392V660Z','#8fa66a',4).Li('M56 520H108',5).P('M60 392V-20H104V354Z','#8fa66a',4).Li('M56 120H108M56 250H108',5),
+  P('M380 660V276L424 238V660Z','#8fa66a',4).Li('M376 400H428M376 540H428',5).P('M392 226V90L436 60V188Z','#8fa66a',4),
+  G('translate(236 330) scale(1.12)',$b->('','claro')),G('translate(300 452) scale(.6) rotate(-6)',$b->('','#c5dcd0')),
+  Li('M20 470C70 440 130 430 190 440M300 170C360 140 420 140 470 160M40 330C80 300 110 296 150 300',6,'claro')); }
+
+{ my $e=sub{ my($x,$y,$R)=@_; join('',map{ my $k=$_; Li("M@{[$x+$R*(.75+$k)]} @{[$y-$R*(1.15-$k)]}Q@{[$x+$R*(1.3+$k)]} @{[$y-$R*(1.75-$k)]} @{[$x+$R*(2+$k*.6)]} @{[$y-$R*(2.2-$k*.6)]}",6,'claro') }(-.1,.25,.6)).espiral($x,$y,$R,'#8fb6a4','#dfe9df') };
+ carta('fogo-esferas-de-vacuo',$S{mata},['#e3b03c',@SOL],$e->(316,232,56),$e->(122,300,70),$e->(272,440,98),dunas('#5d7350','#3f5a48'),
+  Li('M30 130C70 104 120 110 116 136C110 154 90 148 96 134M392 330C430 312 462 322 456 344C448 360 428 352 434 340',6),folhas(14,'verde')); }
+
+carta('fogo-ondas-de-vacuo-em-serie',$S{noite},[$LUA,@SOL],
+ (map{ my($y,$s,$c)=@$_; G("translate(240 $y) scale($s)",P('M-230 70C-160 -70 160 -70 230 70C130 -6 -130 -6 -230 70Z',$c),Li('M-160 14C-90 -34 90 -34 160 14',4),Li('M-250 96C-240 76 -236 72 -224 64M250 96C240 76 236 72 224 64',5,'claro')) }([170,.52,'#7fa79b'],[262,.68,'#a5c4b8'],[366,.86,'#c5dcd0'],[486,1.04,'claro'])),
+ ondas('mar','papel',650),Li('M40 130C80 104 130 112 122 138C114 156 94 146 102 132M356 560C400 540 440 550 432 574',6,'claro'));

@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.1, 23/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.4, 24/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.
@@ -119,7 +119,7 @@ Cada jogador tem:
 1. Só no próprio turno, na Principal 1 ou 2.
 2. Paga o custo, escolhe os alvos e abre resposta. Depois resolve e vai para o cemitério.
 3. Se o alvo sumir antes de a Técnica resolver, ela falha, vai para o cemitério e o Chakra é perdido.
-4. Não exige ninja em campo, salvo quando a carta diz.
+4. **Afinidade de elemento:** uma Técnica ou Resposta com elemento (Katon, Fūton, Raiton, Doton, Suiton ou Jiton) só pode ser jogada com um ninja seu daquele elemento em campo. A magia de assinatura fica fora dessa regra, porque já depende do Campeão. Sem elemento, a carta não exige ninja em campo, salvo quando ela diz. Quando há exigência, de elemento ou de outra característica, como Ninjutsu, basta ter em campo um ninja seu com ela ao jogar, mesmo paralisado ou em ilusão. Se exige duas no mesmo ninja, ele precisa ter as duas. O mesmo vale para as Respostas.
 5. **Transformação** é um tipo de Técnica que fortalece um personagem compatível, pelo nome ou pela característica indicada. O bônus dura enquanto o personagem estiver em campo ou até o fim da condição escrita. Não pode ser usada em um personagem incompatível.
 
 ### 7.3 Resposta
@@ -306,6 +306,14 @@ Quando há X, o número vem escrito na carta.
 
 **Desenho do Sai (Chōjū Giga):** não é um ninja. Ocupa um espaço da fileira da frente até o fim do turno, não ataca e não pode ser atacado.
 
+**Clone na Frente e Clone Explosivo:** sacrificar o clone é parte do custo e acontece ao jogar a carta. Se ela falhar, o clone não volta. No Clone na Frente, o Naruto ainda sofre no mínimo 1: se sobreviver, ganha a cauda. A redução vale só para o dano do combate, não para efeitos "antes do combate".
+
+**Esferas de Vácuo:** os 3 pontos são distribuídos ao jogar a carta, antes da resposta do adversário. Cada ninja recebe a parte dele de uma vez só. Se um dos alvos sumir, a parte dele se perde e os outros ainda sofrem.
+
+**Ondas de Vácuo em Série:** são dois danos separados. O primeiro pode gastar uma Barreira e o segundo já fere.
+
+**Lâmina Voadora:** o dano de combate do ninja passa pela Barreira, que não é gasta.
+
 **Efeitos com moeda** são raros e trazem sempre a chance escrita na carta.
 
 ## 13. Fim da partida
@@ -354,7 +362,7 @@ O corte dos ninjas do Fogo (hoje 67) fica para antes do lançamento. A proposta 
 Um jutsu que já é de um Campeão (contínua, ativa ou assinatura) não vira carta comum. Armas ficam fora dessa regra: a Samehada é a contínua do Kisame e também uma das Espadas da Névoa.
 
 ### 14.4 O que mudou nas cartas em relação aos arquivos antigos
-**Características:** Itachi (Akatsuki) e Deidara ganharam Akatsuki. Naruto (Jinchūriki da Kyūbi) ganhou Jinchūriki. O Ninja da Névoa perdeu Espadachim. Os Espadachins da lista das Espadas da Névoa têm a característica por escrito. Konohamaru usa as características do arquivo do Fogo.
+**Características:** Itachi (Akatsuki) e Deidara ganharam Akatsuki. Naruto (Jinchūriki da Kyūbi) ganhou Jinchūriki e, na versão 2.2, Fūton. Na versão 2.3, Kakashi (ANBU), Itachi (Akatsuki), Iruka (Chūnin) e Naruto (Genin) ganharam Ninjutsu. Na versão 2.4, os ninjas dos quatro decks do jogo ganharam os elementos da lista aprovada em 24/12/2026; Rock Lee fica só com Taijutsu, e os demais decks ainda não têm a lista. O Ninja da Névoa perdeu Espadachim. Os Espadachins da lista das Espadas da Névoa têm a característica por escrito. Konohamaru usa as características do arquivo do Fogo.
 
 **Títulos:** os 18 Campeões do Relâmpago, da Terra e da Chuva ganharam título. Os ids não mudaram.
 

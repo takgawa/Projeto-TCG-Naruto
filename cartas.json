@@ -1,7 +1,7 @@
 {
- "versao": "2.1",
- "data": "2026-12-23",
- "base": "cartas/*.md e decisões aprovadas até 23/12/2026",
+ "versao": "2.4",
+ "data": "2026-12-24",
+ "base": "cartas/*.md e decisões aprovadas até 24/12/2026",
  "regras": "regras_do_jogo.md",
  "leia_me": [
   "Uma entrada por carta. O id nunca muda, mesmo que nome, custo ou texto mudem.",
@@ -10,17 +10,17 @@
   "apoia, arquetipo e fonte são anotações de design e não aparecem na carta.",
   "Marcadores: maldicao (no jogador, limite 3), selo_explosivo (em cartas do deck), cauda, sintonia, coracao, veneno (no ninja, não acumula)."
  ],
- "total": 365,
+ "total": 370,
  "contagem": {
   "campeoes": 43,
   "ninjas": 211,
-  "outras": 111
+  "outras": 116
  },
  "contagem_por_pais": {
   "fogo": {
    "campeoes": 7,
    "ninjas": 67,
-   "outras": 13
+   "outras": 18
   },
   "vento": {
    "campeoes": 6,
@@ -216,6 +216,7 @@
    "caracteristicas": [
     "Uzumaki",
     "Ninjutsu",
+    "Fūton",
     "Jinchūriki"
    ],
    "palavras_chave": [],
@@ -428,7 +429,9 @@
    "caracteristicas": [
     "Uchiha",
     "Sharingan",
-    "Ninjutsu"
+    "Ninjutsu",
+    "Katon",
+    "Raiton"
    ],
    "palavras_chave": [],
    "efeitos": [],
@@ -479,7 +482,11 @@
    "caracteristicas": [
     "Uchiha",
     "Sharingan",
-    "Akatsuki"
+    "Akatsuki",
+    "Ninjutsu",
+    "Katon",
+    "Suiton",
+    "Fūton"
    ],
    "palavras_chave": [
     {
@@ -533,7 +540,10 @@
    ],
    "caracteristicas": [
     "Namikaze",
-    "Ninjutsu"
+    "Ninjutsu",
+    "Katon",
+    "Fūton",
+    "Raiton"
    ],
    "palavras_chave": [
     {
@@ -733,7 +743,8 @@
    ],
    "caracteristicas": [
     "Sarutobi",
-    "Time Konohamaru"
+    "Time Konohamaru",
+    "Katon"
    ],
    "palavras_chave": [
     {
@@ -1099,7 +1110,10 @@
     "iruka-umino"
    ],
    "caracteristicas": [
-    "Professor da Academia"
+    "Professor da Academia",
+    "Ninjutsu",
+    "Katon",
+    "Suiton"
    ],
    "palavras_chave": [
     {
@@ -1160,7 +1174,8 @@
     "kiba-inuzuka"
    ],
    "caracteristicas": [
-    "Inuzuka"
+    "Inuzuka",
+    "Doton"
    ],
    "palavras_chave": [
     {
@@ -1225,7 +1240,10 @@
    "personagens": [
     "naruto-uzumaki"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Ninjutsu",
+    "Fūton"
+   ],
    "palavras_chave": [],
    "efeitos": [
     {
@@ -1257,7 +1275,8 @@
     "policial-uchiha"
    ],
    "caracteristicas": [
-    "Uchiha"
+    "Uchiha",
+    "Katon"
    ],
    "palavras_chave": [],
    "efeitos": [
@@ -1449,7 +1468,9 @@
    ],
    "caracteristicas": [
     "Akimichi",
-    "Ino-Shika-Chō"
+    "Ino-Shika-Chō",
+    "Katon",
+    "Doton"
    ],
    "palavras_chave": [
     {
@@ -1575,7 +1596,13 @@
    "caracteristicas": [
     "Hatake",
     "Sharingan",
-    "ANBU"
+    "ANBU",
+    "Ninjutsu",
+    "Katon",
+    "Raiton",
+    "Suiton",
+    "Fūton",
+    "Doton"
    ],
    "palavras_chave": [
     {
@@ -1649,7 +1676,8 @@
     "izumo"
    ],
    "caracteristicas": [
-    "Chūnin"
+    "Chūnin",
+    "Suiton"
    ],
    "palavras_chave": [
     {
@@ -1713,7 +1741,8 @@
    ],
    "caracteristicas": [
     "Uchiha",
-    "Sharingan"
+    "Sharingan",
+    "Katon"
    ],
    "palavras_chave": [
     {
@@ -1746,7 +1775,9 @@
    "caracteristicas": [
     "Haruno",
     "Time 7",
-    "Ninjutsu Médico"
+    "Ninjutsu Médico",
+    "Doton",
+    "Suiton"
    ],
    "palavras_chave": [],
    "efeitos": [
@@ -1946,7 +1977,8 @@
    ],
    "caracteristicas": [
     "Sapo",
-    "Invocação"
+    "Invocação",
+    "Suiton"
    ],
    "palavras_chave": [
     {
@@ -2083,7 +2115,10 @@
    ],
    "caracteristicas": [
     "Uchiha",
-    "Sharingan"
+    "Sharingan",
+    "Katon",
+    "Suiton",
+    "Fūton"
    ],
    "palavras_chave": [],
    "efeitos": [
@@ -2444,7 +2479,8 @@
    ],
    "caracteristicas": [
     "Uchiha",
-    "Sharingan"
+    "Sharingan",
+    "Katon"
    ],
    "palavras_chave": [
     {
@@ -2884,6 +2920,132 @@
    "apoia": "Sasuke, Kakashi"
   },
   {
+   "id": "fogo-esferas-de-vacuo",
+   "nome": "Esferas de Vácuo",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 3,
+   "caracteristicas": [
+    "Fūton"
+   ],
+   "efeitos": [
+    {
+     "gatilho": "ao_resolver",
+     "texto": "Cause 3 de dano a um ninja, ou divida esse dano entre até 3 ninjas."
+    }
+   ],
+   "texto": "Cause 3 de dano a um ninja, ou divida esse dano entre até 3 ninjas.",
+   "nome_alternativo": "Shinkūgyoku",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "aprovada pelo Tiago em 24/12/2026",
+   "apoia": "Naruto Jinchūriki"
+  },
+  {
+   "id": "fogo-ondas-de-vacuo-em-serie",
+   "nome": "Ondas de Vácuo em Série",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 5,
+   "caracteristicas": [
+    "Fūton"
+   ],
+   "efeitos": [
+    {
+     "gatilho": "ao_resolver",
+     "texto": "Cause 1 de dano a todos os ninjas adversários, duas vezes."
+    }
+   ],
+   "texto": "Cause 1 de dano a todos os ninjas adversários, duas vezes.",
+   "nome_alternativo": "Shinkū Renpa",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "aprovada pelo Tiago em 24/12/2026",
+   "apoia": "Naruto Jinchūriki"
+  },
+  {
+   "id": "fogo-clone-explosivo",
+   "nome": "Clone Explosivo",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "ao_resolver",
+     "texto": "Sacrifique um clone seu e cause 3 de dano a um ninja."
+    }
+   ],
+   "texto": "Exige Ninjutsu: sacrifique um clone seu e cause 3 de dano a um ninja.",
+   "requisito": "Exige um ninja com Ninjutsu em campo.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "aprovada pelo Tiago em 24/12/2026",
+   "apoia": "Naruto Jinchūriki"
+  },
+  {
+   "id": "fogo-lamina-voadora",
+   "nome": "Lâmina Voadora",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [
+    "Fūton"
+   ],
+   "efeitos": [
+    {
+     "gatilho": "ao_resolver",
+     "texto": "Um ninja seu ganha +2 ATK neste turno e ignora Barreira."
+    }
+   ],
+   "texto": "Exige Ninjutsu e Fūton no mesmo ninja: um ninja seu ganha +2 ATK neste turno e ignora Barreira.",
+   "requisito": "Exige um ninja com Ninjutsu e Fūton em campo.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "aprovada pelo Tiago em 24/12/2026",
+   "apoia": "Naruto Jinchūriki"
+  },
+  {
+   "id": "fogo-clone-na-frente",
+   "nome": "Clone na Frente",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "resposta",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 1,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "ao_resolver",
+     "texto": "Sacrifique um clone seu. Um Naruto seu sofre 3 a menos neste combate, com mínimo de 1."
+    }
+   ],
+   "texto": "Exige Ninjutsu e um ninja \"Naruto\" em campo: sacrifique um clone seu. Um Naruto seu sofre 3 a menos neste combate, com mínimo de 1.",
+   "requisito": "Exige um ninja com Ninjutsu e um ninja \"Naruto\" em campo; pode ser o mesmo.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "aprovada pelo Tiago em 24/12/2026",
+   "apoia": "Naruto Jinchūriki"
+  },
+  {
    "id": "fogo-jutsu-da-sombra",
    "nome": "Jutsu da Sombra",
    "titulo": null,
@@ -3074,7 +3236,12 @@
    "personagens": [
     "rasa"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Fūton",
+    "Doton",
+    "Suiton",
+    "Jiton"
+   ],
    "palavras_chave": [],
    "efeitos": [],
    "texto": "Contínua, Tesouro da Vila: Sempre que você jogar uma carta de custo 7 ou mais, compre 1 carta. Ativa, Garimpar Ouro [2], 1 vez por turno: Seu Chakra máximo aumenta em 1 permanentemente, até o limite de 10.",
@@ -3262,7 +3429,12 @@
    "personagens": [
     "gaara"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Fūton",
+    "Doton",
+    "Raiton",
+    "Jiton"
+   ],
    "palavras_chave": [
     {
      "id": "guardiao"
@@ -3396,7 +3568,8 @@
     "matsuri"
    ],
    "caracteristicas": [
-    "Ninjutsu"
+    "Ninjutsu",
+    "Fūton"
    ],
    "palavras_chave": [
     {
@@ -3953,7 +4126,10 @@
    "personagens": [
     "pakura"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Katon",
+    "Fūton"
+   ],
    "palavras_chave": [],
    "efeitos": [
     {
@@ -4041,7 +4217,10 @@
     "shukaku"
    ],
    "caracteristicas": [
-    "Bijū"
+    "Bijū",
+    "Fūton",
+    "Doton",
+    "Jiton"
    ],
    "palavras_chave": [
     {
