@@ -12,15 +12,18 @@ const desenhar = () => { if (!v) return; $('#menu').innerHTML = { escolha, ofici
 const escolhido = () => { const d = op.deck && D.achar(op.deck); return D.vale(d) ? d : null; };
 function peca(d) {
   const p = D.problemas(d.cartas);
-  return `<div class="peca"><button class="deck" style="--cor:${d.principal ? cor(d.principal) : 'var(--neutra)'}" data-deck="${d.id}" aria-pressed="${op.deck === d.id}" ${p.length ? 'disabled' : ''}>${retrato(d.principal, 'capa')}<b>${d.nome}</b><small>${d.titulo}</small><small>${p.length ? p[0] : d.arquetipo}</small></button>${d.meu ? `<button class="bt" data-prep="editar" data-id="${d.id}">Editar</button>` : ''}</div>`;
+  if (p.length) return `<div class="peca"><button class="deck incompleto" style="--cor:${d.principal ? cor(d.principal) : 'var(--neutra)'}" data-prep="editar" data-id="${d.id}">${retrato(d.principal, 'capa')}<b>${d.nome}</b><span class="porque"><b>Ainda não dá para usar</b>${p.map(x => `<span>${x}</span>`).join('')}</span></button><button class="bt forte" data-prep="editar" data-id="${d.id}">Completar</button></div>`;
+  return `<div class="peca"><button class="deck" style="--cor:${d.principal ? cor(d.principal) : 'var(--neutra)'}" data-deck="${d.id}" aria-pressed="${op.deck === d.id}">${retrato(d.principal, 'capa')}<b>${d.nome}</b><small>${d.titulo}</small><small>${d.arquetipo}</small></button>${d.meu ? `<button class="bt" data-prep="editar" data-id="${d.id}">Editar</button>` : ''}</div>`;
 }
 function escolha() {
   const c = v.ctx, r = c.rede, d = escolhido(), e = c.estado || {};
   const cab = !r ? `<p class="contra">${c.texto}</p>` : `<div class="salaPrep"><p>Sala <b class="codigo">${r}</b></p>${e.entrou ? '' : `<button class="bt" data-faz="copiar" data-link="${c.link}">Copiar link do convite</button>`}<p role="status">${c.aviso || (!e.pronta ? 'Conectando…' : !e.entrou ? 'Mande o link ou o código para seu amigo. Você já pode escolher o deck.' : e.rival ? 'Seu amigo já confirmou o deck dele.' : 'Seu amigo está na sala, escolhendo o deck.')}</p></div>`;
   if (e.meu) return `<h1 class="menor">Preparação para a batalha</h1>${cab}<div class="feito"><div class="deck">${retrato(e.meu.principal, 'capa')}</div><div><h2>Deck confirmado</h2><p><b>${nomeDe(e.meu)}</b></p><p>${e.entrou ? 'A batalha começa assim que seu amigo confirmar o dele.' : 'A batalha começa quando seu amigo entrar e confirmar o dele.'}</p></div></div><button class="bt" data-faz="menu">Voltar ao menu</button>`;
   const meus = D.meus(), pode = d && (!r || e.pronta) && !v.enviando;
-  return `<h1 class="menor">Preparação para a batalha</h1>${cab}<h2>Escolha seu deck</h2><div class="decks">${D.prontos.map(peca).join('')}</div>
-  <h2>Meus decks</h2><div class="decks">${meus.map(peca).join('')}<button class="deck novo" data-prep="oficina"><span class="mais" aria-hidden="true">+</span><b>Criar um deck</b></button></div>
+  // quem já montou um deck vê os seus primeiro
+  const prontos = `<h2>${meus.length ? 'Decks prontos' : 'Escolha seu deck'}</h2><div class="decks">${D.prontos.map(peca).join('')}</div>`;
+  const seus = `<h2>Meus decks</h2>${meus.length ? '' : '<p class="contra">Nenhum deck salvo neste navegador. Um deck criado em outro navegador ou aparelho não aparece aqui.</p>'}<div class="decks">${meus.map(peca).join('')}<button class="deck novo" data-prep="oficina"><span class="mais" aria-hidden="true">+</span><b>Criar um deck</b></button></div>`;
+  return `<h1 class="menor">Preparação para a batalha</h1>${cab}${meus.length ? seus + prontos : prontos + seus}
   <button class="bt voltar" data-faz="menu">Voltar ao menu</button>
   <div class="barraPrep"><div class="vai">${d ? `${retrato(d.principal, 'mini')}<p>Você vai jogar com<b>${nomeDe(d)}</b></p>` : '<p>Nenhum deck escolhido<b>Toque em um deck acima</b></p>'}</div><button class="bt forte" data-prep="confirmar" ${pode ? '' : 'disabled'}>${v.enviando ? 'Enviando…' : r ? 'Confirmar deck' : 'Começar'}</button></div>`;
 }
