@@ -195,6 +195,7 @@ async function investida(e, mostrar) {
 }
 // Arrastar do ninja até o alvo
 const opsAtaque = u => minhasOps().filter(o => o.k === 'atacar' && o.uid === u);
+const opsArrasto = u => modo === 'ativa' && sel === u ? minhasOps().filter(o => o.k === 'ativa' && o.uid === u && o.alvo !== undefined) : opsAtaque(u);
 function marcar(ops, sim) { document.querySelectorAll('#mesa .mira').forEach(x => x.classList.remove('mira', 'alvo', 'sobre')); if (sim) ops.forEach(o => { const x = o.alvo === 'jogador' ? $(`.barra[data-jog="${1 - eu}"]`) : $(`#mesa .linha .carta[data-uid="${o.alvo}"]`); if (x) x.classList.add('mira', 'alvo'); }); }
 function sob(e) {
   const x = document.elementFromPoint(e.clientX, e.clientY), b = x && x.closest('.carta,.barra'); if (!b) return null;
@@ -239,7 +240,7 @@ document.addEventListener('pointerdown', e => {
     return;
   }
   const c = e.target.closest('#mesa .linha .carta[data-uid]'); if (!c) return;
-  const ops = opsAtaque(+c.dataset.uid); if (ops.length) arrasto = { ops, c, x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
+  const ops = opsArrasto(+c.dataset.uid); if (ops.length) arrasto = { ops, c, x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
 });
 document.addEventListener('pointermove', e => {
   if (!arrasto || e.pointerId !== arrasto.id) return;
@@ -277,6 +278,7 @@ function cartaHTML(id, o) {
   const st = f && f.categoria !== 'personagem' ? '' : `<span class="atq">${n ? M.atk(n) : d.atk}</span><span class="hp ${n && n.hp < M.maxHp(n) ? 'ferido' : ''}">${n ? n.hp : d.hp}</span>`;
   const marcas = [];
   if (n) {
+    if (n.dono === eu && minhasOps().some(o => o.k === 'ativa' && o.uid === n.uid)) marcas.push(['Jutsu', 'jut']);
     if (n.par) marcas.push(['Paralisado', 1]); if (n.ilusao) marcas.push(['Em ilusão', 1]); if (n.amaterasu) marcas.push(['Amaterasu', 1]);
     if (n.caudas) marcas.push([n.caudas + '/9 caudas']); if (n.portoes) marcas.push([n.portoes + 'º portão']); if (n.hira) marcas.push(['Hiraishin']);
     for (const k of ['guardiao', 'impeto', 'genjutsu', 'golpe_em_area', 'paralisia', 'ataque_duplo']) if (marcas.length < 3 && M.kw(n, k) && (k !== 'impeto' || n.enjoo)) marcas.push([PC[k]]);
@@ -284,12 +286,12 @@ function cartaHTML(id, o) {
   }
   const cls = ['carta', IMG.has(id) && 'arte', camp && 'campeao', n && M.kw(n, 'guardiao') && 'guardiao', n && n.barreira && 'barreira', n && (n.par || n.ilusao) && 'preso', o.cls].filter(Boolean).join(' ');
   const nome = f ? f.nome : d.nome;
-  return `<button class="${cls}" style="--cor:${cor(id)}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}<span class="n ${nome.length > 17 ? 'longo' : ''}">${nome}</span>${IMG.has(id) ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}${st}<span class="custo">${f ? f.custo : d.custo}</span><span class="marcas">${marcas.map(m => `<span class="marca ${m[1] ? 'ruim' : ''}">${m[0]}</span>`).join('')}</span></button>`;
+  return `<button class="${cls}" style="--cor:${cor(id)}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}<span class="n ${nome.length > 17 ? 'longo' : ''}">${nome}</span>${IMG.has(id) ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}${st}<span class="custo">${f ? f.custo : d.custo}</span><span class="marcas">${marcas.map(m => `<span class="marca ${m[1] === 1 ? 'ruim' : m[1] || ''}">${m[0]}</span>`).join('')}</span></button>`;
 }
 const minhasOps = () => M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao' ? M.pedido.ops.map((o, i) => Object.assign({ i }, o)) : [];
 function opsSel() {
   const t = minhasOps().filter(o => o.uid === sel); if (!t.length) return { t, m: [] };
-  const ks = [...new Set(t.map(o => o.k))]; if (!ks.includes(modo)) modo = ks.includes('atacar') ? 'atacar' : ks[0];
+  const ks = [...new Set(t.map(o => o.k))]; if (!ks.includes(modo)) modo = ks.includes('atacar') ? 'atacar' : ks[0] === 'ativa' ? null : ks[0];   // o jutsu só mira depois do botão
   return { t, ks, m: t.filter(o => o.k === modo) };
 }
 function num(p, slot) {
@@ -394,7 +396,7 @@ function efeitos(id) {
     if (x) r.push(m ? { tipo: m[1] === 'Contínuo' ? 'Habilidade contínua' : m[1], txt: maiuscula(m[2]) } : { tipo: 'Efeito', txt: maiuscula(x) });
   }
   if (d.ficha) r.push({ tipo: 'Ficha', txt: 'Criada por efeito de carta. Ao sair de campo, some: não vai para o cemitério nem volta para a mão.' });
-  if (s) r.push({ tipo: 'Magia de assinatura', nome: s.nome, custo: s.custo, txt: s.texto });
+  if (s) r.push({ tipo: 'Magia de assinatura', nome: s.nome, custo: s.custo, txt: s.texto, fim: 'Como usar: com este ninja em campo, outra cópia desta carta na sua mão vira esta magia.' });
   r.forEach(e => { if (e.txt) e.txt = termo(e.txt); if (e.fim) e.fim = termo(e.fim); if (e.lista) e.lista = e.lista.map(termo); });
   return r;
 }
@@ -435,6 +437,27 @@ function resumo(id, n, f, acoes) {
   const d = C[id], ac = f && f.assinatura, est = estados(n); naFaixa = { id, n, f };
   return `<h3>${ac ? f.nome : d.nome} <small>[${ac ? f.custo : d.custo}]${n ? ` · ${M.atk(n)}/${n.hp}` : (d.categoria === 'personagem' || d.ficha) && !ac ? ` · ${d.atk}/${d.hp}` : ''}</small></h3><button class="bt ver" data-faz="verCarta">Ver carta</button>${acoes || ''}${est.length ? `<p class="dica est">${est.join('. ')}.</p>` : ''}`;
 }
+const faltaChakra = c => { const x = M.G.j[eu].ch; return `Falta${c - x > 1 ? 'm' : ''} ${c - x} de chakra: custa ${c} e você tem ${x}.`; };
+const USO = {                                                  // o que o jutsu faz, em uma frase
+  'fogo-itachi-uchiha-akatsuki': 'Paralisa 1 ninja rival e causa 2 de dano no fim do turno dele.',
+  'vento-gaara-kazekage': 'Paralisa 1 ninja rival. Repetido no mesmo ninja no turno seguinte, causa 5 de dano.',
+  'fogo-sasuke-uchiha-genin': 'No próximo combate dele neste turno, sofre 2 de dano a menos.',
+  'fogo-rock-lee-genin': 'Abre o próximo portão e fica mais forte.',
+  'fogo-minato-namikaze-quarto-hokage': 'Outro ninja seu pode atacar o jogador direto.',
+  'vento-rasa-quarto-kazekage': 'Aumenta em 1 o seu chakra máximo.',
+};
+// Bloco da habilidade ativa: botão com o custo, o que faz e, se não der para usar, o motivo.
+function jutsu(n) {
+  const d = C[n.id], h = d.habilidade_ativa, s = d.magia_de_assinatura; let r = '';
+  if (h) {
+    const ops = minhasOps().filter(o => o.k === 'ativa' && o.uid === n.uid), q = M.pedido, faz = USO[n.id] || termo(h.texto);
+    const nao = ops.length ? '' : M.G.ativo !== eu || !q || q.j !== eu || q.tipo !== 'acao' ? 'Só dá para usar no seu turno.' : n.par ? 'Não dá para usar: ele está paralisado.' : n.ilusao ? 'Não dá para usar: ele está em ilusão.'
+      : n.ativaTurno === M.G.turno ? 'Já usado neste turno.' : M.G.j[eu].ch < h.custo ? faltaChakra(h.custo) : !M.ninjas(1 - eu).length && /advers/.test(h.texto) ? 'O rival não tem ninjas para receber.' : 'Sem alvo possível agora.';
+    r += `<div class="jutsu"><button class="bt" ${nao ? 'disabled' : ops[0].alvo === undefined ? `data-op="${ops[0].i}"` : 'data-modo="ativa"'}>Usar ${h.nome}<small>${h.custo} chakra</small></button><p>${faz}${nao ? ` <b>${nao}</b>` : ''}</p></div>`;
+  }
+  if (s && M.G.j[eu].mao.some(c => c.id === n.id)) r += `<p class="dica">${s.nome} está na sua mão: toque na outra cópia de ${d.nome}.</p>`;
+  return r;
+}
 let vendo = null;
 function painel() {
   const q = M.pedido;
@@ -449,10 +472,12 @@ function painel() {
   else { n = M.achar(sel); const c = !n && M.G.j[eu].mao.find(x => x.uid === sel); if (n) id = n.id; else if (c) { id = c.id; f = M.face(eu, c); } else return ''; }
   let a = '';
   if (t.length) {
-    if (ks.length > 1) a += `<div class="ops">${ks.map(k => `<button class="bt ${k === modo ? 'forte' : ''}" data-modo="${k}">${k === 'atacar' ? 'Atacar' : t.find(o => o.k === k).nome + ` [${t.find(o => o.k === k).custo}]`}</button>`).join('')}</div>`;
+    if (ks.includes('atacar') && modo === 'ativa') a += '<div class="ops"><button class="bt" data-modo="atacar">Voltar a atacar</button></div>';
     const direto = m.find(o => o.alvo === undefined && o.slot === undefined);
-    a += direto ? `<div class="ops"><button class="bt forte" data-op="${direto.i}">${direto.txt}${direto.k === 'ativa' || direto.k === 'colocar' ? ` [${direto.custo}]` : ''}</button></div>` : m[0].k === 'atacar' ? `<p class="dica">Escolha quem atacar: toque no alvo ou arraste até ele.${guardioes().length ? ` ${guardioes().map(n => C[n.id].nome).join(' e ')} tem Guardião e precisa ser atacado antes dos outros.` : ''}</p>` : `<p class="dica">${m[0].k === 'ativa' ? m[0].nome + ` [${m[0].custo}]: toque` : 'Toque'} em ${m[0].slot !== undefined ? 'um espaço destacado para invocar' : 'um alvo destacado'}${f ? ', ou arraste a carta até ele' : ''}.</p>`;
-  } else if (f && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? 'Você poderá usar quando o rival agir ou num ataque.' : f.custo > M.G.j[eu].ch ? 'Chakra insuficiente.' : 'Não dá para jogar agora.'}</p>`;
+    if (modo === 'ativa') a = `<p class="dica">${m[0].nome}: escolha o alvo, toque em um ninja destacado em amarelo.</p>` + (a || '<div class="ops"><button class="bt" data-faz="semModo">Cancelar</button></div>');
+    else if (m.length) a += direto ? `<div class="ops"><button class="bt forte" data-op="${direto.i}">${direto.txt}${direto.k === 'colocar' ? ` [${direto.custo}]` : ''}</button></div>` : m[0].k === 'atacar' ? `<p class="dica">Escolha quem atacar: toque no alvo ou arraste até ele.${guardioes().length ? ` ${guardioes().map(n => C[n.id].nome).join(' e ')} tem Guardião e precisa ser atacado antes dos outros.` : ''}</p>` : `<p class="dica">Toque em ${m[0].slot !== undefined ? 'um espaço destacado para invocar' : 'um alvo destacado'}${f ? ', ou arraste a carta até ele' : ''}.</p>`;
+  } else if (f && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? 'Você poderá usar quando o rival agir ou num ataque.' : f.custo > M.G.j[eu].ch ? faltaChakra(f.custo) : 'Não dá para jogar agora.'}</p>`;
+  if (n && n.dono === eu && modo !== 'ativa') a += jutsu(n);
   const retrato = arte(daFace(id, f), 'retrato');
   return `<section class="painel resumo">${retrato}<button class="x" data-faz="fechar" aria-label="Fechar">×</button>${resumo(id, n, f, a)}</section>`;
 }
@@ -517,6 +542,7 @@ document.addEventListener('click', e => {
   if (d.lista) { const [p, ban] = d.lista.split('-'); telaCarta({ id: d.carta }, () => telaCemiterio(+p, ban === '1')); return; }
   if (d.cem) return telaCemiterio(+d.cem);
   if (d.ban) return telaCemiterio(+d.ban, true);
+  if (d.faz === 'semModo') { modo = null; desenhar(); return; }
   if (d.modo) { modo = d.modo; desenhar(); return; }
   if (d.op) { vendo = null; responder(+d.op); return; }
   if (d.ver) { sel = null; vendo = { id: d.ver }; desenhar(); return; }

@@ -445,3 +445,11 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .num.calado{place-items:end center;padding-bottom:calc(var(--c)*.36);font-size:max(.62rem,calc(var(--c)*.15));line-height:1.1;text-align:center;-webkit-text-stroke:0;animation:avisa 2.4s ease-out forwards;z-index:5}
 .num.calado>span{background:#4b1f6b;color:#fff;border:1px solid #d9a8ff;border-radius:4px;padding:3px 4px}
 @keyframes avisa{0%{opacity:0;transform:scale(.7)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+/* jutsu do ninja escolhido: botão, efeito e motivo quando não dá */
+.marca.jut{background:#1c5f9e}
+.jutsu{order:2;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}
+.jutsu .bt{flex:0 0 auto;min-height:42px;padding:6px 12px;font-size:.88rem;background:#1c5f9e;border-color:#6db3ee;color:#fff}
+.jutsu .bt small{display:inline-block;margin-left:8px;color:#d5eaff;font-weight:600}
+.jutsu .bt:disabled{background:var(--mata2);border-color:var(--linha);color:var(--suave)}.jutsu .bt:disabled small{color:inherit}
+.jutsu p{flex:1 1 130px;min-width:0;font-size:.82rem;line-height:1.3}.jutsu b{color:var(--alvo);font-weight:600}
+@media(orientation:landscape) and (min-width:560px){.jutsu .bt{flex:1 1 100%;min-width:0;padding:6px 8px}}
