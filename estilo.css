@@ -105,9 +105,9 @@ h1,h2,h3,p{margin:0}
 .linha .pronta{touch-action:none}
 .flutua{z-index:9;animation:flutua 1.1s ease-in-out infinite alternate}
 @keyframes flutua{from{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 9px 6px #0009)}to{transform:translateY(-10px) scale(1.09);filter:drop-shadow(0 17px 9px #0008)}}
-.mira::after,.mirado::after{content:"";position:absolute;inset:3px;z-index:4;pointer-events:none;--b:#ff4a35;
+.lugar:has(>.mira)::after,.lugar:has(>.mirado)::after,.barra.mira::after,.barra.mirado::after{content:"";position:absolute;inset:-6px;z-index:4;pointer-events:none;--b:#ff4a35;
   background:linear-gradient(var(--b),var(--b)) 0 0/16px 4px,linear-gradient(var(--b),var(--b)) 0 0/4px 16px,linear-gradient(var(--b),var(--b)) 100% 0/16px 4px,linear-gradient(var(--b),var(--b)) 100% 0/4px 16px,linear-gradient(var(--b),var(--b)) 0 100%/16px 4px,linear-gradient(var(--b),var(--b)) 0 100%/4px 16px,linear-gradient(var(--b),var(--b)) 100% 100%/16px 4px,linear-gradient(var(--b),var(--b)) 100% 100%/4px 16px;background-repeat:no-repeat;animation:mira .6s ease-in-out infinite alternate}
-@keyframes mira{to{inset:9px}}
+@keyframes mira{to{inset:-3px}}
 .sobre{box-shadow:0 0 0 4px #ff4a35!important}
 .bloq{opacity:.45}
 #seta{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
@@ -125,7 +125,7 @@ h1,h2,h3,p{margin:0}
 @keyframes clarao{from{transform:scale(.3);opacity:1}to{transform:scale(1.35);opacity:0}}
 @keyframes anel{from{transform:scale(.4);opacity:1}to{transform:scale(2.9);opacity:0;border-width:1px}}
 @keyframes risco{from{transform:rotate(var(--g)) translateX(14px) scaleX(.4);opacity:1}to{transform:rotate(var(--g)) translateX(78px) scaleX(.9);opacity:0}}
-@media(prefers-reduced-motion:reduce){.flutua,.mira::after,.mirado::after,#seta .fluxo{animation:none}}
+@media(prefers-reduced-motion:reduce){.flutua,.lugar::after,.barra::after,#seta .fluxo{animation:none}}
 
 /* ilustrações */
 .deck .capa{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 35%;border-radius:4px;margin-bottom:6px}
@@ -180,7 +180,7 @@ h1,h2,h3,p{margin:0}
 .zdeck.cheio{box-shadow:2px 2px 0 #55706a,4px 4px 0 #2c403c;width:calc(100% - 4px);height:calc(100% - 4px)}
 .zona .rot{position:absolute;left:0;right:0;top:0;background:#141c1be0;color:#fff;font-size:clamp(.44rem,calc(var(--c)*.12),.72rem);padding:1px 0 2px}
 .zona:not(.cheio) .rot{background:none;color:var(--claro);opacity:.75}
-.zona b{position:absolute;right:2px;bottom:2px;min-width:1.7em;padding:2px 3px;border-radius:4px;background:#141c1bf0;color:#fff;font-size:.74rem;line-height:1.1}
+.zona b{position:absolute;right:2px;bottom:2px;min-width:1.7em;padding:2px 3px;border-radius:4px;background:var(--tinta);color:#fff;font-size:.74rem;line-height:1.1;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000}
 
 /* arrastar da mão */
 .mao .pronta{touch-action:pan-x}
@@ -298,8 +298,10 @@ h1,h2,h3,p{margin:0}
 body:has(#mesa .terreno){overflow:hidden}
 
 /* tabuleiro: Vale do Fim, uma imagem para cada posição da tela */
-body:has(#mesa .terreno){background:linear-gradient(#0a151c73,#0a151c73),url("imagens/tabuleiro-em-pe.webp") 50% 50%/cover no-repeat var(--mata)}
-@media(orientation:landscape){body:has(#mesa .terreno){background:linear-gradient(#0a151c73,#0a151c73),url("imagens/tabuleiro-deitado.webp") 50% 40%/cover no-repeat var(--mata)}}
+body:has(#mesa .terreno){background:none}
+/* camada própria, na altura máxima da tela: quando a barra do navegador some, o fundo continua até o fim */
+body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(#0a151c73,#0a151c73),url("imagens/tabuleiro-em-pe.webp") 50% 50%/cover no-repeat var(--mata)}
+@media(orientation:landscape){body:has(#mesa .terreno)::before{background:linear-gradient(#0a151c73,#0a151c73),url("imagens/tabuleiro-deitado.webp") 50% 40%/cover no-repeat var(--mata)}}
 .linha .esp,.tras .esp:not(.cheio):not(.virada),.zona:not(.cheio){background:#0f1a1c8c}
 .barra,.faixa .diz{text-shadow:0 1px 3px #000,0 0 6px #000c}
 .faixa .diz,.faixa .diz span{color:var(--claro)}
@@ -425,3 +427,21 @@ body:has(#mesa .terreno){background:linear-gradient(#0a151c73,#0a151c73),url("im
 .passosInst li::marker{color:var(--alvo);font-weight:700}
 /* aberto pelo ícone, em pé: não ficar embaixo do recorte da câmera */
 @media(orientation:portrait){#mesa{padding-top:calc(4px + env(safe-area-inset-top))}#menu{padding-top:calc(28px + env(safe-area-inset-top))}#abreChat{top:calc(4px + env(safe-area-inset-top))}#chat{padding-top:env(safe-area-inset-top)}#balao{top:calc(48px + env(safe-area-inset-top))}}
+/* em pé, a faixa do meio pode ser mais baixa que a caixa: ela cresce para os lados e nenhum botão fica escondido */
+@media(orientation:portrait){
+  .painel,.painel.pergunta,.painel.resumo{inset:50% 0 auto;transform:translateY(-50%);margin:0;max-height:62dvh}
+  .painel.pergunta{gap:7px;box-shadow:0 0 0 100vmax #05090c59}
+  .painel.pergunta .ops .bt{flex:1 1 auto;padding:7px 12px;min-height:44px;font-size:.9rem}
+}
+/* o jogo já é escuro: o modo escuro do navegador não deve trocar as cores das cartas */
+:root{color-scheme:dark}
+/* deitado: opções lado a lado e, se ainda faltar altura, a caixa usa quase toda a tela */
+@media(orientation:landscape) and (max-height:520px){
+  .painel.pergunta{max-height:94dvh;gap:6px;padding:8px 10px}
+  .painel.pergunta .ops{display:flex;flex-wrap:wrap;gap:6px}
+  .painel.pergunta .ops .bt{flex:1 1 auto;min-height:40px;padding:5px 10px;font-size:.84rem}
+}
+/* aviso de que o alvo não revidou */
+.num.calado{place-items:end center;padding-bottom:calc(var(--c)*.36);font-size:max(.62rem,calc(var(--c)*.15));line-height:1.1;text-align:center;-webkit-text-stroke:0;animation:avisa 2.4s ease-out forwards;z-index:5}
+.num.calado>span{background:#4b1f6b;color:#fff;border:1px solid #d9a8ff;border-radius:4px;padding:3px 4px}
+@keyframes avisa{0%{opacity:0;transform:scale(.7)}10%,80%{opacity:1;transform:none}100%{opacity:0}}

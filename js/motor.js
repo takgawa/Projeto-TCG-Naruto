@@ -458,6 +458,10 @@ function criarPartida(cfg) {
     if (att.id === KAKASHI && alvo.hp < maxHp(alvo)) a++;
     const gen = kw(att, 'genjutsu'), ilude = gen > 0 && def(alvo).custo <= gen;
     let v = ilude || alvo.ilusao ? 0 : forca(alvo);
+    if ((ilude || alvo.ilusao) && forca(alvo) > 0) {        // só o aviso: a regra está na linha de cima
+      reg(ilude ? `Genjutsu: ${nome(alvo)} não revida.` : `Em ilusão, ${nome(alvo)} não revida.`);
+      ev({ t: 'calado', p: 1 - p, slot: alvo.slot, gen: ilude });
+    }
     if (ctx.escudo) v += 1;
     const area = kw(att, 'golpe_em_area'), viz = area ? [alvo.slot - 1, alvo.slot + 1].map(s => O.frente[s]).filter(Boolean) : [];
     const redA = att.leitura ? [2] : [], redV = [];

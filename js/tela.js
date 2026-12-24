@@ -295,7 +295,8 @@ function opsSel() {
 function num(p, slot) {
   const e = anim.filter(x => x.p === p && x.slot === slot);
   const d = e.filter(x => x.t === 'dano').reduce((s, x) => s + x.v, 0), c = e.filter(x => x.t === 'cura').reduce((s, x) => s + x.v, 0);
-  return d ? `<span class="num">-${d}</span>` : c ? `<span class="num cura">+${c}</span>` : e.some(x => x.t === 'barreira') ? '<span class="num outro">Barreira</span>' : e.some(x => x.t === 'perdido') ? '<span class="num outro">Ataque perdido</span>' : e.some(x => x.t === 'morte') ? '<span class="num outro">Derrotado</span>' : '';
+  const cal = e.find(x => x.t === 'calado'), aviso = cal ? `<span class="num calado"><span>${cal.gen ? 'Genjutsu' : 'Em ilusão'}<br>não revida</span></span>` : '';
+  return aviso + (d ? `<span class="num">-${d}</span>` : c ? `<span class="num cura">+${c}</span>` : e.some(x => x.t === 'barreira') ? '<span class="num outro">Barreira</span>' : e.some(x => x.t === 'perdido') ? '<span class="num outro">Ataque perdido</span>' : e.some(x => x.t === 'morte') ? '<span class="num outro">Derrotado</span>' : '');
 }
 function barra(p, alvos) {
   const P = M.G.j[p], al = p !== eu && alvos.has('jogador');
