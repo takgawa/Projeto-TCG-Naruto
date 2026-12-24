@@ -421,8 +421,9 @@ function cartao(id, f) {
   const ef = R ? R.map(([q, n, t, l]) => linha(q === 'c' ? et('', 'Contínua') : et('ativa', `Ativa · ${d.habilidade_ativa.custo} chakra`), n, t) + (l ? passos(l) : '')).join('') + '<small>Resumo: regra completa na lista</small>'
     : ac ? linha(et('', 'Efeito'), '', termo(d.magia_de_assinatura.texto))
       : efeitos(id).slice(ks.length).filter(e => e.tipo !== 'Ficha').map(e => /^Quando/.test(e.tipo) ? linha(et('', 'Efeito'), '', `${e.tipo}: ${e.txt.charAt(0).toLowerCase()}${e.txt.slice(1)}`) : linha(et('', e.tipo.replace('Habilidade contínua', 'Contínua')), e.nome, e.txt)).join('');
+  const sep = ICONES.separar(ac ? [] : d.caracteristicas);
   const tipo = ac ? 'Assinatura' : d.campeao ? 'Campeão' : d.ficha ? 'Ficha' : pers ? 'Ninja' : d.subtipo === 'equipamento' ? 'Equipamento' : TIPO[d.categoria];
-  return `<div class="cartao" style="--cor:${cor(id)}"><div class="dentro">${arte(daFace(id, f), 'grande')}<div class="cCusto"><small>Custo</small><b>${ac ? f.custo : d.custo}</b></div>${pers ? `<div class="cAtq"><small>ATQ</small><b>${d.atk}</b></div>` : ''}<div class="cBaixo">${ef ? `<div class="cEf">${ef}</div>` : ''}<div class="cPe"><h2>${ac ? f.nome : d.nome}</h2><p>${[VILA[d.pais], ac ? d.nome : d.titulo].filter(Boolean).join(' / ')}</p><p class="car">${ac ? '' : [...(d.caracteristicas || []), ...ks.map(k => `<b>${k}</b>`)].join(' / ')}</p>${pers ? `<div class="cVida"><small>Vida</small>${d.hp}</div>` : ''}<div class="cTipo">${tipo}</div></div></div></div></div>`;
+  return `<div class="cartao" style="--cor:${cor(id)}"><div class="dentro">${arte(daFace(id, f), 'grande')}<div class="cCusto"><small>Custo</small><b>${ac ? f.custo : d.custo}</b></div>${pers ? `<div class="cAtq"><small>ATQ</small><b>${d.atk}</b></div>` : ''}<div class="cBaixo">${ef ? `<div class="cEf">${ef}</div>` : ''}<div class="cPe"><h2>${ac ? f.nome : d.nome}</h2><p>${[VILA[d.pais], ac ? d.nome : d.titulo].filter(Boolean).join(' / ')}</p><p class="car">${ac ? '' : [...sep.texto, ...ks.map(k => `<b>${k}</b>`)].join(' / ')}</p>${pers ? `<div class="cVida"><small>Vida</small>${d.hp}</div>` : ''}<div class="cTipo">${tipo}</div></div></div></div>${sep.icones.length ? `<div class="cIcones">${sep.icones.map(ICONES.svg).join('')}</div>` : ''}</div>`;
 }
 let naFaixa = null, cartaAberta = null;                        // carta resumida na faixa; carta aberta por extenso
 function telaCarta(c, volta) {
@@ -431,8 +432,9 @@ function telaCarta(c, volta) {
   if (n) est.unshift(`Ataque ${M.atk(n)}${M.atk(n) !== d.atk ? ` (na carta, ${d.atk})` : ''} e vida ${n.hp} de ${M.maxHp(n)}`, ...(n.caudas ? [`${n.caudas} de 9 caudas`] : []), ...(n.portoes ? [`${n.portoes}º portão aberto`] : []));
   // A cópia na mão com o Campeão em campo vale como assinatura: só ela interessa.
   const l = ac ? [{ tipo: 'Efeito', txt: termo(s.texto) }, { tipo: 'Depois de usar', txt: 'Volta embaralhada ao deck.' }] : efeitos(id);
+  const ics = ac ? [] : ICONES.separar(d.caracteristicas).icones;
   cartaAberta = { volta, pedido: M && M.pedido };
-  abrir(`<div class="porExtenso">${cartao(id, f)}<ul class="efeitos">${est.length ? `<li class="agora"><h3>Agora em campo</h3><ul>${est.map(x => `<li>${x}</li>`).join('')}</ul></li>` : ''}${l.length ? l.map(linhaEfeito).join('') : '<li><p>Sem efeito.</p></li>'}</ul></div><button class="bt forte" data-faz="fecharCarta">Fechar</button>`);
+  abrir(`<div class="porExtenso">${cartao(id, f)}<ul class="efeitos">${est.length ? `<li class="agora"><h3>Agora em campo</h3><ul>${est.map(x => `<li>${x}</li>`).join('')}</ul></li>` : ''}${l.length ? l.map(linhaEfeito).join('') : '<li><p>Sem efeito.</p></li>'}${ics.length ? `<li><h3>Ícones</h3><p class="legenda">${ics.map(x => `<span>${ICONES.svg(x)}${x}</span>`).join('')}</p></li>` : ''}</ul></div><button class="bt forte" data-faz="fecharCarta">Fechar</button>`);
   $('#camada .folha').classList.add('larga');
 }
 function fecharCarta() { const v = cartaAberta && cartaAberta.volta; cartaAberta = null; if (v) v(); else fecharCamada(); }
