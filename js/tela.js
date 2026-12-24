@@ -16,8 +16,9 @@ const cor = id => `var(--${C[id].pais === 'neutra' ? 'neutra' : C[id].pais})`;
 const PC = { impeto: 'Ímpeto', guardiao: 'Guardião', genjutsu: 'Genjutsu', golpe_em_area: 'Área', paralisia: 'Paralisia', ataque_duplo: '2 ataques', regeneracao: 'Regen.' };
 const TIPO = { tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' };
 
-let M = null, eu = 0, sel = null, modo = null, fechado = null, lido = 0, relogio = null, trocas = [], anim = [], rede = null, aviso = null, erroNet = '', ocupado = false, animando = false, arrasto = null, arrastou = false;
-const op = { deck: D.decks[0].id, rival: 'sorte', codigo: (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 6) };
+let config = null, M = null, eu = 0, sel = null, modo = null, fechado = null, lido = 0, relogio = null, trocas = [], anim = [], rede = null, aviso = null, erroNet = '', ocupado = false, animando = false, arrasto = null, arrastou = false;
+const NIVEIS = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' }, guardado = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const op = { nivel: NIVEIS[guardado('nivel')] ? guardado('nivel') : 'normal', deck: D.decks[0].id, rival: 'sorte', codigo: (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 6) };
 
 // ---------- menu ----------
 function menu() {
@@ -26,7 +27,21 @@ function menu() {
   <h2>Seu deck</h2><div class="decks">${D.decks.map(d => `<button class="deck" style="--cor:${cor(d.principal)}" data-deck="${d.id}" aria-pressed="${op.deck === d.id}">${arte(d.principal, 'capa') || `<span class="kanji">${kanji(d.principal)}</span>`}<b>${d.nome}</b><small>${d.titulo}</small><small>${d.arquetipo}</small></button>`).join('')}</div>
   <h2>Contra um amigo</h2><div class="amigo">${s ? `<button class="bt forte" data-faz="retomar">Voltar à sala ${s.codigo}</button><button class="bt" data-faz="esquecerSala">Esquecer essa sala</button>` : ''}<button class="bt" data-faz="criarSala" ${ocupado ? 'disabled' : ''}>Criar sala</button><form class="entrar"><input name="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sala" value="${op.codigo.replace(/[^A-Z0-9]/g, '')}"><button class="bt" data-faz="entrarSala" ${ocupado ? 'disabled' : ''}>Entrar na sala</button></form><p role="status" class="erroNet">${erroNet}</p></div>
   <h2>Contra o computador</h2><div class="rivais">${[{ id: 'sorte', nome: 'Sortear' }, ...D.decks].map(d => `<button class="bt" data-rival="${d.id}" aria-pressed="${op.rival === d.id}">${d.nome}</button>`).join('')}</div>
-  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button>${botaoEfeitos()}</div>`;
+  <h2>Nível do computador</h2><div class="rivais niveis">${Object.entries(NIVEIS).map(([k, t]) => `<button class="bt" data-nivel="${k}" aria-pressed="${op.nivel === k}">${t}</button>`).join('')}</div>
+  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button>${botaoEfeitos()}${jaInstalado() ? '' : '<button class="bt" data-faz="instalar">Colocar na tela inicial</button>'}</div>`;
+}
+// ---------- tela inicial do aparelho ----------
+let convite = null;                                            // o Chrome entrega o convite; no iPhone só dá pelo menu do Safari
+const jaInstalado = () => navigator.standalone === true || ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode:${m})`).matches) && !document.fullscreenElement;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; });
+addEventListener('appinstalled', () => { convite = null; if (!M && !rede) menu(); });
+async function instalar() {
+  if (convite) { const c = convite; convite = null; c.prompt(); await c.userChoice.catch(() => {}); return; }
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const l = apple ? ['Abra esta página no <b>Safari</b>.', 'Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).', 'Escolha <b>Adicionar à Tela de Início</b> e confirme.']
+    : /Android/.test(navigator.userAgent) ? ['Abra esta página no <b>Chrome</b>.', 'Toque no menu de <b>três pontos</b>, no canto de cima.', 'Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b> e confirme.']
+      : ['Abra esta página no <b>Chrome</b> ou no <b>Edge</b>.', 'Clique no ícone de <b>instalar</b>, no fim da barra de endereço.', 'Confirme. O jogo passa a abrir em janela própria.'];
+  abrir(`<div class="instalar"><img src="imagens/icone-192.png" alt="" width="84" height="84"><h2>Colocar na tela inicial</h2></div><ol class="passosInst">${l.map(x => `<li>${x}</li>`).join('')}</ol><button class="bt forte" data-faz="fecharInst">Entendi</button>`);
 }
 const botaoEfeitos = () => `<button class="bt" data-faz="efeitos">${FX.ligado ? 'Reduzir efeitos' : 'Ligar todos os efeitos'}</button>`;
 function comecar() {
@@ -36,7 +51,7 @@ function comecar() {
 }
 function abrirMesa(cfg, lado) {
   preparar(cfg.decks);
-  M = criarPartida(Object.assign(cfg, { nomes: lado ? ['Rival', 'Você'] : ['Você', 'Rival'] }));
+  config = cfg; M = criarPartida(Object.assign(cfg, { nomes: lado ? ['Rival', 'Você'] : ['Você', 'Rival'] }));
   animando = false; arrasto = null; semSeta(); semFantasma(); eu = lado; vendo = null; sel = modo = fechado = null; lido = 0; trocas = []; anim = []; FX.limpar();
   $('#menu').hidden = true; $('#mesa').hidden = false; $('#camada').hidden = true; pedirParaVirar();
 }
@@ -122,7 +137,7 @@ async function seguir() {
   } else mostrar();
   if (rede) { receber(); return; }
   const q = M.pedido;
-  if (!rede && q && q.j !== eu) relogio = setTimeout(() => { if (M === minha && M.pedido) { M.responder(COMPUTADOR.pensar(M)); seguir(); } }, q.tipo === 'mulligan' ? 0 : imp ? 500 : novos.length ? 950 : 350);
+  if (!rede && q && q.j !== eu) relogio = setTimeout(() => { if (M === minha && M.pedido) { M.responder(COMPUTADOR.pensar(M, op.nivel, config)); seguir(); } }, q.tipo === 'mulligan' ? 0 : imp ? 500 : novos.length ? 950 : 350);
 }
 
 // ---------- ataque: mira, seta e investida ----------
@@ -476,8 +491,11 @@ document.addEventListener('click', e => {
   if (animando || arrastou) { arrastou = false; return; }
   if (d.deck) { op.deck = d.deck; menu(); return; }
   if (d.rival) { op.rival = d.rival; menu(); return; }
+  if (d.nivel) { op.nivel = d.nivel; guardado('nivel', d.nivel); menu(); return; }
   if (d.faz === 'jogar') { vendo = null; comecar(); return; }
   if (d.faz === 'menu') { menu(); return; }
+  if (d.faz === 'instalar') { instalar(); return; }
+  if (d.faz === 'fecharInst') { $('#camada').hidden = true; return; }
   if (d.faz === 'criarSala') { primeiraCarga = true; naRede(() => REDE.criar(op.deck)); return; }
   if (d.assento) { const c = sala.codigo; if (d.assento === 'novo') naRede(() => REDE.entrar(c, op.deck)); else entrarSala(REDE.assumir(c, +d.assento)); return; }
   if (d.faz === 'entrarSala') return;                          // o formulário cuida

@@ -418,3 +418,10 @@ body:has(#mesa .terreno){background:linear-gradient(#0a151c73,#0a151c73),url("im
 /* efeitos reduzidos: os estados continuam visíveis, sem movimento */
 .calmo .aura,.calmo .estado,.calmo .estado b,.calmo .estado::before,.calmo .lugar .ilus,.calmo #bordas{animation:none!important}
 .calmo #bordas.pouca,.calmo #bordas.oito{opacity:.7}
+
+/* colocar na tela inicial */
+.instalar{display:flex;align-items:center;gap:14px}.instalar img{border-radius:19px;flex:none}
+.passosInst{margin:0;padding-left:1.5em;display:grid;gap:10px;line-height:1.45}
+.passosInst li::marker{color:var(--alvo);font-weight:700}
+/* aberto pelo ícone, em pé: não ficar embaixo do recorte da câmera */
+@media(orientation:portrait){#mesa{padding-top:calc(4px + env(safe-area-inset-top))}#menu{padding-top:calc(28px + env(safe-area-inset-top))}#abreChat{top:calc(4px + env(safe-area-inset-top))}#chat{padding-top:env(safe-area-inset-top)}#balao{top:calc(48px + env(safe-area-inset-top))}}

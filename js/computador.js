@@ -1,12 +1,12 @@
-/* Adversário de computador: escolhe pela pontuação de cada opção. Só usa o que um jogador veria. */
+/* Adversário de computador, em três níveis. Todos usam só o que um jogador veria.
+   normal: escolhe pela pontuação de cada opção; fácil: a mesma conta, com descuidos;
+   difícil: ensaia as melhores opções até o próximo turno dele e fica com a que termina melhor. */
 (function (raiz) {
 'use strict';
-function pensar(M) {
+function avaliar(M) {
   const q = M.pedido, G = M.G, p = q.j, P = G.j[p], O = G.j[1 - p], C = raiz.MOTOR.C;
   const val = n => n ? M.atk(n) * 1.5 + Math.min(n.hp, 8) + (M.def(n).campeao ? 4 : 0) + n.caudas : 0;
   const achar = M.achar;
-
-  if (q.tipo === 'mulligan') return P.mao.filter(c => C[c.id].custo >= 5).map(c => c.uid);
 
   const danoEm = (n, v) => {                      // valor de causar v de dano em n
     if (!n) return -9;
@@ -83,9 +83,66 @@ function pensar(M) {
     }
     return 0;
   }
-  let m = 0, melhor = -Infinity;
-  q.ops.forEach((o, i) => { const s = nota(o); if (s > melhor) { melhor = s; m = i; } });
-  return m;
+  return q.ops.map(nota);
+}
+const troca = M => { const P = M.G.j[M.pedido.j]; return P.mao.filter(c => raiz.MOTOR.C[c.id].custo >= 5).map(c => c.uid); };
+const maior = l => { let m = 0; l.forEach((s, i) => { if (s > l[m]) m = i; }); return m; };
+const normal = M => M.pedido.tipo === 'mulligan' ? troca(M) : maior(avaliar(M));
+
+/* Fácil: não troca a mão, deixa passar respostas, às vezes encerra antes da hora e joga sem calcular. */
+function facil(M) {
+  const q = M.pedido; if (q.tipo === 'mulligan') return [];
+  const l = avaliar(M), r = Math.random();
+  if (q.tipo === 'resposta') { const i = q.ops.findIndex(o => o.k === 'passar'); return i >= 0 && r < .7 ? i : maior(l); }
+  const da = q.ops.map((o, i) => i).filter(i => l[i] > -4 && q.ops[i].k !== 'encerrar' && q.ops[i].k !== 'fimBatalha');
+  if (r < .45 && da.length) return da[Math.floor(Math.random() * da.length)];
+  if (r < .55) { const i = q.ops.findIndex(o => o.k === 'encerrar' || o.k === 'fimBatalha'); if (i >= 0) return i; }
+  return maior(l);
+}
+
+// ---------- difícil ----------
+function situacao(M, p) {                          // quanto a mesa vale para p
+  const G = M.G; if (G.fim) return G.fim.vencedor === p ? 1000 - G.turno : G.fim.vencedor < 0 ? 0 : G.turno - 1000;
+  const lado = j => {
+    const P = G.j[j]; let s = Math.min(P.vida, 20) * 1.1 - (P.vida <= 6 ? (7 - P.vida) * 2 : 0) + Math.min(P.mao.length, 8) * 1.8 + P.maxCh * .8 + (P.campo ? 2 : 0) + P.tras.filter(Boolean).length * 1.5 + P.gedo * 2;
+    M.ninjas(j).forEach(n => { s += 1.5 + M.atk(n) * 1.5 + Math.min(n.hp, 9) + (n.barreira ? 2 : 0) + (M.def(n).campeao ? 3 : 0) + n.caudas * (n.caudas >= 6 ? 3 : 1.6) - (n.par ? 2 : 0) - (n.ilusao ? 2 : 0) - (n.amaterasu ? 3 : 0); });
+    if (P.memNaruto) s += P.memNaruto.caudas;
+    return s;
+  };
+  return lado(p) - lado(1 - p);
+}
+// Embaralha o que p não vê: a mão do rival com o deck dele e a ordem do próprio deck.
+function esconder(M, p, sorte) {
+  const mistura = l => { const ids = l.map(c => c.id); for (let i = ids.length - 1; i > 0; i--) { const k = Math.floor(sorte() * (i + 1)); [ids[i], ids[k]] = [ids[k], ids[i]]; } l.forEach((c, i) => { c.id = ids[i]; }); };
+  mistura(M.G.j[1 - p].mao.concat(M.G.j[1 - p].deck)); mistura(M.G.j[p].deck);
+}
+const dado = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function dificil(M, cfg, limite) {
+  const q = M.pedido; if (q.tipo === 'mulligan') return troca(M);
+  const l = avaliar(M); if (!cfg || q.ops.length < 2) return maior(l);
+  const p = q.j, vez = M.G.turno, cand = l.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]).slice(0, 7).map(x => x[1]);
+  const fim = q.ops.findIndex(o => o.k === 'encerrar' || o.k === 'passar' || o.k === 'fimBatalha'); if (fim >= 0 && !cand.includes(fim)) cand.push(fim);
+  const soma = cand.map(() => 0), t0 = Date.now(); let voltas = 0;
+  while (voltas < 12) {
+    const parcial = [], semente = M.respostas.length * 977 + voltas * 7919 + vez;
+    for (const i of cand) {
+      if (voltas && Date.now() - t0 > (limite || 160)) break;
+      const E = raiz.MOTOR.criarPartida(cfg); for (const r of M.respostas) E.responder(r);
+      esconder(E, p, dado(semente)); E.responder(i);
+      for (let k = 0; E.pedido && k < 160 && !(E.G.turno > vez && E.G.ativo === p); k++) E.responder(normal(E));
+      parcial.push(situacao(E, p));
+    }
+    if (parcial.length < cand.length) break;       // volta incompleta não conta
+    parcial.forEach((s, k) => { soma[k] += s; }); voltas++;
+    if (Date.now() - t0 > (limite || 160)) break;
+  }
+  if (!voltas) return maior(l);
+  return cand[maior(soma.map((s, k) => s / voltas + Math.max(-3, Math.min(10, l[cand[k]])) * .05))];
+}
+function pensar(M, nivel, cfg, limite) {
+  if (nivel === 'facil') return facil(M);
+  if (nivel === 'dificil') try { return dificil(M, cfg, limite); } catch (e) { console.warn('computador', e); }
+  return normal(M);
 }
 raiz.COMPUTADOR = { pensar };
 })(typeof window !== 'undefined' ? window : globalThis);
