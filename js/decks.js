@@ -37,8 +37,10 @@ function problemas(cartas) {
   if (!camp.length) r.push('Escolha pelo menos 1 Campeão'); else if (camp.length > 3) r.push('No máximo 3 Campeões diferentes');
   const pers = camp.flatMap(c => c.personagens || []); if (new Set(pers).size < pers.length) r.push('Dois Campeões são o mesmo personagem');
   const paises = new Set(camp.map(c => c.pais).filter(p => p !== 'neutra')); if (paises.size > 2) r.push('No máximo 2 países');
-  if (camp.length) [...new Set(cartas.filter(([id]) => !pede(C[id]).length).map(([id]) => C[id].pais))].filter(p => p !== 'neutra' && !paises.has(p)).forEach(p => r.push(`Há cartas do ${PAIS[p] || p}, mas nenhum Campeão do ${PAIS[p] || p}`));
-  // Jutsu com elemento entra em deck de qualquer país, mas pede no deck um ninja que saiba usar.
+  // Jutsu (Técnica ou Resposta) entra em deck de qualquer país. Ninjas, campos e suportes seguem o país dos Campeões.
+  const fora = {}; if (camp.length) cartas.map(([id]) => C[id]).filter(c => !['tecnica', 'resposta'].includes(c.categoria) && c.pais !== 'neutra' && !paises.has(c.pais)).forEach(c => (fora[c.pais] = fora[c.pais] || []).push(c.nome));
+  Object.entries(fora).forEach(([p, l]) => r.push(`Sem Campeão do ${PAIS[p] || p}, tire: ${l.join(', ')}`));
+  // Jutsu com elemento pede no deck um ninja que saiba usar, Campeão ou não.
   const falta = {}; cartas.forEach(([id]) => pede(C[id]).forEach(e => { if (!cartas.some(([x]) => C[x].categoria === 'personagem' && (C[x].caracteristicas || []).includes(e))) (falta[e] = falta[e] || []).push(C[id].nome); }));
   Object.entries(falta).forEach(([e, l]) => r.push(`${l.join(' e ')} pede${l.length > 1 ? 'm' : ''} um ninja com ${e} no deck`));
   return r;

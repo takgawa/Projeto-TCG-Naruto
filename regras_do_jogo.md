@@ -56,8 +56,8 @@ Cada jogador tem:
 4. O mesmo personagem só aparece uma vez entre os Campeões do deck. Naruto Jinchūriki e Naruto Modo Sábio não vão juntos. Pain e Nagato contam como personagens distintos e podem ir juntos.
 5. A regra do item 4 vale só entre Campeões: a versão comum de um herói pode ir no deck com a versão Campeã dele.
 6. Os países do deck são os países dos Campeões, no máximo 2. Não dá para escolher um país sem ter um Campeão dele.
-7. Toda carta do deck é de um desses países ou neutra. Exceção: Técnica ou Resposta com elemento (Katon, Fūton, Raiton, Doton, Suiton ou Jiton) entra em deck de qualquer país.
-8. Para levar uma Técnica ou Resposta com elemento, o deck precisa ter pelo menos um ninja com aquele elemento, Campeão ou não. Em campo vale também a afinidade da seção 7.2.
+7. Toda carta do deck é de um desses países ou neutra. Exceção: Técnica e Resposta, com ou sem elemento, entram em deck de qualquer país.
+8. Para levar uma Técnica ou Resposta com elemento (Katon, Fūton, Raiton, Doton, Suiton ou Jiton), o deck precisa ter pelo menos um ninja com aquele elemento, Campeão ou não. Em campo vale também a afinidade da seção 7.2.
 9. Clã, estilo e outras características não limitam a montagem, fora o item 8. Servem para sinergias.
 
 **Países:** Fogo (Konoha), Vento (Suna), Água (Kiri), Relâmpago (Kumo), Terra (Iwa), Chuva (Ame) e Som (Oto). A Akatsuki não é um país: cada membro usa o país da própria carta. Hidan e Kakuzu são da Chuva.

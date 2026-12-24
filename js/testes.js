@@ -78,13 +78,14 @@ const testes = {
   'Esferas de Vácuo: 3 num ninja só gastam uma Barreira inteira'() { const t = mesa(); t.poe(t.eu, F.naruto, 0); const x = t.poe(t.el, F.choza, 0), y = t.poe(t.el, F.gama, 1); const lanca = () => { t.op(o => o.k === 'jogar' && o.prop === 'esfera' && o.alvo === x.uid); t.op(o => o.alvo === x.uid); t.op(o => o.alvo === x.uid); t.passa(); }; t.mao(t.eu, 'fogo-esferas-de-vacuo'); lanca(); igual(x.hp, 3); igual(y.hp, 5); x.barreira = true; t.mao(t.eu, 'fogo-esferas-de-vacuo'); lanca(); igual(x.hp, 3); igual(x.barreira, false); igual(t.G.j[t.eu].ch, 4); },
   'Esferas de Vácuo: divide entre três, e 1 no Naruto dá cauda'() { const t = mesa(), n = t.poe(t.eu, F.naruto, 0), x = t.poe(t.el, F.choza, 0), y = t.poe(t.el, F.gama, 1); t.mao(t.eu, 'fogo-esferas-de-vacuo'); t.op(o => o.prop === 'esfera' && o.alvo === n.uid); igual(t.M.pedido.prop, 'esfera'); t.op(o => o.alvo === x.uid); t.op(o => o.alvo === y.uid); t.passa(); igual(n.hp, 2); igual(n.caudas, 1); igual(x.hp, 5); igual(y.hp, 4); },
   'Ondas de Vácuo: a primeira quebra a Barreira e a segunda fere'() { const t = mesa(); t.poe(t.eu, F.naruto, 0); const x = t.poe(t.el, F.choza, 0), k = t.poe(t.el, F.kotetsu, 1); t.poe(t.el, F.genin, 2).hp = 2; t.joga(t.mao(t.eu, 'fogo-ondas-de-vacuo-em-serie')); igual(x.hp, 4); igual(k.hp, 3); igual(k.barreira, false); igual(t.G.j[t.el].frente[2], null); igual(t.G.j[t.eu].ch, 5); },
-  'Deck: jutsu com elemento entra de qualquer país, se houver ninja do elemento'() {
+  'Deck: jutsu entra de qualquer país; com elemento, pede um ninja dele'() {
     const P = DECKS.problemas, monta = (...ids) => { const l = ids.map(i => [i, 3]); for (const i of ['neutra-shuriken', 'neutra-pergaminho-secreto', 'neutra-golpe-surpresa', 'neutra-fio-com-kunais', 'neutra-barreira-de-quatro-pilares', 'fogo-tsume-inuzuka-jonin', 'fogo-kotetsu-e-izumo-guardas-do-portao', 'fogo-choza-akimichi-jonin', 'fogo-hayate-gekko-examinador', 'fogo-choji-akimichi-genin', 'fogo-iwashi-tatami-guarda-do-hokage', 'fogo-kiba-inuzuka-genin']) { const n = DECKS.total(l); if (n < 40 && !ids.includes(i)) l.push([i, Math.min(3, 40 - n)]); } return l; };
     const kk = 'fogo-kakashi-hatake-anbu', lv = 'vento-lamina-de-vento', com = monta(F.minato, kk, lv);
     igual(DECKS.total(com), 40); igual(P(com).join(), '', 'Kakashi com Lâmina de Vento');
     igual(P(monta(F.lee, lv)).some(x => /Lâmina de Vento pede um ninja com Fūton/.test(x)), true, 'sem ninja Fūton');
-    igual(P(monta(F.minato, kk, 'vento-casulo-de-areia')).some(x => /cartas do Vento/.test(x)), true, 'sem elemento segue o país');
-    igual(P(monta(F.minato, kk, F.ninjaV)).some(x => /cartas do Vento/.test(x)), true, 'ninja segue o país');
+    igual(P(monta(F.lee, 'vento-casulo-de-areia', 'vento-braco-do-shukaku')).join(), '', 'jutsu do Vento sem elemento');
+    igual(P(monta(F.lee, 'fogo-kakashi-hatake-anbu', lv)).join(), '', 'ninja comum basta');
+    igual(P(monta(F.minato, kk, F.ninjaV, 'vento-vila-da-areia')).join(), 'Sem Campeão do Vento, tire: Matsuri, Vila da Areia', 'ninja e campo seguem o país');
     igual(JSON.stringify(DECKS.daRede(DECKS.paraRede({ id: 'meu-t', nome: 'T', meu: true, cartas: com })).cartas), JSON.stringify(com), 'pela rede');
     D.decks.forEach(d => igual(P(d.cartas).join(), '', d.nome));
   },
