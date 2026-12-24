@@ -1,0 +1,136 @@
+# Duelo de Vilas: o que está pronto e a ideia atual
+
+Atualizado em 24/12/2026. Leia este arquivo primeiro ao continuar o projeto em outro computador ou em outra conversa com o Claude.
+
+- **Jogo no ar:** https://takgawa.github.io/Projeto-TCG-Naruto/
+- **O que é:** jogo de cartas do Naruto, no navegador do celular ou do computador, para jogar online contra um amigo ou contra o computador.
+- **Regras completas:** `regras_do_jogo.md`. O texto da carta vence a regra geral.
+
+## 1. O que está pronto
+
+**Partida**
+- Duelo online por sala com código de 6 caracteres ou link de convite, com volta à sala se a conexão cair.
+- Chat dentro da partida.
+- Contra o computador, em três níveis: Fácil, Normal e Difícil.
+- Todas as cartas dos quatro decks funcionam conforme o texto delas.
+
+**Decks e cartas**
+- Quatro decks prontos: Minato, Gaara, Sasuke e Naruto (Jinchūriki da Kyūbi).
+- 59 cartas jogáveis, sendo 7 Campeões: Naruto (Jinchūriki), Rock Lee, Sasuke, Itachi (Akatsuki), Minato, Rasa e Gaara.
+- Editor de decks próprios, com aviso do que falta ou sobra. Os decks ficam salvos só no navegador em que foram criados.
+- Tela de preparação para escolher o deck antes da batalha.
+
+**Visual**
+- Arte em gravura japonesa em todas as cartas, com arte própria para as magias de assinatura.
+- Mesa em 5 colunas, para celular em pé, celular deitado e computador, com o Vale do Fim ao fundo.
+- Carta grande com ícones de estilos, elementos e habilidades.
+- Efeitos de entrada, combate, derrota, estados, campo e troca de turno, com botão "Reduzir efeitos".
+- Vibração no Android e ícone para a tela inicial.
+
+## 2. Decisões de regra já tomadas
+
+Não mudar sem uma nova decisão do dono do projeto.
+
+- **Jutsus são livres de país.** Qualquer Técnica ou Resposta entra em qualquer deck. Se tiver elemento, basta o deck ter um ninja daquele elemento, Campeão ou comum.
+- **Na partida,** um jutsu com elemento pede um ninja seu daquele elemento em campo. A magia de assinatura depende só do Campeão.
+- **Ninjas, campos e suportes** continuam pedindo um Campeão do país.
+- **Armadilha:** o Chakra é pago ao colocar a carta virada. Ativar não custa nada.
+- **Alvo do ataque:** quem ataca escolhe, salvo quando uma palavra-chave obriga.
+- **Rock Lee (Campeão)** tem só Taijutsu, sem elemento.
+- **Vila da Folha** vale também para Guardas e Clones das Sombras.
+- **Mobilizar do Minato:** um ataque interrompido conta entre os 3, e o Minato precisa estar em campo quando o terceiro ninja declara o ataque.
+- **Naruto (Jinchūriki):** derrotar um ninja com Golpe em Área não dá cauda.
+- **Clone na Frente:** o Naruto sempre sofre no mínimo 1 de dano. Esse mínimo é essencial para a carta.
+
+## 3. A ideia atual
+
+**Próximo passo desejado: cartas de Taijutsu.** Dar ao Rock Lee um conjunto próprio de cartas, já que ele não usa elementos. Ainda não há cartas definidas. Neji (Genin) e Maito Gai já têm Taijutsu em `cartas.json`, mas ainda não estão no jogo.
+
+**Rumo do projeto:** liberdade para montar decks e variedade de jutsus, sem prender a pessoa a um país.
+
+**O que já existe no papel:** `cartas.json` tem 370 cartas, com 43 Campeões de 7 países, e `decks.json` tem um deck para cada Campeão. Os 39 decks que não estão no jogo ainda precisam de:
+1. a lista de elementos dos ninjas;
+2. o código de cada efeito em `js/motor.js`;
+3. a arte das cartas.
+
+**Equilíbrio, no nível Normal, entre os quatro decks**
+
+| Deck | Vitórias |
+|---|---|
+| Gaara | 65% |
+| Naruto | 61% |
+| Sasuke | 51% |
+| Minato | 22% |
+
+O Minato está fraco e precisa de ajuste.
+
+**Ideias já conversadas, ainda sem decisão**
+- Revanche na mesma sala, com placar.
+- Reações rápidas, como "Boa!" e "Pensando...".
+- Relógio por turno.
+- Chat de voz, direto entre os navegadores. Pode falhar em algumas redes de celular.
+- Sons simples, com botão de silenciar.
+- Tutorial, galeria de cartas e histórico de vitórias.
+- Reflexo na carta dos Campeões e cenário com névoa e folhas.
+- Um tabuleiro para cada deck.
+
+## 4. Limites conhecidos
+
+- Quem abrir as ferramentas do navegador consegue ver a mão do outro. Entre amigos, foi aceito assim.
+- Os tempos de turno e de resposta das regras (90 e 15 segundos) ainda não são cobrados na partida.
+- Os testes foram feitos em tela de celular simulada. A fluidez em celulares reais depende do relato dos jogadores.
+- `planejamento_naruto_card_game.md` e a pasta `cartas/`, citados nas regras, não estão neste repositório nem na pasta do jogo.
+- O repositório é público. Não colocar senhas nem dados pessoais nele.
+
+## 5. Continuar em outro computador
+
+1. Instale o Git para Windows: https://git-scm.com
+2. Abra o PowerShell na pasta em que quer guardar o jogo e baixe tudo:
+   ```powershell
+   git clone https://github.com/takgawa/Projeto-TCG-Naruto.git
+   ```
+3. Entre na pasta:
+   ```powershell
+   cd Projeto-TCG-Naruto
+   ```
+4. Ligue o servidor de testes. O perl vem com o Git:
+   ```powershell
+   & "C:\Program Files\Git\usr\bin\perl.exe" ferramentas/servidor.pl
+   ```
+5. Abra http://localhost:8123 para jogar e http://localhost:8123/testes.html para rodar os testes de regras.
+
+O botão "Download ZIP" do GitHub também traz todos os arquivos, mas sem o histórico e sem a ligação para enviar mudanças de volta.
+
+Os decks criados no editor não vêm junto, porque ficam no navegador.
+
+## 6. Onde fica cada coisa
+
+| Arquivo | O que tem |
+|---|---|
+| `index.html`, `estilo.css` | Página e visual |
+| `js/motor.js` | Regras da partida e efeito de cada carta |
+| `js/dados.js` | Cartas e decks usados pelo jogo |
+| `js/decks.js` | Regras de montagem e decks próprios |
+| `js/preparo.js` | Escolha do deck e editor |
+| `js/tela.js` | Mesa e toques |
+| `js/efeitos.js` | Animações |
+| `js/icones.js`, `js/imagens.js` | Ícones e lista das cartas com arte |
+| `js/computador.js` | Adversário controlado pelo computador |
+| `js/rede.js`, `js/chat.js` | Duelo online e conversa |
+| `js/testes.js`, `testes.html` | 56 testes de regras |
+| `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
+| `regras_do_jogo.md` | Regras vigentes |
+| `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |
+| `imagens/` | Artes usadas no jogo, em 120, 240 e 480 pixels |
+| `ferramentas/servidor.pl` | Servidor de testes |
+| `ferramentas/firebase-regras.json` | Cópia das regras de acesso do banco |
+
+## 7. Cuidados ao mudar o jogo
+
+- **Arquivo alterado:** aumente o número `?v=` dele no `index.html`. Sem isso, o celular pode mostrar a versão antiga.
+- **Regra ou carta alterada:** aumente `VERSAO` em `js/rede.js`. As salas abertas deixam de funcionar, e os dois jogadores precisam recarregar a página.
+- **Carta alterada:** mude em `cartas.json` e também em `js/dados.js`. Não há um programa guardado que copie de um para o outro.
+- **Sorteios:** use só o sorteio do motor. Os dois navegadores rodam a mesma partida, e um sorteio diferente tira os dois de sincronia.
+- **Arte nova:** o gerador cria o desenho em `arte/svg/`. Falta converter para `.webp` nos três tamanhos e incluir o nome em `js/imagens.js`.
+- **Antes de publicar:** rode os testes e termine as partidas em andamento. O site leva alguns minutos para atualizar.
+- **Banco online:** Firebase Realtime Database, projeto `duelo-de-vilas`. O endereço está em `js/rede.js`, e o acesso ao painel é pela conta Google do dono.

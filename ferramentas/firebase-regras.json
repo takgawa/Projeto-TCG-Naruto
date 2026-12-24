@@ -1,0 +1,31 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "salas": {
+      "$codigo": {
+        ".read": "$codigo.length == 6",
+        "dados": {
+          ".write": "$codigo.length == 6 && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length < 500"
+        },
+        "visitante": {
+          ".write": "$codigo.length == 6 && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length < 500"
+        },
+        "jogadas": {
+          "$n": {
+            ".write": "$codigo.length == 6 && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length < 500"
+          }
+        },
+        "presenca": {
+          "$jogador": {
+            ".write": "$codigo.length == 6 && ($jogador == '0' || $jogador == '1')",
+            ".validate": "newData.isNumber()"
+          }
+        }
+      }
+    }
+  }
+}
