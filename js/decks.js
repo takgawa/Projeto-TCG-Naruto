@@ -2,7 +2,7 @@
  * Um deck é { id, nome, titulo, arquetipo, principal, cartas: [[id, quantidade], …] }. */
 (function (raiz) {
 'use strict';
-const { D, C } = raiz.MOTOR, GUARDA = 'meus-decks', TOTAL = 40, COPIAS = 3, MAX = 12;
+const { D, C, pede } = raiz.MOTOR, GUARDA = 'meus-decks', TOTAL = 40, COPIAS = 3, MAX = 12;
 const PAIS = { fogo: 'Fogo', vento: 'Vento' }, ordem = D.cartas.map(c => c.id);
 // O nome vem da pessoa e também chega pela rede: só letras, números e pontuação simples.
 const limpo = t => String(t || '').replace(/[^\p{L}\p{N} .-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
@@ -37,7 +37,10 @@ function problemas(cartas) {
   if (!camp.length) r.push('Escolha pelo menos 1 Campeão'); else if (camp.length > 3) r.push('No máximo 3 Campeões diferentes');
   const pers = camp.flatMap(c => c.personagens || []); if (new Set(pers).size < pers.length) r.push('Dois Campeões são o mesmo personagem');
   const paises = new Set(camp.map(c => c.pais).filter(p => p !== 'neutra')); if (paises.size > 2) r.push('No máximo 2 países');
-  if (camp.length) [...new Set(cartas.map(([id]) => C[id].pais))].filter(p => p !== 'neutra' && !paises.has(p)).forEach(p => r.push(`Há cartas do ${PAIS[p] || p}, mas nenhum Campeão do ${PAIS[p] || p}`));
+  if (camp.length) [...new Set(cartas.filter(([id]) => !pede(C[id]).length).map(([id]) => C[id].pais))].filter(p => p !== 'neutra' && !paises.has(p)).forEach(p => r.push(`Há cartas do ${PAIS[p] || p}, mas nenhum Campeão do ${PAIS[p] || p}`));
+  // Jutsu com elemento entra em deck de qualquer país, mas pede no deck um ninja que saiba usar.
+  const falta = {}; cartas.forEach(([id]) => pede(C[id]).forEach(e => { if (!cartas.some(([x]) => C[x].categoria === 'personagem' && (C[x].caracteristicas || []).includes(e))) (falta[e] = falta[e] || []).push(C[id].nome); }));
+  Object.entries(falta).forEach(([e, l]) => r.push(`${l.join(' e ')} pede${l.length > 1 ? 'm' : ''} um ninja com ${e} no deck`));
   return r;
 }
 const vale = d => !!d && !problemas(d.cartas).length;

@@ -18,6 +18,7 @@ const MINATO = 'fogo-minato-namikaze-quarto-hokage', LEE = 'fogo-rock-lee-genin'
   CLONE_FRENTE = 'fogo-clone-na-frente', CLONE_EXPLOSIVO = 'fogo-clone-explosivo', LAMINA_VOADORA = 'fogo-lamina-voadora',
   ESFERAS = 'fogo-esferas-de-vacuo', ONDAS = 'fogo-ondas-de-vacuo-em-serie';
 const ELEMENTOS = ['Katon', 'Fūton', 'Raiton', 'Doton', 'Suiton', 'Jiton'];
+const pede = f => f.assinatura || !['tecnica', 'resposta'].includes(f.categoria) ? [] : (f.caracteristicas || []).filter(x => ELEMENTOS.includes(x));
 const ass = id => id + '--assinatura';
 
 class Fim extends Error {}
@@ -48,7 +49,6 @@ function criarPartida(cfg) {
   // Exigência de jutsu: um mesmo ninja em campo com todas as características pedidas. Paralisado ou em ilusão também conta.
   const domina = (p, ...cs) => ninjas(p).some(n => cs.every(c => (def(n).caracteristicas || []).includes(c)));
   // Afinidade: Técnica ou Resposta com elemento pede um ninja seu em campo com ele. A assinatura fica livre. Devolve o que falta.
-  const pede = f => f.assinatura || !['tecnica', 'resposta'].includes(f.categoria) ? [] : (f.caracteristicas || []).filter(x => ELEMENTOS.includes(x));
   const faltaElemento = (p, f) => pede(f).filter(x => !domina(p, x));
   const clones = p => ninjas(p).filter(n => (def(n).caracteristicas || []).includes('Clone'));
   const ehNaruto = n => def(n).personagens.includes('naruto-uzumaki');
@@ -620,5 +620,5 @@ function criarPartida(cfg) {
   return M;
 }
 
-raiz.MOTOR = { criarPartida, C, D };
+raiz.MOTOR = { pede, criarPartida, C, D };
 })(typeof window !== 'undefined' ? window : globalThis);
