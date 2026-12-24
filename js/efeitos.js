@@ -1,0 +1,245 @@
+/* Efeitos visuais. Só desenha por cima da mesa: não lê nem muda nada das regras.
+   A cada redesenho guarda uma foto do estado; comparando com a foto anterior, sabe o que animar. */
+window.EFEITOS = function (T) {
+'use strict';
+const $ = s => document.querySelector(s), rnd = (a, b) => a + Math.random() * (b - a), um = l => l[Math.floor(Math.random() * l.length)];
+const pausa = T.pausa, C = T.C;
+
+// ---------- completos ou reduzidos ----------
+let ligado = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+try { const g = localStorage.getItem('efeitos'); if (g) ligado = g === 'completos'; } catch (e) { /* sem armazenamento */ }
+const aplicar = () => document.body.classList.toggle('calmo', !ligado); aplicar();
+function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; } clima(); }
+const vibrar = p => { if (ligado && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* aparelho sem vibração */ } };
+
+// ---------- partículas (uma só tela, parada quando vazia) ----------
+const tela = document.createElement('canvas'); tela.id = 'fx'; tela.setAttribute('aria-hidden', 'true'); $('#efeitos').after(tela);
+const x = tela.getContext('2d'), itens = [], tarefas = []; let rodando = false, antes = 0, dpr = 1;
+const LIMITE = 700;
+function medir() { dpr = Math.min(1.5, devicePixelRatio || 1); tela.width = innerWidth * dpr; tela.height = innerHeight * dpr; }
+addEventListener('resize', medir); medir();
+const bolas = {};
+function bola(cor) {                                           // mancha macia, pronta para carimbar
+  if (bolas[cor]) return bolas[cor];
+  const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'), r = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+  r.addColorStop(0, cor); r.addColorStop(.4, cor + 'b0'); r.addColorStop(1, cor + '00'); g.fillStyle = r; g.fillRect(0, 0, 48, 48); return bolas[cor] = c;
+}
+const FORMA = {
+  bola(p, k) { const r = p.tam * (p.cresce ? 1 + k * p.cresce : 1 - k * .7); x.drawImage(bola(p.cor), -r, -r, r * 2, r * 2); },
+  grao(p) { x.fillStyle = p.cor; x.fillRect(-p.tam / 2, -p.tam / 2, p.tam, p.tam); },
+  caco(p) { x.fillStyle = p.cor; x.strokeStyle = '#ffffffcc'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, -p.tam); x.lineTo(p.tam * .8, p.tam * .5); x.lineTo(-p.tam * .5, p.tam * .7); x.closePath(); x.fill(); x.stroke(); },
+  mais(p) { const t = p.tam, e = t * .36; x.fillStyle = p.cor; x.fillRect(-e / 2, -t / 2, e, t); x.fillRect(-t / 2, -e / 2, t, e); },
+  anel(p, k) { x.strokeStyle = p.cor; x.lineWidth = Math.max(1, p.tam * .16 * (1 - k)); x.beginPath(); x.arc(0, 0, p.tam * (.3 + k * (p.cresce || 1.6)), 0, 7); x.stroke(); },
+  folha(p) { x.fillStyle = p.cor; x.beginPath(); x.moveTo(-p.tam, 0); x.quadraticCurveTo(0, -p.tam, p.tam, 0); x.quadraticCurveTo(0, p.tam, -p.tam, 0); x.fill(); },
+  estrela(p) { x.fillStyle = p.cor; x.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? p.tam * .28 : p.tam, a = i * Math.PI / 4; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.fill(); x.fillStyle = '#222a'; x.beginPath(); x.arc(0, 0, p.tam * .14, 0, 7); x.fill(); },
+  pedaco(p) { x.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, -p.w / 2, -p.h / 2, p.w + .7, p.h + .7); if (p.quente) { x.globalAlpha *= p.quente; x.fillStyle = p.corQuente; x.fillRect(-p.w / 2, -p.h / 2, p.w + .7, p.h + .7); } },
+};
+function solta(o) { if (itens.length < LIMITE || o.forma === 'pedaco') itens.push(Object.assign({ vx: 0, vy: 0, g: 0, freio: 0, vida: .5, tam: 4, cor: '#ffffff', forma: 'bola', giro: 0, vg: 0, t: 0, atraso: 0 }, o)); acordar(); }
+/* Tarefa com duração: f recebe de 0 a 1. A espera tem limite próprio, para nunca travar a partida. */
+function correr(ms, f) { let fim; const p = new Promise(r => { fim = r; }); tarefas.push({ t: 0, d: ms / 1000, f, fim }); acordar(); return Promise.race([p, pausa(ms + 200)]); }
+function acordar() { if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(quadro); } }
+function quadro(agora) {
+  const dt = Math.min(.05, Math.max(0, (agora - antes) / 1000)); antes = agora;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, tela.width, tela.height);
+  for (let i = tarefas.length - 1; i >= 0; i--) { const t = tarefas[i]; t.t += dt; const k = Math.min(1, t.t / t.d); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; t.f(k, dt); if (k >= 1) { tarefas.splice(tarefas.indexOf(t), 1); t.fim(); } }
+  let v = 0;
+  for (let i = 0; i < itens.length; i++) {
+    const p = itens[i];
+    if (p.atraso > 0) { p.atraso -= dt; if (p.forma !== 'pedaco') { itens[v++] = p; continue; } if (p.corQuente) p.quente = Math.max(0, 1 - p.atraso / .13) * .85; }
+    else { p.t += dt; if (p.t >= p.vida) continue; if (!p.saiu) { p.saiu = true; if (p.aoSair) p.aoSair(p); } const f = Math.max(0, 1 - p.freio * dt); p.vx *= f; p.vy = p.vy * f + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.giro += p.vg * dt; }
+    const k = p.t / p.vida, c = Math.cos(p.giro), s = Math.sin(p.giro);
+    x.globalAlpha = Math.max(0, (p.alfa || 1) * (p.firme ? Math.min(1, (1 - k) * 3) : 1 - k)); x.globalCompositeOperation = p.luz ? 'lighter' : 'source-over';
+    x.setTransform(c * dpr, s * dpr, -s * dpr, c * dpr, p.x * dpr, p.y * dpr); FORMA[p.forma](p, k); itens[v++] = p;
+  }
+  itens.length = v;
+  if (itens.length || tarefas.length) requestAnimationFrame(quadro); else { rodando = false; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, tela.width, tela.height); }
+}
+
+// ---------- elementos ----------
+const FOGO = ['#fff0a8', '#ffb02e', '#ff6a1f', '#e0341a'], AREIA = ['#e8cd94', '#c99a55', '#a3763c', '#f1ddb0'], OURO = ['#fff3b0', '#ffd24a', '#e0a020'], CHAKRA = ['#e6fbff', '#7fd4ff', '#2f8fe0'], RAIO = ['#ffffff', '#bfe6ff', '#6fb4ff'], SOMBRA = ['#160a22', '#2a0f3d', '#000000'], CINZA = ['#e4e4e0', '#b9bdbb', '#8e9694'], KYUBI = ['#ffd0a0', '#ff5a2b', '#c8201a'], VERDE = ['#c9ffd2', '#6fe08a', '#2fa85a'], ROXO = ['#f0c8ff', '#b05ad8', '#6a1f9a'];
+const DE = {
+  katon: { c: FOGO, luz: 1, g: -140, forma: 'bola', tam: [7, 15] }, raiton: { c: RAIO, luz: 1, g: 0, forma: 'bola', tam: [3, 7] },
+  areia: { c: AREIA, g: 260, forma: 'grao', tam: [2, 5] }, ouro: { c: OURO, luz: 1, g: 240, forma: 'grao', tam: [2, 5] },
+  chakra: { c: CHAKRA, luz: 1, g: 0, forma: 'bola', tam: [5, 11] }, negro: { c: SOMBRA, g: -120, forma: 'bola', tam: [9, 18] },
+  kyubi: { c: KYUBI, luz: 1, g: -90, forma: 'bola', tam: [6, 13] }, relampago: { c: OURO, luz: 1, g: 0, forma: 'bola', tam: [4, 9] },
+  vento: { c: ['#ffffff', '#d8f5ea', '#a8dcc8'], luz: 1, g: 0, forma: 'bola', tam: [4, 8] }, metal: { c: ['#ffffff', '#ffe3a1', '#c8d0d4'], luz: 1, g: 200, forma: 'grao', tam: [2, 4] },
+  genjutsu: { c: ROXO, luz: 1, g: -30, forma: 'bola', tam: [6, 12] },
+};
+function estouro(el, p, n, forca) {
+  const e = DE[el]; if (!ligado || !e) return;
+  for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), v = rnd(.25, 1) * (forca || 240); solta({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: e.g, freio: 3, vida: rnd(.3, .65), tam: rnd(...e.tam), cor: um(e.c), luz: e.luz, forma: e.forma, vg: rnd(-6, 6) }); }
+  solta({ x: p.x, y: p.y, forma: 'anel', tam: 34, cor: e.c[1], vida: .4 });
+}
+function raio(A, B, cor, larg) {                               // um traço quebrado, sorteado a cada quadro
+  const n = Math.max(4, Math.round(Math.hypot(B.x - A.x, B.y - A.y) / 24)), d = Math.atan2(B.y - A.y, B.x - A.x) + Math.PI / 2;
+  x.beginPath(); x.moveTo(A.x, A.y);
+  for (let i = 1; i < n; i++) { const k = i / n, o = rnd(-11, 11); x.lineTo(A.x + (B.x - A.x) * k + Math.cos(d) * o, A.y + (B.y - A.y) * k + Math.sin(d) * o); }
+  x.lineTo(B.x, B.y); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.strokeStyle = cor + '55'; x.lineWidth = larg * 3; x.stroke(); x.strokeStyle = '#ffffff'; x.lineWidth = larg; x.stroke();
+}
+async function golpe(el, A, B) {                               // técnica indo de A até B
+  const e = DE[el], dx = B.x - A.x, dy = B.y - A.y, ang = Math.atan2(dy, dx), em = k => ({ x: A.x + dx * k, y: A.y + dy * k });
+  const poe = (p, o) => solta(Object.assign({ x: p.x, y: p.y, vx: rnd(-40, 40), vy: rnd(-40, 40), g: e.g, vida: rnd(.2, .45), tam: rnd(...e.tam), cor: um(e.c), luz: e.luz, forma: e.forma }, o));
+  if (el === 'raiton') await correr(300, () => { raio(A, B, '#6fb4ff', 2.5); if (Math.random() < .6) raio(A, B, '#bfe6ff', 1.2); });
+  else if (el === 'negro') await correr(420, () => { for (let i = 0; i < 3; i++) { poe({ x: B.x + rnd(-B.w * .45, B.w * .45), y: B.y + B.h * .4 }, { vx: rnd(-15, 15), vy: rnd(-150, -50) }); } solta({ x: B.x + rnd(-B.w * .4, B.w * .4), y: B.y + B.h * .35, vy: rnd(-160, -60), tam: 5, cor: '#b05ad8', luz: 1, vida: .4 }); });
+  else if (el === 'genjutsu') await correr(420, (() => { let u = 0; return k => { if (k > u) { u += .3; solta({ x: B.x, y: B.y, forma: 'anel', tam: 44, cor: '#c98aec', vida: .6 }); } poe({ x: B.x + rnd(-30, 30), y: B.y + rnd(-40, 40) }); }; })());
+  else if (el === 'areia') await correr(420, k => { for (let i = 0; i < 7; i++) { if (k < .7) { const q = Math.min(1, k / .7), p = em(q); poe({ x: p.x + rnd(-12, 12), y: p.y + rnd(-12, 12) }, { vx: Math.cos(ang) * 120, vy: Math.sin(ang) * 120, g: 60 }); } const a = rnd(0, 6.28), r = B.w * .85; if (k > .5) poe({ x: B.x + Math.cos(a) * r, y: B.y + Math.sin(a) * r }, { vx: -Math.cos(a) * r * 3, vy: -Math.sin(a) * r * 3, g: 0, vida: .3 }); } });
+  else if (el === 'metal' || el === 'vento') await correr(260, k => { const p = em(k); x.save(); x.translate(p.x, p.y); if (el === 'metal') { x.rotate(k * 22); FORMA.estrela({ tam: 13, cor: '#dfe6e8' }); } else { x.rotate(ang); x.strokeStyle = '#eafff6'; x.lineCap = 'round'; for (let i = 0; i < 3; i++) { x.lineWidth = 4 - i; x.beginPath(); x.arc(-16 - i * 9, 0, 26 - i * 3, -.95, .95); x.stroke(); } } x.restore(); poe(p, { vida: .2, tam: 3 }); });
+  else await correr(340, k => { const p = em(k * k), r = el === 'katon' ? 24 : 19; x.globalCompositeOperation = 'lighter'; x.drawImage(bola(e.c[2]), p.x - r * 1.7, p.y - r * 1.7, r * 3.4, r * 3.4); x.drawImage(bola(e.c[0]), p.x - r, p.y - r, r * 2, r * 2); for (let i = 0; i < 4; i++) poe({ x: p.x + rnd(-9, 9), y: p.y + rnd(-9, 9) }); });
+  estouro(el, B, 22);
+}
+// Elemento do ataque físico de cada ninja
+const LUTA = [[/minato/, 'relampago'], [/gaara|shukaku|sentinela|shamon|yashamaru|matsuri/, 'areia'], [/rasa|garimpeiro/, 'ouro'], [/sasuke|kakashi/, 'raiton'], [/pakura|uchiha/, 'katon'], [/jinchuriki/, 'kyubi'], [/naruto|clone|konohamaru/, 'chakra'], [/rock-lee/, 'verde'], [/kurenai/, 'genjutsu'], [/hayate|genma|raido|maki/, 'metal']];
+DE.verde = { c: VERDE, luz: 1, g: -40, forma: 'bola', tam: [5, 10] };
+const elemento = id => { const r = LUTA.find(l => l[0].test(id)); return r ? r[1] : null; };
+function rastro(id, a, ms) {                                   // segue a carta durante a investida
+  const el = ligado && elemento(id), e = el && DE[el]; if (!e) return; let u = null;
+  correr(ms, () => { const c = T.centro(a); if (u && (el === 'raiton' || el === 'relampago')) raio(u, c, e.c[1], 2); if (!u || Math.hypot(u.x - c.x, u.y - c.y) > 30) u = c; for (let i = 0; i < 4; i++) solta({ x: c.x + rnd(-c.w * .4, c.w * .4), y: c.y + rnd(-c.h * .4, c.h * .4), vx: rnd(-20, 20), vy: rnd(-20, 20), g: e.g * .4, vida: rnd(.25, .5), tam: rnd(...e.tam), cor: um(e.c), luz: e.luz, forma: e.forma }); });
+}
+function impacto(id, p) { if (!ligado) return; const el = elemento(id); if (el) estouro(el, p, 26, 300); vibrar(35); }
+
+// ---------- cartas ----------
+const folha = (cl, html) => { const d = document.createElement('div'); d.className = cl; d.innerHTML = html || ''; $('#efeitos').append(d); return d; };
+async function campeao(id) {                                   // a arte cruza a tela com o nome
+  const d = C[id], e = folha('corte', `<div class="fundo"></div><div class="tarja" style="--cor:${T.cor(id)}">${T.arte(id, 'grande')}<div class="dizeres"><b>${d.nome}</b><span>${d.titulo || ''}</span></div></div>`);
+  vibrar(20); await pausa(1150); e.remove();
+}
+async function revelar(p, i, id) {                             // armadilha: sai virada da zona, gira e brilha
+  const o = $(`.terreno.${p === T.eu ? 'meu' : 'dele'} .tras`), s = o && o.children[i]; if (!s) return;
+  const A = T.centro(s), e = folha('revela', `<div class="brilho"></div><div class="vira"><div class="costas virada"></div><div class="frente">${T.cartaHTML(id, { face: C[id] })}</div></div><p>Armadilha</p>`);
+  e.style.setProperty('--x', A.x - innerWidth / 2 + 'px'); e.style.setProperty('--y', A.y - innerHeight / 2 + 'px'); s.style.opacity = 0;
+  await pausa(1080); e.remove();
+}
+/* Copia a carta para uma imagem e desfaz em pedacinhos: queimando das bordas para dentro ou levada como areia. */
+function copiar(c) {
+  const r = c.getBoundingClientRect(), w = Math.round(c.offsetWidth), h = Math.round(c.offsetHeight), q = document.createElement('canvas'); if (!w || !h) return null;
+  q.width = w * 1.5; q.height = h * 1.5; const g = q.getContext('2d'); g.scale(1.5, 1.5);
+  const f = getComputedStyle(c).borderTopColor, faixa = w * .3, i = c.querySelector('.ilus');
+  g.fillStyle = f; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(3, 3, w - 6, h - 6);
+  if (i && i.complete && i.naturalWidth) { const W = w - 6, H = h - 6 - faixa, k = Math.max(W / i.naturalWidth, H / i.naturalHeight), sw = W / k, sh = H / k; g.drawImage(i, (i.naturalWidth - sw) / 2, (i.naturalHeight - sh) * .14, sw, sh, 3, 3, W, H); }
+  const n = c.querySelector('.n'); g.fillStyle = '#1b1a17'; g.font = `700 ${Math.max(8, w * .13)}px ${getComputedStyle(n).fontFamily}`; g.textBaseline = 'middle'; g.fillText(n.textContent, 6, h - 3 - faixa / 2, w - 12);
+  return { img: q, x: r.left + r.width / 2, y: r.top + r.height / 2, w, h };
+}
+function desfazer(k, areia) {
+  const cx = 9, cy = 12, w = k.w / cx, h = k.h / cy;
+  for (let i = 0; i < cx; i++) for (let j = 0; j < cy; j++) {
+    const borda = Math.min(i, cx - 1 - i, (j * cx / cy), (cy - 1 - j) * cx / cy) / (cx / 2);
+    solta({ forma: 'pedaco', img: k.img, sx: i * w * 1.5, sy: j * h * 1.5, sw: w * 1.5, sh: h * 1.5, w, h, x: k.x - k.w / 2 + (i + .5) * w, y: k.y - k.h / 2 + (j + .5) * h, firme: true,
+      atraso: areia ? .05 + (cx - i + j) / (cx + cy) * .5 + rnd(0, .08) : .06 + borda * .55 + rnd(0, .1), vida: areia ? rnd(.35, .6) : .12, quente: 0, corQuente: areia ? '#c99a55' : '#ff7a1f',
+      vx: areia ? rnd(60, 190) : 0, vy: areia ? rnd(-90, 20) : -20, g: areia ? 120 : 0, vg: areia ? rnd(-7, 7) : 0,
+      aoSair: p => { for (let q = 0; q < 2; q++) solta(areia ? { x: p.x, y: p.y, vx: rnd(60, 220), vy: rnd(-80, 30), g: 100, vida: rnd(.3, .7), tam: rnd(2, 4), cor: um(AREIA), forma: 'grao' } : { x: p.x, y: p.y, vx: rnd(-25, 25), vy: rnd(-90, -20), g: -70, vida: rnd(.25, .6), tam: rnd(4, 9), cor: um(FOGO), luz: 1 }); } });
+  }
+}
+function pousar(p, slot, id, ordem) {                          // a carta cai e levanta poeira da vila dela
+  const l = T.lugar(p, slot), c = l && l.querySelector('.carta'); if (!c) return;
+  const camp = C[id].campeao, at = ordem * 110, q = camp ? 1.9 : 1.45, dur = camp ? 330 : 250;
+  l.style.zIndex = 20; l.animate([{ transform: `translateY(${camp ? -70 : -34}px) scale(${q})`, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: dur, delay: at, easing: 'cubic-bezier(.6,0,1,.6)', fill: 'backwards' }).finished.then(() => { l.style.zIndex = ''; }, () => {});
+  setTimeout(() => {
+    if (!l.isConnected) return; const b = T.centro(l), cores = C[id].pais === 'vento' ? AREIA : CINZA, n = camp ? 40 : 20;
+    for (let i = 0; i < n; i++) { const lado = Math.random() < .5 ? -1 : 1; solta({ x: b.x + lado * rnd(0, b.w * .5), y: b.y + b.h * .46, vx: lado * rnd(40, camp ? 260 : 150), vy: rnd(-70, -5), freio: 3, vida: rnd(.35, .75), tam: rnd(6, camp ? 17 : 12), cresce: 1, alfa: .75, cor: um(cores) }); if (cores === AREIA) solta({ x: b.x + lado * rnd(0, b.w * .5), y: b.y + b.h * .46, vx: lado * rnd(40, 200), vy: rnd(-150, -30), g: 420, vida: rnd(.3, .6), tam: rnd(2, 4), cor: um(AREIA), forma: 'grao' }); }
+    if (camp) { vibrar(45); $('#mesa').animate([{ transform: 'none' }, { transform: 'translateY(7px)' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 240 }); solta({ x: b.x, y: b.y, forma: 'anel', tam: 70, cor: '#ffe3a1', vida: .5 }); }
+  }, at + dur * .92);
+}
+function comprar(p, c, ordem) {                                // sai do deck, vira no ar e chega à mão
+  const d = $(`.terreno.${p === T.eu ? 'meu' : 'dele'} .zdeck`), fim = p === T.eu ? c : T.lugar(p, 'jogador'); if (!d || !fim) return;
+  const A = T.centro(d), B = T.centro(fim), meu = p === T.eu, at = ordem * 140, dur = 480, larg = meu ? B.w : A.w * .8;
+  if (meu && (B.x < 0 || B.x > innerWidth)) return;
+  const e = folha('voa', `<div class="vira"><div class="costas virada"></div>${meu ? `<div class="frente">${c.outerHTML.replace(/data-uid="\d+"/, '')}</div>` : ''}</div>`), v = e.firstChild;
+  e.style.width = larg + 'px'; e.style.height = (meu ? B.h : larg * 1.36) + 'px';
+  const alt = meu ? B.h : larg * 1.36, t = (P, s) => `translate(${P.x - larg / 2}px,${P.y - alt / 2}px) scale(${s})`, meio = { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) + Math.abs(A.y - B.y) * .35 - 24 }, o = { duration: dur, delay: at, easing: 'ease-in-out', fill: 'both' };
+  if (meu) c.animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur + at });
+  e.animate([{ transform: t(A, A.w / larg * .9), opacity: 1 }, { transform: t(meio, 1.18), offset: .5, opacity: 1 }, { transform: t(B, meu ? 1 : .4), opacity: meu ? 1 : 0 }], o);
+  if (meu) v.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .25 }, { transform: 'rotateY(0)', offset: .8 }, { transform: 'rotateY(0)' }], o); else v.style.transform = 'rotateY(180deg)';
+  setTimeout(() => e.remove(), at + dur + 20);
+}
+function faixa(texto, meu) { const e = folha('anuncio ' + (meu ? 'meu' : ''), `<b>${texto}</b>`); setTimeout(() => e.remove(), 1050); }
+async function golpeFinal(p) {                                 // clarão e câmera lenta
+  const m = $('#mesa'), e = folha('final'); vibrar([90, 50, 180]); setTimeout(() => e.remove(), 1300);
+  m.style.transformOrigin = `${p.x - m.offsetLeft}px ${p.y - m.offsetTop}px`;
+  for (let i = 0; i < 70; i++) { const a = rnd(0, 6.28), v = rnd(60, 420); solta({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, freio: 2.2, vida: rnd(.7, 1.3), tam: rnd(4, 14), cor: um(FOGO), luz: 1 }); }
+  for (let i = 0; i < 3; i++) solta({ x: p.x, y: p.y, forma: 'anel', tam: 90, cresce: 3, cor: '#ffe3a1', vida: .9, atraso: i * .14 });
+  m.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.13)', offset: .3 }, { transform: 'scale(1.15)', offset: .75 }, { transform: 'scale(1)' }], { duration: 1250, easing: 'ease-out' });
+  await pausa(1150);
+}
+
+// ---------- foto do estado e comparação ----------
+let foto = null, fontes = [], ultimoRaio = 0;
+function guardar() {
+  const G = T.M.G;
+  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), campo: P.campo && P.campo.uid })), fase: G.fase };
+  clima();
+}
+const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
+const POR_NOME = { 'Grande Bola de Fogo': ['katon'], 'Dragão de Fogo': ['katon', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Tsukuyomi': ['genjutsu', 1, 'hab'], 'Caixão de Areia': ['areia', 1, 'hab'] };
+const POR_CAMPEAO = [[/sasuke/, 'raiton'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9]];
+Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CAMPEAO.find(q => q[0].test(d.id)); if (r) POR_NOME[s.nome] = [r[1], r[2] || 1, 'ass', d.id]; else if (s && !POR_NOME[s.nome]) POR_NOME[s.nome] = null; });
+const DONO_HAB = { 'Tsukuyomi': /itachi-uchiha-akatsuki/, 'Caixão de Areia': /gaara-kazekage/ };
+/* Junta cada dano à técnica que o causou. As respostas resolvem antes, da última para a primeira. */
+function ligar(novos) {
+  const tiros = [];
+  for (const e of novos) {
+    if (e.t === 'turno') fontes = [];
+    if (e.t === 'usa') { const r = POR_NOME[e.nome]; if (r) fontes.push({ p: e.p, nome: e.nome, el: r[0], n: r[1] || 1, uso: 0 }); }
+    if (e.t === 'impacto') break;
+    const f = fontes[fontes.length - 1];
+    if (f && (e.t === 'dano' || e.t === 'preso' || e.t === 'barreira') && e.slot !== 'jogador') { if (!(e.t === 'preso' && !DONO_HAB[f.nome])) { tiros.push({ f, p: e.p, slot: e.slot }); if (++f.uso >= f.n) fontes.pop(); } }
+  }
+  if (novos.some(e => e.t === 'impacto' || e.t === 'perdido')) fontes = [];
+  if (fontes.length && fontes[fontes.length - 1].uso) fontes.pop();       // a que atinge todos já terminou
+  return tiros;
+}
+function origem(f) {
+  const G = T.M.G, r = POR_NOME[f.nome], quer = DONO_HAB[f.nome], n = G.j[f.p].frente.find(q => q && (quer ? quer.test(q.id) : q.id === r[3]));
+  return T.lugar(f.p, n ? n.slot : 'jogador');
+}
+async function preludio(novos) {                               // o que acontece antes de a mesa mudar
+  if (!boa()) return; const G = T.M.G, minha = T.M;
+  for (const p of [0, 1]) for (let i = 0; i < 5; i++) { const s = foto.j[p].tras[i], a = G.j[p].tras[i]; if (s && s.virada && (!a || a.uid !== s.uid) && C[s.id].categoria === 'armadilha') { await revelar(p, i, s.id); if (T.M !== minha) return; } }
+  const tiros = ligar(novos).map(t => ({ el: t.f.el, a: origem(t.f), b: T.lugar(t.p, t.slot) })).filter(t => t.a && t.b);
+  if (tiros.length) { await Promise.all(tiros.map(t => golpe(t.el, T.centro(t.a), T.centro(t.b)))); vibrar(30); if (T.M !== minha) return; }
+  const c = novos.find(e => e.t === 'entra' && T.M.G.j[e.p].frente[e.slot] && C[T.M.G.j[e.p].frente[e.slot].id].campeao);
+  if (c) await campeao(G.j[c.p].frente[c.slot].id);
+}
+function antesDeMudar() {                                      // copia as cartas que vão sair da mesa
+  if (!boa()) return null; const G = T.M.G, r = { foto, saem: [] };
+  foto.j.forEach((P, p) => P.frente.forEach((n, s) => { if (!n || G.j[p].frente.some(a => a && a.uid === n.uid)) return; const l = T.lugar(p, s), c = l && l.querySelector('.carta'), k = c && copiar(c); if (k) r.saem.push({ k, p, id: n.id }); }));
+  return r;
+}
+function depois(r, novos) {                                    // a mesa já mostra o estado novo
+  if (!r) return; const G = T.M.G, V = r.foto;
+  r.saem.forEach(s => { desfazer(s.k, C[s.id].pais === 'vento'); const z = !C[s.id].ficha && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
+  let k = 0; const caiu = new Set();
+  novos.forEach(e => {
+    const n = typeof e.slot === 'number' && G.j[e.p].frente[e.slot], l = e.slot !== undefined && T.lugar(e.p, e.slot), c = l && T.centro(l); if (!c) return;
+    if (e.t === 'entra' && n && !caiu.has(n.uid)) { caiu.add(n.uid); pousar(e.p, e.slot, n.id, k++); }
+    if (e.t === 'barreira') { for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), v = rnd(60, 260); solta({ x: c.x + Math.cos(a) * c.w * .4, y: c.y + Math.sin(a) * c.h * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, g: 520, vida: rnd(.45, .8), tam: rnd(4, 11), cor: um(['#8fdcffaa', '#c8f0ffaa', '#5fb8e8aa']), forma: 'caco', giro: rnd(0, 6), vg: rnd(-9, 9), firme: true }); } solta({ x: c.x, y: c.y, forma: 'anel', tam: 46, cor: '#bfeaff', vida: .35 }); }
+    if (e.t === 'cura') for (let i = 0; i < 14; i++) solta({ x: c.x + rnd(-c.w * .45, c.w * .45), y: c.y + rnd(0, c.h * .5), vy: rnd(-90, -35), vida: rnd(.5, 1), tam: i % 3 ? rnd(3, 7) : rnd(8, 13), cor: um(VERDE), luz: i % 3 ? 1 : 0, forma: i % 3 ? 'bola' : 'mais', atraso: rnd(0, .25) });
+    if (e.t === 'cauda') { estouro('kyubi', c, 24, 200); }
+    if (e.t === 'dano' && e.slot === 'jogador' && e.p === T.eu) vibrar(60);
+  });
+  G.j.forEach((P, p) => {
+    P.frente.forEach((n, s) => { const v = n && V.j[p].frente.find(a => a && a.uid === n.uid); if (v && n.portoes > v.portoes) { const l = T.lugar(p, s); if (l) estouro('verde', T.centro(l), 30, 220); } });
+    const novas = P.mao.filter(c => !V.j[p].mao.includes(c.uid));
+    if (V.fase !== 'mulligan' && novas.length && novas.length < 4) novas.forEach((c, i) => comprar(p, p === T.eu ? $(`.mao .carta[data-uid="${c.uid}"]`) : null, i));
+    if (P.campo && P.campo.uid !== V.j[p].campo) { const f = C[P.campo.id].pais === 'vento', h = innerHeight / 2, y = p === T.eu ? h : 0; for (let i = 0; i < 60; i++) solta(f ? { x: -10, y: y + rnd(0, h), vx: rnd(500, 1000), vy: rnd(-40, 40), vida: rnd(.6, 1.1), atraso: rnd(0, .4), tam: rnd(2, 5), cor: um(AREIA), forma: 'grao', firme: true } : { x: -10, y: y + rnd(0, h), vx: rnd(350, 800), vy: rnd(-90, 90), vida: rnd(.8, 1.4), atraso: rnd(0, .5), tam: rnd(5, 9), cor: um(['#5f9e45', '#8cbf52', '#d08a35']), forma: 'folha', vg: rnd(-7, 7), firme: true }); }
+  });
+  const t = novos.filter(e => e.t === 'turno').pop(), seg = novos.some(e => e.t === 'mobilizar');
+  if (!G.fim && G.turno && (t || seg)) faixa(seg ? 'Segunda Batalha' : t.p === T.eu ? 'Sua vez' : 'Vez do rival', G.ativo === T.eu);
+}
+
+// ---------- mesa ----------
+const ar = [0, 1].map(i => { const d = document.createElement('div'); d.className = 'clima ' + (i ? 'embaixo' : 'emcima'); d.setAttribute('aria-hidden', 'true'); $('#efeitos').before(d); return d; });
+const bordas = document.createElement('div'); bordas.id = 'bordas'; bordas.setAttribute('aria-hidden', 'true'); $('#efeitos').before(bordas);
+function clima() {
+  const M = T.M, G = M && !$('#mesa').hidden ? M.G : null;
+  ar.forEach((d, i) => {
+    const c = G && ligado && G.j[i ? T.eu : 1 - T.eu].campo, q = c ? (C[c.id].pais === 'vento' ? 'areia' : 'folhas') : ''; if ((d.dataset.q || '') === q) return; d.dataset.q = q;
+    d.innerHTML = q ? Array.from({ length: q === 'areia' ? 14 : 9 }, () => `<i style="top:${rnd(2, 96).toFixed(0)}%;--d:${rnd(q === 'areia' ? 1.6 : 6, q === 'areia' ? 3.6 : 12).toFixed(1)}s;--a:-${rnd(0, 12).toFixed(1)}s;--t:${rnd(.6, 1.3).toFixed(2)}"></i>`).join('') : '';
+  });
+  const oito = !!G && !G.fim && G.j.some(P => P.frente.some(n => n && n.caudas === 8)), pouca = !!G && !G.fim && G.j[T.eu].vida <= 5;
+  bordas.className = oito ? 'oito' : pouca ? 'pouca' : '';
+}
+function limpar() { foto = null; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; clima(); }
+const seguro = f => async (...a) => { try { return await f(...a); } catch (e) { console.warn('efeito', e); } };   // um efeito com defeito não pode parar o duelo
+const seguroJa = f => (...a) => { try { return f(...a); } catch (e) { console.warn('efeito', e); return null; } };
+return { get ligado() { return ligado; }, trocar, limpar, guardar: seguroJa(guardar), preludio: seguro(preludio), antes: seguroJa(antesDeMudar), depois: seguroJa(depois), rastro: seguroJa(rastro), impacto: seguroJa(impacto), golpeFinal: seguro(p => ligado && !document.hidden ? golpeFinal(p) : null) };
+};

@@ -21,13 +21,14 @@ const op = { deck: D.decks[0].id, rival: 'sorte', codigo: (new URLSearchParams(l
 
 // ---------- menu ----------
 function menu() {
-  M = null; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; if (rede) { rede.fechar(); rede = null; } aviso = null; CHAT.fechar(); const s = REDE.salvo(); $('#mesa').hidden = true; $('#camada').hidden = true; $('#menu').hidden = false;
+  M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; if (rede) { rede.fechar(); rede = null; } aviso = null; CHAT.fechar(); const s = REDE.salvo(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); $('#camada').hidden = true; $('#menu').hidden = false;
   $('#menu').innerHTML = `<h1>Duelo de Vilas</h1>
   <h2>Seu deck</h2><div class="decks">${D.decks.map(d => `<button class="deck" style="--cor:${cor(d.principal)}" data-deck="${d.id}" aria-pressed="${op.deck === d.id}">${arte(d.principal, 'capa') || `<span class="kanji">${kanji(d.principal)}</span>`}<b>${d.nome}</b><small>${d.titulo}</small><small>${d.arquetipo}</small></button>`).join('')}</div>
   <h2>Contra um amigo</h2><div class="amigo">${s ? `<button class="bt forte" data-faz="retomar">Voltar à sala ${s.codigo}</button><button class="bt" data-faz="esquecerSala">Esquecer essa sala</button>` : ''}<button class="bt" data-faz="criarSala" ${ocupado ? 'disabled' : ''}>Criar sala</button><form class="entrar"><input name="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sala" value="${op.codigo.replace(/[^A-Z0-9]/g, '')}"><button class="bt" data-faz="entrarSala" ${ocupado ? 'disabled' : ''}>Entrar na sala</button></form><p role="status" class="erroNet">${erroNet}</p></div>
   <h2>Contra o computador</h2><div class="rivais">${[{ id: 'sorte', nome: 'Sortear' }, ...D.decks].map(d => `<button class="bt" data-rival="${d.id}" aria-pressed="${op.rival === d.id}">${d.nome}</button>`).join('')}</div>
-  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button></div>`;
+  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button>${botaoEfeitos()}</div>`;
 }
+const botaoEfeitos = () => `<button class="bt" data-faz="efeitos">${FX.ligado ? 'Reduzir efeitos' : 'Ligar todos os efeitos'}</button>`;
 function comecar() {
   const r = op.rival === 'sorte' ? D.decks[Math.floor(Math.random() * D.decks.length)].id : op.rival;
   const a = new Uint32Array(1); crypto.getRandomValues(a);
@@ -36,7 +37,7 @@ function comecar() {
 function abrirMesa(cfg, lado) {
   preparar(cfg.decks);
   M = criarPartida(Object.assign(cfg, { nomes: lado ? ['Rival', 'Você'] : ['Você', 'Rival'] }));
-  animando = false; arrasto = null; semSeta(); semFantasma(); eu = lado; vendo = null; sel = modo = fechado = null; lido = 0; trocas = []; anim = [];
+  animando = false; arrasto = null; semSeta(); semFantasma(); eu = lado; vendo = null; sel = modo = fechado = null; lido = 0; trocas = []; anim = []; FX.limpar();
   $('#menu').hidden = true; $('#mesa').hidden = false; $('#camada').hidden = true; pedirParaVirar();
 }
 // O CSS só mostra este aviso em celular na vertical; ao virar, ele some sozinho.
@@ -109,10 +110,14 @@ async function seguir() {
   const minha = M, novos = M.G.eventos.slice(lido); lido = M.G.eventos.length;
   clearTimeout(relogio);
   if (M.G.fim && rede) REDE.esquecer();
-  const mostrar = () => { if (M === minha) { anim = novos; desenhar(); } }, imp = novos.find(e => e.t === 'impacto');
-  if (imp && !document.hidden) {
+  const mostrar = () => { if (M === minha) { anim = novos; const era = FX.antes(); desenhar(); FX.depois(era, novos); } }, imp = novos.find(e => e.t === 'impacto');
+  if (novos.length && !document.hidden) {
     animando = true;
-    try { await investida(imp, mostrar); } finally { animando = false; }
+    try {
+      await FX.preludio(novos); if (M !== minha) return;
+      if (imp) await investida(imp, mostrar); else mostrar();
+      if (M === minha && M.G.fim && M.G.fim.vencedor >= 0 && !imp) await FX.golpeFinal(centro(lugar(1 - M.G.fim.vencedor, 'jogador')));
+    } finally { if (M === minha) animando = false; }
     if (M !== minha) return;
   } else mostrar();
   if (rede) { receber(); return; }
@@ -159,10 +164,14 @@ async function investida(e, mostrar) {
   semSeta();
   // recua e dispara, cada vez mais rápido
   await animar(a, [{ transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }, { transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5), filter: 'drop-shadow(0 20px 10px #000a)' }], { duration: 170, easing: 'ease-out' });
-  await animar(a, [{ transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5) }, { transform: T(X, Y, 1.08, giro) }], { duration: 210, easing: 'cubic-bezier(.75,0,1,.45)' });
+  const fim = FX.ligado && M.G.fim && M.G.fim.vencedor >= 0, vel = fim ? 420 : 210, quem = a.querySelector('.carta').dataset.id;
+  FX.rastro(quem, a, vel + 170);
+  await animar(a, [{ transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5) }, { transform: T(X, Y, 1.08, giro) }], { duration: vel, easing: 'cubic-bezier(.75,0,1,.45)' });
   // impacto: o estado novo aparece junto com o golpe
-  explosao({ x: A.x + ux * (d + A.h * .4), y: A.y + uy * (d + A.h * .4) });
+  const ponto = { x: A.x + ux * (d + A.h * .4), y: A.y + uy * (d + A.h * .4) };
+  explosao(ponto); FX.impacto(quem, ponto);
   mostrar();
+  if (fim) { await FX.golpeFinal(ponto); return; }
   const mesa = $('#mesa'), k = i => ({ transform: `translate(${ux * i}px,${uy * i}px)` });
   mesa.animate([k(0), k(7), k(-5), k(3), k(0)], { duration: 260 });
   const n = lugar(1 - e.p, e.alvo), v = lugar(e.p, e.slot);
@@ -277,13 +286,18 @@ function barra(p, alvos) {
   const P = M.G.j[p], al = p !== eu && alvos.has('jogador');
   return `<button data-jog="${p}" class="barra ${al ? 'alvo mira' : ''}" ${al ? 'data-alvo="jogador"' : `data-cem="${p}"`} aria-label="${P.nome}: ${P.vida} de vida${al ? ', atacar' : ', ver cemitério'}"><span class="vida">${Math.max(0, P.vida)}</span><span class="nome ${M.G.ativo === p ? 'vez' : ''}">${P.nome}${al ? ' (atacar)' : ''}</span>${P.gedo ? `<span><i>Selos</i> ${P.gedo}/9</span>` : ''}<span class="ch">${P.ch}/${P.maxCh}${P.moeda ? ' +1' : ''} chakra</span>${p !== eu ? `<span><i>Mão</i> ${P.mao.length}</span>` : ''}${num(p, 'jogador')}</button>`;
 }
+// Aura (caudas e portões) atrás da carta; faíscas, ilusão e chamas negras por cima.
+function estadoHTML(n) {
+  const a = n.caudas ? ['caudas', n.caudas / 9] : n.portoes ? ['portoes', n.portoes / 5] : null;
+  return (a ? `<i class="aura ${a[0]}" style="--k:${a[1].toFixed(2)}"></i>` : '') + (n.par ? '<i class="estado par"><b></b><b></b><b></b></i>' : '') + (n.ilusao ? '<i class="estado ilusao"></i>' : '') + (n.amaterasu ? '<i class="estado amaterasu"><b></b><b></b><b></b><b></b><b></b></i>' : '');
+}
 function frente(p, alvos, slots) {
   const ops = minhasOps(), mirando = modo === 'atacar' && sel !== null && alvos.size > 0;
   return `<div class="linha">${M.G.j[p].frente.map((n, s) => {
     const x = num(p, s);
     if (!n) return slots.has(s) && p === eu ? `<button class="esp alvo" data-lugar="${p}-${s}" data-slot="${s}" aria-label="Espaço ${s + 1}">${x}</button>` : `<div class="esp" data-lugar="${p}-${s}">${x}</div>`;
     const cl = [alvos.has(n.uid) && (mirando ? 'alvo mira' : 'alvo'), mirando && p !== eu && !alvos.has(n.uid) && 'bloq', sel === n.uid && 'sel', ops.some(o => o.uid === n.uid) && 'pronta'].filter(Boolean).join(' ');
-    return `<div class="lugar ${mirando && sel === n.uid ? 'flutua' : ''}" data-lugar="${p}-${s}">${cartaHTML(n.id, { n, cls: cl, attr: `data-uid="${n.uid}"` })}${x}</div>`;
+    return `<div class="lugar ${mirando && sel === n.uid ? 'flutua' : ''}" data-lugar="${p}-${s}">${cartaHTML(n.id, { n, cls: cl, attr: `data-uid="${n.uid}" data-id="${n.id}"` })}${estadoHTML(n)}${x}</div>`;
   }).join('')}</div>`;
 }
 // Carta sem alvo escolhida na mão: a zona dela acende e aceita o toque.
@@ -432,10 +446,11 @@ function desenhar() {
   const rola = $('.mao') ? $('.mao').scrollLeft : 0, ops = minhasOps(), el = 1 - eu;
   const mao = G.j[eu].mao.map(c => { const f = M.face(eu, c), ok = ops.some(o => o.uid === c.uid); return cartaHTML(c.id, { face: f, cls: (sel === c.uid ? 'sel ' : '') + (ok ? 'pronta' : 'cara'), attr: `data-uid="${c.uid}"` }); }).join('');
   $('#mesa').innerHTML = barra(el, alvos) + ladoDaMesa(el, alvos, slots) + faixa() + ladoDaMesa(eu, alvos, slots) + barra(eu, alvos) + `<div class="mao">${mao}</div><p id="aviso" role="status" ${aviso ? '' : 'hidden'}>${aviso || ''}</p>`;
-  $('.mao').scrollLeft = rola; anim = []; setaDoAtaque();
+  $('#mesa').style.setProperty('--agora', `-${Math.round(performance.now() % 60000)}ms`);   // as auras seguem de onde estavam
+  $('.mao').scrollLeft = rola; anim = []; setaDoAtaque(); FX.guardar();
   if (cartaAberta && q && q !== cartaAberta.pedido && q.j === eu && q.tipo !== 'acao') { cartaAberta = null; fecharCamada(); }   // chegou uma pergunta
   if (q && q.tipo === 'mulligan' && q.j === eu) telaTroca();
-  else if (G.fim) setTimeout(telaFim, 700);
+  else if (G.fim) setTimeout(telaFim, FX.ligado && G.fim.vencedor >= 0 ? 1500 : 700);
 }
 const abrir = h => { $('#camada').innerHTML = `<div class="folha" role="dialog">${h}</div>`; $('#camada').hidden = false; };
 const fecharCamada = () => { cartaAberta = null; $('#camada').hidden = true; };
@@ -448,7 +463,7 @@ function telaFim() {
   abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '<button class="bt forte" data-faz="menu">Voltar ao menu</button>' : '<button class="bt forte" data-faz="jogar">Jogar de novo</button><button class="bt" data-faz="menu">Trocar de deck</button>'}</div>`);
 }
 function telaRegistro() {
-  abrir(`<h2>Registro da partida</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao jogo</button>${M.G.fim ? '' : (rede ? '<button class="bt" data-faz="menu">Sair sem desistir</button>' : '') + '<button class="bt" data-faz="desistir">Desistir da partida</button>'}</div>`);
+  abrir(`<h2>Registro da partida</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao jogo</button>${M.G.fim ? '' : (rede ? '<button class="bt" data-faz="menu">Sair sem desistir</button>' : '') + '<button class="bt" data-faz="desistir">Desistir da partida</button>'}${botaoEfeitos()}</div>`);
   const r = $('.registro'); r.scrollTop = r.scrollHeight;
 }
 function telaCemiterio(p, ban) { const c = ban ? M.G.j[p].banidas || [] : M.G.j[p].cemiterio; abrir(`<h2>${ban ? 'Banidas' : 'Cemitério'}: ${M.G.j[p].nome}</h2>${c.length ? `<div class="troca">${c.map(id => cartaHTML(id, { face: { nome: C[id].nome, custo: C[id].custo, categoria: C[id].categoria }, attr: `data-carta="${id}" data-lista="${p}-${ban ? 1 : 0}"` })).join('')}</div>` : '<p>Nenhuma carta ainda.</p>'}<button class="bt forte" data-faz="voltar">Voltar ao jogo</button>`); }
@@ -469,7 +484,9 @@ document.addEventListener('click', e => {
   if (d.faz === 'retomar') { primeiraCarga = true; entrarSala(REDE.salvo()); return; }
   if (d.faz === 'esquecerSala') { REDE.esquecer(); menu(); return; }
   if (d.faz === 'copiar') { navigator.clipboard.writeText(d.link).then(() => { b.textContent = 'Link copiado'; }, () => { b.textContent = 'Copie o código acima'; }); return; }
+  if (d.faz === 'efeitos' && !M) { FX.trocar(); menu(); return; }
   if (!M) return;
+  if (d.faz === 'efeitos') { FX.trocar(); telaRegistro(); return; }
   if (d.faz === 'registro') return telaRegistro();
   if (d.faz === 'voltar') return fecharCamada();
   if (d.faz === 'desistir') { if (rede) { rede.enviar('desiste' + eu, 1); REDE.esquecer(); } M.desistir(eu); clearTimeout(relogio); fecharCamada(); desenhar(); return; }
@@ -500,7 +517,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.target.codigo.value.toUpperCase(); procurarSala(); });
 document.addEventListener('input', e => { if (e.target.name === 'codigo') op.codigo = e.target.value.toUpperCase(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && M) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && M && !animando) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
+const FX = EFEITOS({ C, get M() { return M; }, get eu() { return eu; }, lugar, centro, pausa, arte, cor, cartaHTML });
 window.TELA = { efeitos, cartao, get M() { return M; }, get eu() { return eu; } };
 menu();
 { // recarregou a página no meio de um duelo recente: volta sozinho
