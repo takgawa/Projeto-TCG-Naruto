@@ -5,7 +5,7 @@ const { criarPartida, C, D } = MOTOR, $ = s => document.querySelector(s);
 const KANJI = { 'matsuri': '祭', 'minato-namikaze': '閃', 'rock-lee': '蓮', 'naruto-uzumaki-jin': '狐', 'naruto-uzumaki-genin': '影', 'clone-das': '影', 'sasuke': '雷', 'itachi-uchiha-akatsuki': '月', 'itachi-uchiha-renegado': '烏', 'gaara': '砂', 'rasa': '金', 'garimpeiro': '金', 'konohamaru': '孫', 'hayate': '剣', 'iwashi': '衛', 'genma': '針', 'raido': '刀', 'ficha-guarda': '兵', 'guarda-do-kaz': '衛', 'kiba': '牙', 'tsume': '爪', 'kakashi': '写', 'genin-da': '学', 'iruka': '師', 'kurenai': '幻', 'choji': '丸', 'choza': '棍', 'kotetsu': '門', 'matilha': '犬', 'sakura': '桜', 'gamakichi': '蛙', 'policial': '警', 'membro-do': '眼', 'fugaku': '長', 'marionete': '偶', 'maki': '布', 'yashamaru': '夜', 'sentinela': '壁', 'pakura': '灼', 'shamon': '紋', 'shukaku': '狸', 'golpe-surpresa': '襲', 'kunai-do': '苦', 'convocar': '召', 'grande-bola': '火', 'dragao': '龍', 'vila-da-folha': '葉', 'shuriken': '手', 'fio-com': '罠', 'jutsu-da-sombra': '縛', 'pergaminho': '巻', 'casulo': '繭', 'lamina': '風', 'vila-da-areia': '里', 'quatro-pilares': '結' };
 const kanji = id => { const b = id.startsWith('vento-braco') ? '腕' : null; if (b) return b; const k = Object.keys(KANJI).find(x => id.includes(x)); return k ? KANJI[k] : '忍'; };
 // Ilustrações de js/imagens.js; carta sem imagem continua com o kanji.
-const IMG = new Set(window.IMAGENS || []), LARG = { ilus: '(orientation:landscape) 130px, min(18.2vw, 112px)', capa: '(min-width:700px) 200px, 45vw', retrato: '84px', grande: '(orientation:landscape) 260px, 45vw', mini: '(min-width:560px) 130px, 19vw' };
+const IMG = new Set(window.IMAGENS || []), LARG = { ilus: '(orientation:landscape) 130px, min(18.2vw, 112px)', capa: '(min-width:700px) 200px, 45vw', retrato: '84px', grande: '(orientation:landscape) 300px, 82vw', mini: '(min-width:560px) 130px, 19vw' };
 const fontes = id => [120, 240, 480].map(w => `imagens/${id}-${w}.webp ${w}w`).join(', ');
 // Carrega antes as artes dos dois decks, para não piscar a cada redesenho.
 let prontas = [];
@@ -250,7 +250,7 @@ function avisarGuardiao() {
 // ---------- desenho ----------
 function cartaHTML(id, o) {
   const d = C[id], f = o.face, n = o.n, camp = d.campeao;
-  const st = f && f.categoria !== 'personagem' ? `<span class="tipo">${f.assinatura ? 'Assinatura' : TIPO[f.categoria]}</span>` : `<span>${n ? M.atk(n) : d.atk}</span><span class="hp ${n && n.hp < M.maxHp(n) ? 'ferido' : ''}">${n ? n.hp : d.hp}</span>`;
+  const st = f && f.categoria !== 'personagem' ? '' : `<span class="atq">${n ? M.atk(n) : d.atk}</span><span class="hp ${n && n.hp < M.maxHp(n) ? 'ferido' : ''}">${n ? n.hp : d.hp}</span>`;
   const marcas = [];
   if (n) {
     if (n.par) marcas.push(['Paralisado', 1]); if (n.ilusao) marcas.push(['Em ilusão', 1]); if (n.amaterasu) marcas.push(['Amaterasu', 1]);
@@ -260,7 +260,7 @@ function cartaHTML(id, o) {
   }
   const cls = ['carta', IMG.has(id) && 'arte', camp && 'campeao', n && M.kw(n, 'guardiao') && 'guardiao', n && n.barreira && 'barreira', n && (n.par || n.ilusao) && 'preso', o.cls].filter(Boolean).join(' ');
   const nome = f ? f.nome : d.nome;
-  return `<button class="${cls}" style="--cor:${cor(id)}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}<span class="n">${nome}</span>${IMG.has(id) ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}<span class="st">${st}</span>${f ? `<span class="custo">${f.custo}</span>` : ''}<span class="marcas">${marcas.map(m => `<span class="marca ${m[1] ? 'ruim' : ''}">${m[0]}</span>`).join('')}</span></button>`;
+  return `<button class="${cls}" style="--cor:${cor(id)}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}<span class="n ${nome.length > 17 ? 'longo' : ''}">${nome}</span>${IMG.has(id) ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}${st}<span class="custo">${f ? f.custo : d.custo}</span><span class="marcas">${marcas.map(m => `<span class="marca ${m[1] ? 'ruim' : ''}">${m[0]}</span>`).join('')}</span></button>`;
 }
 const minhasOps = () => M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao' ? M.pedido.ops.map((o, i) => Object.assign({ i }, o)) : [];
 function opsSel() {
@@ -329,6 +329,20 @@ const REGRA = {
   golpe_em_area: ['Golpe em Área', v => `Ao atacar, causa ${v} de dano também aos ninjas adjacentes ao alvo.`],
   gedo_mazo: ['Gedō Mazō', () => 'Ao derrotar um ninja adversário, sela 1 cauda, ou 2 se ele for Bijū ou Jinchūriki. Com 9 caudas seladas, você vence. Ninjas criados por efeito não contam.'],
 };
+// Na tela, as cartas dizem ATQ e vida.
+const termo = s => s.replace(/\bATK\b/g, 'ATQ').replace(/(\d) HP\b/g, '$1 de vida').replace(/\bHP\b/g, 'vida');
+/* Resumo impresso nos Campeões: [etiqueta, nome, texto, etapas]. A regra completa fica na lista do "Ver carta". */
+const RESUMO = {
+  'fogo-naruto-uzumaki-jinchuriki-da-kyubi': [['c', 'Fúria da Kyūbi', '+1 cauda por luta.', [[1, 'Regeneração'], [4, 'Golpe em Área'], [6, 'Barreira'], [9, 'Vitória']]], ['a', 'Kage Bunshin', 'cria um Clone 1/1.']],
+  'fogo-rock-lee-genin': [['c', 'Gênio do Esforço', '+1 por combate (máx. +3)'], ['a', 'Abrir Portão', 'avança um quadro.', [['1-2', '+1 e cura'], [3, 'Barreira'], [4, '+1 ATQ'], [5, 'Ataque Duplo']]]],
+  'fogo-itachi-uchiha-akatsuki': [['c', 'Mestre das Ilusões', 'travou rival: +1 carta.'], ['a', 'Tsukuyomi', 'paralisa 1 ninja e causa 2.']],
+  'vento-gaara-kazekage': [['c', 'Escudo de Areia', '1º ataque: −2, devolve 1.'], ['a', 'Caixão de Areia', '1 ninja rival.', [['1º uso', 'Paralisa'], ['Repetiu nele', '5 de dano']]]],
+  'fogo-sasuke-uchiha-genin': [['c', 'Hōsenka', 'Técnica causa 1 (Katon e Raiton: 2).'], ['a', 'Leitura do Sharingan', 'sofre −2.']],
+  'fogo-minato-namikaze-quarto-hokage': [['c', 'Relâmpago Amarelo', '3 atacantes: Mobilizar.'], ['a', 'Hiraishin', 'outro ninja ataca direto.']],
+  'vento-rasa-quarto-kazekage': [['c', 'Tesouro da Vila', 'jogou custo 7+: +1 carta.'], ['a', 'Garimpar Ouro', '+1 Chakra máximo.']],
+};
+const NOME_CONTINUA = { 'fogo-naruto-uzumaki-jinchuriki-da-kyubi': 'Fúria da Kyūbi', 'fogo-rock-lee-genin': 'Gênio do Esforço' };
+const VILA = { fogo: 'Fogo', vento: 'Vento', neutra: 'Neutra' };
 const maiuscula = s => s.charAt(0).toUpperCase() + s.slice(1);
 // Efeitos em etapas (caudas, portões) viram uma sublista.
 function etapas(txt) {
@@ -341,7 +355,7 @@ function etapas(txt) {
 function efeitos(id) {
   const d = C[id], r = [], ks = d.palavras_chave || [], ct = d.habilidade_continua, at = d.habilidade_ativa, s = d.magia_de_assinatura;
   ks.forEach(k => { const [nome, txt] = REGRA[k.id]; r.push({ tipo: nome + (k.valor ? ' ' + k.valor : ''), txt: txt(k.valor) }); });
-  if (ct) r.push({ tipo: 'Habilidade contínua', nome: ct.nome, ...etapas(ct.texto) });
+  if (ct) r.push({ tipo: 'Habilidade contínua', nome: ct.nome || NOME_CONTINUA[id], ...etapas(ct.texto) });
   if (at) r.push({ tipo: 'Habilidade ativa', nome: at.nome, custo: at.custo, limite: at.limite_por_turno, ...etapas(at.texto) });
   if (!ct && !at && !d.ficha && d.texto) {
     let x = d.texto;
@@ -351,6 +365,7 @@ function efeitos(id) {
   }
   if (d.ficha) r.push({ tipo: 'Ficha', txt: 'Criada por efeito de carta. Ao sair de campo, some: não vai para o cemitério nem volta para a mão.' });
   if (s) r.push({ tipo: 'Magia de assinatura', nome: s.nome, custo: s.custo, txt: s.texto });
+  r.forEach(e => { if (e.txt) e.txt = termo(e.txt); if (e.fim) e.fim = termo(e.fim); if (e.lista) e.lista = e.lista.map(termo); });
   return r;
 }
 const linhaEfeito = e => `<li><h3>${e.tipo}${e.nome ? `: <span>${e.nome}</span>` : ''}</h3>${e.custo !== undefined ? `<p class="paga">${e.custo} de Chakra${e.limite ? ` · ${e.limite} ${e.limite > 1 ? 'vezes' : 'vez'} por turno` : ''}</p>` : ''}${e.txt ? `<p>${e.txt}</p>` : ''}${e.lista ? `<ul>${e.lista.map(l => { const i = l.indexOf(': '); return `<li><b>${l.slice(0, i)}:</b> ${l.slice(i + 2)}</li>`; }).join('')}</ul>` : ''}${e.fim ? `<p>${e.fim}</p>` : ''}</li>`;
@@ -361,17 +376,27 @@ function estados(n) {
   M.G.j[n.dono].tras.forEach(s => { if (s && s.ligado === n.uid) est.push('Equipado com ' + C[s.id].nome); });
   return est;
 }
+/* Carta grande, com moldura: custo e ataque em cima, efeitos no meio, nome, palavras-chave e vida no rodapé. */
+function cartao(id, f) {
+  const d = C[id], ac = f && f.assinatura, pers = (d.categoria === 'personagem' || d.ficha) && !ac, R = !ac && RESUMO[id];
+  const et = (cl, t) => `<span class="et ${cl}">${t}</span>`, linha = (e, n, t) => `<p>${e}${n ? `<b>${n}:</b> ` : ''}${t}</p>`;
+  const passos = l => `<div class="passos">${l.map(([n, x], i) => `<span class="${i === l.length - 1 ? 'fim' : ''}"><b>${n}</b>${x}</span>`).join('')}</div>`;
+  const ks = ac ? [] : (d.palavras_chave || []).map(k => REGRA[k.id][0] + (k.valor ? ' ' + k.valor : ''));
+  const ef = R ? R.map(([q, n, t, l]) => linha(q === 'c' ? et('', 'Contínua') : et('ativa', `Ativa · ${d.habilidade_ativa.custo} chakra`), n, t) + (l ? passos(l) : '')).join('') + '<small>Resumo: regra completa na lista</small>'
+    : ac ? linha(et('', 'Efeito'), '', termo(d.magia_de_assinatura.texto))
+      : efeitos(id).slice(ks.length).filter(e => e.tipo !== 'Ficha').map(e => /^Quando/.test(e.tipo) ? linha(et('', 'Efeito'), '', `${e.tipo}: ${e.txt.charAt(0).toLowerCase()}${e.txt.slice(1)}`) : linha(et('', e.tipo.replace('Habilidade contínua', 'Contínua')), e.nome, e.txt)).join('');
+  const tipo = ac ? 'Assinatura' : d.campeao ? 'Campeão' : d.ficha ? 'Ficha' : pers ? 'Ninja' : d.subtipo === 'equipamento' ? 'Equipamento' : TIPO[d.categoria];
+  return `<div class="cartao" style="--cor:${cor(id)}"><div class="dentro">${arte(daFace(id, f), 'grande')}<div class="cCusto"><small>Custo</small><b>${ac ? f.custo : d.custo}</b></div>${pers ? `<div class="cAtq"><small>ATQ</small><b>${d.atk}</b></div>` : ''}<div class="cBaixo">${ef ? `<div class="cEf">${ef}</div>` : ''}<div class="cPe"><h2>${ac ? f.nome : d.nome}</h2><p>${[VILA[d.pais], ac ? d.nome : d.titulo].filter(Boolean).join(' / ')}</p><p class="car">${ac ? '' : [...(d.caracteristicas || []), ...ks.map(k => `<b>${k}</b>`)].join(' / ')}</p>${pers ? `<div class="cVida"><small>Vida</small>${d.hp}</div>` : ''}<div class="cTipo">${tipo}</div></div></div></div></div>`;
+}
 let naFaixa = null, cartaAberta = null;                        // carta resumida na faixa; carta aberta por extenso
 function telaCarta(c, volta) {
-  const { id, n, f } = c, d = C[id], ac = f && f.assinatura, s = d.magia_de_assinatura, est = estados(n), pers = d.categoria === 'personagem' || d.ficha;
-  const tipo = ac ? 'Magia de assinatura' : pers ? (d.campeao ? 'Campeão' : d.ficha ? 'Ficha' : 'Ninja') : TIPO[d.categoria] + (d.subtipo === 'equipamento' ? ' (equipamento)' : '');
-  const dados = [['Tipo', tipo], ['Custo', (ac ? f.custo : d.custo) + ' de Chakra']];
-  if (pers && !ac) dados.push(['Ataque', n && M.atk(n) !== d.atk ? `${M.atk(n)} (original ${d.atk})` : d.atk], ['Vida', n ? `${n.hp} de ${M.maxHp(n)}` : d.hp]);
-  if (!ac && (d.caracteristicas || []).length) dados.push(['Características', d.caracteristicas.join(', ')]);
+  const { id, n, f } = c, d = C[id], ac = f && f.assinatura, s = d.magia_de_assinatura, est = estados(n);
+  // A carta mostra os valores impressos; aqui entram os de agora.
+  if (n) est.unshift(`Ataque ${M.atk(n)}${M.atk(n) !== d.atk ? ` (na carta, ${d.atk})` : ''} e vida ${n.hp} de ${M.maxHp(n)}`, ...(n.caudas ? [`${n.caudas} de 9 caudas`] : []), ...(n.portoes ? [`${n.portoes}º portão aberto`] : []));
   // A cópia na mão com o Campeão em campo vale como assinatura: só ela interessa.
-  const l = ac ? [{ tipo: 'Efeito', txt: s.texto }, { tipo: 'Depois de usar', txt: 'Volta embaralhada ao deck.' }] : efeitos(id);
+  const l = ac ? [{ tipo: 'Efeito', txt: termo(s.texto) }, { tipo: 'Depois de usar', txt: 'Volta embaralhada ao deck.' }] : efeitos(id);
   cartaAberta = { volta, pedido: M.pedido };
-  abrir(`<div class="porExtenso">${arte(daFace(id, f), 'grande')}<div class="cabeca"><h2>${ac ? f.nome : d.nome}</h2><p>${ac ? 'de ' + d.nome : d.titulo || ''}</p><dl>${dados.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div><ul class="efeitos">${est.length ? `<li class="agora"><h3>Agora em campo</h3><ul>${est.map(x => `<li>${x}</li>`).join('')}</ul></li>` : ''}${l.length ? l.map(linhaEfeito).join('') : '<li><p>Sem efeito.</p></li>'}</ul></div><button class="bt forte" data-faz="fecharCarta">Fechar</button>`);
+  abrir(`<div class="porExtenso">${cartao(id, f)}<ul class="efeitos">${est.length ? `<li class="agora"><h3>Agora em campo</h3><ul>${est.map(x => `<li>${x}</li>`).join('')}</ul></li>` : ''}${l.length ? l.map(linhaEfeito).join('') : '<li><p>Sem efeito.</p></li>'}</ul></div><button class="bt forte" data-faz="fecharCarta">Fechar</button>`);
   $('#camada .folha').classList.add('larga');
 }
 function fecharCarta() { const v = cartaAberta && cartaAberta.volta; cartaAberta = null; if (v) v(); else fecharCamada(); }
@@ -385,7 +410,7 @@ function painel() {
   const q = M.pedido;
   if (q && q.j === eu && (q.tipo === 'resposta' || q.tipo === 'escolha')) {
     const v = vendo ? `<div class="resumo">${resumo(vendo.id, vendo.n)}</div>` : '';
-    return `<section class="painel pergunta" role="dialog" aria-label="${q.tipo === 'resposta' ? 'Responder' : 'Escolher'}"><h3>${q.txt}${q.tipo === 'resposta' ? '. Quer responder?' : ''}</h3><div class="ops">${q.ops.map((o, i) => `<button class="bt ${o.k === 'passar' ? 'forte' : ''}" data-op="${i}">${o.txt}${o.custo ? ` [${o.custo}]` : ''}</button>`).join('')}</div>${v}</section>`;
+    return `<section class="painel pergunta" role="dialog" aria-label="${q.tipo === 'resposta' ? 'Responder' : 'Escolher'}"><h3>${termo(q.txt)}${q.tipo === 'resposta' ? '. Quer responder?' : ''}</h3><div class="ops">${q.ops.map((o, i) => `<button class="bt ${o.k === 'passar' ? 'forte' : ''}" data-op="${i}">${termo(o.txt)}${o.custo ? ` [${o.custo}]` : ''}</button>`).join('')}</div>${v}</section>`;
   }
   if (sel === null && !vendo) return '';
   const { t, ks, m } = opsSel();
@@ -476,7 +501,7 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.target.codigo.value.toUpperCase(); procurarSala(); });
 document.addEventListener('input', e => { if (e.target.name === 'codigo') op.codigo = e.target.value.toUpperCase(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && M) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
-window.TELA = { efeitos, get M() { return M; }, get eu() { return eu; } };
+window.TELA = { efeitos, cartao, get M() { return M; }, get eu() { return eu; } };
 menu();
 { // recarregou a página no meio de um duelo recente: volta sozinho
   const s = REDE.salvo();
