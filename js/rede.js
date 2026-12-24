@@ -4,7 +4,7 @@
  */
 (function (raiz) {
 'use strict';
-const BANCO = 'https://duelo-de-vilas-default-rtdb.firebaseio.com', VERSAO = 2, GUARDA = 'duelo-online';
+const BANCO = 'https://duelo-de-vilas-default-rtdb.firebaseio.com', VERSAO = 3, GUARDA = 'duelo-online';
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const url = (c, p) => `${BANCO}/salas/${c}${p ? '/' + p : ''}.json`;
 const sorte = n => { const a = new Uint32Array(n); crypto.getRandomValues(a); return a; };
@@ -24,10 +24,11 @@ const salvo = () => ler(localStorage.getItem(GUARDA));
 const guardar = s => { s.quando = Date.now(); localStorage.setItem(GUARDA, JSON.stringify(s)); };
 const esquecer = () => localStorage.removeItem(GUARDA);
 
-async function criar(deck) {
+// O deck não vai aqui: cada um confirma o seu dentro da sala, em jogadas/deck0 e jogadas/deck1.
+async function criar() {
   for (let i = 0; i < 5; i++) {
     const codigo = [...sorte(6)].map(x => LETRAS[x % LETRAS.length]).join('');
-    if (await gravar(codigo, 'dados', JSON.stringify({ v: VERSAO, deck, semente: sorte(1)[0] }))) { const s = { codigo, eu: 0 }; guardar(s); return s; }
+    if (await gravar(codigo, 'dados', JSON.stringify({ v: VERSAO, semente: sorte(1)[0] }))) { const s = { codigo, eu: 0 }; guardar(s); return s; }
   }
   throw new Error('Não consegui criar a sala.');
 }
@@ -40,16 +41,17 @@ async function espiar(codigo) {
   if (!d) throw new Error('Não achei essa sala. Confira o código.');
   if (d.v !== VERSAO) throw new Error('Vocês estão com versões diferentes do jogo. Atualizem a página.');
   const on = j => Math.abs(Date.now() - ((sala.presenca || {})[j] || 0)) < 40000;
-  return { codigo, decks: [d.deck, v && v.deck], online: [on(0), on(1)] };
+  const deck = j => DECKS.daRede(ler((sala.jogadas || {})['deck' + j] || null));
+  return { codigo, cheia: !!v, decks: [deck(0), deck(1)], online: [on(0), on(1)] };
 }
 /* Retoma um lugar que já é da pessoa, vindo de outro navegador ou aparelho. */
 function assumir(codigo, eu) { const s = { codigo, eu }; guardar(s); return s; }
-async function entrar(codigo, deck) {
-  if ( !await gravar(codigo, 'visitante', JSON.stringify({ deck, semente: sorte(1)[0] }))) throw new Error('Essa sala já está cheia.');
+async function entrar(codigo) {
+  if ( !await gravar(codigo, 'visitante', JSON.stringify({ semente: sorte(1)[0] }))) throw new Error('Essa sala já está cheia.');
   const s = { codigo, eu: 1 }; guardar(s); return s;
 }
 
-/* av: { pronta({decks, semente}), mudou(), conexao(texto|null) } */
+/* av: { preparo({entrou, meu, rival}), pronta({decks, semente}), invalido(), mudou(), conexao(texto|null) } */
 function conectar(s, av) {
   let sala = {}, fonte = null, viva = true, iniciada = false, visto = Date.now(), ultima = null, fila = Promise.resolve(), filaChat = Promise.resolve(), falhou = false, caiu = false, sinal = Date.now();
   const por = (caminho, v) => {
@@ -64,8 +66,12 @@ function conectar(s, av) {
     const a = ler(sala.dados), b = ler(sala.visitante);
     if (a && a.v !== VERSAO) { av.versao(); return; }
     if (!a) { av.sumiu(); return; }
-    if (!a || !b) return;
-    if (!iniciada) { iniciada = true; av.pronta({ decks: [a.deck, b.deck], semente: (a.semente ^ b.semente) >>> 0 }); }
+    if (!iniciada) {
+      const m = [0, 1].map(j => ler((sala.jogadas || {})['deck' + j] || null)), ds = m.map(DECKS.daRede);
+      if (m.some((x, j) => x && !ds[j])) { av.invalido(); return; }
+      if (!b || !ds[0] || !ds[1]) { av.preparo({ pronta: true, entrou: !!b, meu: ds[s.eu], rival: !!ds[1 - s.eu] }); return; }
+      iniciada = true; av.pronta({ decks: ds.map(d => d.meu ? d : d.id), semente: (a.semente ^ b.semente ^ m[0].s ^ m[1].s) >>> 0 });
+    }
     av.mudou(); av.chat();
   }
   function situacao() { av.conexao(caiu || falhou ? 'Sem conexão. Tentando de novo…' : iniciada && Date.now() - visto > 45000 ? 'O rival parece desconectado' : null); }
@@ -125,6 +131,7 @@ function conectar(s, av) {
     jogada: n => { const v = (sala.jogadas || {})[n]; return v === undefined ? null : ler(v); },
     desistiu: j => !!(sala.jogadas || {})['desiste' + j],
     enviar,
+    escolher: id => enviar('deck' + s.eu, Object.assign({ s: sorte(1)[0] }, DECKS.paraRede(id))),
     fechar() { viva = false; clearInterval(relogio); if (fonte) fonte.close(); document.removeEventListener('visibilitychange', voltou); removeEventListener('online', voltou); removeEventListener('pageshow', reviver); },
   };
 }

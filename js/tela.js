@@ -9,7 +9,7 @@ const IMG = new Set(window.IMAGENS || []), LARG = { ilus: '(orientation:landscap
 const fontes = id => [120, 240, 480].map(w => `imagens/${id}-${w}.webp ${w}w`).join(', ');
 // Carrega antes as artes dos dois decks, para não piscar a cada redesenho.
 let prontas = [];
-const preparar = decks => { const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras']); D.decks.filter(d => decks.includes(d.id)).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
+const preparar = decks => { const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
 const daFace = (id, f) => f && f.assinatura && IMG.has(id + '--assinatura') ? id + '--assinatura' : id;
 const arte = (id, cl) => IMG.has(id) ? `<img class="${cl}" sizes="${LARG[cl]}" srcset="${fontes(id)}" src="imagens/${id}-240.webp" alt="" draggable="false" decoding="sync">` : '';
 const cor = id => `var(--${C[id].pais === 'neutra' ? 'neutra' : C[id].pais})`;
@@ -18,17 +18,16 @@ const TIPO = { tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha'
 
 let config = null, M = null, eu = 0, sel = null, modo = null, fechado = null, lido = 0, relogio = null, trocas = [], anim = [], rede = null, aviso = null, erroNet = '', ocupado = false, animando = false, arrasto = null, arrastou = false;
 const NIVEIS = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' }, guardado = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
-const op = { nivel: NIVEIS[guardado('nivel')] ? guardado('nivel') : 'normal', deck: D.decks[0].id, rival: 'sorte', codigo: (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 6) };
+const op = { nivel: NIVEIS[guardado('nivel')] ? guardado('nivel') : 'normal', deck: guardado('deck'), rival: 'sorte', codigo: (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 6) };
 
 // ---------- menu ----------
 function menu() {
-  M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; if (rede) { rede.fechar(); rede = null; } aviso = null; CHAT.fechar(); const s = REDE.salvo(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); $('#camada').hidden = true; $('#menu').hidden = false;
+  PREPARO_.fechar(); M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; if (rede) { rede.fechar(); rede = null; } aviso = null; CHAT.fechar(); const s = REDE.salvo(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); $('#camada').hidden = true; $('#menu').hidden = false;
   $('#menu').innerHTML = `<h1>Duelo de Vilas</h1>
-  <h2>Seu deck</h2><div class="decks">${D.decks.map(d => `<button class="deck" style="--cor:${cor(d.principal)}" data-deck="${d.id}" aria-pressed="${op.deck === d.id}">${arte(d.principal, 'capa') || `<span class="kanji">${kanji(d.principal)}</span>`}<b>${d.nome}</b><small>${d.titulo}</small><small>${d.arquetipo}</small></button>`).join('')}</div>
   <h2>Contra um amigo</h2><div class="amigo">${s ? `<button class="bt forte" data-faz="retomar">Voltar à sala ${s.codigo}</button><button class="bt" data-faz="esquecerSala">Esquecer essa sala</button>` : ''}<button class="bt" data-faz="criarSala" ${ocupado ? 'disabled' : ''}>Criar sala</button><form class="entrar"><input name="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sala" value="${op.codigo.replace(/[^A-Z0-9]/g, '')}"><button class="bt" data-faz="entrarSala" ${ocupado ? 'disabled' : ''}>Entrar na sala</button></form><p role="status" class="erroNet">${erroNet}</p></div>
-  <h2>Contra o computador</h2><div class="rivais">${[{ id: 'sorte', nome: 'Sortear' }, ...D.decks].map(d => `<button class="bt" data-rival="${d.id}" aria-pressed="${op.rival === d.id}">${d.nome}</button>`).join('')}</div>
+  <h2>Contra o computador</h2><div class="rivais">${[{ id: 'sorte', nome: 'Sortear' }, ...DECKS.todos().filter(DECKS.vale)].map(d => `<button class="bt" data-rival="${d.id}" aria-pressed="${op.rival === d.id}">${d.nome}</button>`).join('')}</div>
   <h2>Nível do computador</h2><div class="rivais niveis">${Object.entries(NIVEIS).map(([k, t]) => `<button class="bt" data-nivel="${k}" aria-pressed="${op.nivel === k}">${t}</button>`).join('')}</div>
-  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button>${botaoEfeitos()}${jaInstalado() ? '' : '<button class="bt" data-faz="instalar">Colocar na tela inicial</button>'}</div>`;
+  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button><button class="bt" data-faz="oficina">Meus decks</button>${botaoEfeitos()}${jaInstalado() ? '' : '<button class="bt" data-faz="instalar">Colocar na tela inicial</button>'}</div>`;
 }
 // ---------- tela inicial do aparelho ----------
 let convite = null;                                            // o Chrome entrega o convite; no iPhone só dá pelo menu do Safari
@@ -44,13 +43,19 @@ async function instalar() {
   abrir(`<div class="instalar"><img src="imagens/icone-192.png" alt="" width="84" height="84"><h2>Colocar na tela inicial</h2></div><ol class="passosInst">${l.map(x => `<li>${x}</li>`).join('')}</ol><button class="bt forte" data-faz="fecharInst">Entendi</button>`);
 }
 const botaoEfeitos = () => `<button class="bt" data-faz="efeitos">${FX.ligado ? 'Reduzir efeitos' : 'Ligar todos os efeitos'}</button>`;
+// Contra o computador também se escolhe o deck na preparação, logo antes da batalha.
+function preparoPC() {
+  menu(); const r = op.rival !== 'sorte' && DECKS.achar(op.rival);
+  PREPARO_.abrir({ texto: `Contra o computador: ${r ? r.nome : 'deck sorteado'}, nível ${NIVEIS[op.nivel].toLowerCase()}.`, confirmar() { vendo = null; comecar(); } });
+}
 function comecar() {
-  const r = op.rival === 'sorte' ? D.decks[Math.floor(Math.random() * D.decks.length)].id : op.rival;
+  const nDe = id => { const d = DECKS.achar(id); return d.meu ? d : d.id; };
+  const r = op.rival === 'sorte' || !DECKS.vale(DECKS.achar(op.rival)) ? D.decks[Math.floor(Math.random() * D.decks.length)].id : nDe(op.rival);
   const a = new Uint32Array(1); crypto.getRandomValues(a);
-  abrirMesa({ semente: a[0], decks: [op.deck, r] }, 0); seguir();
+  abrirMesa({ semente: a[0], decks: [nDe(op.deck), r] }, 0); seguir();
 }
 function abrirMesa(cfg, lado) {
-  preparar(cfg.decks);
+  PREPARO_.fechar(); preparar(cfg.decks);
   config = cfg; M = criarPartida(Object.assign(cfg, { nomes: lado ? ['Rival', 'Você'] : ['Você', 'Rival'] }));
   animando = false; arrasto = null; semSeta(); semFantasma(); eu = lado; vendo = null; sel = modo = fechado = null; lido = 0; trocas = []; anim = []; FX.limpar();
   $('#menu').hidden = true; $('#mesa').hidden = false; $('#camada').hidden = true; pedirParaVirar();
@@ -76,15 +81,18 @@ async function naRede(f) {
 function entrarSala(s) {
   if (rede) { rede.fechar(); rede = null; }
   primeiraCarga = true; M = null; history.replaceState(null, '', `?sala=${s.codigo}`);
-  if (s.eu === 0) telaEspera(s.codigo);
+  $('#camada').hidden = true;
+  PREPARO_.abrir({ rede: s.codigo, link: `${location.origin}${location.pathname}?sala=${s.codigo}`, confirmar: id => rede.escolher(id) });
   rede = REDE.conectar(s, {
+    preparo(e) { PREPARO_.estado({ estado: e }); },
+    invalido() { REDE.esquecer(); erroNet = 'Um dos decks da sala não é válido. Criem uma sala nova.'; menu(); },
     pronta(cfg) { abrirMesa(cfg, s.eu); CHAT.abrir(rede); },
     mudou() { receber(); },
     chat() { CHAT.atualizar(); },
     sumiu() { REDE.esquecer(); erroNet = 'Essa sala não existe mais. Crie uma nova.'; menu(); },
     conflito() { entrarSala(s); },
     versao() { REDE.esquecer(); menu(); erroNet = 'Essa sala é de outra versão do jogo. Atualizem a página e criem uma sala nova.'; menu(); },
-    conexao(t) { if (t !== aviso) { aviso = t; const e = $('#aviso'); if (e) { e.textContent = t || ''; e.hidden = !t; } } },
+    conexao(t) { if (t !== aviso) { aviso = t; PREPARO_.estado({ aviso: t }); const e = $('#aviso'); if (e) { e.textContent = t || ''; e.hidden = !t; } } },
   });
 }
 let primeiraCarga = true;
@@ -99,10 +107,6 @@ function receber() {
   if (tudo) lido = M.G.eventos.length;
   if (mudou) { primeiraCarga = false; sel = modo = null; seguir(); }
 }
-function telaEspera(c) {
-  const l = `${location.origin}${location.pathname}?sala=${c}`;
-  abrir(`<h2>Sala criada</h2><p>Mande o código ou o link para seu amigo. O duelo começa quando ele entrar.</p><p class="codigo" aria-label="Código ${c.split('').join(' ')}">${c}</p><div class="lado"><button class="bt forte" data-faz="copiar" data-link="${l}">Copiar link</button><button class="bt" data-faz="menu">Voltar ao menu</button></div><p>Pode sair desta tela para mandar o link. A sala continua guardada.</p>`);
-}
 /* Código digitado ou link aberto num aparelho que ainda não tem lugar na sala. */
 let sala = null;
 async function procurarSala() {
@@ -110,10 +114,10 @@ async function procurarSala() {
   let i = null; try { i = await REDE.espiar(op.codigo); erroNet = ''; } catch (e) { erroNet = e instanceof TypeError || /^rede/.test(e.message) ? 'Sem conexão com o servidor. Tente de novo.' : e.message; }
   ocupado = false; menu(); if (!i) return;
   if (i.meu) { entrarSala(i.meu); return; }
-  sala = i; const nome = id => { const d = D.decks.find(x => x.id === id); return d ? d.nome + ', ' + d.titulo : id; };
-  const lugar = (j, t) => `<button class="bt" data-assento="${j}">${t}: ${nome(i.decks[j])}${i.online[j] ? ' (conectado agora)' : ''}</button>`;
-  abrir(i.decks[1] ? `<h2>Sala ${i.codigo}</h2><p>Os dois lugares já têm dono. Se você estava nessa partida, toque no seu para voltar.</p><div class="assentos">${lugar(0, 'Criei a sala')}${lugar(1, 'Fui convidado')}</div><button class="bt" data-faz="menu">Não sou nenhum dos dois</button>`
-    : `<h2>Sala ${i.codigo}</h2><p>Você vai jogar com <b>${nome(op.deck)}</b> contra <b>${nome(i.decks[0])}</b>.</p><div class="assentos"><button class="bt forte" data-assento="novo">Entrar no duelo</button><button class="bt" data-assento="0">Fui eu que criei esta sala</button></div><button class="bt" data-faz="menu">Trocar de deck</button>`);
+  sala = i; 
+  const lugar = (j, t) => `<button class="bt" data-assento="${j}">${t}${i.decks[j] ? ': ' + PREPARO_.nomeDe(i.decks[j]) : ''}${i.online[j] ? ' (conectado agora)' : ''}</button>`;
+  abrir(i.cheia ? `<h2>Sala ${i.codigo}</h2><p>Os dois lugares já têm dono. Se você estava nessa partida, toque no seu para voltar.</p><div class="assentos">${lugar(0, 'Criei a sala')}${lugar(1, 'Fui convidado')}</div><button class="bt" data-faz="menu">Não sou nenhum dos dois</button>`
+    : `<h2>Sala ${i.codigo}</h2><p>Você escolhe o deck lá dentro, antes da batalha começar.</p><div class="assentos"><button class="bt forte" data-assento="novo">Entrar na sala</button><button class="bt" data-assento="0">Fui eu que criei esta sala</button></div><button class="bt" data-faz="menu">Voltar ao menu</button>`);
 }
 
 // ---------- andamento ----------
@@ -427,7 +431,7 @@ function telaCarta(c, volta) {
   if (n) est.unshift(`Ataque ${M.atk(n)}${M.atk(n) !== d.atk ? ` (na carta, ${d.atk})` : ''} e vida ${n.hp} de ${M.maxHp(n)}`, ...(n.caudas ? [`${n.caudas} de 9 caudas`] : []), ...(n.portoes ? [`${n.portoes}º portão aberto`] : []));
   // A cópia na mão com o Campeão em campo vale como assinatura: só ela interessa.
   const l = ac ? [{ tipo: 'Efeito', txt: termo(s.texto) }, { tipo: 'Depois de usar', txt: 'Volta embaralhada ao deck.' }] : efeitos(id);
-  cartaAberta = { volta, pedido: M.pedido };
+  cartaAberta = { volta, pedido: M && M.pedido };
   abrir(`<div class="porExtenso">${cartao(id, f)}<ul class="efeitos">${est.length ? `<li class="agora"><h3>Agora em campo</h3><ul>${est.map(x => `<li>${x}</li>`).join('')}</ul></li>` : ''}${l.length ? l.map(linhaEfeito).join('') : '<li><p>Sem efeito.</p></li>'}</ul></div><button class="bt forte" data-faz="fecharCarta">Fechar</button>`);
   $('#camada .folha').classList.add('larga');
 }
@@ -501,7 +505,7 @@ function telaTroca() {
 }
 function telaFim() {
   if (!M || !M.G.fim) return; const f = M.G.fim;
-  abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '<button class="bt forte" data-faz="menu">Voltar ao menu</button>' : '<button class="bt forte" data-faz="jogar">Jogar de novo</button><button class="bt" data-faz="menu">Trocar de deck</button>'}</div>`);
+  abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '<button class="bt forte" data-faz="menu">Voltar ao menu</button>' : '<button class="bt forte" data-faz="denovo">Jogar de novo</button><button class="bt" data-faz="jogar">Trocar de deck</button><button class="bt" data-faz="menu">Voltar ao menu</button>'}</div>`);
 }
 function telaRegistro() {
   abrir(`<h2>Registro da partida</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao jogo</button>${M.G.fim ? '' : (rede ? '<button class="bt" data-faz="menu">Sair sem desistir</button>' : '') + '<button class="bt" data-faz="desistir">Desistir da partida</button>'}${botaoEfeitos()}</div>`);
@@ -515,15 +519,18 @@ document.addEventListener('click', e => {
   if (d.faz === 'girar') { girar(); return; }
   if (d.faz === 'emPe') { ficarEmPe = true; $('#virar').hidden = true; return; }
   if (animando || arrastou) { arrastou = false; return; }
-  if (d.deck) { op.deck = d.deck; menu(); return; }
+  if (PREPARO_.toque(d, b)) return;
   if (d.rival) { op.rival = d.rival; menu(); return; }
   if (d.nivel) { op.nivel = d.nivel; guardado('nivel', d.nivel); menu(); return; }
-  if (d.faz === 'jogar') { vendo = null; comecar(); return; }
+  if (d.faz === 'jogar') { preparoPC(); return; }
+  if (d.faz === 'denovo') { if (DECKS.vale(DECKS.achar(op.deck))) { vendo = null; comecar(); } else preparoPC(); return; }
+  if (d.faz === 'oficina') { PREPARO_.oficina(); return; }
+  if (d.faz === 'fecharCarta' && !M) { fecharCarta(); return; }
   if (d.faz === 'menu') { menu(); return; }
   if (d.faz === 'instalar') { instalar(); return; }
   if (d.faz === 'fecharInst') { $('#camada').hidden = true; return; }
-  if (d.faz === 'criarSala') { primeiraCarga = true; naRede(() => REDE.criar(op.deck)); return; }
-  if (d.assento) { const c = sala.codigo; if (d.assento === 'novo') naRede(() => REDE.entrar(c, op.deck)); else entrarSala(REDE.assumir(c, +d.assento)); return; }
+  if (d.faz === 'criarSala') { primeiraCarga = true; naRede(() => REDE.criar()); return; }
+  if (d.assento) { const c = sala.codigo; if (d.assento === 'novo') naRede(() => REDE.entrar(c)); else entrarSala(REDE.assumir(c, +d.assento)); return; }
   if (d.faz === 'entrarSala') return;                          // o formulário cuida
   if (d.faz === 'retomar') { primeiraCarga = true; entrarSala(REDE.salvo()); return; }
   if (d.faz === 'esquecerSala') { REDE.esquecer(); menu(); return; }
@@ -563,6 +570,7 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.target.codigo.value.toUpperCase(); procurarSala(); });
 document.addEventListener('input', e => { if (e.target.name === 'codigo') op.codigo = e.target.value.toUpperCase(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && M && !animando) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
+const PREPARO_ = PREPARO({ C, D, arte, cor, kanji, op, termo, guardado, menu, verCarta: id => telaCarta({ id }) });
 const FX = EFEITOS({ C, get M() { return M; }, get eu() { return eu; }, lugar, centro, pausa, arte, cor, cartaHTML });
 window.TELA = { efeitos, cartao, get M() { return M; }, get eu() { return eu; } };
 menu();

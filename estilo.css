@@ -453,3 +453,29 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .jutsu .bt:disabled{background:var(--mata2);border-color:var(--linha);color:var(--suave)}.jutsu .bt:disabled small{color:inherit}
 .jutsu p{flex:1 1 130px;min-width:0;font-size:.82rem;line-height:1.3}.jutsu b{color:var(--alvo);font-weight:600}
 @media(orientation:landscape) and (min-width:560px){.jutsu .bt{flex:1 1 100%;min-width:0;padding:6px 8px}}
+
+/* preparação para a batalha */
+#menu h1.menor{font-size:clamp(1.5rem,6.4vw,2.2rem)}
+.contra{color:var(--suave);margin-top:6px}
+.peca{display:grid;gap:6px;grid-template-rows:1fr auto}.peca .bt{min-height:40px;padding:6px 10px}
+.deck[aria-pressed=true]{box-shadow:0 0 0 3px var(--alvo)}.deck:disabled{opacity:.6;cursor:default}
+.deck.novo{background:none;color:var(--claro);border:2px dashed var(--linha);place-content:center;justify-items:center;min-height:150px}.deck.novo .mais{font-size:2.6rem;line-height:1;color:var(--alvo)}
+.voltar{margin-top:22px;width:100%}
+.barraPrep{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;margin:14px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#142020;border-top:1px solid var(--linha)}
+.vai{flex:1;min-width:0;display:flex;align-items:center;gap:10px}.vai p{min-width:0;font-size:.82rem;color:var(--suave);line-height:1.25}.vai b{display:block;color:var(--claro);font-size:1rem}
+.vai .mini,.itemDeck .mini,.itemCarta .mini{position:static;width:46px;height:46px;object-fit:cover;object-position:50% 25%;border-radius:5px;flex:none}
+.salaPrep{display:grid;gap:8px;margin-top:12px;padding:12px;background:#142020;border:1px solid var(--linha);border-radius:8px}.salaPrep .codigo{font-size:1.5rem;margin-left:6px}.salaPrep [role=status]{color:var(--alvo)}
+.feito{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;margin:20px 0}.feito .deck{padding:6px}.feito .capa{margin:0}.feito h2{margin:0 0 6px!important}
+.listaDecks,.bases{display:grid;gap:8px;margin-top:14px}
+.itemDeck{display:flex;align-items:center;gap:8px;background:#142020;border:1px solid var(--linha);border-radius:8px;padding:8px}.itemDeck p{flex:1;min-width:0;line-height:1.25;overflow-wrap:anywhere}.itemDeck small{display:block}.itemDeck .bt{padding:6px 10px;font-size:.88rem}
+.falta{color:var(--alvo)}.certo{color:var(--ok)}
+/* editor de deck */
+.topoEd{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;margin:-28px -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;background:#142020;border-bottom:1px solid var(--linha)}
+.nomeDeck{font:inherit;font-size:16px;font-weight:700;min-width:0;padding:8px 10px;border-radius:6px;border:1px solid var(--linha);background:var(--papel);color:var(--tinta)}
+#placar{grid-column:1/-1;font-size:.88rem;line-height:1.3;min-height:2.6em}#placar b{font-size:1.05rem}
+.filtros{margin-top:10px;gap:6px}.filtros .bt{padding:6px 11px;min-height:38px;font-size:.86rem}
+.listaCartas{display:grid;gap:6px;margin-top:12px}@media(min-width:760px){.listaCartas{grid-template-columns:1fr 1fr}}
+.itemCarta{display:flex;align-items:center;gap:6px;background:#142020;border:1px solid var(--linha);border-left:4px solid var(--cor);border-radius:6px;padding:5px 6px}.itemCarta.tem{border-color:var(--alvo);border-left-color:var(--cor);background:#1f2f2d}
+.olhar{flex:1;min-width:0;display:flex;align-items:center;gap:8px;position:relative}.olhar .ced{position:absolute;left:0;top:0;min-width:18px;text-align:center;background:var(--tinta);color:#fff;font-weight:700;font-size:.78rem;line-height:1.35;border-radius:5px 0 5px 0}
+.olhar .txt{min-width:0;display:grid}.olhar b{line-height:1.2;font-size:.94rem}.olhar small{color:var(--suave);font-size:.76rem;line-height:1.3}.olhar .efe{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--claro)}
+.qtd{display:flex;align-items:center;gap:2px;flex:none}.qtd .bt{width:42px;min-height:44px;padding:0;font-size:1.25rem}.qtd b{min-width:1.4em;text-align:center;font-size:1.1rem}
