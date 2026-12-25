@@ -77,6 +77,7 @@ function raio(A, B, cor, larg) {                               // um traço queb
   x.lineTo(B.x, B.y); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.strokeStyle = cor + '55'; x.lineWidth = larg * 3; x.stroke(); x.strokeStyle = '#ffffff'; x.lineWidth = larg; x.stroke();
 }
 async function golpe(el, A, B) {                               // técnica indo de A até B
+  if (el === 'bolaDeFogo') { if (window.BOLA_DE_FOGO && BOLA_DE_FOGO.pronta) return BOLA_DE_FOGO.lancar({ x, bola, solta, correr, estouro, rnd, um, FOGO }, A, B); el = 'katon'; }
   const e = DE[el], dx = B.x - A.x, dy = B.y - A.y, ang = Math.atan2(dy, dx), em = k => ({ x: A.x + dx * k, y: A.y + dy * k });
   const poe = (p, o) => solta(Object.assign({ x: p.x, y: p.y, vx: rnd(-40, 40), vy: rnd(-40, 40), g: e.g, vida: rnd(.2, .45), tam: rnd(...e.tam), cor: um(e.c), luz: e.luz, forma: e.forma }, o));
   if (el === 'raiton') await correr(300, () => { raio(A, B, '#6fb4ff', 2.5); if (Math.random() < .6) raio(A, B, '#bfe6ff', 1.2); });
@@ -169,7 +170,7 @@ function guardar() {
   clima();
 }
 const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
-const POR_NOME = { 'Grande Bola de Fogo': ['katon'], 'Dragão de Fogo': ['katon', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Tsukuyomi': ['genjutsu', 1, 'hab'], 'Caixão de Areia': ['areia', 1, 'hab'] };
+const POR_NOME = { 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['katon', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Tsukuyomi': ['genjutsu', 1, 'hab'], 'Caixão de Areia': ['areia', 1, 'hab'] };
 const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9]];
 Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CAMPEAO.find(q => q[0].test(d.id)); if (r) POR_NOME[s.nome] = [r[1], r[2] || 1, 'ass', d.id]; else if (s && !POR_NOME[s.nome]) POR_NOME[s.nome] = null; });
 const DONO_HAB = { 'Tsukuyomi': /itachi-uchiha-akatsuki/, 'Caixão de Areia': /gaara-kazekage/ };
@@ -188,7 +189,7 @@ function ligar(novos) {
   return tiros;
 }
 function origem(f) {
-  const G = T.M.G, r = POR_NOME[f.nome], quer = DONO_HAB[f.nome], n = G.j[f.p].frente.find(q => q && (quer ? quer.test(q.id) : q.id === r[3]));
+  const G = T.M.G, r = POR_NOME[f.nome], quer = DONO_HAB[f.nome], n = G.j[f.p].frente.find(q => q && (quer ? quer.test(q.id) : f.el === 'bolaDeFogo' ? (C[q.id].caracteristicas || []).includes('Katon') : q.id === r[3]));   // a bola de fogo nasce no ninja de Katon
   return T.lugar(f.p, n ? n.slot : 'jogador');
 }
 async function preludio(novos) {                               // o que acontece antes de a mesa mudar

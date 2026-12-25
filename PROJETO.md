@@ -26,6 +26,7 @@ Atualizado em 24/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Carta grande com ícones de estilos, elementos e habilidades.
 - Efeitos de entrada, combate, derrota, estados, campo e troca de turno, com botão "Reduzir efeitos".
 - Vibração no Android e ícone para a tela inicial.
+- Grande Bola de Fogo com animação própria: 21 quadros, 1,2 s, em linha reta do ninja de Katon até o alvo.
 
 ## 2. Decisões de regra já tomadas
 
@@ -117,6 +118,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador.
 | `js/tela.js` | Mesa e toques |
 | `js/efeitos.js` | Animações |
 | `js/icones.js`, `js/imagens.js` | Ícones e lista das cartas com arte |
+| `js/bola-de-fogo.js`, `imagens/efeitos/` | Animação própria da Grande Bola de Fogo |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
 | `js/testes.js`, `testes.html` | 70 testes de regras |
