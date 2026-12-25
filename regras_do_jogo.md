@@ -357,6 +357,10 @@ Quando há X, o número vem escrito na carta.
 8. Desistir é derrota.
 9. Partidas entre amigos podem ter outros tempos ou nenhum. Isso não afeta as ranqueadas.
 
+**Regra original, suspensa por tempo indeterminado (decisão de 25/12/2026).** Não vale hoje, mas pode voltar no futuro:
+- O turno dura 90 segundos e termina sozinho quando o tempo acaba. Três turnos seguidos assim são derrota.
+- Cada janela de resposta dura 15 segundos. Sem resposta, conta como passar.
+
 ### 13.4 Já decidido para a tela
 - Mostrar quais ninjas ainda podem atacar.
 - Ao ampliar uma carta que remove efeitos negativos, listar quais efeitos ela remove.

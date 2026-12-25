@@ -47,6 +47,7 @@ Não mudar sem uma nova decisão do dono do projeto.
 - **Vila da Folha** vale também para Guardas e Clones das Sombras.
 - **Mobilizar do Minato:** um ataque interrompido conta entre os 3, e o Minato precisa estar em campo quando o terceiro ninja declara o ataque.
 - **Naruto (Jinchūriki):** derrotar um ninja com Golpe em Área não dá cauda.
+- **Tempo:** vale o relógio de 20 segundos por jogada. A regra original (90 segundos por turno, 15 por resposta e derrota após três turnos estourados) está suspensa por tempo indeterminado e pode voltar; o texto está na seção 13.3 das regras.
 - **Clone na Frente:** o Naruto sempre sofre no mínimo 1 de dano. Esse mínimo é essencial para a carta.
 
 ## 3. A ideia atual
