@@ -1,6 +1,6 @@
 # Duelo de Vilas: o que está pronto e a ideia atual
 
-Atualizado em 24/12/2026. Leia este arquivo primeiro ao continuar o projeto em outro computador ou em outra conversa com o Claude.
+Atualizado em 25/12/2026. Leia este arquivo primeiro ao continuar o projeto em outro computador ou em outra conversa com o Claude.
 
 - **Jogo no ar:** https://takgawa.github.io/Projeto-TCG-Naruto/
 - **O que é:** jogo de cartas do Naruto, no navegador do celular ou do computador, para jogar online contra um amigo ou contra o computador.
@@ -29,6 +29,7 @@ Atualizado em 24/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Grande Bola de Fogo com animação própria: 21 quadros, 1,2 s, em linha reta do ninja de Katon até o alvo.
 - Dragão de Fogo com animação própria: sai do ninja de Katon e se divide em um dragão menor para cada ninja adversário, com curva leve nos lados; contra um ninja só, vai inteiro. Cerca de 1,3 s.
 - Rasengan com animação própria: 20 quadros, 1,2 s, em linha reta do Campeão que o usa (Naruto ou Minato) até o alvo. Com 4 caudas ou mais, o do Naruto aparece como Bijūdama, em vermelho-escuro e 20% maior; para desligar só ela, `BIJUDAMA = false` em `js/rasengan.js`.
+- Naruto (Jinchūriki) com caudas em campo: uma por batalha, brotando de trás da carta e balançando, com um manto de chakra em volta. Escurecem com 4 e com 6; com 8 a carta treme. Com o celular deitado, as suas saem para baixo.
 
 ## 2. Decisões de regra já tomadas
 
@@ -121,6 +122,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador.
 | `js/efeitos.js` | Animações |
 | `js/icones.js`, `js/imagens.js` | Ícones e lista das cartas com arte |
 | `js/bola-de-fogo.js`, `js/dragao-de-fogo.js`, `js/rasengan.js`, `imagens/efeitos/` | Animações próprias da Grande Bola de Fogo, do Dragão de Fogo e do Rasengan |
+| `js/caudas.js`, `imagens/efeitos/cauda-*.webp` | Caudas e manto do Naruto (Jinchūriki) |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
 | `js/testes.js`, `testes.html` | 70 testes de regras |

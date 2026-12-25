@@ -485,3 +485,17 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .olhar{flex:1;min-width:0;display:flex;align-items:center;gap:8px;position:relative}.olhar .ced{position:absolute;left:0;top:0;min-width:18px;text-align:center;background:var(--tinta);color:#fff;font-weight:700;font-size:.78rem;line-height:1.35;border-radius:5px 0 5px 0}
 .olhar .txt{min-width:0;display:grid}.olhar b{line-height:1.2;font-size:.94rem}.olhar small{color:var(--suave);font-size:.76rem;line-height:1.3}.olhar .efe{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--claro)}
 .qtd{display:flex;align-items:center;gap:2px;flex:none}.qtd .bt{width:42px;min-height:44px;padding:0;font-size:1.25rem}.qtd b{min-width:1.4em;text-align:center;font-size:1.1rem}
+
+/* caudas do Naruto Jinchūriki (js/caudas.js): por cima dos espaços vazios, por trás das cartas */
+.linha{position:relative}
+.telaCaudas,.telaManto{position:absolute;pointer-events:none;max-width:none}
+.telaCaudas{z-index:1}.telaManto{z-index:-1}
+:where(.lugar),.linha .esp.alvo,.tras .cheio,.tras .alvo,.zona.cheio,.zona.alvo{z-index:2}
+.linha .esp.alvo{position:relative}
+.zona:not(.cheio) b{z-index:3}
+.comCaudas:not(.flutua){z-index:4}
+.comCaudas>.aura.caudas{display:none}
+#mesa>.barra,#mesa>.mao,.faixa .diz,.faixa .acoes{position:relative;z-index:5}
+.oitoCaudas>.carta{animation:treme .16s linear infinite alternate}
+@keyframes treme{from{transform:translate(-.7px,.5px) rotate(-.5deg)}to{transform:translate(.7px,-.5px) rotate(.5deg)}}
+.calmo .oitoCaudas>.carta{animation:none}
