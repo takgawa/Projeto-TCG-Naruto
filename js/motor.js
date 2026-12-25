@@ -23,6 +23,8 @@ const ELEMENTOS = ['Katon', 'Fūton', 'Raiton', 'Doton', 'Suiton', 'Jiton'];
 const pede = f => f.assinatura || !['tecnica', 'resposta'].includes(f.categoria) ? [] : (f.caracteristicas || []).filter(x => ELEMENTOS.includes(x));
 // Palavras-chave que o Olho que Copia alcança.
 const PALAVRAS = { ataque_duplo: 'Ataque Duplo', impeto: 'Ímpeto', barreira: 'Barreira', gedo_mazo: 'Gedō Mazō', paralisia: 'Paralisia', golpe_em_area: 'Golpe em Área 1', guardiao: 'Guardião', regeneracao: 'Regeneração 1', genjutsu: 'Genjutsu 1', sensor: 'Sensor' };
+// Segundos que cada um tem por jogada. Estourar tira um passo do limite; agir no prazo devolve um.
+const TEMPO = { max: 20, min: 10, passo: 5 };
 const ass = id => id + '--assinatura';
 
 class Fim extends Error {}
@@ -34,7 +36,7 @@ function sorteador(a) {
 function criarPartida(cfg) {
   const rnd = sorteador(cfg.semente);
   let uid = 0, ordem = 0, seq = 0;
-  const G = { j: [], ativo: 0, turno: 0, fase: 'inicio', registro: [], eventos: [], fila: [], fim: null, atacantes: new Set(), mobilizar: false, mobUsado: false, batalha2: false, ctx: null };
+  const G = { j: [], ativo: 0, turno: 0, fase: 'inicio', registro: [], eventos: [], fila: [], fim: null, atacantes: new Set(), mobilizar: false, mobUsado: false, batalha2: false, ctx: null, esgotado: false };
 
   // ---------- utilidades ----------
   const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
@@ -589,7 +591,7 @@ function criarPartida(cfg) {
   }
   function* turno(p) {
     const P = G.j[p];
-    G.ativo = p; G.turno++; P.turnos++; G.fase = 'inicio';
+    G.esgotado = false; G.ativo = p; G.turno++; P.turnos++; G.fase = 'inicio';
     G.atacantes = new Set(); G.mobilizar = G.mobUsado = false;
     G.j.forEach(x => { x.escudoUsado = x.itachiUsado = x.cloneCaiu = false; x.tecnicas = 0; });
     if (P.turnos > 1) P.maxCh = Math.min(10, P.maxCh + 1);
@@ -630,7 +632,7 @@ function criarPartida(cfg) {
       for (const p of [0, 1]) {
         const e = cfg.decks[p], d = typeof e === 'string' ? D.decks.find(x => x.id === e) : e, deck = [];   // pronto (id) ou próprio (objeto)
         d.cartas.forEach(([id, q]) => { for (let i = 0; i < q; i++) deck.push({ uid: ++uid, id }); });
-        G.j.push({ nome: cfg.nomes[p], deckId: d.id, vida: 20, maxCh: 1, ch: 0, bonusCh: 0, deck: embaralhar(deck), mao: [], frente: [null, null, null, null, null], tras: [null, null, null, null, null], campo: null, cemiterio: [], fadiga: 0, moeda: false, gedo: 0, memNaruto: null, turnos: 0, escudoUsado: false, itachiUsado: false, clones: 0, cloneCaiu: false, tecnicas: 0 });
+        G.j.push({ nome: cfg.nomes[p], deckId: d.id, vida: 20, maxCh: 1, ch: 0, bonusCh: 0, deck: embaralhar(deck), mao: [], frente: [null, null, null, null, null], tras: [null, null, null, null, null], campo: null, cemiterio: [], fadiga: 0, moeda: false, gedo: 0, memNaruto: null, turnos: 0, escudoUsado: false, itachiUsado: false, clones: 0, cloneCaiu: false, tecnicas: 0, tempo: TEMPO.max });
       }
       G.primeiro = G.ativo = rnd() < 0.5 ? 0 : 1;
       const seg = 1 - G.primeiro;
@@ -649,16 +651,29 @@ function criarPartida(cfg) {
   }
 
   const it = partida();
+  // Tempo esgotado: a opção que faz o turno andar. Numa escolha obrigatória, vale a primeira.
+  const SEGUE = ['encerrar', 'fimBatalha', 'passar'];
+  const padrao = q => q.tipo === 'mulligan' ? [] : q.ops.find(o => SEGUE.includes(o.k)) || q.ops[0];
+  function estourar(q) {
+    if (q.tipo === 'mulligan') { reg(`${quem(q.j)} não trocou a mão a tempo.`); ev({ t: 'tempo', p: q.j }); return; }
+    const P = G.j[q.j], era = P.tempo; P.tempo = Math.max(TEMPO.min, P.tempo - TEMPO.passo);
+    if (q.j === G.ativo) G.esgotado = true;             // no próprio turno, o resto dele é pulado
+    reg(`Tempo esgotado: ${quem(q.j)} ${q.j === G.ativo ? 'perde a vez' : 'fica sem responder'}${P.tempo < era ? ` e passa a ter ${P.tempo} segundos por jogada` : ''}.`);
+    ev({ t: 'tempo', p: q.j });
+  }
   const M = {
     G, pedido: null, respostas: [],
-    // resposta: índice da opção ou, no mulligan, lista de uids
+    // resposta: índice da opção; no mulligan, lista de uids; com o tempo esgotado, 't'
     responder(r) {
       const q = M.pedido;
       if (!q) throw new Error('A partida acabou');
       let v;
-      if (q.tipo === 'mulligan') { if (!Array.isArray(r) || r.some(u => !G.j[q.j].mao.some(c => c.uid === u))) throw new Error('Troca inválida'); v = r; }
+      if (r === 't') { v = padrao(q); estourar(q); }
+      else if (q.tipo === 'mulligan') { if (!Array.isArray(r) || r.some(u => !G.j[q.j].mao.some(c => c.uid === u))) throw new Error('Troca inválida'); v = r; }
       else { v = q.ops[r]; if (!v) throw new Error('Opção inválida: ' + r); }
+      if (r !== 't') G.j[q.j].tempo = Math.min(TEMPO.max, G.j[q.j].tempo + TEMPO.passo);
       M.respostas.push(r); M.pedido = it.next(v).value || null;
+      while (M.pedido && G.esgotado && M.pedido.j === G.ativo) M.pedido = it.next(padrao(M.pedido)).value || null;
     },
     desistir(p) { if (!G.fim) { G.fim = { vencedor: 1 - p, motivo: `${quem(p)} desistiu` }; G.fase = 'acabou'; M.pedido = null; } },
     // consultas para a tela, o computador e os testes
@@ -669,5 +684,5 @@ function criarPartida(cfg) {
   return M;
 }
 
-raiz.MOTOR = { pede, criarPartida, C, D, PALAVRAS };
+raiz.MOTOR = { TEMPO, pede, criarPartida, C, D, PALAVRAS };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -95,13 +95,51 @@ function entrarSala(s) {
     conexao(t) { if (t !== aviso) { aviso = t; PREPARO_.estado({ aviso: t }); const e = $('#aviso'); if (e) { e.textContent = t || ''; e.hidden = !t; } } },
   });
 }
+// ---------- relógio da jogada ----------
+/* Cada pedido do motor tem o seu prazo, que só começa quando a animação acaba.
+   Online, quem joga conta o próprio tempo. O rival conta junto e, se o outro aparelho sumiu, encerra por ele:
+   FOLGA depois do prazo se viu a contagem começar, SEM_SINAL se nem isso chegou. */
+const FOLGA = 4000, SEM_SINAL = 12000;
+let prazo = null;
+const esgotou = () => !!(prazo && prazo.pedido && M && prazo.M === M && prazo.n === M.respostas.length);
+function contar() {
+  const q = M && M.pedido, agora = Date.now(), n = M ? M.respostas.length : 0;
+  if (!q || M.G.fim || !rede && q.j !== eu) { prazo = null; pintarTempo(); return; }
+  if (!prazo || prazo.M !== M || prazo.n !== n) prazo = { M, n, j: q.j, lim: M.G.j[q.j].tempo * 1000, usado: 0, ult: agora, comecou: false, visto: false, pedido: false };
+  const p = prazo, meu = p.j === eu, passou = Math.max(0, agora - p.ult); p.ult = agora;
+  if (!p.comecou) {
+    // O tempo do rival só corre depois que a minha última jogada chegou à sala.
+    if (animando || meu && $('#virar').getClientRects().length || !meu && n && !rede.jogada(n - 1)) return;
+    p.comecou = true;
+    if (rede && meu) { const m = rede.marca(n); if (typeof m === 'number') p.usado = Math.max(0, agora - m); else rede.marcar(n); }   // recarregar a página não zera o relógio
+  } else if (rede) p.usado += passou;
+  else if (!document.hidden) p.usado += Math.min(passou, 1000);  // contra o computador, o relógio para com o jogo em segundo plano
+  if (!meu && !p.visto && rede.marca(n)) { p.visto = true; p.usado = 0; }
+  pintarTempo();
+  if (p.pedido || p.usado < p.lim + (meu ? 0 : p.visto ? FOLGA : SEM_SINAL)) return;
+  p.pedido = true;
+  if (rede) rede.esgotar(n, p.j); else { M.responder('t'); largar(); seguir(); }
+}
+setInterval(contar, 200);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) contar(); });
+// O que estava aberto ou sendo arrastado não vale mais.
+function largar() { sel = modo = vendo = arrasto = null; trocas = []; semSeta(); semFantasma(); if (!$('#camada').hidden) fecharCamada(); }
+const segundos = () => Math.max(0, Math.ceil((prazo.lim - prazo.usado) / 1000));
+const tempoHTML = p => `<span class="tempo" data-tempo="${p}" role="timer" hidden></span>`;
+function pintarTempo() {
+  document.querySelectorAll('[data-tempo]').forEach(e => {
+    const sim = !!prazo && prazo.M === M && +e.dataset.tempo === prazo.j; e.hidden = !sim; if (!sim) return;
+    const s = segundos(), t = s + ' s'; if (e.textContent !== t) e.textContent = t;
+    e.classList.toggle('acabando', s <= 5); e.style.setProperty('--resta', Math.max(0, 1 - prazo.usado / prazo.lim).toFixed(3));
+  });
+}
 let primeiraCarga = true;
 function receber() {
   if (!M || M.G.fim || animando) return;
   let mudou = !M.respostas.length && primeiraCarga, falta = 0;
   while (rede.jogada(M.respostas.length + falta)) falta++;
   const tudo = falta > 4;                                      // voltou de uma queda: sem reprisar animações
-  try { for (let j, k = 0; M.pedido && (tudo || k < 1) && (j = rede.jogada(M.respostas.length)); mudou = true, k++) { if (j[0] !== M.pedido.j) throw new Error('vez trocada'); M.responder(j[1]); } }
+  try { for (let j, k = 0; M.pedido && (tudo || k < 1) && (j = rede.jogada(M.respostas.length)); mudou = true, k++) { if (j[0] !== M.pedido.j) throw new Error('vez trocada'); if (j[1] === 't' && j[0] === eu) largar(); M.responder(j[1]); } }
   catch (e) { abrir('<h2>A partida perdeu a sincronia</h2><p>Os dois precisam estar na mesma versão do jogo. Recarregue a página para tentar de novo.</p><button class="bt forte" data-faz="menu">Voltar ao menu</button>'); return; }
   if (tudo || !falta) [0, 1].forEach(j => { if (rede.desistiu(j)) { M.desistir(j); mudou = true; } });
   if (tudo) lido = M.G.eventos.length;
@@ -122,7 +160,7 @@ async function procurarSala() {
 
 // ---------- andamento ----------
 function responder(i) {
-  if (!M.pedido || M.pedido.j !== eu) return;                  // toque repetido: a vez já passou
+  if (!M.pedido || M.pedido.j !== eu || esgotou()) return;     // toque repetido ou tarde demais: a vez já passou
   const n = M.respostas.length; M.responder(i); if (rede) rede.enviar(n, [eu, i]);
   sel = modo = fechado = null; seguir(); }
 async function seguir() {
@@ -306,7 +344,7 @@ function num(p, slot) {
 }
 function barra(p, alvos) {
   const P = M.G.j[p], al = p !== eu && alvos.has('jogador');
-  return `<button data-jog="${p}" class="barra ${al ? 'alvo mira' : ''}" ${al ? 'data-alvo="jogador"' : `data-cem="${p}"`} aria-label="${P.nome}: ${P.vida} de vida${al ? ', atacar' : ', ver cemitério'}"><span class="vida">${Math.max(0, P.vida)}</span><span class="nome ${M.G.ativo === p ? 'vez' : ''}">${P.nome}${al ? ' (atacar)' : ''}</span>${P.gedo ? `<span><i>Selos</i> ${P.gedo}/9</span>` : ''}<span class="ch">${P.ch}/${P.maxCh}${P.moeda ? ' +1' : ''} chakra</span>${p !== eu ? `<span><i>Mão</i> ${P.mao.length}</span>` : ''}${num(p, 'jogador')}</button>`;
+  return `<button data-jog="${p}" class="barra ${al ? 'alvo mira' : ''}" ${al ? 'data-alvo="jogador"' : `data-cem="${p}"`} aria-label="${P.nome}: ${P.vida} de vida${al ? ', atacar' : ', ver cemitério'}"><span class="vida">${Math.max(0, P.vida)}</span><span class="nome ${M.G.ativo === p ? 'vez' : ''}">${P.nome}${al ? ' (atacar)' : ''}</span>${tempoHTML(p)}${P.gedo ? `<span><i>Selos</i> ${P.gedo}/9</span>` : ''}<span class="ch">${P.ch}/${P.maxCh}${P.moeda ? ' +1' : ''} chakra</span>${p !== eu ? `<span><i>Mão</i> ${P.mao.length}</span>` : ''}${num(p, 'jogador')}</button>`;
 }
 // Aura (caudas e portões) atrás da carta; faíscas, ilusão e chamas negras por cima.
 function estadoHTML(n) {
@@ -519,12 +557,12 @@ function desenhar() {
   const mao = G.j[eu].mao.map(c => { const f = M.face(eu, c), ok = ops.some(o => o.uid === c.uid); return cartaHTML(c.id, { face: f, cls: (sel === c.uid ? 'sel ' : '') + (ok ? 'pronta' : 'cara'), attr: `data-uid="${c.uid}"` }); }).join('');
   $('#mesa').innerHTML = barra(el, alvos) + ladoDaMesa(el, alvos, slots) + faixa() + ladoDaMesa(eu, alvos, slots) + barra(eu, alvos) + `<div class="mao">${mao}</div><p id="aviso" role="status" ${aviso ? '' : 'hidden'}>${aviso || ''}</p>`;
   $('#mesa').style.setProperty('--agora', `-${Math.round(performance.now() % 60000)}ms`);   // as auras seguem de onde estavam
-  $('.mao').scrollLeft = rola; anim = []; setaDoAtaque(); FX.guardar();
+  $('.mao').scrollLeft = rola; anim = []; setaDoAtaque(); FX.guardar(); pintarTempo();
   if (cartaAberta && q && q !== cartaAberta.pedido && q.j === eu && q.tipo !== 'acao') { cartaAberta = null; fecharCamada(); }   // chegou uma pergunta
   if (q && q.tipo === 'mulligan' && q.j === eu) telaTroca();
   else if (G.fim) setTimeout(telaFim, FX.ligado && G.fim.vencedor >= 0 ? 1500 : 700);
 }
-const abrir = h => { $('#camada').innerHTML = `<div class="folha" role="dialog">${h}</div>`; $('#camada').hidden = false; };
+const abrir = h => { $('#camada').innerHTML = `<div class="folha" role="dialog">${M && M.pedido ? tempoHTML(eu) : ''}${h}</div>`; $('#camada').hidden = false; pintarTempo(); };
 const fecharCamada = () => { cartaAberta = null; $('#camada').hidden = true; };
 function telaTroca() {
   const G = M.G;

@@ -511,3 +511,8 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .oitoCaudas>.carta{animation:treme .16s linear infinite alternate}
 @keyframes treme{from{transform:translate(-.7px,.5px) rotate(-.5deg)}to{transform:translate(.7px,-.5px) rotate(.5deg)}}
 .calmo .oitoCaudas>.carta{animation:none}
+/* relógio da jogada: na barra de quem está com a vez e no canto das telas abertas por cima da mesa */
+.tempo{flex:none;min-width:3.4em;padding:2px 8px;border-radius:99px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 2px #000;border:1px solid var(--alvo);background:linear-gradient(90deg,#8a6a12 calc(var(--resta,1)*100%),#142020 0)}
+.tempo[hidden]{display:none}
+.tempo.acabando{border-color:#ff6a55;background:linear-gradient(90deg,#b3261e calc(var(--resta,1)*100%),#2a1412 0)}
+.folha>.tempo{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));z-index:3;font-size:.95rem}

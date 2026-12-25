@@ -29,6 +29,11 @@ function mesa() {
   return T;
 }
 const testes = {
+  'Tempo: ausência passa o turno e tira 5 s, até 10'() { const t = mesa(), P = t.G.j[t.eu]; igual(P.tempo, 20); for (const x of [15, 10, 10]) { t.M.responder('t'); igual(t.G.ativo, t.el); igual(P.tempo, x); igual(t.G.j[t.el].tempo, 20); t.fim(); igual(t.G.ativo, t.eu); P.tempo = x; } },
+  'Tempo: cada ação no prazo devolve 5 s, até 20'() { const t = mesa(), P = t.G.j[t.eu]; P.tempo = 10; t.batalha(); igual(P.tempo, 15); t.op(o => o.k === 'fimBatalha'); igual(P.tempo, 20); t.op(o => o.k === 'encerrar'); igual(P.tempo, 20); },
+  'Tempo: na resposta, só ela é passada e o turno do outro segue'() { const t = mesa(), a = t.poe(t.eu, F.genin, 0), x = t.poe(t.el, F.choza, 0), v = t.G.turno; t.mao(t.el, 'neutra-golpe-surpresa'); t.batalha(); t.op(o => o.k === 'atacar' && o.uid === a.uid); igual(t.M.pedido.j, t.el); t.M.responder('t'); igual(t.G.turno, v); igual(t.M.pedido.j, t.eu); igual(t.M.pedido.tipo, 'acao'); igual(t.G.j[t.el].tempo, 15); igual(x.hp < 6, true, 'o ataque acontece'); },
+  'Tempo: escolha pendente usa a primeira opção e a segunda Batalha é pulada'() { const t = mesa(); t.poe(t.eu, F.genin, 0); t.poe(t.eu, F.genin, 1); const c = t.mao(t.eu, 'fogo-sakura-haruno-genin'); t.op(o => o.k === 'jogar' && o.uid === c.uid); t.passa(); igual(t.M.pedido.tipo, 'escolha'); t.M.responder('t'); igual(t.G.ativo, t.el); const u = mesa(); u.poe(u.eu, F.minato, 0); u.batalha(); u.G.mobilizar = true; u.M.responder('t'); igual(u.G.ativo, u.el); },
+  'Tempo: na troca inicial, fica com a mão e não há penalidade'() { const M = criarPartida({ semente: 7, decks: ['deck-minato', 'deck-gaara'], nomes: ['A', 'B'] }), m = M.G.j[0].mao.map(c => c.uid).join(); M.responder('t'); igual(M.G.j[0].mao.map(c => c.uid).join(), m); igual(M.G.j[0].tempo, 20); igual(M.pedido.j, 1); },
   'Combate simultâneo: Rock Lee 5/4 x Kotetsu 2/4 sem Barreira'() { const t = mesa(), l = t.poe(t.eu, F.lee, 0), k = t.poe(t.el, F.kotetsu, 0); k.barreira = false; t.batalha(); t.ataca(l, k); igual(l.hp, 2); igual(t.M.ninjas(t.el).length, 0); igual(t.M.atk(l), 6, 'cresce'); },
   'Barreira anula o primeiro dano e some'() { const t = mesa(), l = t.poe(t.eu, F.lee, 0), k = t.poe(t.el, F.kotetsu, 0); t.batalha(); t.ataca(l, k); igual(k.hp, 4); igual(k.barreira, false); },
   'Enjoo de invocação e Ímpeto'() { const t = mesa(), g = t.poe(t.eu, F.genin, 0, false), k = t.poe(t.eu, F.kono, 1, false); t.batalha(); igual(t.tem(o => o.uid === g.uid), false); igual(t.tem(o => o.uid === k.uid), true); },
@@ -127,7 +132,7 @@ fora: for (let s = 1; performance.now() - t0 < 20000 && s <= 60; s++) for (const
   let M;
   try {
     M = criarPartida(cfg); let i = 0;
-    while (M.pedido && i++ < 6000) { M.responder(COMPUTADOR.pensar(M)); invariantes(M); }
+    while (M.pedido && i++ < 6000) { M.responder(s % 4 === 0 && (i * 7 + s) % 11 === 0 ? 't' : COMPUTADOR.pensar(M)); invariantes(M); }
     if (M.pedido) { travadas++; continue; }
     if (s <= 4) { const R = criarPartida(cfg); M.respostas.forEach(r => R.responder(r)); if (JSON.stringify(R.G.registro) !== JSON.stringify(M.G.registro)) replayOk = false; }
   } catch (e) { falha = `${dk} semente ${cfg.semente}: ${e.stack}`; break fora; }

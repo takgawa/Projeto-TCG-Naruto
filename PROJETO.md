@@ -11,6 +11,7 @@ Atualizado em 25/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 **Partida**
 - Duelo online por sala com código de 6 caracteres ou link de convite, com volta à sala se a conexão cair.
 - Chat dentro da partida.
+- Relógio de 20 segundos por jogada, na barra de quem está com a vez. Estourar passa o turno (ou só a resposta, no turno do outro) e tira 5 segundos do limite, até 10; cada ação no prazo devolve 5. Vale também contra o computador, onde para se o jogo ficar em segundo plano.
 - Contra o computador, em três níveis: Fácil, Normal e Difícil.
 - Todas as cartas dos oito decks funcionam conforme o texto delas.
 
@@ -74,7 +75,6 @@ Contra esses quatro, os decks novos venceram: Rasa 62%, Rock Lee 54%, Itachi 51%
 **Ideias já conversadas, ainda sem decisão**
 - Revanche na mesma sala, com placar.
 - Reações rápidas, como "Boa!" e "Pensando...".
-- Relógio por turno.
 - Chat de voz, direto entre os navegadores. Pode falhar em algumas redes de celular.
 - Sons simples, com botão de silenciar.
 - Tutorial, galeria de cartas e histórico de vitórias.
@@ -84,7 +84,8 @@ Contra esses quatro, os decks novos venceram: Rasa 62%, Rock Lee 54%, Itachi 51%
 ## 4. Limites conhecidos
 
 - Quem abrir as ferramentas do navegador consegue ver a mão do outro. Entre amigos, foi aceito assim.
-- Os tempos de turno e de resposta das regras (90 e 15 segundos) ainda não são cobrados na partida.
+- O prazo de 60 segundos para reconectar ainda não é cobrado: quem some perde a vez a cada estouro do relógio, mas não a partida.
+- Online, se o aparelho de quem joga some, o do rival encerra a vez por ele de 4 a 12 segundos depois do prazo.
 - Os testes foram feitos em tela de celular simulada. A fluidez em celulares reais depende do relato dos jogadores.
 - `planejamento_naruto_card_game.md` e a pasta `cartas/`, citados nas regras, não estão neste repositório nem na pasta do jogo.
 - O repositório é público. Não colocar senhas nem dados pessoais nele.
@@ -127,7 +128,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador.
 | `js/caudas.js`, `imagens/efeitos/cauda-*.webp` | Caudas e manto do Naruto (Jinchūriki) |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
-| `js/testes.js`, `testes.html` | 70 testes de regras |
+| `js/testes.js`, `testes.html` | 75 testes de regras |
 | `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
 | `regras_do_jogo.md` | Regras vigentes |
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |

@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.5, 24/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.6, 25/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.
@@ -28,11 +28,10 @@
 | Ataques por ninja | 1 por turno próprio |
 | Marcadores de Maldição | até 3 no mesmo jogador |
 | Caudas para vencer | 9 |
-| Tempo do turno | 90 segundos |
-| Tempo de resposta | 15 segundos |
+| Tempo por jogada | 20 segundos, com mínimo de 10 depois de ausências (seção 13.3) |
 | Tempo para reconectar | 60 segundos |
 
-Os três tempos são pontos de partida para testes.
+O tempo para reconectar é ponto de partida para testes e ainda não é cobrado na partida.
 
 **Turno e rodada.** Um turno é a vez de um jogador. Uma rodada é um turno de cada jogador e serve para contar o andamento da partida. **As durações escritas nas cartas contam turnos, não rodadas.**
 
@@ -348,11 +347,15 @@ Quando há X, o número vem escrito na carta.
 - O contador é do jogador e continua mesmo que o ninja seja derrotado.
 
 ### 13.3 Tempo e conexão
-1. O turno dura 90 segundos e termina sozinho quando o tempo acaba. Três turnos seguidos assim são derrota.
-2. Cada janela de resposta dura 15 segundos. Sem resposta, conta como passar.
-3. Quem se desconecta tem 60 segundos para voltar. O tempo continua correndo, e as respostas dele são passadas. Sem voltar, perde.
-4. Desistir é derrota.
-5. Partidas entre amigos podem ter outros tempos ou nenhum. Isso não afeta as ranqueadas.
+1. Cada jogada tem no máximo 20 segundos. O relógio recomeça a cada jogada e não corre durante as animações.
+2. Se o tempo acaba no turno do próprio jogador, o turno passa para o outro. Uma escolha que estava pendente fica com a primeira opção.
+3. Se o tempo acaba numa resposta durante o turno do adversário, só a resposta é passada. O turno do adversário continua.
+4. Cada ausência tira 5 segundos do tempo por jogada desse jogador: 15 depois da primeira e 10 depois da segunda. O mínimo é 10.
+5. Cada ação feita no prazo, inclusive passar ou encerrar, devolve 5 segundos, até voltar a 20.
+6. Na troca inicial, quem não decide em 20 segundos fica com a mão, sem penalidade.
+7. Quem se desconecta tem 60 segundos para voltar. O tempo continua correndo, com as mesmas penalidades. Sem voltar, perde.
+8. Desistir é derrota.
+9. Partidas entre amigos podem ter outros tempos ou nenhum. Isso não afeta as ranqueadas.
 
 ### 13.4 Já decidido para a tela
 - Mostrar quais ninjas ainda podem atacar.

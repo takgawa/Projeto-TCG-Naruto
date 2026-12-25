@@ -266,7 +266,8 @@ function depois(r, novos) {                                    // a mesa já mos
     if (P.campo && P.campo.uid !== V.j[p].campo) { const f = C[P.campo.id].pais === 'vento', h = innerHeight / 2, y = p === T.eu ? h : 0; for (let i = 0; i < 60; i++) solta(f ? { x: -10, y: y + rnd(0, h), vx: rnd(500, 1000), vy: rnd(-40, 40), vida: rnd(.6, 1.1), atraso: rnd(0, .4), tam: rnd(2, 5), cor: um(AREIA), forma: 'grao', firme: true } : { x: -10, y: y + rnd(0, h), vx: rnd(350, 800), vy: rnd(-90, 90), vida: rnd(.8, 1.4), atraso: rnd(0, .5), tam: rnd(5, 9), cor: um(['#5f9e45', '#8cbf52', '#d08a35']), forma: 'folha', vg: rnd(-7, 7), firme: true }); }
   });
   const t = novos.filter(e => e.t === 'turno').pop(), seg = novos.some(e => e.t === 'mobilizar');
-  if (!G.fim && G.turno && (t || seg)) faixa(seg ? 'Segunda Batalha' : t.p === T.eu ? 'Sua vez' : 'Vez do rival', G.ativo === T.eu);
+  const tarde = novos.some(e => e.t === 'tempo');
+  if (!G.fim && G.turno && (t || seg || tarde)) faixa(tarde ? 'Tempo esgotado' : seg ? 'Segunda Batalha' : t.p === T.eu ? 'Sua vez' : 'Vez do rival', G.ativo === T.eu);
 }
 
 // ---------- mesa ----------

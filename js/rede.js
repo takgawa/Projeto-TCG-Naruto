@@ -4,7 +4,7 @@
  */
 (function (raiz) {
 'use strict';
-const BANCO = 'https://duelo-de-vilas-default-rtdb.firebaseio.com', VERSAO = 7, GUARDA = 'duelo-online';
+const BANCO = 'https://duelo-de-vilas-default-rtdb.firebaseio.com', VERSAO = 8, GUARDA = 'duelo-online';
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const url = (c, p) => `${BANCO}/salas/${c}${p ? '/' + p : ''}.json`;
 const sorte = n => { const a = new Uint32Array(n); crypto.getRandomValues(a); return a; };
@@ -53,7 +53,7 @@ async function entrar(codigo) {
 
 /* av: { preparo({entrou, meu, rival}), pronta({decks, semente}), invalido(), mudou(), conexao(texto|null) } */
 function conectar(s, av) {
-  let sala = {}, fonte = null, viva = true, iniciada = false, visto = Date.now(), ultima = null, fila = Promise.resolve(), filaChat = Promise.resolve(), falhou = false, caiu = false, sinal = Date.now();
+  let sala = {}, fonte = null, viva = true, iniciada = false, visto = Date.now(), ultima = null, fila = Promise.resolve(), filaChat = Promise.resolve(), falhou = false, caiu = false, parou = false, sinal = Date.now();
   const por = (caminho, v) => {
     const ks = caminho.split('/').filter(Boolean); v = obj(v);
     if (!ks.length) { sala = v || {}; return; }
@@ -98,12 +98,15 @@ function conectar(s, av) {
   document.addEventListener('visibilitychange', voltou); addEventListener('online', voltou); addEventListener('pageshow', reviver);
   abrir(); bater();
   const naSala = async p => { const r = await fetch(url(s.codigo, p)); if (!r.ok) throw new Error('rede ' + r.status); return ler(await r.json()); };
-  function enviar(chave, v) {                                  // em ordem, repetindo até chegar
+  /* Em ordem, repetindo até chegar. O banco só aceita a primeira gravação de cada número: é isso que decide
+     entre a jogada e o fim do tempo. Com disputa, perder não é conflito: a resposta que valeu chega pela sala. */
+  function enviar(chave, v, disputa) {
     fila = fila.then(async () => {
+      if (parou && typeof chave === 'number') return;          // uma jogada anterior foi recusada: as seguintes não valem mais
       for (let t = 0; viva || t < 30; t++) { try {
         const ok = await gravar(s.codigo, 'jogadas/' + chave, JSON.stringify(v)); falhou = false;
         // Já havia outra jogada nesse número: a pessoa também está jogando em outro aparelho.
-        if (!ok && viva && JSON.stringify(await naSala('jogadas/' + chave)) !== JSON.stringify(v)) av.conflito();
+        if (!ok && !disputa && JSON.stringify(await naSala('jogadas/' + chave)) !== JSON.stringify(v)) { parou = true; if (viva) av.conflito(); }
         break;
       } catch (e) { falhou = true; situacao(); await espera(2000); } }
       if (viva) situacao();
@@ -131,6 +134,10 @@ function conectar(s, av) {
     jogada: n => { const v = (sala.jogadas || {})[n]; return v === undefined ? null : ler(v); },
     desistiu: j => !!(sala.jogadas || {})['desiste' + j],
     enviar,
+    /* Relógio: quem joga avisa quando a vez dele começou a contar neste aparelho, para o rival contar junto. */
+    marcar(n) { gravar(s.codigo, 'jogadas/i' + n, JSON.stringify(Date.now())).catch(() => {}); },
+    marca: n => ler((sala.jogadas || {})['i' + n] || null),
+    esgotar: (n, j) => enviar(n, [j, 't'], true),
     escolher: id => enviar('deck' + s.eu, Object.assign({ s: sorte(1)[0] }, DECKS.paraRede(id))),
     fechar() { viva = false; clearInterval(relogio); if (fonte) fonte.close(); document.removeEventListener('visibilitychange', voltou); removeEventListener('online', voltou); removeEventListener('pageshow', reviver); },
   };
