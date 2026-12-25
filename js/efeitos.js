@@ -76,9 +76,10 @@ function raio(A, B, cor, larg) {                               // um traço queb
   for (let i = 1; i < n; i++) { const k = i / n, o = rnd(-11, 11); x.lineTo(A.x + (B.x - A.x) * k + Math.cos(d) * o, A.y + (B.y - A.y) * k + Math.sin(d) * o); }
   x.lineTo(B.x, B.y); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.strokeStyle = cor + '55'; x.lineWidth = larg * 3; x.stroke(); x.strokeStyle = '#ffffff'; x.lineWidth = larg; x.stroke();
 }
-const PINCEL = { x, bola, solta, correr, estouro, rnd, um, FOGO };   // o que os jutsus com animação própria usam
+const PINCEL = { x, bola, solta, correr, estouro, rnd, um, FOGO, CHAKRA };   // o que os jutsus com animação própria usam
 async function golpe(el, A, B) {                               // técnica indo de A até B
   if (el === 'bolaDeFogo') { if (window.BOLA_DE_FOGO && BOLA_DE_FOGO.pronta) return BOLA_DE_FOGO.lancar(PINCEL, A, B); el = 'katon'; }
+  if (el === 'rasengan' || el === 'bijudama') { if (window.RASENGAN && RASENGAN.pronta) return RASENGAN.lancar(PINCEL, A, B, el === 'bijudama'); el = 'chakra'; }
   if (el === 'dragaoDeFogo') el = 'katon';                     // sem a folha de desenhos, fica o efeito comum
   const e = DE[el], dx = B.x - A.x, dy = B.y - A.y, ang = Math.atan2(dy, dx), em = k => ({ x: A.x + dx * k, y: A.y + dy * k });
   const poe = (p, o) => solta(Object.assign({ x: p.x, y: p.y, vx: rnd(-40, 40), vy: rnd(-40, 40), g: e.g, vida: rnd(.2, .45), tam: rnd(...e.tam), cor: um(e.c), luz: e.luz, forma: e.forma }, o));
@@ -168,30 +169,33 @@ async function golpeFinal(p) {                                 // clarão e câm
 let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
   const G = T.M.G;
-  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), campo: P.campo && P.campo.uid })), fase: G.fase };
+  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid })), fase: G.fase };
   clima();
 }
 const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
 const POR_NOME = { 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Tsukuyomi': ['genjutsu', 1, 'hab'], 'Caixão de Areia': ['areia', 1, 'hab'] };
 const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9]];
 Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CAMPEAO.find(q => q[0].test(d.id)); if (r) POR_NOME[s.nome] = [r[1], r[2] || 1, 'ass', d.id]; else if (s && !POR_NOME[s.nome]) POR_NOME[s.nome] = null; });
+POR_NOME.Rasengan = ['rasengan'];
 const DONO_HAB = { 'Tsukuyomi': /itachi-uchiha-akatsuki/, 'Caixão de Areia': /gaara-kazekage/ };
+/* Naruto e Minato têm um Rasengan cada: o dono é o Campeão cuja carta acabou de sair da mão. */
+const donoDoRasengan = p => { const P = T.M.G.j[p], V = foto.j[p], dele = id => C[id].magia_de_assinatura && C[id].magia_de_assinatura.nome === 'Rasengan'; return V.cartas.find((id, i) => dele(id) && !P.mao.some(c => c.uid === V.mao[i])) || (P.frente.find(n => n && dele(n.id)) || {}).id; };
 /* Junta cada dano à técnica que o causou. As respostas resolvem antes, da última para a primeira. */
 function ligar(novos) {
   const tiros = [];
   for (const e of novos) {
     if (e.t === 'turno') fontes = [];
-    if (e.t === 'usa') { const r = POR_NOME[e.nome]; if (r) fontes.push({ p: e.p, nome: e.nome, el: r[0], n: r[1] || 1, uso: 0 }); }
+    if (e.t === 'usa') { const r = POR_NOME[e.nome]; if (r) fontes.push({ p: e.p, nome: e.nome, el: r[0], n: r[1] || 1, uso: 0, dono: r[0] === 'rasengan' && donoDoRasengan(e.p) }); }
     if (e.t === 'impacto') break;
     const f = fontes[fontes.length - 1];
-    if (f && (e.t === 'dano' || e.t === 'preso' || e.t === 'barreira') && e.slot !== 'jogador') { if (!(e.t === 'preso' && !DONO_HAB[f.nome])) { tiros.push({ f, p: e.p, slot: e.slot }); if (++f.uso >= f.n) fontes.pop(); } }
+    if (f && (e.t === 'dano' || e.t === 'preso' || e.t === 'barreira') && e.slot !== 'jogador') { if (!(e.t === 'preso' && !DONO_HAB[f.nome])) { if (f.el === 'rasengan' && T.M.G.j[f.p].frente.some(n => n && n.id === f.dono && n.caudas >= 4)) f.el = 'bijudama'; tiros.push({ f, p: e.p, slot: e.slot }); if (++f.uso >= f.n) fontes.pop(); } }
   }
   if (novos.some(e => e.t === 'impacto' || e.t === 'perdido')) fontes = [];
   if (fontes.length && fontes[fontes.length - 1].uso) fontes.pop();       // a que atinge todos já terminou
   return tiros;
 }
 function origem(f) {
-  const G = T.M.G, r = POR_NOME[f.nome], quer = DONO_HAB[f.nome], n = G.j[f.p].frente.find(q => q && (quer ? quer.test(q.id) : /DeFogo$/.test(f.el) ? (C[q.id].caracteristicas || []).includes('Katon') : q.id === r[3]));   // a bola e o dragão de fogo nascem no ninja de Katon
+  const G = T.M.G, r = POR_NOME[f.nome], quer = DONO_HAB[f.nome], n = G.j[f.p].frente.find(q => q && (quer ? quer.test(q.id) : /DeFogo$/.test(f.el) ? (C[q.id].caracteristicas || []).includes('Katon') : q.id === (f.dono || r[3])));   // a bola e o dragão de fogo nascem no ninja de Katon
   return T.lugar(f.p, n ? n.slot : 'jogador');
 }
 async function preludio(novos) {                               // o que acontece antes de a mesa mudar
