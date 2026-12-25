@@ -139,6 +139,7 @@ async function seguir() {
     } finally { if (M === minha) animando = false; }
     if (M !== minha) return;
   } else mostrar();
+  if (desistindo === M && !M.G.fim) { desistir(); return; }
   if (rede) { receber(); return; }
   const q = M.pedido;
   if (!rede && q && q.j !== eu) relogio = setTimeout(() => { if (M === minha && M.pedido) { M.responder(COMPUTADOR.pensar(M, op.nivel, config)); seguir(); } }, q.tipo === 'mulligan' ? 0 : imp ? 500 : novos.length ? 950 : 350);
@@ -521,6 +522,7 @@ function desenhar() {
   $('#mesa').style.setProperty('--agora', `-${Math.round(performance.now() % 60000)}ms`);   // as auras seguem de onde estavam
   $('.mao').scrollLeft = rola; anim = []; setaDoAtaque(); FX.guardar();
   if (cartaAberta && q && q !== cartaAberta.pedido && q.j === eu && q.tipo !== 'acao') { cartaAberta = null; fecharCamada(); }   // chegou uma pergunta
+  if (G.fim && $('.simNao')) fecharCamada();                   // a partida acabou antes da resposta
   if (q && q.tipo === 'mulligan' && q.j === eu) telaTroca();
   else if (G.fim) setTimeout(telaFim, FX.ligado && G.fim.vencedor >= 0 ? 1500 : 700);
 }
@@ -538,6 +540,19 @@ function telaRegistro() {
   abrir(`<h2>Registro da partida</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao jogo</button>${M.G.fim ? '' : (rede ? '<button class="bt" data-faz="menu">Sair sem desistir</button>' : '') + '<button class="bt" data-faz="desistir">Desistir da partida</button>'}${botaoEfeitos()}</div>`);
   const r = $('.registro'); r.scrollTop = r.scrollHeight;
 }
+/* Pede confirmação antes de desistir. A partida continua por trás da janela. */
+let desistindo = null;                                         // disse sim no meio de uma animação: vale assim que ela acabar
+function telaDesistir() {
+  abrir('<h2>Desistir da partida?</h2><p>Desistir conta como derrota.</p><div class="lado simNao"><button class="bt" data-faz="desistirSim">Sim</button><button class="bt forte" data-faz="desistirNao">Não</button></div>');
+  $('[data-faz=desistirNao]').focus();
+}
+function desistir() {
+  fecharCamada(); if (M.G.fim) return;
+  if (animando) { desistindo = M; return; }
+  desistindo = null;
+  if (rede) { rede.enviar('desiste' + eu, 1); REDE.esquecer(); }
+  M.desistir(eu); clearTimeout(relogio); desenhar();
+}
 function telaCemiterio(p, ban) { const c = ban ? M.G.j[p].banidas || [] : M.G.j[p].cemiterio; abrir(`<h2>${ban ? 'Banidas' : 'Cemitério'}: ${M.G.j[p].nome}</h2>${c.length ? `<div class="troca">${c.map(id => cartaHTML(id, { face: { nome: C[id].nome, custo: C[id].custo, categoria: C[id].categoria }, attr: `data-carta="${id}" data-lista="${p}-${ban ? 1 : 0}"` })).join('')}</div>` : '<p>Nenhuma carta ainda.</p>'}<button class="bt forte" data-faz="voltar">Voltar ao jogo</button>`); }
 
 // ---------- toques ----------
@@ -545,6 +560,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.faz === 'girar') { girar(); return; }
   if (d.faz === 'emPe') { ficarEmPe = true; $('#virar').hidden = true; return; }
+  if (M && d.faz === 'desistirSim') return desistir();         // respondem mesmo durante uma animação
+  if (M && d.faz === 'desistirNao') return fecharCamada();
   if (animando || arrastou) { arrastou = false; return; }
   if (PREPARO_.toque(d, b)) return;
   if (d.rival) { op.rival = d.rival; menu(); return; }
@@ -567,7 +584,7 @@ document.addEventListener('click', e => {
   if (d.faz === 'efeitos') { FX.trocar(); telaRegistro(); return; }
   if (d.faz === 'registro') return telaRegistro();
   if (d.faz === 'voltar') return fecharCamada();
-  if (d.faz === 'desistir') { if (rede) { rede.enviar('desiste' + eu, 1); REDE.esquecer(); } M.desistir(eu); clearTimeout(relogio); fecharCamada(); desenhar(); return; }
+  if (d.faz === 'desistir') return telaDesistir();
   if (d.faz === 'fechar') { sel = vendo = null; desenhar(); return; }
   if (d.faz === 'trocar') { const t = trocas; trocas = []; vendo = null; fecharCamada(); responder(t); return; }
   if (d.troca) { const u = +d.troca; trocas = trocas.includes(u) ? trocas.filter(x => x !== u) : trocas.concat(u); vendo = { id: M.G.j[eu].mao.find(c => c.uid === u).id }; telaTroca(); return; }

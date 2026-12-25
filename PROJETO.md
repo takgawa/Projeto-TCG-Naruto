@@ -11,6 +11,7 @@ Atualizado em 25/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 **Partida**
 - Duelo online por sala com código de 6 caracteres ou link de convite, com volta à sala se a conexão cair.
 - Chat dentro da partida.
+- Desistir pede confirmação, com Sim ou Não. A partida continua enquanto a janela está aberta.
 - Contra o computador, em três níveis: Fácil, Normal e Difícil.
 - Todas as cartas dos oito decks funcionam conforme o texto delas.
 
