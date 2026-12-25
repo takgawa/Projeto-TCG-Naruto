@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.4, 24/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.5, 24/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.
@@ -315,6 +315,16 @@ Quando há X, o número vem escrito na carta.
 
 **Lâmina Voadora:** o dano de combate do ninja passa pela Barreira, que não é gasta.
 
+**Experiência Compartilhada (Naruto, Modo Sábio):** só o primeiro clone derrotado em cada turno conta, seja no turno de quem for. Se ele caiu sem o Naruto em campo, os clones não crescem naquele turno. Sacrificar um clone conta como derrota.
+
+**Mil Jutsus (Kakashi, Ninja que Copia):** só vale a primeira Técnica do adversário no turno. Se ela for uma Transformação ou uma assinatura, nada é copiado naquele turno. A cópia dispensa qualquer ninja exigido, inclusive o de elemento, mas não o que faz parte do custo, como sacrificar um clone. Depois de usada, ela some: não vai para o cemitério. Com a mão cheia, a cópia se perde.
+
+**Olho que Copia (Kakashi, Ninja que Copia):** copia uma palavra-chave que o alvo tem naquele momento e que o Kakashi ainda não tem. Uma Barreira já gasta não pode ser copiada. A Barreira copiada some no fim do prazo, se não for usada antes.
+
+**Maito Gai:** com dois em campo, o desconto no Abrir Portão continua sendo de 1.
+
+**Visão do Inferno:** o ninja em ilusão não ataca, então o ataque dele é cancelado.
+
 **Efeitos com moeda** são raros e trazem sempre a chance escrita na carta.
 
 ## 13. Fim da partida
@@ -363,7 +373,7 @@ O corte dos ninjas do Fogo (hoje 67) fica para antes do lançamento. A proposta 
 Um jutsu que já é de um Campeão (contínua, ativa ou assinatura) não vira carta comum. Armas ficam fora dessa regra: a Samehada é a contínua do Kisame e também uma das Espadas da Névoa.
 
 ### 14.4 O que mudou nas cartas em relação aos arquivos antigos
-**Características:** Itachi (Akatsuki) e Deidara ganharam Akatsuki. Naruto (Jinchūriki da Kyūbi) ganhou Jinchūriki e, na versão 2.2, Fūton. Na versão 2.3, Kakashi (ANBU), Itachi (Akatsuki), Iruka (Chūnin) e Naruto (Genin) ganharam Ninjutsu. Na versão 2.4, os ninjas dos quatro decks do jogo ganharam os elementos da lista aprovada em 24/12/2026; Rock Lee fica só com Taijutsu, e os demais decks ainda não têm a lista. O Ninja da Névoa perdeu Espadachim. Os Espadachins da lista das Espadas da Névoa têm a característica por escrito. Konohamaru usa as características do arquivo do Fogo.
+**Características:** Itachi (Akatsuki) e Deidara ganharam Akatsuki. Naruto (Jinchūriki da Kyūbi) ganhou Jinchūriki e, na versão 2.2, Fūton. Na versão 2.3, Kakashi (ANBU), Itachi (Akatsuki), Iruka (Chūnin) e Naruto (Genin) ganharam Ninjutsu. Na versão 2.4, os ninjas dos quatro decks do jogo ganharam os elementos da lista aprovada em 24/12/2026; Rock Lee fica só com Taijutsu. Na versão 2.5, os ninjas novos dos decks de Rock Lee, Naruto Modo Sábio, Rasa e Itachi ganharam elementos, e Naruto (Modo Sábio) e Kakashi (Ninja que Copia) ganharam Ninjutsu; Maito Gai fica só com Taijutsu. Os demais decks ainda não têm a lista. O Ninja da Névoa perdeu Espadachim. Os Espadachins da lista das Espadas da Névoa têm a característica por escrito. Konohamaru usa as características do arquivo do Fogo.
 
 **Títulos:** os 18 Campeões do Relâmpago, da Terra e da Chuva ganharam título. Os ids não mudaram.
 

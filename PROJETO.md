@@ -12,11 +12,11 @@ Atualizado em 24/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Duelo online por sala com código de 6 caracteres ou link de convite, com volta à sala se a conexão cair.
 - Chat dentro da partida.
 - Contra o computador, em três níveis: Fácil, Normal e Difícil.
-- Todas as cartas dos quatro decks funcionam conforme o texto delas.
+- Todas as cartas dos oito decks funcionam conforme o texto delas.
 
 **Decks e cartas**
-- Quatro decks prontos: Minato, Gaara, Sasuke e Naruto (Jinchūriki da Kyūbi).
-- 59 cartas jogáveis, sendo 7 Campeões: Naruto (Jinchūriki), Rock Lee, Sasuke, Itachi (Akatsuki), Minato, Rasa e Gaara.
+- Oito decks prontos: Minato, Gaara, Sasuke, Naruto (Jinchūriki da Kyūbi), Rock Lee, Naruto (Modo Sábio), Rasa e Itachi.
+- 71 cartas jogáveis, sendo 9 Campeões: Naruto (Jinchūriki), Naruto (Modo Sábio), Rock Lee, Kakashi (Ninja que Copia), Sasuke, Itachi (Akatsuki), Minato, Rasa e Gaara.
 - Editor de decks próprios, com aviso do que falta ou sobra. Os decks ficam salvos só no navegador em que foram criados.
 - Tela de preparação para escolher o deck antes da batalha.
 
@@ -44,11 +44,11 @@ Não mudar sem uma nova decisão do dono do projeto.
 
 ## 3. A ideia atual
 
-**Próximo passo desejado: cartas de Taijutsu.** Dar ao Rock Lee um conjunto próprio de cartas, já que ele não usa elementos. Ainda não há cartas definidas. Neji (Genin) e Maito Gai já têm Taijutsu em `cartas.json`, mas ainda não estão no jogo.
+**Próximo passo desejado: cartas de Taijutsu.** Dar ao Rock Lee um conjunto próprio de cartas, já que ele não usa elementos. Ainda não há cartas definidas. Maito Gai e Furacão da Folha já estão no jogo. Neji (Genin) tem Taijutsu em `cartas.json`, mas ainda não está.
 
 **Rumo do projeto:** liberdade para montar decks e variedade de jutsus, sem prender a pessoa a um país.
 
-**O que já existe no papel:** `cartas.json` tem 370 cartas, com 43 Campeões de 7 países, e `decks.json` tem um deck para cada Campeão. Os 39 decks que não estão no jogo ainda precisam de:
+**O que já existe no papel:** `cartas.json` tem 370 cartas, com 43 Campeões de 7 países, e `decks.json` tem um deck para cada Campeão. Os 35 decks que não estão no jogo ainda precisam de:
 1. a lista de elementos dos ninjas;
 2. o código de cada efeito em `js/motor.js`;
 3. a arte das cartas.
@@ -63,6 +63,8 @@ Não mudar sem uma nova decisão do dono do projeto.
 | Minato | 22% |
 
 O Minato está fraco e precisa de ajuste.
+
+Contra esses quatro, os decks novos venceram: Rasa 62%, Rock Lee 54%, Itachi 51% e Naruto Modo Sábio 50%.
 
 **Ideias já conversadas, ainda sem decisão**
 - Revanche na mesma sala, com placar.
@@ -117,7 +119,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador.
 | `js/icones.js`, `js/imagens.js` | Ícones e lista das cartas com arte |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
-| `js/testes.js`, `testes.html` | 56 testes de regras |
+| `js/testes.js`, `testes.html` | 70 testes de regras |
 | `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
 | `regras_do_jogo.md` | Regras vigentes |
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |

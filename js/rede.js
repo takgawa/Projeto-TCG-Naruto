@@ -4,7 +4,7 @@
  */
 (function (raiz) {
 'use strict';
-const BANCO = 'https://duelo-de-vilas-default-rtdb.firebaseio.com', VERSAO = 6, GUARDA = 'duelo-online';
+const BANCO = 'https://duelo-de-vilas-default-rtdb.firebaseio.com', VERSAO = 7, GUARDA = 'duelo-online';
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const url = (c, p) => `${BANCO}/salas/${c}${p ? '/' + p : ''}.json`;
 const sorte = n => { const a = new Uint32Array(n); crypto.getRandomValues(a); return a; };

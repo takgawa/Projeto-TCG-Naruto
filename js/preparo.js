@@ -33,7 +33,7 @@ function oficina() {
   const meus = D.meus(), cheio = meus.length >= D.MAX;
   return `<h1 class="menor">Meus decks</h1><p class="contra">Ficam salvos neste navegador e aparecem na preparação para a batalha.</p>
   ${meus.length ? `<div class="listaDecks">${meus.map(d => { const p = D.problemas(d.cartas); return `<div class="itemDeck">${retrato(d.principal, 'mini')}<p><b>${d.nome}</b><small class="${p.length ? 'falta' : 'certo'}">${p.length ? p[0] : 'Pronto para jogar'}</small></p><button class="bt" data-prep="editar" data-id="${d.id}">Editar</button><button class="bt" data-prep="apagar" data-id="${d.id}">${v.apagar === d.id ? 'Apagar mesmo?' : 'Apagar'}</button></div>`; }).join('')}</div>` : ''}
-  <h2>Criar um deck novo</h2>${cheio ? `<p>Você chegou ao limite de ${D.MAX} decks. Apague um para criar outro.</p>` : `<div class="bases"><button class="bt forte" data-prep="criar">Começar do zero</button>${D.prontos.map(d => `<button class="bt" data-prep="criar" data-id="${d.id}">Copiar ${d.nome}</button>`).join('')}</div>`}
+  <h2>Criar um deck novo</h2>${cheio ? `<p>Você chegou ao limite de ${D.MAX} decks. Apague um para criar outro.</p>` : `<div class="bases"><button class="bt forte" data-prep="criar">Começar do zero</button>${D.prontos.map(d => `<button class="bt" data-prep="criar" data-id="${d.id}">Copiar ${D.rotulo(d)}</button>`).join('')}</div>`}
   <button class="bt voltar" data-prep="sair">${v.ctx ? 'Voltar à preparação' : 'Voltar ao menu'}</button>`;
 }
 

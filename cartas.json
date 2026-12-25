@@ -1,5 +1,5 @@
 {
- "versao": "2.4",
+ "versao": "2.5",
  "data": "2026-12-24",
  "base": "cartas/*.md e decisões aprovadas até 24/12/2026",
  "regras": "regras_do_jogo.md",
@@ -318,7 +318,13 @@
    ],
    "caracteristicas": [
     "Hatake",
-    "Sharingan"
+    "Sharingan",
+    "Ninjutsu",
+    "Katon",
+    "Raiton",
+    "Suiton",
+    "Fūton",
+    "Doton"
    ],
    "palavras_chave": [
     {
@@ -371,7 +377,9 @@
     "naruto-uzumaki"
    ],
    "caracteristicas": [
-    "Uzumaki"
+    "Uzumaki",
+    "Ninjutsu",
+    "Fūton"
    ],
    "palavras_chave": [
     {
@@ -711,7 +719,9 @@
    ],
    "caracteristicas": [
     "Yamanaka",
-    "Ino-Shika-Chō"
+    "Ino-Shika-Chō",
+    "Doton",
+    "Suiton"
    ],
    "palavras_chave": [],
    "efeitos": [
@@ -1945,7 +1955,9 @@
     "shima"
    ],
    "caracteristicas": [
-    "Sapo"
+    "Sapo",
+    "Katon",
+    "Fūton"
    ],
    "palavras_chave": [],
    "efeitos": [
@@ -2586,7 +2598,10 @@
    ],
    "caracteristicas": [
     "Uchiha",
-    "Sharingan"
+    "Sharingan",
+    "Katon",
+    "Raiton",
+    "Fūton"
    ],
    "palavras_chave": [],
    "efeitos": [
@@ -2709,7 +2724,12 @@
     "hashirama-senju"
    ],
    "caracteristicas": [
-    "Mokuton"
+    "Mokuton",
+    "Katon",
+    "Raiton",
+    "Suiton",
+    "Fūton",
+    "Doton"
    ],
    "palavras_chave": [
     {
@@ -2743,7 +2763,9 @@
     "kurama"
    ],
    "caracteristicas": [
-    "Bijū"
+    "Bijū",
+    "Katon",
+    "Fūton"
    ],
    "palavras_chave": [
     {

@@ -22,6 +22,11 @@ function avaliar(M) {
     const ir = (us, i) => us.length >= 3 ? soma(us) : l.slice(i).reduce((m, n, k) => Math.max(m, ir(us.concat(n.uid), i + k)), -99);
     return ir(ja, 0);
   };
+  // Olho que Copia: quanto vale cada palavra-chave para o Kakashi agora.
+  const palavra = (n, id) => {
+    const bate = G.fase === 'principal1' && !n.par && M.ninjas(1 - p).length;
+    return { ataque_duplo: bate && M.podeAtacar(n) ? 7 : 1, impeto: n.enjoo && G.fase === 'principal1' ? 7 : 0, barreira: 6, gedo_mazo: 4, paralisia: bate ? 4 : 2, golpe_em_area: bate ? 3 : 1, guardiao: 2, regeneracao: 2, genjutsu: 1 }[id] || 0;
+  };
   const buff = n => n && n.dono === p ? 3 + M.atk(n) * 0.5 : -9;
 
   function trocar(att, alvo, bA, bV) {            // saldo de um combate
@@ -54,6 +59,13 @@ function avaliar(M) {
           const gs = ini.filter(x => M.kw(x, 'guardiao')), forca = M.atk(a);
           return (gs.length ? gs : ini).some(x => x.hp <= forca + 2 && (x.barreira || x.hp > forca)) ? 6 + forca * 0.5 : -2;
         }
+        if (f.id === 'fogo-furacao-da-folha') {    // só vale se o +2 derrubar alguém neste turno
+          if (G.fase !== 'principal1' || !M.podeAtacar(a)) return -2;
+          const gs = ini.filter(x => M.kw(x, 'guardiao')), forca = M.atk(a);
+          if (!ini.length) return forca + 2 >= O.vida ? 50 : 1;
+          return (gs.length ? gs : ini).some(x => !x.barreira && x.hp <= forca + 2 && x.hp > forca) ? 6 + forca * 0.5 : -2;
+        }
+        if (f.id === 'vento-po-de-ouro') return P.maxCh < 8 ? 11 : -2;
         if (o.prop === 'esfera') { const s = esferas([a.uid]); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
         if (f.id === 'fogo-ondas-de-vacuo-em-serie') return ini.reduce((s, x) => s + (x.hp <= (x.barreira ? 1 : 2) ? val(x) : 1.5), 0) - 4 + quei * 2;
         if (o.prop === 'dano') { const s = danoEm(a, o.valor); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
@@ -62,10 +74,11 @@ function avaliar(M) {
         if (f.id.includes('rasa')) return ini.reduce((s, x) => s + (x.hp <= 3 ? val(x) : 2), 0) - 4;
         if (f.id === 'neutra-pergaminho-secreto') return P.mao.length < 8 && P.deck.length > 4 ? 8 : -2;
         if (f.id.includes('gaara')) return M.ninjas(p).filter(x => !x.barreira).length * 3 - 2;
-        return 9;                                  // Convocar a Guarda
+        return 9;                                  // Convocar a Guarda e Treino de Clones
       }
       case 'ativa': {
         const id = n.id;
+        if (id.includes('ninja-que-copia')) return q.tipo === 'resposta' ? -3 : Math.max(...M.copiaveis(n, a).map(k => palavra(n, k))) - 1.5;
         if (id.includes('naruto')) return 6;
         if (id.includes('minato')) return M.ninjas(1 - p).length && M.podeAtacar(a) ? 5 + M.atk(a) : -3;
         if (id.includes('sasuke')) return q.ctx && q.ctx.att && [q.ctx.att, q.ctx.alvo].includes(n) && q.ctx.alvo && M.atk(q.ctx.att === n ? q.ctx.alvo : q.ctx.att) >= 2 ? 4 : -3;
@@ -83,6 +96,7 @@ function avaliar(M) {
       case 'resposta': case 'armadilha': {
         const x = q.ctx;
         if (o.id === 'neutra-fio-com-kunais') return 6;
+        if (o.id === 'fogo-visao-do-inferno') return M.atk(x.att) >= 2 || (x.alvo && trocar(x.att, x.alvo).mata) ? 6 : -1;
         if (o.id === 'vento-lamina-de-vento') return danoEm(a, 2) > 3 ? 6 : -1;
         if (o.id === 'fogo-jutsu-da-sombra') return (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
         if (o.id === 'vento-casulo-de-areia') return x.tipo === 'ataque' && a === x.alvo && trocar(x.att, x.alvo).mata ? 6 : -2;
@@ -99,6 +113,7 @@ function avaliar(M) {
         return -1;
       }
       case 'alvo': return q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
+      case 'palavra': return palavra(achar(q.de), o.id);
       case 'busca': return o.id === 'fogo-dragao-de-fogo' && P.maxCh >= 4 ? 2 : 1;
     }
     return 0;
@@ -134,7 +149,8 @@ function situacao(M, p) {                          // quanto a mesa vale para p
 // Embaralha o que p não vê: a mão do rival com o deck dele e a ordem do próprio deck.
 function esconder(M, p, sorte) {
   const mistura = l => { const ids = l.map(c => c.id); for (let i = ids.length - 1; i > 0; i--) { const k = Math.floor(sorte() * (i + 1)); [ids[i], ids[k]] = [ids[k], ids[i]]; } l.forEach((c, i) => { c.id = ids[i]; }); };
-  mistura(M.G.j[1 - p].mao.concat(M.G.j[1 - p].deck)); mistura(M.G.j[p].deck);
+  // a cópia dos Mil Jutsus fica de fora: o rival viu qual foi
+  mistura(M.G.j[1 - p].mao.filter(c => !c.copia).concat(M.G.j[1 - p].deck)); mistura(M.G.j[p].deck);
 }
 const dado = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 function dificil(M, cfg, limite) {

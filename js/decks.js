@@ -45,6 +45,8 @@ function problemas(cartas) {
   Object.entries(falta).forEach(([e, l]) => r.push(`${l.join(' e ')} pede${l.length > 1 ? 'm' : ''} um ninja com ${e} no deck`));
   return r;
 }
+// Dois decks prontos podem ter o mesmo nome: aí o título entra junto.
+const rotulo = d => D.decks.some(x => x.id !== d.id && x.nome === d.nome) && !d.meu ? `${d.nome}, ${d.titulo}` : d.nome;
 const vale = d => !!d && !problemas(d.cartas).length;
 
 /* Pela rede vai o nome de um deck pronto, ou as cartas: 2 letras da posição na lista + 1 da quantidade. */
@@ -59,5 +61,5 @@ function daRede(m) {
   if (!cartas.length || cartas.some(([id]) => !id)) return null;
   const d = vestir({ id: 'proprio', nome: limpo(m.n) || 'Deck próprio', cartas }); return vale(d) ? d : null;
 }
-raiz.DECKS = { TOTAL, COPIAS, MAX, PAIS, prontos: D.decks, meus, todos, achar, salvar, apagar, criar, problemas, vale, total, limpo, paraRede, daRede };
+raiz.DECKS = { TOTAL, COPIAS, MAX, PAIS, prontos: D.decks, meus, todos, achar, salvar, apagar, criar, problemas, vale, rotulo, total, limpo, paraRede, daRede };
 })(typeof window !== 'undefined' ? window : globalThis);
