@@ -199,10 +199,42 @@ function origem(f) {
   const G = T.M.G, r = POR_NOME[f.nome], quer = DONO_HAB[f.nome], n = G.j[f.p].frente.find(q => q && (quer ? quer.test(q.id) : /DeFogo$/.test(f.el) ? (C[q.id].caracteristicas || []).includes('Katon') : q.id === (f.dono || r[3])));   // a bola e o dragão de fogo nascem no ninja de Katon
   return T.lugar(f.p, n ? n.slot : 'jogador');
 }
+// ---------- selos de mão ----------
+const FOTO_SELO = {}; Object.keys(SELOS.SINAIS).forEach(k => { const i = new Image(); i.src = `imagens/selos/${k}.webp?v=1`; i.alt = ''; FOTO_SELO[k] = i; });
+const PASSO = 150, SEGURA = 330, PASSO_JUNTO = 110, ENTRA_JUNTO = 80, SAI_JUNTO = 200;
+const PROPRIO = { bolaDeFogo: 'BOLA_DE_FOGO', dragaoDeFogo: 'DRAGAO_DE_FOGO', rasengan: 'RASENGAN', bijudama: 'RASENGAN' };   // golpes com animação própria
+const proprio = el => !!(window[PROPRIO[el]] || {}).pronta;
+/* As mãos trocam de selo e o último segura um instante. Se o jutsu tem animação própria, a troca é mais rápida. Com "junto", a promessa
+   termina logo que o último selo aparece, e a faixa se fecha sozinha enquanto o golpe já se forma por cima dela. */
+async function selos(e, junto) {
+  const r = SELOS.JUTSUS[e.nome], lista = r ? r[3].split(' ') : []; if (!lista.length || !lista.every(k => FOTO_SELO[k] && FOTO_SELO[k].naturalWidth)) return;
+  const minha = T.M, passo = proprio((POR_NOME[e.nome] || [])[0]) ? PASSO_JUNTO : PASSO, d = folha('selos', `<svg viewBox="0 0 460 230" preserveAspectRatio="none"><path fill="${r[1]}" d="M0 26L60 14L130 22L220 8L310 19L390 9L460 20V206L400 219L330 208L240 224L150 211L70 221L0 209Z"/><path d="M0 34L150 28L300 30L460 27M0 200L160 204L300 200L460 201"/></svg><div class="dentro"><b class="kanji" style="color:${r[2]}">${r[0]}</b><div class="maos"></div><p>${e.nome}</p><ol class="kanji"></ol></div>`);
+  const lado = e.p === T.eu ? 1 : -1, maos = d.querySelector('.maos'), sinais = d.querySelector('ol'), vai = (q, k, ms) => q.animate(k, { duration: ms, fill: 'both', easing: 'ease-out' });
+  const fechar = async () => { vai(d, [{ clipPath: 'inset(0)', opacity: 1 }, { clipPath: 'inset(48% 0)', opacity: .4 }], 90); await pausa(90); };
+  let segue = false;
+  try {
+    vai(d, [{ clipPath: lado > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }, { clipPath: 'inset(0)' }], 90);
+    for (let i = 0; i < lista.length; i++) {
+      const fim = i === lista.length - 1, velha = maos.lastElementChild, im = FOTO_SELO[lista[i]].cloneNode(), s = document.createElement('li');
+      if (velha) vai(velha, [{ opacity: .55, transform: 'none' }, { opacity: 0, transform: `translateX(${-34 * lado}%) scale(.92)` }], 170);
+      maos.append(im); vai(im, [{ opacity: 0, transform: `translateX(${16 * lado}%) scale(1.18) rotate(${i % 2 ? -5 : 5}deg)` }, { opacity: 1, offset: .5 }, { opacity: 1, transform: `scale(${fim ? 1.06 : 1})` }], fim ? 110 : 80);
+      s.textContent = SELOS.SINAIS[lista[i]]; sinais.append(s); vai(s, [{ transform: 'scale(2)', opacity: 0 }, { transform: 'none', opacity: 1 }], 90);
+      if (fim) {
+        vai(d.querySelector('b'), [{ opacity: 0, transform: 'scale(1.5)' }, { opacity: 1, transform: 'none' }], 150); vibrar(20);
+        for (let n = 0; n < 26; n++) { const a = rnd(0, 6.28), v = rnd(70, 130); solta({ x: innerWidth / 2 + Math.cos(a) * v, y: innerHeight / 2 + Math.sin(a) * v * .7, vx: -Math.cos(a) * v * 2.6, vy: -Math.sin(a) * v * 1.9, tam: rnd(3, 7), cor: r[2], luz: 1, vida: .34 }); }
+      }
+      await pausa(fim ? (junto ? ENTRA_JUNTO : SEGURA) : passo); if (T.M !== minha) return;
+    }
+    if (junto) { segue = true; pausa(SAI_JUNTO).then(fechar).finally(() => d.remove()); } else await fechar();
+  } finally { if (!segue) d.remove(); }
+}
 async function preludio(novos) {                               // o que acontece antes de a mesa mudar
   if (!boa()) return; const G = T.M.G, minha = T.M;
   for (const p of [0, 1]) for (let i = 0; i < 5; i++) { const s = foto.j[p].tras[i], a = G.j[p].tras[i]; if (s && s.virada && (!a || a.uid !== s.uid) && C[s.id].categoria === 'armadilha') { await revelar(p, i, s.id); if (T.M !== minha) return; } }
-  const tiros = ligar(novos).map(t => ({ el: t.f.el, a: origem(t.f), b: T.lugar(t.p, t.slot) })).filter(t => t.a && t.b);
+  const ligados = ligar(novos), comSelos = novos.filter(e => e.t === 'usa' && SELOS.JUTSUS[e.nome]), ultimo = comSelos[comSelos.length - 1];
+  const junto = ultimo && ligados.some(t => t.f.nome === ultimo.nome && t.f.p === ultimo.p && proprio(t.f.el));
+  for (const e of comSelos) { await selos(e, junto && e === ultimo); if (T.M !== minha) return; }
+  const tiros = ligados.map(t => ({ el: t.f.el, a: origem(t.f), b: T.lugar(t.p, t.slot) })).filter(t => t.a && t.b);
   const dragao = window.DRAGAO_DE_FOGO && DRAGAO_DE_FOGO.pronta ? tiros.filter(t => t.el === 'dragaoDeFogo') : [], avulsos = tiros.filter(t => !dragao.includes(t));
   const golpes = avulsos.map(t => golpe(t.el, T.centro(t.a), T.centro(t.b)));
   if (dragao.length) golpes.push(DRAGAO_DE_FOGO.lancar(PINCEL, T.centro(dragao[0].a), [...new Set(dragao.map(t => t.b))].map(T.centro)));   // um dragão só, que se divide entre os alvos

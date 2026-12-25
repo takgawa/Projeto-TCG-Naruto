@@ -25,6 +25,7 @@ Atualizado em 25/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Mesa em 5 colunas, para celular em pé, celular deitado e computador, com o Vale do Fim ao fundo.
 - Carta grande com ícones de estilos, elementos e habilidades.
 - Efeitos de entrada, combate, derrota, estados, campo e troca de turno, com botão "Reduzir efeitos".
+- Selos de mão antes dos jutsus, numa faixa no meio da tela: 2, 3 ou 5 selos conforme o custo. Com "Reduzir efeitos", não aparecem. São 11 selos; falta o javali. Na Bola de Fogo, no Dragão e no Rasengan, os selos são mais rápidos e o golpe já se forma sob o último selo (ao todo, 1,5 s, 1,9 s e 1,4 s).
 - Vibração no Android e ícone para a tela inicial.
 - Grande Bola de Fogo com animação própria: 21 quadros, 1,2 s, em linha reta do ninja de Katon até o alvo.
 - Dragão de Fogo com animação própria: sai do ninja de Katon e se divide em um dragão menor para cada ninja adversário, com curva leve nos lados; contra um ninja só, vai inteiro. Cerca de 1,3 s.
@@ -120,6 +121,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador.
 | `js/preparo.js` | Escolha do deck e editor |
 | `js/tela.js` | Mesa e toques |
 | `js/efeitos.js` | Animações |
+| `js/selos.js`, `imagens/selos/` | Selos de mão: sequência de cada jutsu e as imagens |
 | `js/icones.js`, `js/imagens.js` | Ícones e lista das cartas com arte |
 | `js/bola-de-fogo.js`, `js/dragao-de-fogo.js`, `js/rasengan.js`, `imagens/efeitos/` | Animações próprias da Grande Bola de Fogo, do Dragão de Fogo e do Rasengan |
 | `js/caudas.js`, `imagens/efeitos/cauda-*.webp` | Caudas e manto do Naruto (Jinchūriki) |
