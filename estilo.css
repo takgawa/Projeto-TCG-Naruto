@@ -664,3 +664,5 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 .btLog{white-space:nowrap}
 @media(max-width:1399px),(max-height:700px){.btLog span{display:none}}
 @media(orientation:landscape) and (max-height:599px){.trilha li:not(.dono){padding:4px 3px;font-size:.62rem;flex:1 1 0;white-space:nowrap}}
+@media(orientation:portrait){.mesa-placa .quem{flex-flow:row wrap;align-content:center;justify-content:flex-start;align-items:center;gap:2px 6px}.mesa-placa .quem .nome{flex:0 0 100%}.mesa-placa .quem .tempo{font-size:.72rem;padding:0 6px}.mesa-placa.online #mesa>.barra:first-child .quem{right:50px}}
+@media(orientation:landscape) and (max-width:740px){.faixa:has(.painel) .acoes{visibility:hidden}}
