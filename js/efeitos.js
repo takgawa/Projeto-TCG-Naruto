@@ -9,7 +9,7 @@ const pausa = T.pausa, C = T.C;
 let ligado = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 try { const g = localStorage.getItem('efeitos'); if (g) ligado = g === 'completos'; } catch (e) { /* sem armazenamento */ }
 const aplicar = () => document.body.classList.toggle('calmo', !ligado); aplicar();
-function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); } clima(); caudas(); }
+function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); } clima(); caudas(); portoes(); }
 const vibrar = p => { if (ligado && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* aparelho sem vibração */ } };
 
 // ---------- partículas (uma só tela, parada quando vazia) ----------
@@ -135,6 +135,13 @@ function desfazer(k, areia) {
       aoSair: p => { for (let q = 0; q < 2; q++) solta(areia ? { x: p.x, y: p.y, vx: rnd(60, 220), vy: rnd(-80, 30), g: 100, vida: rnd(.3, .7), tam: rnd(2, 4), cor: um(AREIA), forma: 'grao' } : { x: p.x, y: p.y, vx: rnd(-25, 25), vy: rnd(-90, -20), g: -70, vida: rnd(.25, .6), tam: rnd(4, 9), cor: um(FOGO), luz: 1 }); } });
   }
 }
+/* Maito Gai derrotado com o 8º portão aberto: a carta queima de cima para baixo e as cinzas sobem. */
+function virarCinzas(k) {
+  const cx = 9, cy = 12, w = k.w / cx, h = k.h / cy;
+  for (let i = 0; i < cx; i++) for (let j = 0; j < cy; j++) solta({ forma: 'pedaco', img: k.img, sx: i * w * 1.5, sy: j * h * 1.5, sw: w * 1.5, sh: h * 1.5, w, h, x: k.x - k.w / 2 + (i + .5) * w, y: k.y - k.h / 2 + (j + .5) * h, firme: true,
+    atraso: .12 + j / cy * .8 + rnd(0, .14), vida: .16, quente: 0, corQuente: '#ff3a1a', vy: -24,
+    aoSair: p => { for (let q = 0; q < 3; q++) solta({ x: p.x + rnd(-w, w) * .5, y: p.y, vx: rnd(-14, 34), vy: rnd(-95, -30), g: -30, freio: .6, vida: rnd(.8, 1.7), tam: rnd(1.6, 3.8), cor: um(['#8e8a86', '#5d5855', '#c9c4bf']), forma: 'grao', vg: rnd(-5, 5), firme: true }); if (Math.random() < .6) solta({ x: p.x, y: p.y, vx: rnd(-20, 20), vy: rnd(-110, -40), g: -60, vida: rnd(.4, .9), tam: rnd(2.5, 5), cor: um(['#ffd27a', '#ff8a2a', '#ff3a1a']), luz: 1 }); } });
+}
 function pousar(p, slot, id, ordem) {                          // a carta cai e levanta poeira da vila dela
   const l = T.lugar(p, slot), c = l && l.querySelector('.carta'); if (!c) return;
   const camp = C[id].campeao, at = ordem * 110, q = camp ? 1.9 : 1.45, dur = camp ? 330 : 250;
@@ -172,9 +179,10 @@ let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
   const G = T.M.G;
   foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid })), fase: G.fase };
-  clima(); caudas(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender();
+  clima(); caudas(); portoes(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender();
 }
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
+const portoes = () => { if (window.PORTOES && T.M && !$('#mesa').hidden) window.PORTOES.mesa(T, !ligado); };   // js/portoes.js: aura do Rock Lee e do Maito Gai
 const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
 const POR_NOME = { 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Caixão de Areia': ['areia', 1, 'hab'] };
 const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9], [/maito-gai/, 'katon', 3]];
@@ -246,13 +254,13 @@ async function preludio(novos) {                               // o que acontece
 }
 function antesDeMudar() {                                      // copia as cartas que vão sair da mesa
   if (!boa()) return null; const G = T.M.G, r = { foto, saem: [] };
-  foto.j.forEach((P, p) => P.frente.forEach((n, s) => { if (!n || G.j[p].frente.some(a => a && a.uid === n.uid)) return; const l = T.lugar(p, s), c = l && l.querySelector('.carta'), k = c && copiar(c); if (k) r.saem.push({ k, p, slot: s, id: n.id }); }));
+  foto.j.forEach((P, p) => P.frente.forEach((n, s) => { if (!n || G.j[p].frente.some(a => a && a.uid === n.uid)) return; const l = T.lugar(p, s), c = l && l.querySelector('.carta'), k = c && copiar(c); if (k) r.saem.push({ k, p, slot: s, id: n.id, cinzas: n.portoes === 8 }); }));
   return r;
 }
 function depois(r, novos) {                                    // a mesa já mostra o estado novo
   if (!r) return; const G = T.M.G, V = r.foto;
   const g = window.ESCUDO_DE_AREIA && novos.find(e => e.t === 'impacto' && e.escudo), caido = g && r.saem.find(s => s.p !== g.p && s.slot === g.alvo), espera = g ? ESCUDO_DE_AREIA.golpear(caido && caido.k) : 0;
-  r.saem.forEach(s => { const some = () => desfazer(s.k, C[s.id].pais === 'vento'); if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
+  r.saem.forEach(s => { const some = () => s.cinzas ? virarCinzas(s.k) : desfazer(s.k, C[s.id].pais === 'vento'); if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
   let k = 0; const caiu = new Set();
   novos.forEach(e => {
     const n = typeof e.slot === 'number' && G.j[e.p].frente[e.slot], l = e.slot !== undefined && T.lugar(e.p, e.slot), c = l && T.centro(l); if (!c) return;
@@ -264,7 +272,7 @@ function depois(r, novos) {                                    // a mesa já mos
     if (e.t === 'dano' && e.slot === 'jogador' && e.p === T.eu) vibrar(60);
   });
   G.j.forEach((P, p) => {
-    P.frente.forEach((n, s) => { const v = n && V.j[p].frente.find(a => a && a.uid === n.uid); if (v && n.portoes > v.portoes) { const l = T.lugar(p, s); if (l) estouro('verde', T.centro(l), 30, 220); } });
+    P.frente.forEach((n, s) => { const v = n && V.j[p].frente.find(a => a && a.uid === n.uid); if (v && n.portoes > v.portoes && !(window.PORTOES && PORTOES.pronta)) { const l = T.lugar(p, s); if (l) estouro('verde', T.centro(l), 30, 220); } });
     const novas = P.mao.filter(c => !V.j[p].mao.includes(c.uid));
     if (V.fase !== 'mulligan' && novas.length && novas.length < 4) novas.forEach((c, i) => comprar(p, p === T.eu ? $(`.mao .carta[data-uid="${c.uid}"]`) : null, i));
     if (P.campo && P.campo.uid !== V.j[p].campo) { const f = C[P.campo.id].pais === 'vento', h = innerHeight / 2, y = p === T.eu ? h : 0; for (let i = 0; i < 60; i++) solta(f ? { x: -10, y: y + rnd(0, h), vx: rnd(500, 1000), vy: rnd(-40, 40), vida: rnd(.6, 1.1), atraso: rnd(0, .4), tam: rnd(2, 5), cor: um(AREIA), forma: 'grao', firme: true } : { x: -10, y: y + rnd(0, h), vx: rnd(350, 800), vy: rnd(-90, 90), vida: rnd(.8, 1.4), atraso: rnd(0, .5), tam: rnd(5, 9), cor: um(['#5f9e45', '#8cbf52', '#d08a35']), forma: 'folha', vg: rnd(-7, 7), firme: true }); }
@@ -286,8 +294,8 @@ function clima() {
   const oito = !!G && !G.fim && G.j.some(P => P.frente.some(n => n && n.caudas === 8)), pouca = !!G && !G.fim && G.j[T.eu].vida <= 5;
   bordas.className = oito ? 'oito' : pouca ? 'pouca' : '';
 }
-function limpar() { foto = null; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); clima(); }
+function limpar() { foto = null; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); clima(); }
 const seguro = f => async (...a) => { try { return await f(...a); } catch (e) { console.warn('efeito', e); } };   // um efeito com defeito não pode parar o duelo
 const seguroJa = f => (...a) => { try { return f(...a); } catch (e) { console.warn('efeito', e); return null; } };
-return { get ligado() { return ligado; }, trocar, limpar, acompanhar: seguroJa(() => window.CAUDAS && window.CAUDAS.acompanhar()), guardar: seguroJa(guardar), preludio: seguro(preludio), antes: seguroJa(antesDeMudar), depois: seguroJa(depois), rastro: seguroJa(rastro), escudo: seguroJa(escudo), get escudado() { return !!window.ESCUDO_DE_AREIA && ESCUDO_DE_AREIA.ativo; }, impacto: seguroJa(impacto), golpeFinal: seguro(p => ligado && !document.hidden ? golpeFinal(p) : null) };
+return { get ligado() { return ligado; }, trocar, limpar, acompanhar: seguroJa(() => { if (window.CAUDAS) window.CAUDAS.acompanhar(); if (window.PORTOES) window.PORTOES.acompanhar(); }), guardar: seguroJa(guardar), preludio: seguro(preludio), antes: seguroJa(antesDeMudar), depois: seguroJa(depois), rastro: seguroJa(rastro), escudo: seguroJa(escudo), get escudado() { return !!window.ESCUDO_DE_AREIA && ESCUDO_DE_AREIA.ativo; }, impacto: seguroJa(impacto), golpeFinal: seguro(p => ligado && !document.hidden ? golpeFinal(p) : null) };
 };

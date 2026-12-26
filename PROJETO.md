@@ -36,6 +36,7 @@ Atualizado em 26/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Impacto do genjutsu com animação própria: 15 quadros, 0,9 s. A estrela roxa nasce na carta atingida, a arte dela ondula e as penas saem de trás. Se a carta é sua, as bordas da tela também ficam roxas. Vale também para o Tsukuyomi do Itachi.
 - Escudo de Areia do Gaara com animação própria: a areia sobe na frente do ninja atacado, segura o golpe e se desfaz, em cerca de 1,3 s, junto com o ataque. Se o ninja é derrotado, o escudo se quebra e não se refaz.
 - Naruto (Jinchūriki) com caudas em campo: uma por batalha, brotando de trás da carta e balançando, com um manto de chakra em volta. Escurecem com 4 e com 6; com 8 a carta treme. Com o celular deitado, as suas saem para baixo.
+- Aura dos portões do Rock Lee e do Maito Gai com animação própria: cada portão abre com uma explosão de 0,75 s, e as chamas ficam em volta da carta. Lee é verde até o 4º, mais alto a cada portão, e verde-limão no 5º, com a carta tremendo. Gai é verde até o 6º, azul no 7º e vermelho no 8º; derrotado com o 8º aberto, vira cinzas. As cores ficam em `ESTAGIOS`, em `js/portoes.js`.
 
 ## 2. Decisões de regra já tomadas
 
@@ -138,6 +139,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `js/genjutsu.js`, `imagens/efeitos/genjutsu.webp` | Impacto do genjutsu |
 | `js/escudo-de-areia.js`, `imagens/efeitos/escudo-de-areia.webp` | Escudo de Areia do Gaara |
 | `js/caudas.js`, `imagens/efeitos/cauda-*.webp` | Caudas e manto do Naruto (Jinchūriki) |
+| `js/portoes.js`, `imagens/efeitos/portoes.webp` | Aura dos portões do Rock Lee e do Maito Gai |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
 | `js/firebase.js` | Endereço do projeto no Firebase: único lugar a mudar para trocar de projeto ou de conta |
