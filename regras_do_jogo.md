@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.11, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.12, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.

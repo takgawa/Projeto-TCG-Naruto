@@ -1,9 +1,9 @@
 {
-  "versao": "1.8",
+  "versao": "1.9",
   "data": "2026-12-26",
   "regras": "regras_do_jogo.md",
   "cartas": "cartas.json",
-  "versao_das_cartas": "2.10",
+  "versao_das_cartas": "2.11",
   "leia_me": [
     "43 decks de 40 cartas, um para cada Campeão. Maito Gai, o 44º, divide o deck Time Gai com o Rock Lee. A carta é identificada pelo id de cartas.json; o nome aparece só para facilitar a leitura.",
     "Montagens baseadas nos testes de 23/12. Onde houve mais de uma versão testada, ficou a que mais venceu o deck do Minato.",
@@ -1141,9 +1141,9 @@
       "campeoes": ["chuva-kakuzu", "chuva-hidan"],
       "aprovacao": "aprovada",
       "montagem": "igual_a_testada",
-      "ajuste": "Aprovado em 26/12/2026: saem 2 Zetsu (Espião) e entram 2 Destilador de Venenos, porque a lista antiga vencia 74%.",
+      "ajuste": "Aprovado em 26/12/2026: saem 2 Zetsu (Espião) e entram 2 Destilador de Venenos, porque a lista vencia 74%. No mesmo dia, o Kakuzu passou a entrar sem Corações Roubados, e o usuário aprovou a volta dos 2 Zetsu no lugar dos 2 Destilador.",
       "mudancas_depois_do_teste": [],
-      "teste": {"contra": "os outros nove decks do jogo", "partidas": 36000, "vitorias_pct": 61.2, "regras_do_teste": "motor do jogo com reserva de chakra, computador no nível normal"},
+      "teste": {"contra": "os outros dez decks do jogo", "partidas": 30000, "vitorias_pct": 55.1, "regras_do_teste": "motor do jogo com reserva de chakra, computador no nível normal"},
       "cartas": [
         {"id": "chuva-kakuzu", "copias": 3, "nome": "Kakuzu (Cinco Corações)"},
         {"id": "chuva-hidan", "copias": 2, "nome": "Hidan (Devoto de Jashin)"},
@@ -1154,7 +1154,8 @@
         {"id": "chuva-cacador-de-recompensas", "copias": 3, "nome": "Caçador de Recompensas"},
         {"id": "chuva-guarda-costas-de-hanzo", "copias": 3, "nome": "Guarda-costas de Hanzō"},
         {"id": "chuva-zetsu-branco", "copias": 3, "nome": "Zetsu Branco"},
-        {"id": "chuva-destilador-de-venenos", "copias": 3, "nome": "Destilador de Venenos"},
+        {"id": "chuva-destilador-de-venenos", "copias": 1, "nome": "Destilador de Venenos"},
+        {"id": "chuva-zetsu-espiao", "copias": 2, "nome": "Zetsu (Espião)"},
         {"id": "chuva-hidan-imortal", "copias": 2, "nome": "Hidan (Imortal)"},
         {"id": "chuva-hanzo-lider-de-ame", "copias": 2, "nome": "Hanzō (Líder de Ame)"},
         {"id": "neutra-fio-com-kunais", "copias": 2, "nome": "Fio com Kunais"},

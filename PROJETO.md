@@ -93,11 +93,11 @@ Com o deck do Kakashi (26/12/2026), já com 2 Kurenai no lugar de 2 Tenten: 61% 
 
 As artes de Jōnin de Konoha, Asuma, Yamato, Gamabunta e Mangekyō Sharingan são símbolos provisórios, até o usuário mandar as ilustrações.
 
-Com o deck do Kakuzu (26/12/2026), já com 2 Destilador de Venenos no lugar de 2 Zetsu (Espião): 61% contra os outros nove (36.000 partidas, nível Normal). Com os Zetsu, eram 74%. O Zetsu (Espião) está no jogo e pode entrar em decks próprios.
+Com o deck do Kakuzu (26/12/2026), 55% contra os outros dez (30.000 partidas, nível Normal). O Kakuzu entra sem Corações Roubados e ganha 1 ao derrotar um ninja em combate ou quando o dono sacrifica um aliado; o deck leva 2 Zetsu (Espião). Quando ele entrava com 1 Coração, essa mesma lista vencia 74%.
 
 As artes das 17 cartas do deck do Kakuzu, das duas assinaturas e do Zetsu criado também são símbolos provisórios.
 
-Com o deck da Konan (26/12/2026), sem nenhum Kakuzu: 57% contra os outros dez (20.000 partidas, nível Normal). Os Selos Explosivos passaram a cair só nas próximas 5 cartas do deck rival, e a Konan passou de 3/5 para 4/6. O deck do Kakuzu, que usa Campo de Selos, continua em 61%. A quantidade de selos aparece na pilha do deck, na mesa.
+Com o deck da Konan (26/12/2026), sem nenhum Kakuzu: 57% contra os outros dez (20.000 partidas, nível Normal). Os Selos Explosivos passaram a cair só nas próximas 5 cartas do deck rival, e a Konan passou de 3/5 para 4/6. A quantidade de selos aparece na pilha do deck, na mesa.
 
 As artes das 5 cartas novas e da assinatura da Konan também são símbolos provisórios.
 
@@ -164,7 +164,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
 | `js/firebase.js` | Endereço do projeto no Firebase: único lugar a mudar para trocar de projeto ou de conta |
 | `js/conta.js` | Login com Google e cópia dos decks na conta |
-| `js/testes.js`, `testes.html` | 113 testes de regras |
+| `js/testes.js`, `testes.html` | 114 testes de regras |
 | `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
 | `regras_do_jogo.md` | Regras vigentes |
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |
