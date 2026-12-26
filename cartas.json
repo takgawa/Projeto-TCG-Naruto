@@ -1,5 +1,5 @@
 {
- "versao": "2.9",
+ "versao": "2.10",
  "data": "2026-12-26",
  "base": "cartas/*.md e decisões aprovadas até 25/12/2026",
  "regras": "regras_do_jogo.md",
@@ -8859,13 +8859,14 @@
    "subtipo": null,
    "campeao": true,
    "custo": 4,
-   "atk": 3,
-   "hp": 5,
+   "atk": 4,
+   "hp": 6,
    "personagens": [
     "konan"
    ],
    "caracteristicas": [
-    "Akatsuki"
+    "Akatsuki",
+    "Ninjutsu"
    ],
    "palavras_chave": [
     {
@@ -8873,17 +8874,17 @@
     }
    ],
    "efeitos": [],
-   "texto": "Gedō Mazō. Contínua, Mar de Papel: Sempre que ela causa dano em combate, esconda 3 Selos Explosivos em cartas aleatórias do deck adversário. Ao comprar uma carta com selos, ele sofre 1 de dano por selo. Ativa, Dança do Papel [2], 1 vez por turno: Esconda mais 2 Selos Explosivos no deck adversário.",
+   "texto": "Gedō Mazō. Contínua, Mar de Papel: Sempre que ela causa dano em combate, esconda 3 Selos Explosivos nas próximas 5 cartas do deck adversário. Ao comprar uma carta com selos, ele sofre 1 de dano por selo. Ativa, Dança do Papel [2], 1 vez por turno: Esconda mais 2 Selos Explosivos nas próximas 5 cartas do deck adversário.",
    "habilidade_continua": {
     "nome": "Mar de Papel",
-    "texto": "Sempre que ela causa dano em combate, esconda 3 Selos Explosivos em cartas aleatórias do deck adversário. Ao comprar uma carta com selos, ele sofre 1 de dano por selo."
+    "texto": "Sempre que ela causa dano em combate, esconda 3 Selos Explosivos nas próximas 5 cartas do deck adversário. Ao comprar uma carta com selos, ele sofre 1 de dano por selo."
    },
    "habilidade_ativa": {
     "nome": "Dança do Papel",
     "custo": 2,
     "limite_por_turno": 1,
     "quando_usar": "proprio_turno",
-    "texto": "Esconda mais 2 Selos Explosivos no deck adversário."
+    "texto": "Esconda mais 2 Selos Explosivos nas próximas 5 cartas do deck adversário."
    },
    "magia_de_assinatura": {
     "id": "chuva-konan--assinatura",
@@ -9157,10 +9158,10 @@
    "efeitos": [
     {
      "gatilho": "ao_morrer",
-     "texto": "Esconda 1 Selo Explosivo no deck adversário."
+     "texto": "Esconda 1 Selo Explosivo nas próximas 5 cartas do deck adversário."
     }
    ],
-   "texto": "Ao morrer: esconda 1 Selo Explosivo no deck adversário.",
+   "texto": "Ao morrer: esconda 1 Selo Explosivo nas próximas 5 cartas do deck adversário.",
    "cria": [],
    "aprovacao": "aprovada",
    "pendencias": [],
@@ -9271,10 +9272,10 @@
    "efeitos": [
     {
      "gatilho": "ao_entrar",
-     "texto": "Esconda 2 Selos Explosivos no deck adversário."
+     "texto": "Esconda 2 Selos Explosivos nas próximas 5 cartas do deck adversário."
     }
    ],
-   "texto": "Ao entrar: esconda 2 Selos Explosivos no deck adversário.",
+   "texto": "Ao entrar: esconda 2 Selos Explosivos nas próximas 5 cartas do deck adversário.",
    "cria": [],
    "aprovacao": "aprovada",
    "pendencias": [],
@@ -9602,10 +9603,10 @@
    "efeitos": [
     {
      "gatilho": "inicio_do_turno",
-     "texto": "Esconda 1 Selo Explosivo no deck adversário."
+     "texto": "Esconda 1 Selo Explosivo nas próximas 5 cartas do deck adversário."
     }
    ],
-   "texto": "No início do seu turno: esconda 1 Selo Explosivo no deck adversário.",
+   "texto": "No início do seu turno: esconda 1 Selo Explosivo nas próximas 5 cartas do deck adversário.",
    "cria": [],
    "aprovacao": "aprovada",
    "pendencias": [],
@@ -9907,10 +9908,10 @@
    "efeitos": [
     {
      "gatilho": "ao_resolver",
-     "texto": "Cause 1 de dano a um ninja adversário e esconda 2 Selos Explosivos no deck do adversário."
+     "texto": "Cause 1 de dano a um ninja adversário e esconda 2 Selos Explosivos nas próximas 5 cartas do deck adversário."
     }
    ],
-   "texto": "Cause 1 de dano a um ninja adversário e esconda 2 Selos Explosivos no deck do adversário.",
+   "texto": "Cause 1 de dano a um ninja adversário e esconda 2 Selos Explosivos nas próximas 5 cartas do deck adversário.",
    "cria": [],
    "aprovacao": "aprovada",
    "pendencias": [],
@@ -10008,10 +10009,10 @@
    "efeitos": [
     {
      "gatilho": "ao_resolver",
-     "texto": "Cancele o ataque contra um ninja seu e esconda 2 Selos Explosivos no deck do adversário."
+     "texto": "Cancele o ataque contra um ninja seu e esconda 2 Selos Explosivos nas próximas 5 cartas do deck adversário."
     }
    ],
-   "texto": "Cancele o ataque contra um ninja seu e esconda 2 Selos Explosivos no deck do adversário.",
+   "texto": "Cancele o ataque contra um ninja seu e esconda 2 Selos Explosivos nas próximas 5 cartas do deck adversário.",
    "cria": [],
    "aprovacao": "aprovada",
    "pendencias": [],
@@ -10056,10 +10057,10 @@
     {
      "gatilho": "gatilho_da_armadilha",
      "condicao": "Quando um ninja adversário atacar.",
-     "texto": "Cause 2 de dano a ele e esconda 2 Selos Explosivos no deck do adversário."
+     "texto": "Cause 2 de dano a ele e esconda 2 Selos Explosivos nas próximas 5 cartas do deck adversário."
     }
    ],
-   "texto": "Quando um ninja adversário atacar: cause 2 de dano a ele e esconda 2 Selos Explosivos no deck do adversário.",
+   "texto": "Quando um ninja adversário atacar: cause 2 de dano a ele e esconda 2 Selos Explosivos nas próximas 5 cartas do deck adversário.",
    "cria": [],
    "aprovacao": "aprovada",
    "pendencias": [],

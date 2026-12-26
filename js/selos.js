@@ -27,6 +27,9 @@ window.SELOS = {
     'Pó de Ouro': ['金', '#5c430c', '#ffd24a', 'dragao cavalo boi'],
     'Jiongu': ['心', '#1d1a2b', '#c9bfe6', 'boi cao dragao rato serpente'],
     'Pele de Ferro': ['土', '#3b2a1c', '#e9dcc0', 'serpente boi carneiro'],
+    '600 Bilhões de Selos': ['紙', '#5e1a14', '#ffb02e', 'tigre serpente cao dragao carneiro'],
+    'Shuriken de Papel': ['紙', '#173455', '#e9dcc0', 'lebre galo'],
+    'Desfazer em Papel': ['紙', '#173455', '#e9dcc0', 'carneiro lebre galo'],
     'Funeral de Ouro': ['金', '#5c430c', '#ffd24a', 'boi dragao macaco cavalo serpente'],
   },
 };

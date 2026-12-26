@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.10, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.11, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.
@@ -280,7 +280,7 @@ Quando há X, o número vem escrito na carta.
 | **Envenenado** | Sofre 1 de dano no início de cada turno do dono. Não acumula no mesmo ninja. |
 | **Efeito negativo** | O que uma carta adversária colocou no ninja: Paralisia, ilusão, Veneno, redução de ATK ou HP. Não inclui marcadores de Maldição nem custos da própria carta. |
 | **Marcador de Maldição** | Fica no jogador. Ele perde 1 de vida por marcador no início do turno dele. Limite de 3; os marcadores não saem sozinhos. |
-| **Selo Explosivo** | Escondido em uma carta aleatória do deck adversário. Quem compra a carta sofre 1 de dano por selo. Se a carta sair do deck de outro jeito, o selo se perde sem explodir. |
+| **Selo Explosivo** | Cada selo é escondido, ao acaso, em uma das próximas 5 cartas do deck adversário (ou nas que restarem, se forem menos). Quem compra a carta sofre 1 de dano por selo. Se o deck for embaralhado, o selo continua na mesma carta. Se a carta sair do deck de outro jeito, o selo se perde sem explodir. |
 | **Cauda, Sintonia, Coração** | Contadores próprios do Naruto Jinchūriki e da Gedō Mazō, do Killer Bee e do Kakuzu. |
 | **Ferido** | Ninja que está com menos HP do que o máximo dele. |
 | **Aliado** | Outro ninja seu, nunca o próprio. |
@@ -328,6 +328,8 @@ Quando há X, o número vem escrito na carta.
 **Olho que Copia (Kakashi, Ninja que Copia):** copia uma palavra-chave que o alvo tem naquele momento e que o Kakashi ainda não tem. Uma Barreira já gasta não pode ser copiada. A Barreira copiada some no fim do prazo, se não for usada antes.
 
 **Corações Roubados (Kakuzu):** ele ganha o Coração quando derrota um ninja em combate, atacando ou revidando. Nas Máscaras Elementais, o Coração gasto volta se o alvo cair, mas não vem outro junto. Ninjas derrotados pelo Jiongu não dão Coração. Quando ele gasta um Coração para não cair, a troca acontece na hora, e quem o atacou não o derrotou.
+
+**Mar de Papel (Konan):** vale quando ela ataca, quando revida e quando ataca o jogador diretamente. Se uma Barreira anular o dano, nenhum selo é escondido. O número de selos em cada deck é público; as cartas em que eles estão, não.
 
 **Ritual de Jashin (Hidan):** o limite de 3 vale por turno, no turno de quem for. O dano que derrota o Hidan também conta.
 

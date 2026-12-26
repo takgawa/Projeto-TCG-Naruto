@@ -184,7 +184,7 @@ function guardar() {
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
 const portoes = () => { if (window.PORTOES && T.M && !$('#mesa').hidden) window.PORTOES.mesa(T, !ligado); };   // js/portoes.js: aura do Rock Lee e do Maito Gai
 const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
-const POR_NOME = { 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Caixão de Areia': ['areia', 1, 'hab'], 'Máscaras Elementais': ['raiton', 1, 'hab'], 'Campo de Selos': ['katon'] };
+const POR_NOME = { 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Caixão de Areia': ['areia', 1, 'hab'], 'Máscaras Elementais': ['raiton', 1, 'hab'], 'Campo de Selos': ['katon'], 'Shuriken de Papel': ['metal'] };
 const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9], [/maito-gai/, 'katon', 3], [/chuva-kakuzu/, 'raiton', 4]];
 Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CAMPEAO.find(q => q[0].test(d.id)); if (r) POR_NOME[s.nome] = [r[1], r[2] || 1, 'ass', d.id]; else if (s && !POR_NOME[s.nome]) POR_NOME[s.nome] = null; });
 POR_NOME.Rasengan = ['rasengan'];

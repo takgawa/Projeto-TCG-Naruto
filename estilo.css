@@ -178,6 +178,7 @@ h1,h2,h3,p{margin:0}
 .nm{position:absolute;left:0;right:0;bottom:0;background:#141c1be0;color:#fff;font-size:clamp(.5rem,calc(var(--t)*.17),.68rem);line-height:1.08;padding:1px 2px 2px;max-height:2.4em;overflow:hidden}
 .virada,.zdeck.cheio{background:radial-gradient(circle at 50% 50%,#c8402f 0 18%,#f3eddd 19% 23%,#0000 24%),repeating-linear-gradient(45deg,#334a47 0 5px,#22332f 5px 10px)!important}
 .virada.minha .mini{opacity:.5}
+.zdeck .selado{position:absolute;left:2px;bottom:2px;padding:2px 3px;border-radius:4px;background:#8a2418;color:#ffe2b0;font:700 .6rem/1.2 var(--estreita);white-space:nowrap}
 .zdeck.cheio{box-shadow:2px 2px 0 #55706a,4px 4px 0 #2c403c;width:calc(100% - 4px);height:calc(100% - 4px)}
 .zona .rot{position:absolute;left:0;right:0;top:0;background:#141c1be0;color:#fff;font-size:clamp(.44rem,calc(var(--c)*.12),.72rem);padding:1px 0 2px}
 .zona:not(.cheio) .rot{background:none;color:var(--claro);opacity:.75}

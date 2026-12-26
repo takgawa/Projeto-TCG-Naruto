@@ -2,6 +2,12 @@
 // O final --assinatura é a magia de assinatura do personagem.
 window.IMAGENS = [
   'ficha-zetsu',
+  'chuva-konan',
+  'chuva-konan--assinatura',
+  'chuva-konan-jovem',
+  'chuva-mestre-dos-selos',
+  'chuva-shuriken-de-papel',
+  'chuva-desfazer-em-papel',
   'chuva-kakuzu',
   'chuva-kakuzu--assinatura',
   'chuva-hidan',

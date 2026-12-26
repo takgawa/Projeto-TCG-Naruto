@@ -14,11 +14,11 @@ Atualizado em 26/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Relógio de 20 segundos por jogada, na barra de quem está com a vez. Estourar passa o turno (ou só a resposta, no turno do outro) e tira 5 segundos do limite, até 10; cada ação no prazo devolve 5. Vale também contra o computador, onde para se o jogo ficar em segundo plano.
 - Desistir pede confirmação, com Sim ou Não. A partida continua enquanto a janela está aberta.
 - Contra o computador, em três níveis: Fácil, Normal e Difícil.
-- Todas as cartas dos dez decks funcionam conforme o texto delas.
+- Todas as cartas dos onze decks funcionam conforme o texto delas.
 
 **Decks e cartas**
-- Dez decks prontos: Minato, Gaara, Sasuke, Naruto (Jinchūriki da Kyūbi), Time Gai (Rock Lee e Maito Gai), Naruto (Modo Sábio), Rasa, Itachi, Kakashi (Ninja que Copia) e Kakuzu.
-- 99 cartas jogáveis, sendo 12 Campeões: Naruto (Jinchūriki), Naruto (Modo Sábio), Rock Lee, Maito Gai, Kakashi (Ninja que Copia), Sasuke, Itachi (Akatsuki), Minato, Rasa, Gaara, Kakuzu e Hidan.
+- Onze decks prontos: Minato, Gaara, Sasuke, Naruto (Jinchūriki da Kyūbi), Time Gai (Rock Lee e Maito Gai), Naruto (Modo Sábio), Rasa, Itachi, Kakashi (Ninja que Copia), Kakuzu e Konan.
+- 104 cartas jogáveis, sendo 13 Campeões: Naruto (Jinchūriki), Naruto (Modo Sábio), Rock Lee, Maito Gai, Kakashi (Ninja que Copia), Sasuke, Itachi (Akatsuki), Minato, Rasa, Gaara, Kakuzu, Hidan e Konan.
 - Editor de decks próprios, com aviso do que falta ou sobra. Os decks ficam salvos no navegador em que foram criados.
 - Entrar com a conta Google, opcional: os decks passam para a conta e aparecem em qualquer aparelho. Cada pessoa vê só os seus. O botão só aparece quando a `apiKey` está em `js/firebase.js`.
 - Tela de preparação para escolher o deck antes da batalha.
@@ -67,7 +67,7 @@ Não mudar sem uma nova decisão do dono do projeto.
 
 **Rumo do projeto:** liberdade para montar decks e variedade de jutsus, sem prender a pessoa a um país.
 
-**O que já existe no papel:** `cartas.json` tem 373 cartas, com 44 Campeões de 7 países, e `decks.json` tem 43 decks: um para cada Campeão, com Rock Lee e Maito Gai no mesmo. Os 33 decks que não estão no jogo ainda precisam de:
+**O que já existe no papel:** `cartas.json` tem 373 cartas, com 44 Campeões de 7 países, e `decks.json` tem 43 decks: um para cada Campeão, com Rock Lee e Maito Gai no mesmo. Os 32 decks que não estão no jogo ainda precisam de:
 1. a lista de elementos dos ninjas;
 2. o código de cada efeito em `js/motor.js`;
 3. a arte das cartas.
@@ -96,6 +96,10 @@ As artes de Jōnin de Konoha, Asuma, Yamato, Gamabunta e Mangekyō Sharingan sã
 Com o deck do Kakuzu (26/12/2026), já com 2 Destilador de Venenos no lugar de 2 Zetsu (Espião): 61% contra os outros nove (36.000 partidas, nível Normal). Com os Zetsu, eram 74%. O Zetsu (Espião) está no jogo e pode entrar em decks próprios.
 
 As artes das 17 cartas do deck do Kakuzu, das duas assinaturas e do Zetsu criado também são símbolos provisórios.
+
+Com o deck da Konan (26/12/2026), sem nenhum Kakuzu: 57% contra os outros dez (20.000 partidas, nível Normal). Os Selos Explosivos passaram a cair só nas próximas 5 cartas do deck rival, e a Konan passou de 3/5 para 4/6. O deck do Kakuzu, que usa Campo de Selos, continua em 61%. A quantidade de selos aparece na pilha do deck, na mesa.
+
+As artes das 5 cartas novas e da assinatura da Konan também são símbolos provisórios.
 
 Selos Explosivos e Veneno já estão no motor e servem aos outros decks da Chuva.
 
@@ -160,7 +164,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
 | `js/firebase.js` | Endereço do projeto no Firebase: único lugar a mudar para trocar de projeto ou de conta |
 | `js/conta.js` | Login com Google e cópia dos decks na conta |
-| `js/testes.js`, `testes.html` | 107 testes de regras |
+| `js/testes.js`, `testes.html` | 113 testes de regras |
 | `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
 | `regras_do_jogo.md` | Regras vigentes |
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |

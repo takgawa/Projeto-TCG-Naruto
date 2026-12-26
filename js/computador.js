@@ -52,6 +52,7 @@ function avaliar(M) {
     const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) ? 0 : M.atk(alvo) + (bV || 0);
     const cai = (n, f) => !n.barreira && n.hp <= f, mata = cai(alvo, a) && !alvo.coracoes, morre = cai(att, v) && !att.coracoes;
     const extra = (cai(alvo, a) && alvo.coracoes ? 3 : 0) - (cai(att, v) && att.coracoes ? 3 : 0) + (mata && att.id === 'chuva-kakuzu' && att.coracoes < 4 ? 2 : 0)
+      + (att.id === 'chuva-konan' && !alvo.barreira ? 1.8 : 0) - (alvo.id === 'chuva-konan' && v && !att.barreira ? 1.5 : 0)
       + (att.id === 'chuva-hidan' ? Math.min(v, 3) * .6 : 0) - (alvo.id === 'chuva-hidan' ? Math.min(a, 3) * .6 : 0);
     return { mata, morre, saldo: (mata ? val(alvo) + 2 : alvo.barreira ? 1.5 : a * 0.8) - (morre ? val(att) : v * 0.4) + extra };
   }
@@ -90,6 +91,8 @@ function avaliar(M) {
           const k = M.ninjas(p).find(x => x.id === 'chuva-kakuzu'), s = ini.map(x => danoEm(x, 3)).sort((x, y) => y - x).slice(0, k.coracoes).reduce((t, v) => t + v, 0) - k.coracoes * 3;
           return s > 3 ? s : -2;
         }
+        if (f.id === 'chuva-konan--assinatura') { const s = M.selosNoDeck(1 - p); return s >= 6 ? Math.min(s, 30) : -2; }
+        if (f.id === 'chuva-shuriken-de-papel') return 3.5 + (a.id.includes('jinchuriki') && a.hp > 1 && !a.barreira ? -3 : danoEm(a, 1));
         if (o.prop === 'circulo') { const h = M.ninjas(p).find(x => x.id === 'chuva-hidan'); return h && !h.circulo && G.fase === 'principal1' && M.podeAtacar(h) && ini.length ? 3 + val(a) * .4 : -2; }
         if (o.prop === 'esfera') { const s = esferas([a.uid]); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
         if (f.id === 'fogo-ondas-de-vacuo-em-serie') return ini.reduce((s, x) => s + (x.hp <= (x.barreira ? 1 : 2) ? val(x) : 1.5), 0) - 4 + quei * 2;
@@ -104,6 +107,7 @@ function avaliar(M) {
       case 'ativa': {
         const id = n.id;
         if (id === 'chuva-kakuzu') return danoEm(a, 3) - (a.hp <= 3 && !a.barreira && !a.coracoes ? 0 : 5);
+        if (id === 'chuva-konan') return 5;
         if (id === 'chuva-hidan') return O.vida <= 2 && n.ritual < 2 ? 100 : n.barreira || n.ritual > 1 ? -3 : n.circulo ? 6 : n.hp > 2 ? 2 : -3;
         if (id.includes('ninja-que-copia')) return q.tipo === 'resposta' ? -3 : Math.max(...M.copiaveis(n, a).map(k => palavra(n, k))) - 1.5;
         if (id.includes('naruto')) return 6;
@@ -137,6 +141,7 @@ function avaliar(M) {
         if (o.id === 'fogo-visao-do-inferno') return M.atk(x.att) >= 2 || (x.alvo && trocar(x.att, x.alvo).mata) ? 6 : -1;
         if (o.id === 'vento-lamina-de-vento') return danoEm(a, 2) > 3 ? 6 : -1;
         if (o.id === 'fogo-jutsu-da-sombra') return (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
+        if (o.id === 'chuva-desfazer-em-papel') return trocar(x.att, x.alvo).mata || M.atk(x.att) >= 4 ? 6 : -1;
         if (o.id === 'neutra-jutsu-de-substituicao') return trocar(x.att, x.alvo).mata ? 6 : -1;
         if (o.id === 'vento-casulo-de-areia') return x.tipo === 'ataque' && a === x.alvo && trocar(x.att, x.alvo).mata ? 6 : -2;
         if (o.id === 'fogo-clone-na-frente') {    // salva o Naruto que cairia: ele vive e ganha a cauda
@@ -155,7 +160,7 @@ function avaliar(M) {
       case 'palavra': return palavra(achar(q.de), o.id);
       case 'busca': if (q.prop === 'buscar' && o.id.startsWith('chuva-')) {   // Akatsuki: primeiro o Campeão que ainda falta
           const d = M.def({ id: o.id }), tenho = P.mao.some(c => c.id === o.id) || M.ninjas(p).some(x => x.id === o.id);
-          return o.id === 'chuva-kakuzu' ? (tenho ? 3 : 8) : o.id === 'chuva-hidan' ? (tenho ? 1 : 5) : d.custo <= P.maxCh + 1 ? 2 + d.custo * .4 : 1;
+          return o.id === 'chuva-konan' ? (tenho ? 4 : 9) : o.id === 'chuva-kakuzu' ? (tenho ? 3 : 8) : o.id === 'chuva-hidan' ? (tenho ? 1 : 5) : d.custo <= P.maxCh + 1 ? 2 + d.custo * .4 : 1;
         }
         if (M.def({ id: o.id }).subtipo === 'equipamento') return (P.mao.some(c => c.id === o.id) ? 0 : 2) + (o.id === 'neutra-bandagens-da-lotus' ? .5 : 0) - (o.id === 'neutra-pesos-de-treino' ? 1 : 0);
         return o.id === 'fogo-dragao-de-fogo' && P.maxCh >= 4 ? 2 : 1;
@@ -185,7 +190,7 @@ function situacao(M, p) {                          // quanto a mesa vale para p
   const lado = j => {
     const P = G.j[j]; let s = Math.min(P.vida, 20) * 1.1 - (P.vida <= 6 ? (7 - P.vida) * 2 : 0) + Math.min(P.mao.length, 8) * 1.8 + P.maxCh * .8 + P.reserva * .5 + (P.campo ? 2 : 0) + P.tras.filter(Boolean).length * 1.5 + P.gedo * 2;
     M.ninjas(j).forEach(n => { s += 1.5 + M.atk(n) * 1.5 + Math.min(n.hp, 9) + (n.barreira ? 2 : 0) + (M.def(n).campeao ? 3 : 0) + n.caudas * (n.caudas >= 6 ? 3 : 1.6) - (n.par ? 2 : 0) - (n.ilusao ? 2 : 0) - (n.amaterasu ? 3 : 0) - (n.veneno ? 2 : 0) + n.coracoes * 3; });
-    s -= P.deck.reduce((t, c) => t + (c.selo || 0), 0) * .4;
+    s -= M.selosNoDeck(j) * .8;
     if (P.memNaruto) s += P.memNaruto.caudas;
     return s;
   };
@@ -196,7 +201,13 @@ function esconder(M, p, sorte) {
   const mistura = l => { const ids = l.map(c => c.id); for (let i = ids.length - 1; i > 0; i--) { const k = Math.floor(sorte() * (i + 1)); [ids[i], ids[k]] = [ids[k], ids[i]]; } l.forEach((c, i) => { c.id = ids[i]; }); };
   // a cópia dos Mil Jutsus fica de fora: o rival viu qual foi
   mistura(M.G.j[1 - p].mao.filter(c => !c.copia).concat(M.G.j[1 - p].deck)); mistura(M.G.j[p].deck);
-  for (const j of [0, 1]) { const d = M.G.j[j].deck, q = d.reduce((t, c) => t + (c.selo || 0), 0); if (q) { d.forEach(c => { delete c.selo; }); for (let i = 0; i < q; i++) { const c = d[Math.floor(sorte() * d.length)]; c.selo = (c.selo || 0) + 1; } } }
+  // Selos: caem perto do topo, então o ensaio os espalha só até a carta mais funda que tem um.
+  for (const j of [0, 1]) {
+    const d = M.G.j[j].deck, q = M.selosNoDeck(j); if (!q) continue;
+    const n = Math.min(d.length, Math.max(raiz.MOTOR.SELOS_PERTO, d.length - d.findIndex(c => c.selo)));
+    d.forEach(c => { delete c.selo; });
+    for (let i = 0; i < q; i++) { const c = d[d.length - 1 - Math.floor(sorte() * n)]; c.selo = (c.selo || 0) + 1; }
+  }
 }
 const dado = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 function dificil(M, cfg, limite) {
