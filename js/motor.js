@@ -157,7 +157,8 @@ function criarPartida(cfg) {
     else if (n.id === NARUTO && era) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(n)) ganharCauda(n, false); });
     return v;
   }
-  function danoJogador(p, v) { if (v <= 0) return; G.j[p].vida -= v; ev({ t: 'dano', p, slot: 'jogador', v }); }
+  // de: de onde o dano sai, só para a animação ({ p, slot, por }). Ataque direto não precisa: a própria carta vai até o jogador.
+  function danoJogador(p, v, de) { if (v <= 0) return; G.j[p].vida -= v; ev({ t: 'dano', p, slot: 'jogador', v, de }); }
   function curar(n, v) {
     if (!emCampo(n) || n.amaterasu) return 0;
     const q = Math.max(0, Math.min(maxHp(n), n.hp + v) - n.hp);
@@ -237,7 +238,7 @@ function criarPartida(cfg) {
   // ---------- cartas ----------
   function comprar(p) {
     const P = G.j[p];
-    if (!P.deck.length) { P.fadiga++; reg(`${quem(p)} está sem deck e sofre ${P.fadiga} de fadiga.`); danoJogador(p, P.fadiga); return; }
+    if (!P.deck.length) { P.fadiga++; reg(`${quem(p)} está sem deck e sofre ${P.fadiga} de fadiga.`); danoJogador(p, P.fadiga, { p, slot: 'deck', por: 'fadiga' }); return; }
     const c = P.deck.pop();
     if (P.mao.length >= 10) { P.cemiterio.push(c.id); reg(`Mão cheia: ${quem(p)} descarta ${C[c.id].nome}.`); } else P.mao.push(c);
   }
@@ -553,7 +554,7 @@ function criarPartida(cfg) {
         if (falhou) reg(`${f.nome} perde o alvo.`); else yield* TEC[f.id].fx(p, a, ja);
         if (f.assinatura) { P.deck.push(carta); embaralhar(P.deck); } else if (!f.copia) P.cemiterio.push(carta.id);
         const s = temNinja(p, SASUKE);
-        if (s && !falhou) { const v = f.caracteristicas.some(c => c === 'Katon' || c === 'Raiton') ? 2 : 1; enfileirar(p, 0, s.ordem, function* () { reg(`Hōsenka: ${v} de dano ao jogador.`); danoJogador(1 - p, v); }); }
+        if (s && !falhou) { const v = f.caracteristicas.some(c => c === 'Katon' || c === 'Raiton') ? 2 : 1; enfileirar(p, 0, s.ordem, function* () { reg(`Hōsenka: ${v} de dano ao jogador.`); danoJogador(1 - p, v, { p, slot: s.slot, por: 'hosenka' }); }); }
       }, { tipo: 'tecnica', txt: `${quem(p)} joga ${f.nome}${em ? ' em ' + em : ''}` });
       return;
     }
@@ -573,7 +574,7 @@ function criarPartida(cfg) {
     if (G.atacantes.size >= 3 && temNinja(p, MINATO) && !G.mobUsado && !G.mobilizar) { G.mobilizar = true; reg('Relâmpago Amarelo: haverá uma segunda Batalha!'); }
     const txt = `${nome(att)} ataca ${alvo ? nome(alvo) : quem(1 - p)}`;
     reg(txt + '.'); ev({ t: 'ataque', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador' });
-    if (att.id === NARUTO && att.caudas >= 4) { danoJogador(p, 1); verificar(); }
+    if (att.id === NARUTO && att.caudas >= 4) { danoJogador(p, 1, { p, slot: att.slot, por: 'cauda' }); verificar(); }
     const ctx = { tipo: 'ataque', att, alvo, cancelado: false, bonus: new Map(), protegidos: new Set(), antes: [], escudo: false, txt };
     if (alvo && !O.escudoUsado && temNinja(1 - p, GAARA)) { O.escudoUsado = true; ctx.escudo = true; }
     yield* cadeia(p, nada, ctx);
@@ -604,8 +605,8 @@ function criarPartida(cfg) {
     const feito = dano(alvo, a, { por: att, modo: 'combate', red: redV });
     const volta = dano(att, v, { por: alvo, modo: 'combate', red: redA });
     viz.forEach(n => dano(n, area, { por: att, modo: 'area' }));
-    if (sobra && feito > hpAntes) { reg(`Sobrepujar: ${feito - hpAntes} de dano passa para ${quem(1 - p)}.`); danoJogador(1 - p, feito - hpAntes); }
-    if (nunchakus && [alvo, ...viz].some(n => n.hp <= 0)) { reg(`Nunchaku: ${quem(1 - p)} perde ${nunchakus} de vida.`); danoJogador(1 - p, nunchakus); }
+    if (sobra && feito > hpAntes) { reg(`Sobrepujar: ${feito - hpAntes} de dano passa para ${quem(1 - p)}.`); danoJogador(1 - p, feito - hpAntes, { p: 1 - p, slot: alvo.slot, por: 'sobrepujar' }); }
+    if (nunchakus && [alvo, ...viz].some(n => n.hp <= 0)) { reg(`Nunchaku: ${quem(1 - p)} perde ${nunchakus} de vida.`); danoJogador(1 - p, nunchakus, { p, slot: att.slot, por: 'nunchaku' }); }
     if (calaA && feito && alvo.hp > 0) calarPalavras(alvo);
     if (calaV && volta && att.hp > 0) calarPalavras(att);
     if (parA && feito && alvo.hp > 0) paralisar(alvo, 1, p);
