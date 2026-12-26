@@ -30,6 +30,7 @@ O commit que criou a pasta `teste/` não vai para a oficial.
 | **O defensor só revida se sobreviver ao golpe.** Quem cai não causa o dano do próprio ATK. O 1 do Escudo de Areia continua, e o Kakuzu salvo por um Coração Roubado revida. | Pedido do dono do projeto: um 3/2 que ataca um 2/2 vence e sai ileso; contra um 1/4, sai ferido. | `4349b60` | Em teste desde 26/12/2026, sem ok para a oficial |
 | **Login com o Google ligado no teste,** com os mesmos decks da conta na oficial. | Pedido do dono do projeto: jogar no teste com o deck salvo em qualquer aparelho. | `95aa5a1` | No teste desde 26/12/2026. Só vale para o teste: não há o que levar para a oficial |
 | **Tela inicial nova:** topo com abas, oponentes com retrato, vitrine dos decks com as cartas de cada um e coleção com todas as cartas do jogo. Código em `js/inicio.js`, desenhos em `imagens/inicio/`. Não muda regra nem carta. | Pedido do dono do projeto, a partir de uma imagem de referência. | `c1c462b` | Em teste desde 26/12/2026, com o ok do dono para o teste; sem ok para a oficial |
+| **Regras do jogo em um popup,** no lugar do link para o GitHub: oito partes curtas, com exemplos e cartas do jogo. Texto em `js/regras.js`. Depende da tela inicial nova. | Pedido do dono do projeto: o botão levava para fora do site. | `c9b9878` | Proposta, à espera do ok do dono para entrar no teste. Se for para a oficial antes da regra do revide, corrigir a parte Combate |
 
 ### Medição da regra do revide
 
