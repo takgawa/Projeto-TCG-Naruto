@@ -1,8 +1,8 @@
-/* Decks prontos e decks da pessoa. Os da pessoa ficam só neste navegador (localStorage).
+/* Decks prontos e decks da pessoa. Os da pessoa ficam neste navegador (localStorage) e, se ela entrar, na conta (conta.js).
  * Um deck é { id, nome, titulo, arquetipo, principal, cartas: [[id, quantidade], …] }. */
 (function (raiz) {
 'use strict';
-const { D, C, pede } = raiz.MOTOR, GUARDA = 'meus-decks', TOTAL = 40, COPIAS = 3, MAX = 12;
+const { D, C, pede } = raiz.MOTOR, GUARDA = 'meus-decks', DONO = 'conta-dono', TOTAL = 40, COPIAS = 3, MAX = 12;
 const PAIS = { fogo: 'Fogo', vento: 'Vento' }, ordem = D.cartas.map(c => c.id);
 // O nome vem da pessoa e também chega pela rede: só letras, números e pontuação simples.
 const limpo = t => String(t || '').replace(/[^\p{L}\p{N} .-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
@@ -10,21 +10,29 @@ const total = l => l.reduce((s, [, q]) => s + q, 0);
 const capa = l => { const f = l.filter(([id]) => C[id].campeao).sort((a, b) => b[1] - a[1])[0] || l[0]; return f ? f[0] : null; };
 const vestir = d => Object.assign({ titulo: 'Deck próprio', arquetipo: `${total(d.cartas)} de ${TOTAL} cartas`, principal: capa(d.cartas), meu: true }, d);
 
-function meus() {
-  try {
-    const l = JSON.parse(localStorage.getItem(GUARDA)) || [];
-    return l.filter(d => d && /^meu-/.test(d.id) && Array.isArray(d.cartas)).map(d => vestir({ id: d.id, nome: limpo(d.nome) || 'Meu deck', cartas: d.cartas.filter(([id, q]) => ordem.includes(id) && q >= 1 && q <= COPIAS) }));
-  } catch (e) { return []; }
-}
-const gravar = l => { try { localStorage.setItem(GUARDA, JSON.stringify(l.map(({ id, nome, cartas }) => ({ id, nome, cartas })))); return true; } catch (e) { return false; } };
+/* O que está guardado, como está: { id, nome, cartas, t } ou, se foi apagado da conta, { id, x: 1, t }.
+   t é quando mudou. Cada conta tem a sua lista; sem conta, vale a do navegador. */
+const chaveDe = uid => uid ? `${GUARDA}:${uid}` : GUARDA;
+const dono = () => { try { return localStorage.getItem(DONO) || null; } catch (e) { return null; } };
+const usar = uid => { try { if (uid) localStorage.setItem(DONO, uid); else localStorage.removeItem(DONO); } catch (e) { /* sem armazenamento */ } };
+function bruto(uid) { try { const l = JSON.parse(localStorage.getItem(chaveDe(uid))); return Array.isArray(l) ? l.filter(d => d && /^meu-[a-z0-9]{1,24}$/.test(d.id) && (d.x || Array.isArray(d.cartas))) : []; } catch (e) { return []; } }
+const gravarBruto = (uid, l) => { try { localStorage.setItem(chaveDe(uid), JSON.stringify(l)); return true; } catch (e) { return false; } };
+let mudou = () => {};
+const meus = () => bruto(dono()).filter(d => !d.x).map(d => vestir({ id: d.id, nome: limpo(d.nome) || 'Meu deck', cartas: d.cartas.filter(x => Array.isArray(x) && ordem.includes(x[0]) && x[1] >= 1 && x[1] <= COPIAS) }));
 const todos = () => D.decks.concat(meus());
 const achar = id => typeof id === 'object' ? id : todos().find(d => d.id === id) || null;
-function salvar(d) { const l = meus(), i = l.findIndex(x => x.id === d.id), n = { id: d.id, nome: limpo(d.nome) || 'Meu deck', cartas: d.cartas }; if (i < 0) l.push(n); else l[i] = n; return gravar(l); }
-const apagar = id => gravar(meus().filter(d => d.id !== id));
+function por(n) {
+  const l = bruto(dono()), i = l.findIndex(x => x.id === n.id); n.t = Math.max(Date.now(), i < 0 ? 0 : (l[i].t || 0) + 1);
+  if (i < 0) l.push(n); else l[i] = n;
+  const ok = gravarBruto(dono(), l); if (ok) mudou(); return ok;
+}
+const salvar = d => por({ id: d.id, nome: limpo(d.nome) || 'Meu deck', cartas: d.cartas });
+// Na conta fica a marca de apagado, para o deck não voltar de outro aparelho.
+const apagar = id => dono() ? por({ id, x: 1 }) : gravarBruto(null, bruto(null).filter(d => d.id !== id));
 function criar(base) {
   const l = meus(); if (l.length >= MAX) return null;
   let n = 1; while (l.some(d => d.nome === `Meu deck ${n}`)) n++;
-  const b = base && achar(base), d = { id: 'meu-' + Date.now().toString(36), nome: b ? limpo('Meu ' + b.nome) : `Meu deck ${n}`, cartas: b ? b.cartas.map(x => x.slice()) : [] };
+  const b = base && achar(base), d = { id: 'meu-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome: b ? limpo('Meu ' + b.nome) : `Meu deck ${n}`, cartas: b ? b.cartas.map(x => x.slice()) : [] };
   return salvar(d) ? d.id : null;
 }
 
@@ -61,5 +69,5 @@ function daRede(m) {
   if (!cartas.length || cartas.some(([id]) => !id)) return null;
   const d = vestir({ id: 'proprio', nome: limpo(m.n) || 'Deck próprio', cartas }); return vale(d) ? d : null;
 }
-raiz.DECKS = { TOTAL, COPIAS, MAX, PAIS, prontos: D.decks, meus, todos, achar, salvar, apagar, criar, problemas, vale, rotulo, total, limpo, paraRede, daRede };
+raiz.DECKS = { TOTAL, COPIAS, MAX, PAIS, prontos: D.decks, meus, todos, achar, salvar, apagar, criar, problemas, vale, rotulo, total, limpo, paraRede, daRede, dono, usar, bruto, gravarBruto, aoMudar(f) { mudou = f; } };
 })(typeof window !== 'undefined' ? window : globalThis);

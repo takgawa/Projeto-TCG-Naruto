@@ -21,13 +21,14 @@ const NIVEIS = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' }, guard
 const op = { nivel: NIVEIS[guardado('nivel')] ? guardado('nivel') : 'normal', deck: guardado('deck'), rival: 'sorte', codigo: (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 6) };
 
 // ---------- menu ----------
+const listaRivais = () => [{ id: 'sorte', nome: 'Sortear' }, ...DECKS.todos().filter(DECKS.vale)].map(d => `<button class="bt" data-rival="${d.id}" aria-pressed="${op.rival === d.id}">${d.id === 'sorte' ? d.nome : DECKS.rotulo(d)}</button>`).join('');
 function menu() {
   PREPARO_.fechar(); M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; if (rede) { rede.fechar(); rede = null; } aviso = null; CHAT.fechar(); const s = REDE.salvo(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); $('#camada').hidden = true; $('#menu').hidden = false;
   $('#menu').innerHTML = `<h1>Duelo de Vilas</h1>
   <h2>Contra um amigo</h2><div class="amigo">${s ? `<button class="bt forte" data-faz="retomar">Voltar à sala ${s.codigo}</button><button class="bt" data-faz="esquecerSala">Esquecer essa sala</button>` : ''}<button class="bt" data-faz="criarSala" ${ocupado ? 'disabled' : ''}>Criar sala</button><form class="entrar"><input name="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sala" value="${op.codigo.replace(/[^A-Z0-9]/g, '')}"><button class="bt" data-faz="entrarSala" ${ocupado ? 'disabled' : ''}>Entrar na sala</button></form><p role="status" class="erroNet">${erroNet}</p></div>
-  <h2>Contra o computador</h2><div class="rivais">${[{ id: 'sorte', nome: 'Sortear' }, ...DECKS.todos().filter(DECKS.vale)].map(d => `<button class="bt" data-rival="${d.id}" aria-pressed="${op.rival === d.id}">${d.id === 'sorte' ? d.nome : DECKS.rotulo(d)}</button>`).join('')}</div>
+  <h2>Contra o computador</h2><div class="rivais" id="rivais">${listaRivais()}</div>
   <h2>Nível do computador</h2><div class="rivais niveis">${Object.entries(NIVEIS).map(([k, t]) => `<button class="bt" data-nivel="${k}" aria-pressed="${op.nivel === k}">${t}</button>`).join('')}</div>
-  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button><button class="bt" data-faz="oficina">Meus decks</button>${botaoEfeitos()}${jaInstalado() ? '' : '<button class="bt" data-faz="instalar">Colocar na tela inicial</button>'}</div>`;
+  <div class="iniciar"><button class="bt forte" data-faz="jogar">Jogar contra o computador</button><button class="bt" data-faz="oficina">Meus decks</button>${botaoEfeitos()}${jaInstalado() ? '' : '<button class="bt" data-faz="instalar">Colocar na tela inicial</button>'}</div>${CONTA.html()}`;
 }
 // ---------- tela inicial do aparelho ----------
 let convite = null;                                            // o Chrome entrega o convite; no iPhone só dá pelo menu do Safari
@@ -620,6 +621,8 @@ document.addEventListener('click', e => {
   if (d.faz === 'oficina') { PREPARO_.oficina(); return; }
   if (d.faz === 'fecharCarta' && !M) { fecharCarta(); return; }
   if (d.faz === 'menu') { menu(); return; }
+  if (d.faz === 'entrarConta') { CONTA.entrar(); return; }
+  if (d.faz === 'sairConta') { CONTA.sair(); return; }
   if (d.faz === 'instalar') { instalar(); return; }
   if (d.faz === 'fecharInst') { $('#camada').hidden = true; return; }
   if (d.faz === 'criarSala') { primeiraCarga = true; naRede(() => REDE.criar()); return; }
@@ -660,6 +663,7 @@ document.addEventListener('click', e => {
     desenhar();
   }
 });
+addEventListener('decks', () => { const e = $('#rivais'); if (e) e.innerHTML = listaRivais(); });
 document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.target.codigo.value.toUpperCase(); procurarSala(); });
 document.addEventListener('input', e => { if (e.target.name === 'codigo') op.codigo = e.target.value.toUpperCase(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && M && !animando) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });

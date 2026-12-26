@@ -19,7 +19,8 @@ Atualizado em 25/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 **Decks e cartas**
 - Oito decks prontos: Minato, Gaara, Sasuke, Naruto (Jinchūriki da Kyūbi), Time Gai (Rock Lee e Maito Gai), Naruto (Modo Sábio), Rasa e Itachi.
 - 77 cartas jogáveis, sendo 10 Campeões: Naruto (Jinchūriki), Naruto (Modo Sábio), Rock Lee, Maito Gai, Kakashi (Ninja que Copia), Sasuke, Itachi (Akatsuki), Minato, Rasa e Gaara.
-- Editor de decks próprios, com aviso do que falta ou sobra. Os decks ficam salvos só no navegador em que foram criados.
+- Editor de decks próprios, com aviso do que falta ou sobra. Os decks ficam salvos no navegador em que foram criados.
+- Entrar com a conta Google, opcional: os decks passam para a conta e aparecem em qualquer aparelho. Cada pessoa vê só os seus. O botão só aparece quando a `apiKey` está em `js/firebase.js`.
 - Tela de preparação para escolher o deck antes da batalha.
 
 **Visual**
@@ -114,7 +115,7 @@ Contra esses quatro, os decks novos venceram: Rasa 62%, o antigo deck do Rock Le
 
 O botão "Download ZIP" do GitHub também traz todos os arquivos, mas sem o histórico e sem a ligação para enviar mudanças de volta.
 
-Os decks criados no editor não vêm junto, porque ficam no navegador.
+Os decks criados no editor não vêm junto, porque ficam no navegador ou na conta Google de quem criou.
 
 ## 6. Onde fica cada coisa
 
@@ -134,6 +135,8 @@ Os decks criados no editor não vêm junto, porque ficam no navegador.
 | `js/caudas.js`, `imagens/efeitos/cauda-*.webp` | Caudas e manto do Naruto (Jinchūriki) |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
+| `js/firebase.js` | Endereço do projeto no Firebase: único lugar a mudar para trocar de projeto ou de conta |
+| `js/conta.js` | Login com Google e cópia dos decks na conta |
 | `js/testes.js`, `testes.html` | 88 testes de regras |
 | `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
 | `regras_do_jogo.md` | Regras vigentes |
@@ -150,4 +153,5 @@ Os decks criados no editor não vêm junto, porque ficam no navegador.
 - **Sorteios:** use só o sorteio do motor. Os dois navegadores rodam a mesma partida, e um sorteio diferente tira os dois de sincronia.
 - **Arte nova:** o gerador cria o desenho em `arte/svg/`. Falta converter para `.webp` nos três tamanhos e incluir o nome em `js/imagens.js`.
 - **Antes de publicar:** rode os testes e termine as partidas em andamento. O site leva alguns minutos para atualizar.
-- **Banco online:** Firebase Realtime Database, projeto `duelo-de-vilas`. O endereço está em `js/rede.js`, e o acesso ao painel é pela conta Google do dono.
+- **Regras do banco:** mudar `ferramentas/firebase-regras.json` não muda o banco. É preciso colar o arquivo no painel do Firebase e publicar.
+- **Banco online:** Firebase Realtime Database, projeto `duelo-de-vilas`. O endereço está em `js/firebase.js`, e o acesso ao painel é pela conta Google do dono.

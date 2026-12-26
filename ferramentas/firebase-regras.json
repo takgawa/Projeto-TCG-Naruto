@@ -2,6 +2,21 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "usuarios": {
+      "$uid": {
+        "decks": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$deck": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || newData.child('t').val() > data.child('t').val())",
+            ".validate": "$deck.matches(/^meu-[a-z0-9]{1,24}$/) && newData.hasChildren(['n', 'c', 't'])",
+            "n": { ".validate": "newData.isString() && newData.val().length <= 24" },
+            "c": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$outro": { ".validate": false }
+          }
+        }
+      }
+    },
     "salas": {
       "$codigo": {
         ".read": "$codigo.length == 6",

@@ -22,7 +22,7 @@ function escolha() {
   const meus = D.meus(), pode = d && (!r || e.pronta) && !v.enviando;
   // quem já montou um deck vê os seus primeiro
   const prontos = `<h2>${meus.length ? 'Decks prontos' : 'Escolha seu deck'}</h2><div class="decks">${D.prontos.map(peca).join('')}</div>`;
-  const seus = `<h2>Meus decks</h2>${meus.length ? '' : '<p class="contra">Nenhum deck salvo neste navegador. Um deck criado em outro navegador ou aparelho não aparece aqui.</p>'}<div class="decks">${meus.map(peca).join('')}<button class="deck novo" data-prep="oficina"><span class="mais" aria-hidden="true">+</span><b>Criar um deck</b></button></div>`;
+  const seus = `<h2>Meus decks</h2>${meus.length ? '' : `<p class="contra">${CONTA.logado() ? 'Nenhum deck salvo na sua conta.' : 'Nenhum deck salvo neste navegador. Um deck criado em outro navegador ou aparelho não aparece aqui.'}</p>`}${CONTA.logado() ? '' : CONTA.html()}<div class="decks">${meus.map(peca).join('')}<button class="deck novo" data-prep="oficina"><span class="mais" aria-hidden="true">+</span><b>Criar um deck</b></button></div>`;
   return `<h1 class="menor">Preparação para a batalha</h1>${cab}${meus.length ? seus + prontos : prontos + seus}
   <button class="bt voltar" data-faz="menu">Voltar ao menu</button>
   <div class="barraPrep"><div class="vai">${d ? `${retrato(d.principal, 'mini')}<p>Você vai jogar com<b>${nomeDe(d)}</b></p>` : '<p>Nenhum deck escolhido<b>Toque em um deck acima</b></p>'}</div><button class="bt forte" data-prep="confirmar" ${pode ? '' : 'disabled'}>${v.enviando ? 'Enviando…' : r ? 'Confirmar deck' : 'Começar'}</button></div>`;
@@ -31,7 +31,7 @@ function escolha() {
 // ---------- criar e escolher o que editar ----------
 function oficina() {
   const meus = D.meus(), cheio = meus.length >= D.MAX;
-  return `<h1 class="menor">Meus decks</h1><p class="contra">Ficam salvos neste navegador e aparecem na preparação para a batalha.</p>
+  return `<h1 class="menor">Meus decks</h1><p class="contra">${CONTA.logado() ? 'Ficam salvos na sua conta e aparecem' : 'Ficam salvos neste navegador e aparecem'} na preparação para a batalha.</p>${CONTA.html()}
   ${meus.length ? `<div class="listaDecks">${meus.map(d => { const p = D.problemas(d.cartas); return `<div class="itemDeck">${retrato(d.principal, 'mini')}<p><b>${d.nome}</b><small class="${p.length ? 'falta' : 'certo'}">${p.length ? p[0] : 'Pronto para jogar'}</small></p><button class="bt" data-prep="editar" data-id="${d.id}">Editar</button><button class="bt" data-prep="apagar" data-id="${d.id}">${v.apagar === d.id ? 'Apagar mesmo?' : 'Apagar'}</button></div>`; }).join('')}</div>` : ''}
   <h2>Criar um deck novo</h2>${cheio ? `<p>Você chegou ao limite de ${D.MAX} decks. Apague um para criar outro.</p>` : `<div class="bases"><button class="bt forte" data-prep="criar">Começar do zero</button>${D.prontos.map(d => `<button class="bt" data-prep="criar" data-id="${d.id}">Copiar ${D.rotulo(d)}</button>`).join('')}</div>`}
   <button class="bt voltar" data-prep="sair">${v.ctx ? 'Voltar à preparação' : 'Voltar ao menu'}</button>`;
@@ -61,6 +61,14 @@ function mexer(id, s) {
   D.salvar(d); placar();
 }
 document.addEventListener('input', e => { if (e.target.name === 'nomeDeck' && v && v.tela === 'editor') { const d = D.achar(v.id); d.nome = e.target.value; D.salvar(d); } });
+
+// Os decks mudaram por fora da tela: entrou ou saiu da conta, ou chegou mudança de outro aparelho.
+addEventListener('decks', () => {
+  if (!v) return;
+  if (v.tela !== 'editor') { desenhar(); return; }
+  const d = D.achar(v.id), n = $('.nomeDeck'); if (!d) { ir(v.volta || 'oficina'); return; }
+  if (n !== document.activeElement) n.value = d.nome; placar();
+});
 
 /* Devolve true se o toque era daqui. */
 function toque(d, b) {
