@@ -895,3 +895,45 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
   .peR{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}.peR .bt{padding:8px 12px;font-size:.92rem}
 }
 @media(max-height:560px) and (min-width:560px){.topoR{padding:0 6px 0 16px}.abasR{padding:6px}.abasR button{min-height:38px}.textoR{padding:12px 18px}.peR{padding:5px 18px}.peR .bt{min-height:40px;padding:5px 12px}}
+
+/* ---------- histórico de batalhas (js/historico.js, lista em js/inicio.js) ---------- */
+.listaB{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.batalha{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 11px;border:1px solid #3d525e;border-radius:7px;background:#1c303e}
+.duo{display:flex;gap:5px}.duo .rosto{width:54px;aspect-ratio:1}
+.batalha h3{color:var(--claro);font-size:1.05rem;text-transform:none}.batalha p{font-size:.86rem;line-height:1.35;color:var(--suave)}.batalha p b{color:var(--claro)}
+.batalha .res-vitoria{color:var(--ok)}.batalha .res-derrota{color:#ff9c86}.batalha .res-erro{color:var(--alvo)}
+.fazB{display:flex;gap:8px}
+#batalhas>p:not(.erroNet){color:var(--suave)}#batalhas>.contra{margin:0;font-size:.88rem}
+#arquivoB{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.abreArq{justify-self:start;cursor:pointer}#menu .abreArq:has(+:focus-visible){outline:3px solid var(--alvo);outline-offset:2px}
+@media(max-width:699px){.batalha{grid-template-columns:auto minmax(0,1fr);gap:9px 11px}.fazB{grid-column:1/-1}.fazB .bt{flex:1}.duo .rosto{width:46px}.abreArq{justify-self:stretch}.abas button{flex:1 1 0;min-width:0;font-size:.74rem;text-align:center;padding:4px}}
+@media(min-width:700px){.abas button{padding:0 clamp(8px,1vw,16px);font-size:1rem;white-space:nowrap}}
+
+/* ---------- replay (js/replay.js) ---------- */
+#replay{position:fixed;z-index:40;right:0;top:0;height:100dvh;width:min(88vw,340px);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);background:#152431;border-left:1px solid #4d626c;box-shadow:-14px 0 30px #0007;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
+#replay header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 8px 9px 14px;border-bottom:1px solid #4d626c}
+#replay h2{color:#e6b566;font:700 1.08rem/1.2 var(--estreita)}#replay header p{font-size:.82rem;color:#a9b9c0}
+#replay .x{width:44px;height:44px;text-align:center;font-size:1.3rem;flex:none}
+.jogadasR{list-style:none;margin:0;padding:6px 8px 14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4d626c #0000}
+.jogadasR button{display:flex;gap:8px;width:100%;padding:6px 8px;border-radius:5px;border-left:3px solid #0000;font-size:.88rem;line-height:1.3;overflow-wrap:anywhere}
+.jogadasR button:hover{background:#1f3342}
+.jogadasR .minhaR{border-left-color:#5aa9dc}.jogadasR .deleR{border-left-color:#d8604a}.jogadasR .calmaR span{color:#a9b9c0}
+.jogadasR li+li{margin-top:2px}.jogadasR i{flex:none;min-width:1.9em;text-align:right;font-style:normal;font-variant-numeric:tabular-nums;color:#a9b9c0}
+.jogadasR .turnoR{position:sticky;top:-6px;z-index:1}.jogadasR .turnoR button{margin-top:8px;border-left:0;background:#1f3342;color:#e6b566;font:700 .92rem/1.25 var(--estreita);text-transform:uppercase}
+.jogadasR button.agoraR{background:#4a3626;box-shadow:inset 0 0 0 1px #f3a63b}
+.parouR{margin-top:10px!important;padding:10px;border:1px solid var(--alvo);border-radius:6px;font-size:.86rem;line-height:1.35}.parouR p{color:var(--alvo)}.parouR div{margin-top:8px;color:#a9b9c0}
+#replay footer{display:grid;gap:8px;padding:9px 10px 10px;border-top:1px solid #4d626c;background:#12202b}
+.trilhoR{display:grid;gap:2px;font-size:.82rem;color:#a9b9c0}.trilhoR input{width:100%;height:26px;margin:0;accent-color:#f3a63b}
+.ctlR{display:flex;gap:5px}.ctlR .bt{flex:1 1 0;min-width:0;padding:4px;display:grid;place-items:center}
+.ctlR svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#replay .abreR{display:none}.abreR svg{fill:none}
+.maisR{display:grid;grid-template-columns:1fr 1fr;gap:6px}.maisR .bt{padding:5px 6px;font-size:.84rem}.maisR [data-rp=lado]{grid-column:1/-1}.maisR [aria-pressed=true]{background:linear-gradient(#f6cf83,#e0a245);color:#2a1a05}
+.replay #mesa .acoes{flex-wrap:nowrap;width:100%}.replay #mesa .btLog{display:none}.replay #mesa .ctlR{flex:1;gap:4px}.abreR span{display:none}
+.replay #fitaTeste{display:none}
+@media(orientation:landscape) and (min-width:1240px){
+  :root:has(body.replay){--doca:320px}
+  #replay{width:320px;box-shadow:none}#replay .x{display:none}
+  .replay #mesa{margin-right:320px}.replay #camada{right:320px}.replay #mesa .ctlR{display:none}
+}
+/* deitado, a faixa é estreita: duas linhas de botões */
+@media(orientation:landscape) and (max-width:1239px){.replay #mesa .ctlR{display:grid;grid-template-columns:repeat(5,1fr)}.replay #mesa .velR{grid-column:1/3}.replay #mesa .abreR{grid-column:3/6;display:flex;gap:6px;justify-content:center;align-items:center}.replay #mesa .abreR span{display:inline}.replay #mesa .ctlR svg{width:17px;height:17px}}
+@media(orientation:landscape) and (max-height:560px){#replay header{padding:2px 2px 2px 12px}#replay .x{height:38px}#replay footer{gap:5px;padding:5px 8px}#replay footer .ctlR{display:none}.maisR{grid-template-columns:1.3fr 1fr .8fr}.maisR [data-rp=lado]{grid-column:auto}.maisR .bt{font-size:.74rem;min-height:38px;line-height:1.1}}

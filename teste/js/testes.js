@@ -183,6 +183,19 @@ fora: for (let s = 1; performance.now() - t0 < 20000 && s <= 60; s++) for (const
   const v = M.G.fim.vencedor; dk.forEach((d, k) => { const x = tab[d] = tab[d] || { v: 0, n: 0 }; x.n++; if (v === k) x.v++; });
 }
 res.push([!falha, falha || `${jogos} partidas completas sem erro`], [!travadas, `${travadas} partidas travadas`], [replayOk, 'Mesma semente e respostas repetem a mesma partida']);
+// Histórico: o que foi gravado refaz a mesma partida, inclusive depois de baixar e abrir, e uma carta mudada é percebida.
+try {
+  for (const [s, dk] of [[11, ['deck-gaara', 'deck-itachi']], [12, ['deck-rock-lee', 'deck-kakuzu']], [13, ['deck-naruto-jinchuriki', 'deck-konan']]]) {
+    const cfg = { semente: s, decks: dk, nomes: ['Você', 'Rival'] }, M = criarPartida(cfg); HISTORICO.acompanhar(M, cfg, 0, 'normal');
+    let i = 0; while (M.pedido && i++ < 6000 && !(s === 13 && i > 40)) M.responder(i % 17 === 0 ? 't' : COMPUTADOR.pensar(M)); if (s === 13) M.desistir(1);
+    const t = HISTORICO.escrever(HISTORICO.ultima), p = HISTORICO.limpar(JSON.parse(t.slice(t.indexOf('{"id"')))), R = HISTORICO.roteiro(p), N = criarPartida(R.cfg);
+    R.passos.forEach(x => x.desiste === undefined ? N.responder(x.r) : N.desistir(x.desiste));
+    igual(R.parou, '', 'replay'); igual(JSON.stringify([N.G.registro, N.G.fim, HISTORICO.marcar(N)]), JSON.stringify([M.G.registro, M.G.fim, HISTORICO.marcar(M)]), 'replay de ' + dk);
+    if (s === 11) { const c = C[M.G.j[0].frente.concat(M.G.j[1].frente).find(Boolean).id]; c.hp++; const X = HISTORICO.roteiro(p); c.hp--; igual(!!X.parou && X.resto.length > 0 && X.passos.length < R.passos.length, true, 'carta mudada'); }
+  }
+  igual(HISTORICO.limpar({ id: 'b1', t: 1, d: [{ n: 'x' }, { n: '<b>' }], r: [], s: 1 }), null, 'arquivo inválido');
+  res.push([true, 'Histórico: a partida gravada e baixada refaz a mesma batalha']);
+} catch (e) { res.push([false, 'Histórico: ' + e.message]); }
 window.RESULTADO = { falhas: res.filter(r => !r[0]).map(r => r[1]), total: res.length, jogos, mediaTurnos: +(turnos / jogos).toFixed(1), vitorias: Object.fromEntries(Object.entries(tab).map(([k, x]) => [k, Math.round(100 * x.v / x.n) + '%'])), motivos, ms: Math.round(performance.now() - t0) };
 document.getElementById('r').innerHTML = res.map(r => `<div class="${r[0] ? 'ok' : 'erro'}">${r[0] ? '✓' : '✗'} ${r[1].replace(/</g, '&lt;')}</div>`).join('') + '<pre>' + JSON.stringify(window.RESULTADO, null, 1) + '</pre>';
 })();

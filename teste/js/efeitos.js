@@ -39,7 +39,7 @@ function solta(o) { if (itens.length < LIMITE || o.forma === 'pedaco') itens.pus
 function correr(ms, f) { let fim; const p = new Promise(r => { fim = r; }); tarefas.push({ t: 0, d: ms / 1000, f, fim }); acordar(); return Promise.race([p, pausa(ms + 200)]); }
 function acordar() { if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(quadro); } }
 function quadro(agora) {
-  const dt = Math.min(.05, Math.max(0, (agora - antes) / 1000)); antes = agora;
+  const dt = Math.min(.05, Math.max(0, (agora - antes) / 1000)) * T.vel; antes = agora;
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, tela.width, tela.height);
   for (let i = tarefas.length - 1; i >= 0; i--) { const t = tarefas[i]; t.t += dt; const k = Math.min(1, t.t / t.d); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; t.f(k, dt); if (k >= 1) { tarefas.splice(tarefas.indexOf(t), 1); t.fim(); } }
   let v = 0;
@@ -354,7 +354,7 @@ function depois(r, novos) {                                    // a mesa já mos
   });
   const t = novos.filter(e => e.t === 'turno').pop(), seg = novos.some(e => e.t === 'mobilizar');
   const tarde = novos.some(e => e.t === 'tempo');
-  if (!G.fim && G.turno && (t || seg || tarde)) faixa(tarde ? 'Tempo esgotado' : seg ? 'Segunda Batalha' : t.p === T.eu ? 'Sua vez' : 'Vez do rival', G.ativo === T.eu);
+  if (!G.fim && G.turno && (t || seg || tarde)) faixa(tarde ? 'Tempo esgotado' : seg ? 'Segunda Batalha' : t.p === T.voce ? 'Sua vez' : 'Vez do rival', G.ativo === T.voce);
   mexerChakra(V);
   return ferirJogadores(novos, V).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
