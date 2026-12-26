@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.7, 25/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.8, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.
@@ -272,7 +272,7 @@ Quando há X, o número vem escrito na carta.
 | Termo | Significado |
 |---|---|
 | **Paralisado** | Não ataca nem usa habilidade ativa. A contínua e a magia de assinatura continuam valendo. Ele ainda revida quando é atacado. Duração em 12.1. |
-| **Em ilusão** | Não ataca nem usa habilidade ativa. Causa 0 de dano quando é atacado e perde palavras-chave e efeitos. Se sofrer outro dano, desperta. |
+| **Em ilusão** | Não ataca nem usa habilidade ativa. Causa 0 de dano quando é atacado e perde palavras-chave e efeitos. Se sofrer outro dano, desperta, salvo texto da carta (Tsukuyomi). |
 | **Envenenado** | Sofre 1 de dano no início de cada turno do dono. Não acumula no mesmo ninja. |
 | **Efeito negativo** | O que uma carta adversária colocou no ninja: Paralisia, ilusão, Veneno, redução de ATK ou HP. Não inclui marcadores de Maldição nem custos da própria carta. |
 | **Marcador de Maldição** | Fica no jogador. Ele perde 1 de vida por marcador no início do turno dele. Limite de 3; os marcadores não saem sozinhos. |
@@ -332,6 +332,8 @@ Quando há X, o número vem escrito na carta.
 **Neji (Genin):** o ninja que sofre dano dele perde as palavras-chave que tem, inclusive a Barreira, até o fim do próximo turno do dono. Se o dano aconteceu no turno do próprio dono, esse turno não entra na conta. Uma Barreira ou um Ataque Duplo ganhos depois valem normalmente. Vale quando ele ataca e quando revida.
 
 **Jutsu de Substituição:** só responde a ataque contra um ninja, não a ataque direto ao jogador.
+
+**Tsukuyomi:** a ilusão dele não acaba quando o ninja sofre dano. Se ela for retirada antes (Sakura, Pesos de Treino), os 2 de dano do fim também não acontecem.
 
 **Visão do Inferno:** o ninja em ilusão não ataca, então o ataque dele é cancelado.
 
@@ -399,7 +401,7 @@ Um jutsu que já é de um Campeão (contínua, ativa ou assinatura) não vira ca
 - "Ao ser derrotado" virou "Ao morrer", e "sai da partida" virou "é banido".
 - Kin Tsuchi tem Genjutsu 1.
 - Rede de Captura e Cimento (Kurotsuchi) dizem "jogar da mão".
-- Tsukuyomi do Itachi (Akatsuki) diz "fica paralisado" em vez de "não age": o ninja não ataca nem usa a ativa, mas revida.
+- Tsukuyomi do Itachi (Akatsuki) dizia "fica paralisado" e, desde a versão 2.7 das cartas, diz "fica em ilusão": o ninja não ataca, não usa a ativa, não causa dano ao ser atacado e perde palavras-chave e efeitos.
 - Anko não cita mais o limite antigo de 5 marcadores.
 - Jirōbō diz "Conta como Dreno".
 - Kankurō diz quais marionetes param de atacar sem ele.

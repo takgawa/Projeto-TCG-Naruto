@@ -415,7 +415,7 @@ const RESUMO = {
   'fogo-naruto-uzumaki-jinchuriki-da-kyubi': [['c', 'Fúria da Kyūbi', '+1 cauda por luta.', [[1, 'Regeneração'], [4, 'Golpe em Área'], [6, 'Barreira'], [9, 'Vitória']]], ['a', 'Kage Bunshin', 'cria um Clone 1/1.']],
   'fogo-rock-lee-genin': [['c', 'Gênio do Esforço', '+1 por combate (máx. +3)'], ['a', 'Abrir Portão', 'avança um quadro.', [['1-2', '+1 e cura'], [3, 'Barreira'], [4, '+1 ATQ'], [5, 'Ataque Duplo']]]],
   'fogo-maito-gai-jonin': [['c', 'Mestre do Lee', 'Abrir Portão: −1 chakra.'], ['a', 'Oito Portões', 'avança um quadro.', [['1-6', '+2 e cura'], [7, 'Barreira'], [8, 'Noite Gai']]]],
-  'fogo-itachi-uchiha-akatsuki': [['c', 'Mestre das Ilusões', 'travou rival: +1 carta.'], ['a', 'Tsukuyomi', 'paralisa 1 ninja e causa 2.']],
+  'fogo-itachi-uchiha-akatsuki': [['c', 'Mestre das Ilusões', 'travou rival: +1 carta.'], ['a', 'Tsukuyomi', '1 ninja em ilusão e 2 de dano.']],
   'vento-gaara-kazekage': [['c', 'Escudo de Areia', '1º ataque: −2, devolve 1.'], ['a', 'Caixão de Areia', '1 ninja rival.', [['1º uso', 'Paralisa'], ['Repetiu nele', '5 de dano']]]],
   'fogo-sasuke-uchiha-genin': [['c', 'Hōsenka', 'Técnica causa 1 (Katon e Raiton: 2).'], ['a', 'Leitura do Sharingan', 'sofre −2.']],
   'fogo-naruto-uzumaki-modo-sabio': [['c', 'Experiência Compartilhada', '1º clone derrotado no turno: clones +1/+1 (máx. +3).'], ['a', 'Tajū Kage Bunshin', 'cria 2 Clones 1/1.']],
@@ -456,7 +456,7 @@ function efeitos(id) {
 const linhaEfeito = e => `<li><h3>${e.tipo}${e.nome ? `: <span>${e.nome}</span>` : ''}</h3>${e.custo !== undefined ? `<p class="paga">${e.custo} de Chakra${e.limite ? ` · ${e.limite} ${e.limite > 1 ? 'vezes' : 'vez'} por turno` : ''}</p>` : ''}${e.txt ? `<p>${e.txt}</p>` : ''}${e.lista ? `<ul>${e.lista.map(l => { const i = l.indexOf(': '); return `<li><b>${l.slice(0, i)}:</b> ${l.slice(i + 2)}</li>`; }).join('')}</ul>` : ''}${e.fim ? `<p>${e.fim}</p>` : ''}</li>`;
 function estados(n) {
   const est = []; if (!n) return est;
-  if (n.barreira) est.push('Barreira ativa'); if (n.par) est.push('Paralisado: não ataca nem usa a ativa'); if (n.ilusao) est.push('Em ilusão: não ataca, não revida e perde efeitos');
+  if (n.barreira) est.push('Barreira ativa'); if (n.par) est.push('Paralisado: não ataca nem usa a ativa'); if (n.ilusao) est.push(`Em ilusão: não ataca, não revida e perde efeitos${n.ilusaoFirme ? '. Dano não o desperta' : ''}`);
   if (n.semPalavras) est.push('Perdeu as palavras-chave por enquanto');
   if (n.furaBarreira) est.push(`Lâmina Voadora: +${n.atkTurno} de ATQ e ignora Barreira neste turno`);
   if (n.amaterasu) est.push('Amaterasu: sofre 1 por turno e não pode ser curado'); if (n.enjoo && !M.kw(n, 'impeto')) est.push('Chegou agora: ataca no próximo turno');
@@ -497,7 +497,7 @@ function resumo(id, n, f, acoes) {
 }
 const faltaChakra = c => { const x = M.G.j[eu].ch; return `Falta${c - x > 1 ? 'm' : ''} ${c - x} de chakra: custa ${c} e você tem ${x}.`; };
 const USO = {                                                  // o que o jutsu faz, em uma frase
-  'fogo-itachi-uchiha-akatsuki': 'Paralisa 1 ninja rival e causa 2 de dano no fim do turno dele.',
+  'fogo-itachi-uchiha-akatsuki': 'Deixa 1 ninja rival em ilusão e causa 2 de dano no fim do turno dele. Dano não o desperta.',
   'vento-gaara-kazekage': 'Paralisa 1 ninja rival. Repetido no mesmo ninja no turno seguinte, causa 5 de dano.',
   'fogo-sasuke-uchiha-genin': 'No próximo combate dele neste turno, sofre 2 de dano a menos.',
   'fogo-rock-lee-genin': 'Abre o próximo portão e fica mais forte.',

@@ -3,7 +3,7 @@
   "data": "2026-12-25",
   "regras": "regras_do_jogo.md",
   "cartas": "cartas.json",
-  "versao_das_cartas": "2.6",
+  "versao_das_cartas": "2.7",
   "leia_me": [
     "43 decks de 40 cartas, um para cada Campeão. Maito Gai, o 44º, divide o deck Time Gai com o Rock Lee. A carta é identificada pelo id de cartas.json; o nome aparece só para facilitar a leitura.",
     "Montagens baseadas nos testes de 23/12. Onde houve mais de uma versão testada, ficou a que mais venceu o deck do Minato.",

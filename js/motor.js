@@ -150,7 +150,7 @@ function criarPartida(cfg) {
     let soma = 0; red.forEach(x => { soma += x; });
     if (soma) v = Math.max(1, v - soma);
     const era = efetivo(n);
-    if (n.ilusao) { n.ilusao = 0; reg(`${nome(n)} desperta da ilusão.`); }
+    if (n.ilusao && !n.ilusaoFirme) { n.ilusao = 0; reg(`${nome(n)} desperta da ilusão.`); }
     n.hp -= v;
     ev({ t: 'dano', p: n.dono, slot: n.slot, v });
     if (n.hp <= 0) n.golpe = o;
@@ -173,7 +173,11 @@ function criarPartida(cfg) {
   }
   // Conta fins de turno do dono; se aplicada no turno dele, o turno em andamento não entra.
   function paralisar(n, turnos, por) { if (!emCampo(n)) return; n.parPropria = por === n.dono || (n.par > 0 && n.parPropria); n.par = Math.max(n.par, turnos + (n.dono === G.ativo ? 1 : 0)); reg(`${nome(n)} fica paralisado.`); preso(n, por); }
-  function iludir(n, por) { if (!emCampo(n)) return; n.ilusao = 1 + (n.dono === G.ativo ? 1 : 0); reg(`${nome(n)} cai em ilusão.`); preso(n, por); }
+  // Firme (Tsukuyomi): sofrer dano não desperta.
+  function iludir(n, por, firme) { if (!emCampo(n)) return; n.ilusao = 1 + (n.dono === G.ativo ? 1 : 0); if (firme) n.ilusaoFirme = true; reg(`${nome(n)} cai em ilusão.`); preso(n, por); }
+
+  // Tirar a ilusão do Tsukuyomi também evita o dano do fim.
+  function despertar(n) { n.ilusao = 0; n.ilusaoFirme = false; n.tsuku = null; }
 
   // Neji: some o que o ninja tinha de palavra-chave até o fim do próximo turno do dono dele.
   function calarPalavras(n) {
@@ -238,7 +242,7 @@ function criarPartida(cfg) {
     if (P.mao.length >= 10) { P.cemiterio.push(c.id); reg(`Mão cheia: ${quem(p)} descarta ${C[c.id].nome}.`); } else P.mao.push(c);
   }
   function entrar(p, id, slot) {
-    const n = { uid: ++uid, id, dono: p, slot, ordem: ++ordem, hp: C[id].hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, par: 0, parPropria: false, ilusao: 0, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [] };
+    const n = { uid: ++uid, id, dono: p, slot, ordem: ++ordem, hp: C[id].hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [] };
     n.barreira = C[id].palavras_chave.some(k => k.id === 'barreira');
     const m = G.j[p].memNaruto;
     if (id === NARUTO && m) { n.caudas = m.caudas; n.atkCaudas = n.atkB = m.atk; }
@@ -286,7 +290,7 @@ function criarPartida(cfg) {
       if (a.amaterasu) neg.push({ k: 'neg', q: 'amaterasu', txt: 'Apagar Amaterasu' });
       curar(a, 2);
       let q = neg[0]; if (neg.length > 1) q = yield pedir(p, 'escolha', neg, `Qual efeito tirar de ${nome(a)}?`, { prop: 'negativo' });
-      if (q) { if (q.q === 'par') { a.par = 0; a.tsuku = null; } else a[q.q] = q.q === 'ilusao' ? 0 : false; }
+      if (q) { if (q.q === 'par') a.par = 0; else if (q.q === 'ilusao') despertar(a); else a[q.q] = false; }
       reg(`Sakura cuida de ${nome(a)}.`);
     },
     'vento-garimpeiro-de-ouro': function* (p) { G.j[p].bonusCh++; reg(`${quem(p)} terá 1 de Chakra a mais no próximo turno.`); },
@@ -364,7 +368,7 @@ function criarPartida(cfg) {
       const t = G.j[n.dono].turnos;
       if (a.caixao === t - 1) { reg(`Funeral de Areia em ${nome(a)}!`); dano(a, 5, { por: n, modo: 'habilidade' }); } else { a.caixao = t; paralisar(a, 1, n.dono); }
     } },
-    [ITACHI]: { alvos: n => ninjas(1 - n.dono).filter(a => a.tsukuT !== G.j[n.dono].turnos - 1), fx: function* (n, a) { a.tsukuT = G.j[n.dono].turnos; a.tsuku = n; paralisar(a, 1, n.dono); } },
+    [ITACHI]: { alvos: n => ninjas(1 - n.dono).filter(a => a.tsukuT !== G.j[n.dono].turnos - 1), fx: function* (n, a) { a.tsukuT = G.j[n.dono].turnos; a.tsuku = n; iludir(a, n.dono, true); } },
     [LEE]: { fx: function* (n) {
       if (!emCampo(n)) return;
       const forca = () => { n.atkB++; n.atkPortoes++; };
@@ -524,8 +528,8 @@ function criarPartida(cfg) {
     if (op.k === 'tirar') {
       const n = achar(op.uid), s = P.tras.findIndex(x => x && x.uid === op.peso);
       P.tras[s] = null; P.cemiterio.push(PESOS);
-      if (n.par && !n.parPropria) { n.par = 0; n.tsuku = null; }   // a paralisia do 5º portão do Lee fica
-      n.ilusao = 0; n.atkTurno += 2; reg(`${nome(n)} tira os Pesos de Treino e ganha +2 ATK neste turno.`); return;
+      if (n.par && !n.parPropria) n.par = 0;   // a paralisia do 5º portão do Lee fica
+      despertar(n); n.atkTurno += 2; reg(`${nome(n)} tira os Pesos de Treino e ganha +2 ATK neste turno.`); return;
     }
     if (op.k === 'ativa') { const fx = pagarAtiva(p, op); yield* cadeia(p, fx, { tipo: 'ativa', txt: `${quem(p)} usa ${op.nome}` }); return; }
     const i = P.mao.findIndex(c => c.uid === op.uid), carta = P.mao[i], f = face(p, carta);
@@ -667,7 +671,7 @@ function criarPartida(cfg) {
     if (P.campo && P.campo.id === VILA_AREIA) enfileirar(p, 2, 0, function* () { ninjas(p).filter(n => kw(n, 'guardiao')).forEach(n => curar(n, 1)); });
     yield* rodarFila();
     ninjas(p).forEach(n => {
-      if (n.par) n.par--; if (n.ilusao) n.ilusao--; if (n.semPalavras) n.semPalavras--;
+      if (n.par) n.par--; if (n.ilusao && !--n.ilusao) n.ilusaoFirme = false; if (n.semPalavras) n.semPalavras--;
       const fim = n.copias.filter(c => c.ate <= P.turnos); if (fim.some(c => c.id === 'barreira')) n.barreira = false;
       n.copias = n.copias.filter(c => c.ate > P.turnos);
     });

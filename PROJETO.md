@@ -1,6 +1,6 @@
 # Duelo de Vilas: o que está pronto e a ideia atual
 
-Atualizado em 25/12/2026. Leia este arquivo primeiro ao continuar o projeto em outro computador ou em outra conversa com o Claude.
+Atualizado em 26/12/2026. Leia este arquivo primeiro ao continuar o projeto em outro computador ou em outra conversa com o Claude.
 
 - **Jogo no ar:** https://takgawa.github.io/Projeto-TCG-Naruto/
 - **O que é:** jogo de cartas do Naruto, no navegador do celular ou do computador, para jogar online contra um amigo ou contra o computador.
@@ -33,7 +33,7 @@ Atualizado em 25/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Grande Bola de Fogo com animação própria: 21 quadros, 1,2 s, em linha reta do ninja de Katon até o alvo.
 - Dragão de Fogo com animação própria: sai do ninja de Katon e se divide em um dragão menor para cada ninja adversário, com curva leve nos lados; contra um ninja só, vai inteiro. Cerca de 1,3 s.
 - Rasengan com animação própria: 20 quadros, 1,2 s, em linha reta do Campeão que o usa (Naruto ou Minato) até o alvo. Com 4 caudas ou mais, o do Naruto aparece como Bijūdama, em vermelho-escuro e 20% maior; para desligar só ela, `BIJUDAMA = false` em `js/rasengan.js`.
-- Impacto do genjutsu comum com animação própria: 15 quadros, 0,9 s. A estrela roxa nasce na carta atingida, a arte dela ondula e as penas saem de trás. Se a carta é sua, as bordas da tela também ficam roxas. O Tsukuyomi do Itachi ainda usa o efeito antigo.
+- Impacto do genjutsu com animação própria: 15 quadros, 0,9 s. A estrela roxa nasce na carta atingida, a arte dela ondula e as penas saem de trás. Se a carta é sua, as bordas da tela também ficam roxas. Vale também para o Tsukuyomi do Itachi.
 - Naruto (Jinchūriki) com caudas em campo: uma por batalha, brotando de trás da carta e balançando, com um manto de chakra em volta. Escurecem com 4 e com 6; com 8 a carta treme. Com o celular deitado, as suas saem para baixo.
 
 ## 2. Decisões de regra já tomadas
@@ -52,6 +52,7 @@ Não mudar sem uma nova decisão do dono do projeto.
 - **Mobilizar do Minato:** um ataque interrompido conta entre os 3, e o Minato precisa estar em campo quando o terceiro ninja declara o ataque.
 - **Naruto (Jinchūriki):** derrotar um ninja com Golpe em Área não dá cauda.
 - **Tempo:** vale o relógio de 20 segundos por jogada. A regra original (90 segundos por turno, 15 por resposta e derrota após três turnos estourados) está suspensa por tempo indeterminado e pode voltar; o texto está na seção 13.3 das regras.
+- **Tsukuyomi do Itachi:** deixa o alvo em ilusão, não mais paralisado, e dano não o desperta. O resto da ativa não mudou.
 - **Clone na Frente:** o Naruto sempre sofre no mínimo 1 de dano. Esse mínimo é essencial para a carta.
 
 ## 3. A ideia atual
@@ -77,6 +78,8 @@ Não mudar sem uma nova decisão do dono do projeto.
 O Minato está fraco e precisa de ajuste.
 
 Contra esses quatro, os decks novos venceram: Rasa 62%, o antigo deck do Rock Lee 54%, Itachi 51% e Naruto Modo Sábio 50%.
+
+Com o Tsukuyomi em ilusão (26/12/2026), o Itachi foi de 49% para 53% contra os outros sete decks (7.000 partidas de cada versão, nível Normal).
 
 **Ideias já conversadas, ainda sem decisão**
 - Revanche na mesma sala, com placar.
@@ -131,13 +134,13 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `js/selos.js`, `imagens/selos/` | Selos de mão: sequência de cada jutsu e as imagens |
 | `js/icones.js`, `js/imagens.js` | Ícones e lista das cartas com arte |
 | `js/bola-de-fogo.js`, `js/dragao-de-fogo.js`, `js/rasengan.js`, `imagens/efeitos/` | Animações próprias da Grande Bola de Fogo, do Dragão de Fogo e do Rasengan |
-| `js/genjutsu.js`, `imagens/efeitos/genjutsu.webp` | Impacto do genjutsu comum |
+| `js/genjutsu.js`, `imagens/efeitos/genjutsu.webp` | Impacto do genjutsu |
 | `js/caudas.js`, `imagens/efeitos/cauda-*.webp` | Caudas e manto do Naruto (Jinchūriki) |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
 | `js/firebase.js` | Endereço do projeto no Firebase: único lugar a mudar para trocar de projeto ou de conta |
 | `js/conta.js` | Login com Google e cópia dos decks na conta |
-| `js/testes.js`, `testes.html` | 88 testes de regras |
+| `js/testes.js`, `testes.html` | 90 testes de regras |
 | `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
 | `regras_do_jogo.md` | Regras vigentes |
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |

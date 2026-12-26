@@ -1,6 +1,6 @@
 {
- "versao": "2.6",
- "data": "2026-12-25",
+ "versao": "2.7",
+ "data": "2026-12-26",
  "base": "cartas/*.md e decisões aprovadas até 25/12/2026",
  "regras": "regras_do_jogo.md",
  "leia_me": [
@@ -562,7 +562,7 @@
     }
    ],
    "efeitos": [],
-   "texto": "Gedō Mazō. Contínua, Mestre das Ilusões: Na primeira vez em cada turno que um ninja adversário ficar iludido ou paralisado por um efeito seu, compre 1 carta. Ativa, Tsukuyomi [4], 1 vez por turno: Um ninja adversário de qualquer custo fica paralisado até o fim do próximo turno dele e sofre 2 de dano no fim. Dano não encerra a Paralisia. Não pode atingir o mesmo ninja em dois turnos seguidos.",
+   "texto": "Gedō Mazō. Contínua, Mestre das Ilusões: Na primeira vez em cada turno que um ninja adversário ficar iludido ou paralisado por um efeito seu, compre 1 carta. Ativa, Tsukuyomi [4], 1 vez por turno: Um ninja adversário de qualquer custo fica em ilusão até o fim do próximo turno dele e sofre 2 de dano no fim. Dano não encerra esta ilusão. Não pode atingir o mesmo ninja em dois turnos seguidos.",
    "habilidade_continua": {
     "nome": "Mestre das Ilusões",
     "texto": "Na primeira vez em cada turno que um ninja adversário ficar iludido ou paralisado por um efeito seu, compre 1 carta."
@@ -572,7 +572,7 @@
     "custo": 4,
     "limite_por_turno": 1,
     "quando_usar": "proprio_turno",
-    "texto": "Um ninja adversário de qualquer custo fica paralisado até o fim do próximo turno dele e sofre 2 de dano no fim. Dano não encerra a Paralisia. Não pode atingir o mesmo ninja em dois turnos seguidos."
+    "texto": "Um ninja adversário de qualquer custo fica em ilusão até o fim do próximo turno dele e sofre 2 de dano no fim. Dano não encerra esta ilusão. Não pode atingir o mesmo ninja em dois turnos seguidos."
    },
    "magia_de_assinatura": {
     "id": "fogo-itachi-uchiha-akatsuki--assinatura",

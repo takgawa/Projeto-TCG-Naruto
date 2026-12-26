@@ -104,7 +104,8 @@ function avaliar(M) {
         if (id.includes('rock-lee')) return n.portoes === 4 ? (M.podeAtacar(n) && O.vida <= 12 ? 5 : -3) : n.portoes === 3 && n.hp < 3 ? -3 : 6;
         if (id.includes('rasa')) return P.maxCh < 8 ? 7 : -1;
         if (q.tipo === 'resposta') return -3;
-        return a.par ? -1 : 3 + val(a) * 0.4;      // Gaara e Itachi
+        if (id.includes('itachi')) return a.ilusao ? 1 : 3 + val(a) * 0.4;   // já em ilusão: só o dano e a duração
+        return a.par ? -1 : 3 + val(a) * 0.4;      // Gaara
       }
       case 'tirar': return soltavel(n) ? 12 : forcaNoTurno(n, 3);
       case 'atacar': {
