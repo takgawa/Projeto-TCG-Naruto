@@ -347,28 +347,39 @@ function num(p, slot) {
   return aviso + (d ? `<span class="num">-${d}</span>` : c ? `<span class="num cura">+${c}</span>` : e.some(x => x.t === 'barreira') ? '<span class="num outro">Barreira</span>' : e.some(x => x.t === 'perdido') ? '<span class="num outro">Ataque perdido</span>' : e.some(x => x.t === 'morte') ? '<span class="num outro">Derrotado</span>' : '');
 }
 // ---------- placa do jogador: vida e chakra ----------
-const LAYOUT = new URLSearchParams(location.search).get('mesa') === 'roda' ? 'roda' : 'placa';
-document.body.classList.add('mesa-' + LAYOUT);
-const GOTA = '<path d="M12 1.5C13.5 6 19.5 9.5 19.5 15.2A7.5 7.5 0 0 1 4.5 15.2C4.5 11.8 7 10.3 7.6 6.9C9.3 7.7 10.2 8.9 10.5 10.2C11.9 7.8 12.4 4.8 12 1.5Z"/><path class="giro" d="M12 19.2A3.7 3.7 0 1 1 15.4 14.6A2.3 2.3 0 1 1 11.6 14.5"/>';
-const SELO = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="lacre" d="M50 3L61 7L73 7L81 16L91 23L93 35L98 47L95 59L94 71L84 79L77 90L65 92L54 98L42 94L30 94L21 85L10 78L8 66L2 54L6 42L6 30L15 21L22 10L35 8Z"/><circle class="trilho" cx="50" cy="50" r="39" pathLength="100"/><circle class="perdeu" cx="50" cy="50" r="39" pathLength="100"/><circle class="resta" cx="50" cy="50" r="39" pathLength="100"/></svg>';
+/* Tela de computador usa o pergaminho e a régua de imagens/mesa/; celular, a placa compacta. */
+const telaGrande = matchMedia('(orientation:landscape) and (min-width:900px) and (min-height:600px)');
+let grande = false;
+const vestirMesa = () => { grande = telaGrande.matches; document.body.classList.toggle('mesa-pergaminho', grande); document.body.classList.toggle('mesa-placa', !grande); };
+vestirMesa();
+telaGrande.addEventListener('change', () => { vestirMesa(); if (M && !animando && !arrasto) desenhar(); });
+const PECAS = ['pergaminho', 'regua', 'reserva', 'vida', 'esfera', 'gema', 'placa', 'placa-larga', 'pastilha', 'pastilha-gasta'].map(n => { const i = new Image(); i.src = `imagens/mesa/${n}.webp`; return i; });   // já carregadas quando a mesa abre
 /* Quanto a carta ou o jutsu escolhido vai custar, para mostrar no chakra antes de pagar. */
 function custoEscolhido() {
-  if (sel === null || M.G.ativo !== eu) return 0;
-  const c = M.G.j[eu].mao.find(x => x.uid === sel); if (c) return M.face(eu, c).custo;
-  const n = modo === 'ativa' && M.achar(sel); return n ? M.custoAtiva(n) : 0;
+  if (sel === null || M.G.ativo !== eu) return [0, 0];
+  const c = M.G.j[eu].mao.find(x => x.uid === sel); if (c) { const f = M.face(eu, c); return [f.custo, M.daReserva(eu, f)]; }
+  const n = modo === 'ativa' && M.achar(sel); return n ? [M.custoAtiva(n), 0] : [0, 0];
 }
 function chakraHTML(p) {
-  const P = M.G.j[p], custo = p === eu ? custoEscolhido() : 0, falta = Math.max(0, custo - P.ch), total = Math.max(10, P.ch);
-  const est = i => i < P.ch ? (!falta && i >= P.ch - custo ? 'cheia vai' : 'cheia') : i < P.ch + falta ? 'falta' : i < P.maxCh ? 'gasta' : 'fechada';
+  const P = M.G.j[p], [custo, res] = p === eu ? custoEscolhido() : [0, 0], comum = custo - res, falta = Math.max(0, comum - P.ch), total = Math.max(10, P.ch);
+  const est = i => i < P.ch ? (!falta && i >= P.ch - comum ? 'cheia vai' : 'cheia') : i < P.ch + falta ? 'falta' : i < P.maxCh ? 'gasta' : 'fechada';
   const l = Array.from({ length: total }, (_, i) => est(i));
-  const A = 360 / total, arco = i => { const g = (a, r) => { const t = (a - 90) * Math.PI / 180; return `${(50 + Math.cos(t) * r).toFixed(2)} ${(50 + Math.sin(t) * r).toFixed(2)}`; }, a = i * A + 3, b = (i + 1) * A - 3; return `M${g(a, 47)}A47 47 0 0 1 ${g(b, 47)}L${g(b, 33)}A33 33 0 0 0 ${g(a, 33)}Z`; };
-  const des = LAYOUT === 'roda' ? `<svg class="aro" viewBox="0 0 100 100" aria-hidden="true">${l.map((c, i) => `<path class="gt ${c}" d="${arco(i)}"/>`).join('')}</svg>` : `<span class="gotas" aria-hidden="true">${l.map(c => `<svg class="gt ${c}" viewBox="0 0 24 24">${GOTA}</svg>`).join('')}</span>`;
-  const moeda = P.moeda ? `<span class="moeda" title="Moeda de chakra: +1, uma vez">+1</span>` : '';
-  return `<span class="chakra ${custo ? falta ? 'semChakra' : 'pagando' : ''}" data-chakra="${p}" role="img" aria-label="Chakra: ${P.ch} de ${P.maxCh}${P.moeda ? ', mais a moeda' : ''}">${des}<span class="qt"><b>${P.ch}</b><i>/${P.maxCh}</i><small>Chakra</small></span>${moeda}${custo ? `<span class="preco">${falta ? 'falta ' + falta : '−' + custo}</span>` : ''}</span>`;
+  if (grande) return `<span class="pecaChakra ${custo ? falta ? 'semChakra' : 'pagando' : ''}" data-chakra="${p}" role="img" aria-label="Chakra: ${P.ch} de ${P.maxCh}${P.moeda ? ', mais a moeda' : ''}"><i class="nucleo" style="--n:${Math.min(1, P.ch / Math.max(1, P.maxCh)).toFixed(2)}"></i>${l.slice(0, 10).map((c, i) => `<i class="gt perola ${c}" style="--i:${i}"></i>`).join('')}<span class="qt"><b>${P.ch}</b><i>/${P.maxCh}</i></span>${P.moeda ? '<span class="moeda" title="Moeda de chakra: +1, uma vez">+1</span>' : ''}${custo ? `<span class="preco">${falta ? 'falta ' + falta : '−' + custo}</span>` : ''}</span>`;
+  return `<span class="chakraC ${custo ? falta ? 'semChakra' : 'pagando' : ''}" data-chakra="${p}" role="img" aria-label="Chakra: ${P.ch} de ${P.maxCh}${P.moeda ? ', mais a moeda' : ''}">${l.slice(0, 10).map((c, i) => `<i class="gt pastilha ${c}" style="--i:${i}"></i>`).join('')}<span class="qt"><b>${P.ch}</b><i>/${P.maxCh}</i></span>${P.moeda ? '<span class="moeda" title="Moeda de chakra: +1, uma vez">+1</span>' : ''}${custo ? `<span class="preco">${falta ? 'falta ' + falta : '−' + custo}</span>` : ''}</span>`;
+}
+// O meu retrato é o Campeão do deck. O do rival só aparece depois que um Campeão dele entrou em campo.
+const vistos = new WeakMap();
+function retratoDe(p) {
+  if (!vistos.has(M)) vistos.set(M, []); const v = vistos.get(M), n = M.ninjas(p).find(x => C[x.id].campeao); if (n) v[p] = n.id;
+  const d = p === eu && DECKS.achar(config.decks[p]), id = v[p] || d && d.principal; return id ? arte(id, 'retrato') || kanji(id) : '<span class="kanji">忍</span>';
 }
 function barra(p, alvos) {
+  const usa = p === eu ? custoEscolhido()[1] : 0, gemas = n => Array.from({ length: 3 }, (_, i) => `<i class="gema ${i >= n ? 'vazia' : i >= n - usa ? 'vai' : ''}" style="--i:${i}"></i>`).join('');
   const P = M.G.j[p], al = p !== eu && alvos.has('jogador'), v = Math.max(0, P.vida), k = Math.min(100, v * 5), vez = M.G.ativo === p, ch = chakraHTML(p);
-  return `<button data-jog="${p}" class="barra ${p === eu ? 'minha' : 'rival'} ${vez ? 'naVez' : ''} ${al ? 'alvo mira' : ''}" style="--v:${k}" ${al ? 'data-alvo="jogador"' : `data-cem="${p}"`} aria-label="${P.nome}: ${P.vida} de vida, ${P.ch} de chakra${al ? ', atacar' : ', ver cemitério'}"><span class="selo ${v <= 5 ? 'fraca' : ''}">${SELO}<b class="vida">${v}</b><small>Vida</small>${num(p, 'jogador')}</span><span class="quem"><span class="nome ${vez ? 'vez' : ''}">${P.nome}${al ? ' (atacar)' : ''}</span>${tempoHTML(p)}${P.gedo ? `<span class="info"><i>Selos</i> ${P.gedo}/9</span>` : ''}${p !== eu ? `<span class="info"><i>Mão</i> ${P.mao.length}</span>` : ''}</span><span class="fio" aria-hidden="true"><i class="perdeu"></i><i class="resta"></i></span>${LAYOUT === 'placa' ? ch : ''}</button>${LAYOUT === 'roda' ? ch : ''}`;
+  const quem = `<span class="quem"><span class="nome ${vez ? 'vez' : ''}">${P.nome}${al ? ' (atacar)' : ''}</span>${tempoHTML(p)}${P.gedo ? `<span class="info"><i>Selos</i> ${P.gedo}/9</span>` : ''}${p !== eu ? `<span class="info"><i>Mão</i> ${P.mao.length}</span>` : ''}</span>`;
+  const dentro = grande ? `${quem}<span class="pecaReserva" data-reserva="${p}" title="Chakra guardado: paga só Técnicas e Respostas">${gemas(P.reserva)}</span><span class="pecaVida selo ${v <= 5 ? 'fraca' : ''}"><span class="calha"><i class="perdeu"></i><i class="resta"></i><i class="fimVida"></i></span><span class="numero"><b class="vida">${v}</b><i>/20</i></span>${num(p, 'jogador')}</span>${ch}`
+    : `<span class="placaC selo ${v <= 5 ? 'fraca' : ''}"><span class="retratoC" aria-hidden="true">${retratoDe(p)}</span><span class="calha"><i class="perdeu"></i><i class="resta"></i><i class="fimVida"></i></span><span class="numero"><b class="vida">${v}</b><i>/20</i></span>${num(p, 'jogador')}</span><span class="reservaC" data-reserva="${p}" title="Chakra guardado: paga só Técnicas e Respostas">${gemas(P.reserva)}</span>${ch}${quem}`;
+  return `<button data-jog="${p}" class="barra ${p === eu ? 'minha' : 'rival'} ${vez ? 'naVez' : ''} ${al ? 'alvo mira' : ''}" style="--v:${k}" ${al ? 'data-alvo="jogador"' : `data-cem="${p}"`} aria-label="${P.nome}: ${P.vida} de vida, ${P.ch} de chakra${P.reserva ? ` e ${P.reserva} na reserva` : ''}${al ? ', atacar' : ', ver cemitério'}">${dentro}</button>`;
 }
 // Aura (caudas e portões) atrás da carta; faíscas, ilusão e chamas negras por cima.
 function estadoHTML(n) {
@@ -518,7 +529,7 @@ function resumo(id, n, f, acoes) {
   const d = C[id], ac = f && f.assinatura, est = estados(n); naFaixa = { id, n, f };
   return `<h3>${ac ? f.nome : d.nome} <small>[${ac ? f.custo : d.custo}]${n ? ` · ${M.atk(n)}/${n.hp}` : (d.categoria === 'personagem' || d.ficha) && !ac ? ` · ${d.atk}/${d.hp}` : ''}</small></h3><button class="bt ver" data-faz="verCarta">Ver carta</button>${acoes || ''}${est.length ? `<p class="dica est">${est.join('. ')}.</p>` : ''}`;
 }
-const faltaChakra = c => { const x = M.G.j[eu].ch; return `Falta${c - x > 1 ? 'm' : ''} ${c - x} de chakra: custa ${c} e você tem ${x}.`; };
+const faltaChakra = (c, res) => { const x = M.G.j[eu].ch + (res || 0); return `Falta${c - x > 1 ? 'm' : ''} ${c - x} de chakra: custa ${c} e você tem ${x}.`; };
 const USO = {                                                  // o que o jutsu faz, em uma frase
   'fogo-itachi-uchiha-akatsuki': 'Deixa 1 ninja rival em ilusão e causa 2 de dano no fim do turno dele. Dano não o desperta.',
   'vento-gaara-kazekage': 'Paralisa 1 ninja rival. Repetido no mesmo ninja no turno seguinte, causa 5 de dano.',
@@ -576,7 +587,7 @@ function painel() {
     const direto = m.find(o => o.alvo === undefined && o.slot === undefined);
     if (modo === 'ativa') a = `<p class="dica">${m[0].nome}: escolha o alvo, toque em um ninja destacado em amarelo.</p>` + (a || '<div class="ops"><button class="bt" data-faz="semModo">Cancelar</button></div>');
     else if (m.length) a += direto ? `<div class="ops"><button class="bt forte" data-op="${direto.i}">${direto.txt}${direto.k === 'colocar' ? ` [${direto.custo}]` : ''}</button></div>` : m[0].k === 'atacar' ? `<p class="dica">Escolha quem atacar: toque no alvo ou arraste até ele.${guardioes().length ? ` ${guardioes().map(n => C[n.id].nome).join(' e ')} tem Guardião e precisa ser atacado antes dos outros.` : ''}</p>` : `<p class="dica">Toque em ${m[0].slot !== undefined ? 'um espaço destacado para invocar' : 'um alvo destacado'}${f ? ', ou arraste a carta até ele' : ''}.</p>`;
-  } else if (f && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? PRECISA[f.id] || faltaElem(f) || 'Você poderá usar quando o rival agir ou num ataque.' : f.custo > M.G.j[eu].ch ? faltaChakra(f.custo) : PRECISA[f.id] || faltaElem(f) || 'Não dá para jogar agora.'}</p>`;
+  } else if (f && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? PRECISA[f.id] || faltaElem(f) || 'Você poderá usar quando o rival agir ou num ataque.' : !M.podePagar(eu, f) ? faltaChakra(f.custo, M.daReserva(eu, f)) : PRECISA[f.id] || faltaElem(f) || 'Não dá para jogar agora.'}</p>`;
   if (f && f.copia) a += '<p class="dica">Cópia dos Mil Jutsus: não pede ninja em campo e some no fim do seu turno.</p>';
   if (n && n.dono === eu && modo !== 'ativa') {
     const x = minhasOps().find(o => o.k === 'tirar' && o.uid === n.uid);

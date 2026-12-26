@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.8, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.9, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.
@@ -21,6 +21,7 @@
 | Limite da mão | 10 |
 | Compra por turno | 1 (quem começa não compra no primeiro turno dele) |
 | Chakra máximo | 1 no primeiro turno de cada jogador, +1 a cada turno próprio seguinte, até 10 |
+| Reserva de Chakra | até 3; paga só Técnicas e Respostas |
 | Moeda de Chakra | só o segundo jogador: +1 de Chakra, 1 vez por partida |
 | Espaços de personagem | 5 por jogador |
 | Espaços de trás (Armadilhas e Suportes) | 5 por jogador, divididos entre os dois tipos |
@@ -75,7 +76,10 @@ Cada jogador tem:
 1. Chakra paga invocações, Técnicas, Respostas, Suportes, Campos, Armadilhas (ao serem colocadas) e habilidades ativas.
 2. No primeiro turno de cada jogador, ele tem 1 de Chakra. No segundo tem 2, e assim por diante até 10.
 3. O Chakra volta só no início do próprio turno. O que foi gasto não volta no mesmo turno, salvo efeito de carta.
-4. O Chakra que sobra no próprio turno pode pagar respostas no turno do adversário, mas **não acumula** para o próximo turno próprio.
+4. O Chakra que sobra no próprio turno pode pagar respostas no turno do adversário. No início do seu próximo turno, o que ainda sobrou vai para a **reserva**, antes de o Chakra recarregar.
+   - A reserva guarda no máximo 3. O que passar disso se perde.
+   - Ela paga só **Técnicas e Respostas**, incluindo magias de assinatura. Não paga ninjas, Suportes, Campos, Armadilhas nem habilidades ativas.
+   - Ao pagar uma Técnica ou Resposta, a reserva é gasta primeiro, e o Chakra comum completa o que faltar.
 5. Ninguém pode gastar mais Chakra do que tem.
 6. Alguns efeitos aumentam o **Chakra máximo** para sempre (até 10) ou o reduzem.
 
@@ -83,7 +87,7 @@ Cada jogador tem:
 
 | Fase | O que acontece |
 |---|---|
-| 1. Início | O Chakra máximo sobe 1, até 10 (no primeiro turno do jogador ele já é 1 e não sobe). O Chakra é recuperado até o máximo. Os ninjas voltam a poder atacar. Ativam os efeitos de início de turno. |
+| 1. Início | O Chakra que sobrou vai para a reserva, até 3. O Chakra máximo sobe 1, até 10 (no primeiro turno do jogador ele já é 1 e não sobe). O Chakra é recuperado até o máximo. Os ninjas voltam a poder atacar. Ativam os efeitos de início de turno. |
 | 2. Compra | Compra 1 carta. Quem começa pula esta fase no primeiro turno dele. Com o deck vazio, sofre fadiga. |
 | 3. Principal 1 | Invocar, jogar Técnicas, colocar Armadilhas e Suportes, jogar Campo e usar habilidades ativas, em qualquer ordem. |
 | 4. Batalha | Opcional. Os ninjas atacam um por vez. Só entram ataques, Respostas, Armadilhas e habilidades ativas. |

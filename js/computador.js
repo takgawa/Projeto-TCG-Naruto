@@ -60,7 +60,7 @@ function avaliar(M) {
       case 'passar': case 'fimBatalha': return 0;
       case 'encerrar': return -1;
       case 'batalha': return 0.2;
-      case 'moeda': return P.mao.some(c => M.face(p, c).custo === P.ch + 1) && G.fase !== 'batalha' ? 20 : -5;
+      case 'moeda': return P.mao.some(c => { const f = M.face(p, c); return f.custo - M.daReserva(p, f) === P.ch + 1; }) && G.fase !== 'batalha' ? 20 : -5;
       case 'colocar': return 9;
       case 'jogar': {
         const c = P.mao.find(x => x.uid === o.uid), f = M.face(p, c), ini = M.ninjas(1 - p);
@@ -163,7 +163,7 @@ function facil(M) {
 function situacao(M, p) {                          // quanto a mesa vale para p
   const G = M.G; if (G.fim) return G.fim.vencedor === p ? 1000 - G.turno : G.fim.vencedor < 0 ? 0 : G.turno - 1000;
   const lado = j => {
-    const P = G.j[j]; let s = Math.min(P.vida, 20) * 1.1 - (P.vida <= 6 ? (7 - P.vida) * 2 : 0) + Math.min(P.mao.length, 8) * 1.8 + P.maxCh * .8 + (P.campo ? 2 : 0) + P.tras.filter(Boolean).length * 1.5 + P.gedo * 2;
+    const P = G.j[j]; let s = Math.min(P.vida, 20) * 1.1 - (P.vida <= 6 ? (7 - P.vida) * 2 : 0) + Math.min(P.mao.length, 8) * 1.8 + P.maxCh * .8 + P.reserva * .5 + (P.campo ? 2 : 0) + P.tras.filter(Boolean).length * 1.5 + P.gedo * 2;
     M.ninjas(j).forEach(n => { s += 1.5 + M.atk(n) * 1.5 + Math.min(n.hp, 9) + (n.barreira ? 2 : 0) + (M.def(n).campeao ? 3 : 0) + n.caudas * (n.caudas >= 6 ? 3 : 1.6) - (n.par ? 2 : 0) - (n.ilusao ? 2 : 0) - (n.amaterasu ? 3 : 0); });
     if (P.memNaruto) s += P.memNaruto.caudas;
     return s;

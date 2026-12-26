@@ -11,7 +11,7 @@ function mesa() {
   const M = criarPartida({ semente: 7, decks: ['deck-minato', 'deck-gaara'], nomes: ['A', 'B'] });
   M.responder([]); M.responder([]);
   const eu = M.pedido.j, el = 1 - eu;
-  M.G.j.forEach(P => { P.mao = []; P.ch = P.maxCh = 10; P.moeda = false; P.turnos = 5; });
+  M.G.j.forEach(P => { P.mao = []; P.ch = P.maxCh = 10; P.reserva = 0; P.moeda = false; P.turnos = 5; });
   const T = {
     M, eu, el, G: M.G,
     poe(p, id, slot, pronto) { const n = M.teste.entrar(p, id, slot); M.G.fila.length = 0; if (pronto !== false) n.enjoo = false; return n; },
@@ -125,6 +125,10 @@ const testes = {
   'Olho que Copia: Barreira copiada acaba no prazo; gasta não se copia; Gedō Mazō copiada sela'() { const t = mesa(), k = t.poe(t.eu, F.copia, 0), x = t.poe(t.el, F.kotetsu, 0); t.usa(k, x); igual(k.barreira, true); t.fim(); t.fim(); x.barreira = false; igual(t.tem(o => o.k === 'ativa' && o.uid === k.uid), false); t.fim(); igual(k.barreira, false); const u = mesa(), q = u.poe(u.eu, F.copia, 0), i = u.poe(u.el, F.itachi, 0), g = u.poe(u.el, F.genin, 1); u.usa(q, i); u.batalha(); u.ataca(q, g); igual(u.G.j[u.eu].gedo, 1); },
   'Fadiga cresce 1, 2, 3'() { const t = mesa(); t.G.j[0].deck = []; for (let i = 0; i < 3; i++) t.M.teste.comprar(0); igual(t.G.j[0].vida, 14); },
   'Mão cheia descarta'() { const t = mesa(); for (let i = 0; i < 11; i++) t.M.teste.comprar(t.eu); igual(t.G.j[t.eu].mao.length, 10); igual(t.G.j[t.eu].cemiterio.length, 1); },
+  'Reserva: a sobra do turno vai para ela, até 3, e o Chakra recarrega'() { const t = mesa(), P = t.G.j[t.eu]; P.ch = 2; t.fim(); igual(P.reserva, 0, 'só no turno próprio'); igual(P.ch, 2); t.fim(); igual(P.reserva, 2); igual(P.ch, 10); t.fim(); t.fim(); igual(P.reserva, 3, 'máximo'); igual(P.ch, 10); },
+  'Reserva: paga Técnica antes do Chakra comum e completa o que faltar'() { const t = mesa(), P = t.G.j[t.eu], x = t.poe(t.el, F.choza, 0); P.ch = 1; P.reserva = 3; t.poe(t.eu, F.sasuke, 0); t.joga(t.mao(t.eu, 'fogo-grande-bola-de-fogo'), x); igual(P.reserva, 0); igual(P.ch, 1); P.reserva = 2; t.joga(t.mao(t.eu, F.sasuke), x); igual(P.reserva, 0, 'assinatura'); igual(P.ch, 0); },
+  'Reserva: não paga ninja, armadilha nem habilidade ativa'() { const t = mesa(), P = t.G.j[t.eu], n = t.mao(t.eu, F.genin), k = t.mao(t.eu, 'neutra-fio-com-kunais'); t.poe(t.eu, F.sasuke, 0); P.ch = 0; P.reserva = 3; igual(t.tem(o => o.uid === n.uid || o.uid === k.uid || o.k === 'ativa'), false); P.ch = 10; igual(t.tem(o => o.uid === n.uid), true); t.joga(n); igual(P.reserva, 3); igual(P.ch, 10 - C[F.genin].custo); },
+  'Reserva: paga Resposta no turno do rival'() { const t = mesa(), P = t.G.j[t.el], a = t.poe(t.eu, F.genin, 0); t.poe(t.el, F.choza, 0); t.mao(t.el, 'neutra-golpe-surpresa'); P.ch = 0; P.reserva = 3; t.batalha(); t.op(o => o.k === 'atacar' && o.uid === a.uid); igual(t.M.pedido.j, t.el); const c = C['neutra-golpe-surpresa'].custo; t.op(o => o.k === 'resposta'); igual(P.reserva, 3 - c); igual(P.ch, 0); },
   'Mãos iniciais 5 e 6, moeda só do segundo'() { const M = criarPartida({ semente: 3, decks: ['deck-sasuke', 'deck-gaara'], nomes: ['A', 'B'] }), p = M.G.primeiro; igual(M.G.j[p].mao.length, 5); igual(M.G.j[1 - p].mao.length, 6); igual(M.G.j[p].moeda, false); igual(M.G.j[1 - p].moeda, true); M.responder([]); M.responder([]); igual(M.G.j[p].mao.length, 5, 'não compra no 1º turno'); igual(M.G.j[p].ch, 1); },
 };
 for (const [n, f] of Object.entries(testes)) { try { f(); res.push([true, n]); } catch (e) { res.push([false, n + ' → ' + e.message]); } }
@@ -133,7 +137,7 @@ for (const [n, f] of Object.entries(testes)) { try { f(); res.push([true, n]); }
 function invariantes(M) {
   const G = M.G, us = new Set();
   G.j.forEach((P, p) => {
-    if (P.ch < 0 || P.mao.length > 10 || P.maxCh > 10 || P.vida > 20) throw new Error('limite do jogador violado');
+    if (P.ch < 0 || P.reserva < 0 || P.reserva > 3 || P.mao.length > 10 || P.maxCh > 10 || P.vida > 20) throw new Error('limite do jogador violado');
     P.frente.forEach((n, s) => { if (n) { if (n.slot !== s || n.dono !== p) throw new Error('espaço errado'); if (M.pedido && n.hp <= 0 ) throw new Error('ninja morto em campo'); if (n.hp > M.maxHp(n)) throw new Error('HP acima do máximo: ' + n.id); if (us.has(n.uid)) throw new Error('uid repetido'); us.add(n.uid); } });
     const champs = P.frente.filter(n => n && C[n.id].campeao).map(n => n.id); if (new Set(champs).size !== champs.length) throw new Error('Campeão repetido');
     const total = P.deck.length + P.mao.filter(c => !c.copia).length + P.cemiterio.length + P.frente.filter(n => n && !C[n.id].ficha).length + P.tras.filter(Boolean).length + (P.campo ? 1 : 0);

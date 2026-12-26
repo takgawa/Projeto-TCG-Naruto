@@ -178,7 +178,7 @@ async function golpeFinal(p) {                                 // clarão e câm
 let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
   const G = T.M.G;
-  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch })), fase: G.fase };
+  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva })), fase: G.fase };
   clima(); caudas(); portoes(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
 }
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
@@ -260,6 +260,16 @@ function mostrarVida(p) {
   b.querySelector('.vida').textContent = v; b.style.setProperty('--v', Math.min(100, v * 5)); b.querySelector('.selo').classList.toggle('fraca', v <= 5);
 }
 const QUEIMA = { hosenka: ['katon', 'Hōsenka'], sobrepujar: ['verde', 'Sobrepujar'], cauda: ['kyubi', 'Fúria da Kyūbi'], nunchaku: ['metal', 'Nunchaku'], fadiga: ['negro', 'Fadiga'] };
+/* Folhas de quadros da mesa grande: chakra acendendo, chakra gasto e golpe na vida. */
+const FOLHAS = { acumula: 9, gasta: 8, golpe: 8 }, QUADROS = {};
+Object.keys(FOLHAS).forEach(n => { const i = new Image(); i.src = `imagens/mesa/${n}.webp`; QUADROS[n] = i; });
+const naMesaGrande = () => document.body.classList.contains('mesa-pergaminho');
+function tocar(n, onde, tam, ms) {
+  const im = QUADROS[n], q = FOLHAS[n]; if (!im.naturalWidth) return Promise.resolve();
+  return correr(ms, k => { const p = onde(), i = Math.min(q - 1, Math.floor(k * q)), l = im.naturalHeight; if (p) x.drawImage(im, i * l, 0, l, l, p.x - tam / 2, p.y - tam / 2, tam, tam); });
+}
+const meio = e => { if (!e || !e.isConnected) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+const pontoVida = p => { const s = selo(p); return s && (meio(s.querySelector('.fimVida')) || meio(s)); };   // no pergaminho, a ponta da barra verde
 const VOO = 760, DEPOIS_DO_JUTSU = 420;                          // a explosão do jutsu abaixa antes de o golpe seguinte sair
 /* Bolas pequenas saem em leque da carta e se juntam na vida de quem sofre. */
 async function queimar(e) {
@@ -267,9 +277,9 @@ async function queimar(e) {
   const A = T.centro(o), n = Math.min(7, 2 + e.v), L = A.w * .5;
   const r = folha('rotulo', `<b>${nome}</b>`); r.style.left = A.x + 'px'; r.style.top = A.y + 'px'; setTimeout(() => r.remove(), 900);
   solta({ x: A.x, y: A.y, forma: 'anel', tam: 40, cor: E.c[1], vida: .35 });
-  const B0 = T.centro(s), dx = B0.x - A.x, dy = B0.y - A.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+  const B0 = pontoVida(e.p), dx = B0.x - A.x, dy = B0.y - A.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
   await correr(VOO, (k, dt) => {
-    const q = selo(e.p), B = q ? T.centro(q) : B0;
+    const B = pontoVida(e.p) || B0;
     for (let i = 0; i < n; i++) {
       const at = i / n * .22, t = Math.max(0, Math.min(1, (k - at) / (1 - .22))); if (!t || t >= 1) continue;
       const u = t * t * (1.6 - .6 * t), lado = (i - (n - 1) / 2) / Math.max(1, (n - 1) / 2) || (n === 1 ? .5 : 0), abre = Math.sin(Math.PI * u) * lado * Math.min(95, d * .28);
@@ -280,15 +290,15 @@ async function queimar(e) {
   });
 }
 function acertarVida(p, v, el) {                               // o número cai junto com o golpe
-  const s = selo(p), b = placa(p); if (!s) return; const c = T.centro(s);
+  const s = selo(p), b = placa(p); if (!s) return; const c = pontoVida(p), G = naMesaGrande();
+  tocar('golpe', () => c, s.offsetHeight * (G ? 3.1 : 2.6), 620);
   if (el) estouro(el, c, 26, 260); else solta({ x: c.x, y: c.y, forma: 'anel', tam: 46, cor: '#ff6a55', vida: .4 });
   if (!s.querySelector('.num')) { const q = document.createElement('span'); q.className = 'num'; q.textContent = '-' + v; s.append(q); }
-  s.animate([{ transform: 'none', filter: 'brightness(2.2)' }, { transform: 'scale(1.28) rotate(-5deg)', filter: 'brightness(1.6)', offset: .2 }, { transform: 'scale(.94) rotate(4deg)', offset: .5 }, { transform: 'none', filter: 'none' }], { duration: 420, easing: 'ease-out' });
-  b.animate([0, 7, -6, 4, -2, 0].map(i => ({ transform: `translateX(${i}px)` })), { duration: 300 });
+  (G ? s : b).animate([[0, 0, 0], [7, -4, -1.6], [-6, 3, 1.3], [4, -2, -.8], [-2, 1, .4], [0, 0, 0]].map(q => ({ transform: `translate(${q[0]}px,${q[1]}px) rotate(${q[2]}deg)` })), { duration: 420 });
   if (p === T.eu) { vibrar(60); const m = folha('ferida'); setTimeout(() => m.remove(), 620); }
 }
 function descer(p, de, ate) {                                  // a parte perdida fica clara um instante e depois some
-  const b = placa(p); if (b) b.querySelectorAll('.perdeu').forEach(i => i.animate([{ '--p': de }, { '--p': de, offset: .4 }, { '--p': ate }].map(q => i.tagName === 'circle' ? { strokeDasharray: `${Math.min(100, q['--p'] * 5)} 100`, offset: q.offset } : { width: Math.min(100, q['--p'] * 5) + '%', offset: q.offset }), { duration: 900, easing: 'ease-out' }));
+  const b = placa(p); if (b) b.querySelector('.perdeu').animate([[de, 0], [de, .4], [ate, 1]].map(([v, offset]) => ({ width: Math.max(0, Math.min(100, v * 5)) + '%', offset })), { duration: 900, easing: 'ease-out' });
 }
 async function ferirJogadores(novos, V) {
   const l = novos.filter(e => e.t === 'dano' && e.slot === 'jogador'), G = T.M.G, minha = T.M; if (!l.length) return;
@@ -303,10 +313,19 @@ async function ferirJogadores(novos, V) {
 }
 function mexerChakra(V) {                                      // gastar apaga as gotas; o turno novo acende uma a uma
   T.M.G.j.forEach((P, p) => {
+    const r = $(`[data-reserva="${p}"]`), de = V.j[p].reserva, ate = P.reserva;
+    if (r && de !== ate) {                                     // a gema entra ou se parte em faíscas douradas
+      const l = r.querySelectorAll('.gema');
+      for (let i = Math.min(de, ate); i < Math.max(de, ate); i++) { if (ate > de) l[i].animate([{ opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1.5, filter: 'brightness(2.2)', offset: .5 }, { opacity: 1, scale: 1, filter: 'none' }], { duration: 480, delay: i * 90, fill: 'backwards' }); estouro('ouro', meio(l[i]), 12, 130); }
+    }
     const e = $(`[data-chakra="${p}"]`), a = V.j[p].ch, b = P.ch; if (!e || a === b) return; const g = [...e.querySelectorAll('.gt')], menos = b < a;
-    g.slice(Math.min(a, b), Math.max(a, b)).forEach((q, i) => q.animate(menos ? [{ fill: '#ffffff', opacity: 1 }, { fill: '#7fd4ff', opacity: 1, offset: .4 }, {}] : [{ opacity: 0 }, { opacity: 1, fill: '#ffffff', offset: .5 }, {}], { duration: menos ? 520 : 300, delay: menos ? 0 : i * 55, fill: 'backwards' }));
-    e.querySelector('.qt b').animate([{ transform: 'none' }, { transform: 'scale(1.35)', color: '#ffffff', offset: .3 }, { transform: 'none' }], { duration: 420 });
-    if (menos) { const c = T.centro(e.querySelector('.qt')); for (let i = 0; i < 6 + (a - b) * 4; i++) solta({ x: c.x + rnd(-c.w, c.w) * .5, y: c.y, vx: rnd(-50, 50), vy: rnd(-120, -30), vida: rnd(.35, .7), tam: rnd(3, 7), cor: um(CHAKRA), luz: 1 }); }
+    const l = g.slice(Math.min(a, b), Math.max(a, b)), n = e.querySelector('.nucleo'), passo = menos ? 60 : 75, minha = T.M;
+    if (n) tocar(menos ? 'gasta' : 'acumula', () => meio(n), n.offsetWidth * (menos ? 2.1 : 1.75), menos ? 620 : 700);
+    l.forEach((q, i) => {
+      const at = i * passo; if (!menos) q.animate([{ opacity: 0 }, { opacity: 0 }], { duration: at + 360 });
+      setTimeout(() => { if (T.M === minha && ligado) { const c = meio(q); tocar(menos ? 'gasta' : 'acumula', () => meio(q) || c, q.offsetHeight * (naMesaGrande() ? menos ? 3.6 : 2.3 : menos ? 3.2 : 2), menos ? 560 : 430); } }, at);
+    });
+    e.querySelector('.qt b').animate([{ transform: 'none' }, { transform: 'scale(1.35)', offset: .3 }, { transform: 'none' }], { duration: 420 });
   });
 }
 function antesDeMudar() {                                      // copia as cartas que vão sair da mesa

@@ -390,6 +390,10 @@ function criarPartida(cfg) {
 
   // O que n ainda não tem e a, sem ilusão, tem agora. Barreira já gasta não conta.
   const copiaveis = (n, a) => Object.keys(PALAVRAS).filter(id => id === 'barreira' ? a.barreira && efetivo(a) && !n.barreira : kw(a, id) && !kw(n, id));
+  /* Reserva: a sobra do turno anterior, até 3, paga só Técnicas e Respostas. É gasta antes do Chakra comum. */
+  const RESERVA = 3, daReserva = (p, f) => f.categoria === 'tecnica' || f.categoria === 'resposta' ? Math.min(G.j[p].reserva, f.custo) : 0;
+  const podePagar = (p, f) => f.custo - daReserva(p, f) <= G.j[p].ch;
+  function pagar(p, f) { const r = daReserva(p, f); G.j[p].reserva -= r; G.j[p].ch -= f.custo - r; }
   const custoAtiva = n => def(n).habilidade_ativa.custo - (n.id === LEE && temNinja(n.dono, GAI) ? 1 : 0);
 
   // ---------- opções ----------
@@ -412,7 +416,7 @@ function criarPartida(cfg) {
     const P = G.j[p], r = [];
     for (const c of P.mao) {
       const f = face(p, c), b = { k: 'jogar', uid: c.uid, custo: f.custo, nome: f.nome };
-      if (f.custo > P.ch || faltaElemento(p, f).length) continue;
+      if (!podePagar(p, f) || faltaElemento(p, f).length) continue;
       // Decisão do projeto: a armadilha é paga ao ser colocada e ativa sem custo.
       if (f.categoria === 'armadilha') { if (livresTras(p).length) r.push({ k: 'colocar', uid: c.uid, custo: f.custo, nome: f.nome, txt: `Colocar ${f.nome}` }); continue; }
       if (f.categoria === 'personagem') livres(p).forEach(s => r.push(Object.assign({ slot: s, txt: `Invocar no espaço ${s + 1}` }, b)));
@@ -451,7 +455,7 @@ function criarPartida(cfg) {
     const dele = atq ? [ctx.att, ctx.alvo].find(n => n && n.dono !== p && emCampo(n)) : null;
     const defendo = atq && ctx.att.dono !== p && !ctx.cancelado && !!dele;
     for (const c of P.mao) {
-      const d = C[c.id]; if (d.categoria !== 'resposta' || d.custo > P.ch || faltaElemento(p, d).length) continue;
+      const d = C[c.id]; if (d.categoria !== 'resposta' || !podePagar(p, d) || faltaElemento(p, d).length) continue;
       const b = { k: 'resposta', uid: c.uid, custo: d.custo, nome: d.nome, id: d.id };
       if (d.id === 'neutra-golpe-surpresa' && meu) r.push(Object.assign({ alvo: meu.uid, txt: `${d.nome}: ${nome(meu)} ganha +2 ATK` }, b));
       if (d.id === CLONE_FRENTE && meu && ctx.alvo && !ctx.cancelado && ehNaruto(meu) && !ctx.protegidos.has(meu.uid) && domina(p, 'Ninjutsu') && clones(p).length) r.push(Object.assign({ alvo: meu.uid, txt: `${d.nome}: ${nome(meu)} sofre 3 a menos` }, b));
@@ -507,7 +511,7 @@ function criarPartida(cfg) {
       }
       if (r.k === 'ativa') pilha.push(pagarAtiva(q, r));
       else {
-        const P = G.j[q], fx = fxResposta(q, r, ctx); P.ch -= r.custo;
+        const P = G.j[q], fx = fxResposta(q, r, ctx); if (r.custo) pagar(q, C[r.id]);   // a armadilha já foi paga ao ser colocada
         if (r.k === 'resposta') P.mao.splice(P.mao.findIndex(c => c.uid === r.uid), 1); else P.tras[P.tras.findIndex(s => s && s.uid === r.uid)] = null;
         reg(`${quem(q)} responde com ${r.nome}.`); ev({ t: 'usa', p: q, nome: r.nome });
         if (r.id === CLONE_FRENTE) yield* sacrificarClone(q, null, ctx);
@@ -536,7 +540,7 @@ function criarPartida(cfg) {
     const i = P.mao.findIndex(c => c.uid === op.uid), carta = P.mao[i], f = face(p, carta);
     P.mao.splice(i, 1);
     if (op.k === 'colocar') { P.ch -= f.custo; P.tras[livresTras(p)[0]] = { uid: carta.uid, id: carta.id, virada: true, turno: G.turno }; reg(`${quem(p)} coloca uma carta virada para baixo.`); return; }
-    P.ch -= f.custo;
+    pagar(p, f);
     if (f.custo >= 7) { const r = temNinja(p, RASA); if (r) enfileirar(p, 0, r.ordem, function* () { reg(`Tesouro da Vila: ${quem(p)} compra 1 carta.`); comprar(p); }); }
     ev({ t: 'usa', p, nome: f.nome });
     if (f.categoria === 'personagem') { reg(`${quem(p)} invoca ${f.nome}.`); entrar(p, carta.id, op.slot); yield* cadeia(p, nada, { tipo: 'invocar', txt: `${quem(p)} invoca ${f.nome}` }); return; }
@@ -647,8 +651,10 @@ function criarPartida(cfg) {
     G.atacantes = new Set(); G.mobilizar = G.mobUsado = false;
     G.j.forEach(x => { x.escudoUsado = x.itachiUsado = x.cloneCaiu = false; x.tecnicas = 0; });
     if (P.turnos > 1) P.maxCh = Math.min(10, P.maxCh + 1);
+    const guarda = Math.min(P.ch, RESERVA - P.reserva); P.reserva += guarda;
     P.ch = P.maxCh + P.bonusCh; P.bonusCh = 0;
     reg(`— Turno ${G.turno}: ${quem(p)} —`); ev({ t: 'turno', p });
+    if (guarda) reg(`${quem(p)} guarda ${guarda} de Chakra na reserva.`);
     for (const n of ninjas(p)) {
       n.enjoo = false; n.atqs = n.ataques = 0;
       enfileirar(p, 0, n.ordem, function* () {
@@ -685,7 +691,7 @@ function criarPartida(cfg) {
       for (const p of [0, 1]) {
         const e = cfg.decks[p], d = typeof e === 'string' ? D.decks.find(x => x.id === e) : e, deck = [];   // pronto (id) ou próprio (objeto)
         d.cartas.forEach(([id, q]) => { for (let i = 0; i < q; i++) deck.push({ uid: ++uid, id }); });
-        G.j.push({ nome: cfg.nomes[p], deckId: d.id, vida: 20, maxCh: 1, ch: 0, bonusCh: 0, deck: embaralhar(deck), mao: [], frente: [null, null, null, null, null], tras: [null, null, null, null, null], campo: null, cemiterio: [], fadiga: 0, moeda: false, gedo: 0, memNaruto: null, turnos: 0, escudoUsado: false, itachiUsado: false, clones: 0, cloneCaiu: false, tecnicas: 0, tempo: TEMPO.max });
+        G.j.push({ nome: cfg.nomes[p], deckId: d.id, vida: 20, maxCh: 1, ch: 0, bonusCh: 0, reserva: 0, deck: embaralhar(deck), mao: [], frente: [null, null, null, null, null], tras: [null, null, null, null, null], campo: null, cemiterio: [], fadiga: 0, moeda: false, gedo: 0, memNaruto: null, turnos: 0, escudoUsado: false, itachiUsado: false, clones: 0, cloneCaiu: false, tecnicas: 0, tempo: TEMPO.max });
       }
       G.primeiro = G.ativo = rnd() < 0.5 ? 0 : 1;
       const seg = 1 - G.primeiro;
@@ -730,7 +736,7 @@ function criarPartida(cfg) {
     },
     desistir(p) { if (!G.fim) { G.fim = { vencedor: 1 - p, motivo: `${quem(p)} desistiu` }; G.fase = 'acabou'; M.pedido = null; } },
     // consultas para a tela, o computador e os testes
-    atk, maxHp, kw, face, faltaElemento, custoAtiva, copiaveis, sobrepuja, podeAtacar, ninjas, achar, def, efetivo,
+    atk, maxHp, kw, face, faltaElemento, podePagar, daReserva, custoAtiva, copiaveis, sobrepuja, podeAtacar, ninjas, achar, def, efetivo,
     teste: { atualizar() { M.pedido.ops = opsPrincipal(M.pedido.j, G.fase === 'principal1'); }, entrar, limparMortos, comprar, dano, paralisar, iludir },
   };
   M.pedido = it.next().value || null;

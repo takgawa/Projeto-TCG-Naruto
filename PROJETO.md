@@ -26,6 +26,9 @@ Atualizado em 26/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 **Visual**
 - Arte em gravura japonesa em todas as cartas, com arte própria para as magias de assinatura. O Itachi (Akatsuki), o Naruto (Jinchūriki da Kyūbi), o Sasuke (Genin) e o Gaara (Kazekage) usam ilustrações enviadas pelo usuário, no lugar da gravura.
 - Mesa em 5 colunas, para celular em pé, celular deitado e computador, com o Vale do Fim ao fundo.
+- Placa de cada jogador com peças ilustradas (`imagens/mesa/`): no computador, pergaminho da vida, régua com 10 contas de chakra e reserva; no celular, placa única com o Campeão no retrato. O retrato do rival só mostra o Campeão depois que um dele entra em campo.
+- Ao escolher uma carta ou jutsu, o chakra que vai ser gasto pisca. Gastar, recarregar e perder vida têm animação própria.
+- Todo dano direto à vida mostra de onde vem: o golpe voa da carta até a barra de vida (Hōsenka do Sasuke, Sobrepujar, Nunchaku, Fadiga e o dano do Naruto com 4 caudas).
 - Carta grande com ícones de estilos, elementos e habilidades.
 - Efeitos de entrada, combate, derrota, estados, campo e troca de turno, com botão "Reduzir efeitos".
 - Selos de mão antes dos jutsus, numa faixa no meio da tela: 2, 3 ou 5 selos conforme o custo. Com "Reduzir efeitos", não aparecem. São 11 selos; falta o javali. Na Bola de Fogo, no Dragão e no Rasengan, os selos são mais rápidos e o golpe já se forma sob o último selo (ao todo, 1,5 s, 1,9 s e 1,4 s).
@@ -45,6 +48,7 @@ Não mudar sem uma nova decisão do dono do projeto.
 - **Jutsus são livres de país.** Qualquer Técnica ou Resposta entra em qualquer deck. Se tiver elemento, basta o deck ter um ninja daquele elemento, Campeão ou comum.
 - **Na partida,** um jutsu com elemento pede um ninja seu daquele elemento em campo. A magia de assinatura depende só do Campeão.
 - **Ninjas, campos e suportes** continuam pedindo um Campeão do país.
+- **Reserva de chakra:** no início do próprio turno, a sobra vai para a reserva, até 3. Paga só Técnicas e Respostas, inclusive assinaturas, e é gasta antes do chakra comum.
 - **Armadilha:** o Chakra é pago ao colocar a carta virada. Ativar não custa nada.
 - **Alvo do ataque:** quem ataca escolhe, salvo quando uma palavra-chave obriga.
 - **Rock Lee e Maito Gai (Campeões)** têm só Taijutsu, sem elemento.
@@ -82,6 +86,8 @@ O Minato está fraco e precisa de ajuste.
 Contra esses quatro, os decks novos venceram: Rasa 62%, o antigo deck do Rock Lee 54%, Itachi 51% e Naruto Modo Sábio 50%.
 
 Com o Tsukuyomi em ilusão (26/12/2026), o Itachi foi de 49% para 53% contra os outros sete decks (7.000 partidas de cada versão, nível Normal).
+
+Com a reserva de chakra (26/12/2026), nas mesmas condições (7.000 partidas de cada versão): Naruto Jinchūriki de 59% para 62%, Rock Lee de 46% para 42%, Minato de 28% para 26%; os outros mudaram até 1,5 ponto.
 
 **Ideias já conversadas, ainda sem decisão**
 - Revanche na mesma sala, com placar.
@@ -144,7 +150,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
 | `js/firebase.js` | Endereço do projeto no Firebase: único lugar a mudar para trocar de projeto ou de conta |
 | `js/conta.js` | Login com Google e cópia dos decks na conta |
-| `js/testes.js`, `testes.html` | 90 testes de regras |
+| `js/testes.js`, `testes.html` | 94 testes de regras |
 | `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
 | `regras_do_jogo.md` | Regras vigentes |
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |

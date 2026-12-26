@@ -537,38 +537,45 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fill-mode:both}
 
 /* placa do jogador: vida e chakra */
-#mesa>.barra{--ps:52px;display:grid;grid-template-columns:var(--ps) minmax(0,1fr) auto;grid-template-areas:"selo quem chakra" "selo fio chakra";grid-template-rows:1fr auto;gap:2px 9px;align-items:center;min-height:0;height:calc(var(--ps) + 8px);padding:2px 9px 2px 4px;border:1px solid #6d6247;border-radius:12px;background:linear-gradient(90deg,#1a1512eb,#13201fe0);box-shadow:inset 0 0 0 2px #0006,0 3px 8px #0007;white-space:nowrap;overflow:visible}
-#mesa>.barra.naVez{border-color:var(--alvo);box-shadow:inset 0 0 0 2px #0006,0 0 0 1px var(--alvo),0 0 16px #ffcf5a80}
-#mesa>.barra.alvo{border-color:#ff4a35}
-.selo{grid-area:selo;position:relative;width:var(--ps);height:var(--ps);display:grid;place-content:center;justify-items:center;text-align:center}
-.selo svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 3px #0009)}
-.lacre{fill:#a52c20}.selo circle{fill:none;stroke-width:6;stroke-linecap:butt;transform:rotate(-90deg);transform-origin:50% 50%}
-.selo .trilho{stroke:#4a0f0a}.selo .perdeu{stroke:#fff3d0;stroke-dasharray:0 100}.selo .resta{stroke:#ffb59c;stroke-dasharray:var(--v) 100}
-.barra .selo .vida{position:relative;min-width:0;font:800 calc(var(--ps)*.46)/.86 var(--estreita);color:#fff;text-shadow:0 2px 0 #5c130c}
-.selo small{position:relative;font:700 max(8px,calc(var(--ps)*.155))/1 var(--estreita);text-transform:uppercase;letter-spacing:.06em;color:#ffe0d2;text-shadow:none}
-.selo.fraca .lacre{animation:pulsaVida .8s ease-in-out infinite alternate}
-@keyframes pulsaVida{to{fill:#f0402c}}
-.barra .selo .num{font-size:calc(var(--ps)*.8);z-index:6;animation-duration:1.15s}
-.quem{grid-area:quem;display:flex;align-items:center;gap:4px 9px;min-width:0;font-size:.8rem}
-.quem .nome{flex:0 1 auto;font-size:.95rem}.quem .info i{font-style:normal;color:var(--suave)}
-.fio{grid-area:fio;position:relative;height:9px;margin-bottom:6px;border-radius:9px;background:#3a1512;overflow:hidden;box-shadow:0 0 0 1px #0008}
-.fio i{position:absolute;left:0;top:0;bottom:0;border-radius:9px}.fio .resta{width:calc(var(--v)*1%);background:linear-gradient(#ff8f73,#c8402f)}.fio .perdeu{width:0;background:#fff3d0}
-.chakra{grid-area:chakra;position:relative;display:grid;justify-items:end;gap:1px;color:#bfe9ff}
-.qt{display:inline-flex;align-items:baseline;gap:1px;font-family:var(--estreita);font-weight:800;line-height:1;text-shadow:0 1px 3px #000}
-.qt b{font-size:1.65rem;color:#8fdcff;display:inline-block}.qt i{font-style:normal;font-size:1rem;color:#a9c6d4}.qt small{font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-left:5px}
-.gotas{order:2;display:flex}.gotas .gt{width:15px;height:15px;margin:0 -.5px;overflow:visible}
-.gt{fill:#22333a;stroke:none}.gt.cheia{fill:#3fb4f5}.gotas .gt{stroke:#7fa3b3;stroke-width:1.6}
-.gotas .cheia{stroke:#dff6ff;filter:drop-shadow(0 0 3px #3fb4f5)}.gotas .fechada{opacity:.32;fill:none;stroke-dasharray:3 3}.gt .giro{fill:none;stroke:none}.gotas .cheia .giro{stroke:#e8faff;stroke-width:1.8;stroke-linecap:round}
-.gt.vai{animation:vai .5s ease-in-out infinite alternate}.gt.falta{fill:#7a1d16;stroke:#ff6a55;opacity:1}
-@keyframes vai{from{fill:#ffcf5a;stroke:#fff3d0}to{fill:#7a5a14;stroke:#ffcf5a}}
+#mesa>.barra{position:relative;display:block;height:var(--ph);min-height:0;padding:0;border:0;border-radius:0;background:none;white-space:nowrap;overflow:visible}
+.quem{position:absolute;display:flex;align-items:center;gap:0 8px;min-width:0;font-size:.8rem}
+.quem .nome{flex:0 1 auto;font-size:.95rem}.quem .info i{font-style:normal;color:var(--suave)}.quem .tempo{padding:1px 7px;min-width:3em}
+.calha{position:absolute;--lc:100%}.calha i{position:absolute;left:0;top:0;bottom:0}
+.calha .resta{width:calc(var(--v)*1%);background:url("imagens/mesa/vida.webp") 0 0/var(--lc) 100% no-repeat}
+.calha .perdeu{width:0;background:linear-gradient(#fff,#ffd9b0)}.calha .fimVida{left:calc(var(--v)*1%);width:0}
+.fraca .resta{filter:hue-rotate(-105deg) saturate(1.7);animation:pulsaBarra .7s ease-in-out infinite alternate}
+@keyframes pulsaBarra{to{opacity:.55}}.calmo .fraca .resta{animation:none}
+.qt{font-family:var(--estreita);font-weight:800;line-height:1;text-shadow:0 1px 3px #000}.qt b{display:inline-block;color:#9fe2ff}.qt i{font-style:normal;color:#c4d6e0}
 .moeda{font:800 .74rem/1 var(--estreita);color:#3a2800;background:radial-gradient(circle at 35% 30%,#fff0b0,#f0b52c 60%,#b87c10);border-radius:99px;padding:4px 5px;box-shadow:0 0 0 1px #5a3c00,0 0 7px #ffcf5a80;text-shadow:none}
-.chakra .moeda{position:absolute;left:-6px;top:0}
-.preco{position:absolute;right:0;top:-15px;font:800 .92rem/1 var(--estreita);background:#ffcf5a;color:#2a1d00;border-radius:5px;padding:3px 7px;z-index:7;text-shadow:none;box-shadow:0 2px 5px #0009}
+.preco{position:absolute;font:800 .86rem/1 var(--estreita);background:#ffcf5a;color:#2a1d00;border-radius:5px;padding:3px 7px;z-index:7;text-shadow:none;box-shadow:0 2px 5px #0009}
 .semChakra .preco{background:#d63a28;color:#fff}
-.calmo .gt.vai,.calmo .selo.fraca .lacre{animation:none}.calmo .gt.vai{fill:#ffcf5a}
 .rotulo{position:absolute;animation:rotulo .9s ease-out both}.rotulo b{display:block;transform:translate(-50%,-50%);font:800 1.15rem/1 var(--estreita);color:#fff;-webkit-text-stroke:5px #1b1a17;paint-order:stroke fill;white-space:nowrap}
 @keyframes rotulo{0%{transform:scale(.5);opacity:0}18%{transform:scale(1.15);opacity:1}75%{opacity:1}100%{transform:translateY(-16px);opacity:0}}
 .ferida{position:absolute;inset:0;box-shadow:inset 0 0 70px 18px #d02a18c0;animation:susto .6s ease-out both}
+/* celular: placa única, com o Campeão no retrato */
+.mesa-placa{--pw:290px;--pa:.2182;--r0:5.35%;--rw:12.4%;--k0:21.7%;--kw:.728;--s0:23.1%;--sd:3.47%;--sw:2.5%;--g0:60.1%;--gd:4.77%;--gw:4.6%;--fundo:url("mesa/placa-larga.webp");--ph:calc(var(--pw)*var(--pa))}
+.placaC,.chakraC,.reservaC{position:absolute;left:0;bottom:0;width:var(--pw);height:calc(var(--pw)*var(--pa))}
+.placaC{background:url("imagens/mesa/placa-larga.webp") 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #000a)}
+.naVez .placaC{filter:drop-shadow(0 0 1px #ffe9a8) drop-shadow(0 0 7px #ffcf5a)}
+.retratoC{position:absolute;left:var(--r0);width:var(--rw);top:23%;height:56%;overflow:hidden;border-radius:4px;display:grid;place-items:center;color:#d9b98a;font-size:1.4rem}
+.retratoC img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.placaC .calha{left:var(--k0);width:calc(var(--kw)*100%);top:26%;height:20.5%;--lc:calc(var(--pw)*var(--kw))}
+.placaC .numero{position:absolute;left:calc(var(--k0) + var(--kw)*50%);top:36.5%;transform:translate(-50%,-50%);font:800 .8rem/1 var(--estreita);color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 5px #000}
+.barra .placaC .vida{font:inherit;font-size:1.05rem;min-width:0}.placaC .numero i{font-style:normal;opacity:.85}
+.placaC .num{font-size:2.1rem;z-index:6;animation-duration:1.15s}
+.chakraC .pastilha{position:absolute;left:calc(var(--s0) + var(--i)*var(--sd));top:67.3%;width:var(--sw);height:25%;transform:translate(-50%,-50%);background:0 0/100% 100% no-repeat}
+.pastilha.cheia{background-image:url("imagens/mesa/pastilha.webp")}.pastilha.gasta{background-image:url("imagens/mesa/pastilha-gasta.webp")}
+.pastilha.vai{animation:vaiConta .45s ease-in-out infinite alternate}.calmo .pastilha.vai{animation:none;filter:sepia(1) saturate(6) hue-rotate(-12deg)}
+.pastilha.falta{background:#d63a28;border-radius:9px;box-shadow:0 0 4px #ff6a55}
+.chakraC .qt{position:absolute;left:82.5%;top:67%;transform:translate(-50%,-50%);font-size:.8rem}.chakraC .qt b{font-size:1.12rem}
+.chakraC .moeda{position:absolute;left:97%;top:12%;transform:translate(-50%,-50%);font-size:.62rem}
+.chakraC .preco{left:82.5%;top:102%;transform:translate(-50%,-50%)}
+.reservaC .gema{position:absolute;left:calc(var(--g0) + var(--i)*var(--gd));top:67.3%;width:var(--gw);height:29%;transform:translate(-50%,-50%);background:url("imagens/mesa/gema.webp") 50%/135% 135%}
+#mesa>.barra.mira::after,#mesa>.barra.mirado::after{inset:auto auto -3px -3px;width:calc(var(--pw) + 6px);height:calc(var(--pw)*var(--pa) + 6px)}
+#mesa>.barra.alvo .placaC{filter:drop-shadow(0 0 6px #ff4a35)}
+.mesa-placa .quem{left:calc(var(--pw) + 8px);right:0;top:0;bottom:0;flex-flow:column;justify-content:center;align-items:flex-start;gap:3px}.mesa-placa .quem .nome{max-width:100%}
+@media(orientation:portrait) and (max-width:389px),(orientation:portrait) and (max-height:760px){.mesa-placa{--pw:252px}.placaC .numero{font-size:.7rem}.barra .placaC .vida{font-size:.92rem}.chakraC .qt{font-size:.7rem}.chakraC .qt b{font-size:1rem}.mesa-placa .quem{gap:1px}}
+.mesa-placa.online:not(.com-chat) #mesa>.rival{--pw:min(252px,100vw - 138px);padding:0}
 /* fases do turno */
 .trilha{list-style:none;margin:0;padding:0;display:flex;gap:4px;font:700 .76rem/1 var(--estreita);white-space:nowrap}
 .trilha li{padding:6px 9px;border-radius:5px;background:#101a1acc;color:#9fb0aa;flex:1;text-align:center}
@@ -580,66 +587,67 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 }
 @media(orientation:portrait) and (max-height:760px){
   .faixa{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr)}.faixa .trilha{display:none}.faixa .diz b{display:block}
-  #mesa>.barra{--ps:44px}
 }
+.faixa .acoes{width:100%}
 @media(orientation:landscape) and (min-width:560px){
-  :root{--ph:112px}
-  #mesa>.barra{--ps:66px;height:var(--ph);grid-template-areas:"selo quem" "selo fio" "chakra chakra";grid-template-columns:var(--ps) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;padding:4px 10px 5px 5px;gap:0 10px;white-space:nowrap}
-  #mesa>.barra .quem{flex-wrap:wrap;align-self:end;padding-bottom:4px}
-  .mesa-placa .chakra{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;padding-left:4px}
-  .mesa-placa .qt small{display:none}.mesa-placa .chakra .moeda{position:static;order:3}.mesa-placa .gotas{order:1;flex:1;justify-content:space-between}.mesa-placa .gotas .gt{flex:0 1 19px;height:19px;min-width:0}
-  #mesa>.faixa{margin:calc(var(--ph) + 8px) 0}
+  .mesa-placa{--pa:.3016;--r0:7.3%;--rw:16.9%;--k0:29.8%;--kw:.627;--s0:30.75%;--sd:4.305%;--sw:3.3%;--g0:77.2%;--gd:6.35%;--gw:6.2%;--linha:20px;--pw:var(--lat);--ph:calc(var(--linha) + var(--pw)*var(--pa))}
+  .mesa-placa.online:not(.com-chat) #mesa>.rival{--pw:var(--lat)}
+  .placaC{background-image:url("imagens/mesa/placa.webp")}
+  .mesa-placa .quem{left:3px;right:64px;top:0;bottom:auto;height:var(--linha);flex-flow:row;justify-content:flex-start;align-items:center;gap:0 6px;font-size:.74rem}.mesa-placa .quem .nome{font-size:.84rem;max-width:none}
+  .chakraC .qt{left:auto;right:3px;top:-10px;transform:translateY(-50%);font-size:.82rem}.chakraC .qt b{font-size:1.15rem}
+  .chakraC .moeda{left:auto;right:42px;top:-10px;transform:translateY(-50%)}
+  .chakraC .preco{left:auto;right:38px;top:-10px;transform:translateY(-50%)}.pagando .moeda,.semChakra .moeda{display:none}
+  #mesa>.barra{height:var(--ph);align-self:end}
+  #mesa>.faixa{margin:calc(var(--ph) + 6px) 0}
   .faixa .trilha{flex-wrap:wrap}.trilha .dono{flex:1 1 100%}.faixa .diz b{display:none}
   .faixa:has(.painel) .trilha{display:none}
 }
-@media(orientation:landscape) and (min-width:560px) and (max-height:560px){
-  :root{--ph:76px}
-  #mesa>.barra{--ps:44px;padding:2px 7px 2px 4px;gap:0 7px}
-  .mesa-placa .gotas .gt{flex-basis:14px;height:14px}.qt b{font-size:1.3rem}.qt i{font-size:.82rem}
-  .quem .nome{font-size:.82rem}.quem{font-size:.74rem}#mesa>.barra .quem{padding-bottom:2px;gap:0 6px}.fio{height:7px;margin-bottom:2px}
+@media(orientation:landscape) and (min-width:560px) and (max-height:599px){
+  :root{--lat:clamp(188px,min(62dvh,100vw - var(--safe) - (100dvh - 38px)/5.2*6.7 - 110px),240px)}
   .trilha .dono{display:none}.trilha li{padding:5px 4px;font-size:.68rem}
   .faixa .diz span:not(:last-child){display:none}
 }
-/* opção "roda": o chakra vira um medalhão grande, separado da vida */
-.mesa-roda .chakra{--rd:62px;width:var(--rd);height:var(--rd);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#12384d 0 45%,#0b1a22 70%);box-shadow:0 0 0 2px #0b1a22,0 0 0 3px #4d7488,0 3px 12px #0009;z-index:6;pointer-events:none}
-.mesa-roda .aro{position:absolute;inset:0;width:100%;height:100%}.mesa-roda .gt.cheia{filter:drop-shadow(0 0 2px #3fb4f5)}.mesa-roda .gt.fechada{fill:#16242a}.mesa-roda .gt.gasta{fill:#35525f}
-.mesa-roda .qt{position:relative;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:baseline}.mesa-roda .qt b{font-size:calc(var(--rd)*.36)}.mesa-roda .qt i{font-size:calc(var(--rd)*.19)}.mesa-roda .qt small{grid-column:1/-1;margin:0;font-size:max(8px,calc(var(--rd)*.12));text-align:center;letter-spacing:0}
-.mesa-roda .chakra .moeda{left:-9px;top:-3px;z-index:2}.mesa-roda .preco{right:50%;transform:translateX(50%);top:-14px}
-@media(orientation:portrait){
-  .mesa-roda #mesa>.rival{grid-row:1}.mesa-roda #mesa>.dele{grid-row:2}.mesa-roda #mesa>.faixa{grid-row:3}.mesa-roda #mesa>.meu{grid-row:4}.mesa-roda #mesa>.minha{grid-row:5}.mesa-roda #mesa>.mao{grid-row:6}
-  .mesa-roda #mesa>*{grid-column:1}
-  .mesa-roda #mesa>.barra{padding-right:82px}
-  .mesa-roda #mesa>.chakra{align-self:center;justify-self:end;margin-right:6px}
-  .mesa-roda #mesa>.rival+.chakra{grid-row:1}.mesa-roda #mesa>.minha+.chakra{grid-row:5}
-}
-@media(orientation:portrait) and (max-height:760px){.mesa-roda .chakra{--rd:52px}}
-@media(orientation:landscape) and (min-width:560px){
-  .mesa-roda{--ph:78px}
-  .mesa-roda #mesa>.barra{grid-template-areas:"selo quem" "selo fio";grid-template-rows:auto auto}
-  .mesa-roda #mesa>.faixa{margin:86px 0}
-  .mesa-roda #mesa>.chakra{--rd:min(calc(var(--c)*1.02),124px);grid-column:2;justify-self:end;margin-right:calc((var(--c)*.85 - var(--rd))/2)}
-  .mesa-roda #mesa>.rival+.chakra{grid-row:1;align-self:start;margin-top:4px;--rd:min(calc(var(--c)*.82),calc(var(--t) - 6px))}
-  .mesa-roda #mesa>.minha+.chakra{grid-row:3;align-self:center}
-  .mesa-roda #mesa>.mao{margin-right:calc(var(--c)*.85 + 18px)}
-}
-@media(orientation:landscape) and (min-width:560px) and (max-height:560px){
-  .mesa-roda #mesa>.barra{height:54px}.mesa-roda #mesa>.faixa{margin:60px 0}
-}
-.faixa .acoes{width:100%}
-.gotas{min-width:0}
-.mesa-roda .qt small{font-size:max(7px,calc(var(--rd)*.105))}
-@media(orientation:portrait){
-  .quem{flex-wrap:wrap;gap:0 8px}.quem .tempo{padding:1px 7px;font-size:.74rem}
-  .mesa-placa.online:not(.com-chat) .rival .qt small{display:none}.mesa-placa.online:not(.com-chat) .rival .gotas .gt{width:11px;height:14px}
-  .mesa-roda.online:not(.com-chat) #mesa>.rival{padding-right:140px}.mesa-roda.online:not(.com-chat) #mesa>.rival+.chakra{margin-right:66px}
-}
-@media(orientation:landscape) and (min-width:560px){
-  .mesa-placa .gotas .gt{flex:0 1 19px}.mesa-placa .preco{position:static;order:0;padding:2px 5px}.mesa-placa .chakra{gap:5px}
-  .quem .tempo{padding:1px 7px;min-width:3em}
-}
-@media(orientation:landscape) and (min-width:560px) and (max-height:560px){
-  .mesa-placa .pagando .moeda,.mesa-placa .semChakra .moeda{display:none}
-  .mesa-roda.online #abreChat{right:auto;left:calc(50vw - (var(--c)*6.7 + 76px + var(--lat))/2 + var(--lat) - 58px);top:62px}
-  .mesa-roda.online:not(.com-chat) #mesa>.faixa{margin-top:94px}
-}
-@media(max-width:380px) and (orientation:portrait){.mesa-placa.online:not(.com-chat) .rival .gotas .gt{width:9px;height:12px}}
+
+/* mesa grande (computador): pergaminho da vida, régua de chakra e reserva, com as peças de imagens/mesa/ */
+:root:has(body.mesa-pergaminho){--lat:clamp(250px,min(42dvh,100vw - var(--doca) - (100dvh - 46px)/6.2*6.7 - 110px),380px)}
+.mesa-pergaminho{--topo:46px;--ph:calc(var(--topo) + var(--lat)*.485)}
+.mesa-pergaminho #mesa>.barra{display:block;height:var(--ph);padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.mesa-pergaminho #mesa>.barra .quem{position:absolute;left:4px;top:0;width:calc(100% - var(--lat)*.36);height:var(--topo);align-content:center;padding:0;gap:0 8px}
+.mesa-pergaminho .quem .nome{font-size:1.08rem}
+.pecaVida,.pecaChakra,.pecaReserva{position:absolute;left:0;background:0 0/100% 100% no-repeat;filter:drop-shadow(0 3px 5px #000a)}
+.pecaVida{top:var(--topo);width:var(--lat);height:calc(var(--lat)*.2226);background-image:url("imagens/mesa/pergaminho.webp")}
+.pecaChakra{top:calc(var(--topo) + var(--lat)*.2106);width:var(--lat);height:calc(var(--lat)*.2745);background-image:url("imagens/mesa/regua.webp")}
+.pecaReserva{left:auto;right:0;top:-2px;width:calc(var(--lat)*.34);height:calc(var(--lat)*.2128);background-image:url("imagens/mesa/reserva.webp")}
+.naVez .pecaVida{filter:drop-shadow(0 0 1px #ffe9a8) drop-shadow(0 0 9px #ffcf5a)}
+.pecaVida .calha{position:absolute;left:20.6%;top:36.4%;width:63.8%;height:22%}
+.pecaVida .calha{--lc:calc(var(--lat)*.638)}
+.pecaVida .numero,.pecaChakra .qt{position:absolute;transform:translate(-50%,-50%);font:800 calc(var(--lat)*.066)/1 var(--estreita);color:#fff;text-shadow:0 2px 2px #0009;white-space:nowrap}
+.pecaVida .numero{left:75%;top:78.5%}.pecaVida .numero b{font-size:calc(var(--lat)*.078)}.pecaVida .numero i{font-style:normal;font-size:.72em;opacity:.8}
+.mesa-pergaminho .pecaVida .num{font-size:calc(var(--lat)*.16);z-index:6;animation-duration:1.15s}
+.pecaChakra .qt{left:34%;top:76%}.pecaChakra .qt b{font-size:calc(var(--lat)*.078)}.pecaChakra .qt i{font-size:calc(var(--lat)*.052)}
+.pecaChakra .perola,.pecaChakra .nucleo,.pecaChakra .extra{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);background:url("imagens/mesa/esfera.webp") 50%/100% 100%}
+.pecaChakra .perola{left:calc(31.62% + var(--i)*6.585%);top:44.7%;width:6.6%}
+.perola.gasta{background:none}.perola.fechada{background:none}
+.perola.gasta::before{content:"";position:absolute;inset:19%;border-radius:50%;background:#2d6f95;opacity:.55;box-shadow:0 0 0 1px #7fd4ff}
+.perola.fechada::before{content:"";position:absolute;inset:14%;border-radius:50%;background:#0a0d10b0}
+.perola.vai{animation:vaiConta .45s ease-in-out infinite alternate}
+@keyframes vaiConta{from{filter:sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.15)}to{filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(.55)}}
+.calmo .perola.vai{animation:none;filter:sepia(1) saturate(6) hue-rotate(-12deg)}
+.perola.falta::before{content:"";position:absolute;inset:16%;border-radius:50%;background:#c22a1c;opacity:1;box-shadow:0 0 0 1px #ffb0a0,0 0 6px #ff4a35}
+.pecaChakra .nucleo{left:16.9%;top:49.5%;width:21%;opacity:calc(.12 + var(--n)*.88)}
+.pecaChakra .nucleo::before{content:"";position:absolute;inset:0;background:inherit;animation:giraNucleo 9s linear var(--agora,0s) infinite}.pecaChakra .nucleo{background-color:transparent}
+@keyframes giraNucleo{to{transform:rotate(360deg)}}.calmo .nucleo::before{animation:none}
+.pecaChakra .moeda{position:absolute;left:4.3%;top:50.3%;transform:translate(-50%,-50%);font-size:calc(var(--lat)*.036);padding:.42em .34em}
+.pecaChakra .preco{right:auto;left:48%;top:69%;font-size:calc(var(--lat)*.052)}
+.pecaReserva .gema{position:absolute;left:calc(28.6% + var(--i)*22.1%);top:40.2%;width:21%;aspect-ratio:118/160;transform:translate(-50%,-50%);background:url("imagens/mesa/gema.webp") 50%/100% 100%}
+.mesa-pergaminho #mesa>.barra.mira::after,.mesa-pergaminho #mesa>.barra.mirado::after{inset:calc(var(--topo) - 4px) -5px calc(var(--lat)*.25) -5px}
+@media(orientation:landscape){.mesa-pergaminho #mesa>.faixa{margin:calc(var(--ph) + 6px) 0}}
+@media(max-height:760px){.mesa-pergaminho .faixa .diz span:not(:nth-last-child(-n+2)){display:none}.mesa-pergaminho .painel .retrato{display:none}}
+.pecaChakra .qt b{display:inline-block;color:#9fe2ff}.pecaChakra .qt i{color:#c4d6e0}
+.barra .pecaVida .numero .vida{min-width:0;font:800 calc(var(--lat)*.064)/1 var(--estreita);text-shadow:0 2px 2px #0009}.pecaVida .numero{font-size:calc(var(--lat)*.058)}
+.pecaChakra .qt{font-size:calc(var(--lat)*.05)}.pecaChakra .qt b{font-size:calc(var(--lat)*.062)}.pecaChakra .qt i{font-size:calc(var(--lat)*.044)}
+.mesa-pergaminho #mesa>.minha{margin-top:calc(var(--ph)*-1)}   /* a placa é mais alta que a mão: não empurra a mesa para cima */
+@media(max-height:760px){.mesa-pergaminho .painel.resumo .x{margin-left:auto}}
+.gema.vai{animation:vaiGema .45s ease-in-out infinite alternate}@keyframes vaiGema{to{filter:brightness(.45)}}.calmo .gema.vai{animation:none;filter:brightness(1.5)}
+.gema.vazia{opacity:0}
+.gema{transform-origin:0 0}
