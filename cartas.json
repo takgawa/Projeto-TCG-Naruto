@@ -265,8 +265,8 @@
    "categoria": "personagem",
    "subtipo": null,
    "campeao": true,
-   "custo": 4,
-   "atk": 5,
+   "custo": 3,
+   "atk": 4,
    "hp": 4,
    "personagens": [
     "rock-lee"

@@ -54,7 +54,7 @@ Não mudar sem uma nova decisão do dono do projeto.
 
 ## 3. A ideia atual
 
-**Taijutsu.** O deck Time Gai (25/12/2026) deu ao Rock Lee um conjunto próprio: a palavra-chave Sobrepujar, Maito Gai como Campeão, Neji, Tenten e três equipamentos. O computador venceu 32% das partidas com ele contra os outros sete decks, no nível Normal (2.800 partidas), então ele ainda precisa de ajuste.
+**Taijutsu.** O deck Time Gai (25/12/2026) deu ao Rock Lee um conjunto próprio: a palavra-chave Sobrepujar, Maito Gai como Campeão, Neji, Tenten e três equipamentos. Para equilibrar, o Rock Lee passou a custar 3, com 4/4, e o deck leva 3 Tsume. O computador venceu 46% das partidas com ele contra os outros sete decks, no nível Normal (2.100 partidas).
 
 **Rumo do projeto:** liberdade para montar decks e variedade de jutsus, sem prender a pessoa a um país.
 

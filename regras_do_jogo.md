@@ -182,7 +182,7 @@ Cada jogador tem:
 8. Quem ficou com 0 de HP ou menos é derrotado.
 9. Um atacante com Camuflagem a perde, mesmo que o ataque tenha sido cancelado (seção 11.1).
 
-Exemplo: Rock Lee 5/4 ataca Kotetsu e Izumo 2/4 sem Barreira. Rock Lee fica com 2 de HP, e Kotetsu e Izumo são derrotados.
+Exemplo: Rock Lee 4/4 ataca Kotetsu e Izumo 2/4 sem Barreira. Rock Lee fica com 2 de HP, e Kotetsu e Izumo são derrotados.
 
 ### 9.3 Ataques alterados
 - **Combate sem ataque (Banshō Ten'in):** os dois ninjas causam dano normalmente, mas não conta como ataque nem gasta o ataque de ninguém.
@@ -391,7 +391,7 @@ O corte dos ninjas do Fogo (hoje 67) fica para antes do lançamento. A proposta 
 Um jutsu que já é de um Campeão (contínua, ativa ou assinatura) não vira carta comum. Armas ficam fora dessa regra: a Samehada é a contínua do Kisame e também uma das Espadas da Névoa.
 
 ### 14.4 O que mudou nas cartas em relação aos arquivos antigos
-**Características:** Itachi (Akatsuki) e Deidara ganharam Akatsuki. Naruto (Jinchūriki da Kyūbi) ganhou Jinchūriki e, na versão 2.2, Fūton. Na versão 2.3, Kakashi (ANBU), Itachi (Akatsuki), Iruka (Chūnin) e Naruto (Genin) ganharam Ninjutsu. Na versão 2.4, os ninjas dos quatro decks do jogo ganharam os elementos da lista aprovada em 24/12/2026; Rock Lee fica só com Taijutsu. Na versão 2.5, os ninjas novos dos decks de Rock Lee, Naruto Modo Sábio, Rasa e Itachi ganharam elementos, e Naruto (Modo Sábio) e Kakashi (Ninja que Copia) ganharam Ninjutsu; Maito Gai fica só com Taijutsu. Na versão 2.6, Maito Gai virou Campeão, Rock Lee ganhou Sobrepujar, Tenten trocou o Golpe em Área pela busca de Equipamento, e entraram Nunchaku, Bandagens da Lótus e Pesos de Treino. Os demais decks ainda não têm a lista. O Ninja da Névoa perdeu Espadachim. Os Espadachins da lista das Espadas da Névoa têm a característica por escrito. Konohamaru usa as características do arquivo do Fogo.
+**Características:** Itachi (Akatsuki) e Deidara ganharam Akatsuki. Naruto (Jinchūriki da Kyūbi) ganhou Jinchūriki e, na versão 2.2, Fūton. Na versão 2.3, Kakashi (ANBU), Itachi (Akatsuki), Iruka (Chūnin) e Naruto (Genin) ganharam Ninjutsu. Na versão 2.4, os ninjas dos quatro decks do jogo ganharam os elementos da lista aprovada em 24/12/2026; Rock Lee fica só com Taijutsu. Na versão 2.5, os ninjas novos dos decks de Rock Lee, Naruto Modo Sábio, Rasa e Itachi ganharam elementos, e Naruto (Modo Sábio) e Kakashi (Ninja que Copia) ganharam Ninjutsu; Maito Gai fica só com Taijutsu. Na versão 2.6, Maito Gai virou Campeão, Rock Lee ganhou Sobrepujar e passou a custar 3, com 4/4, Tenten trocou o Golpe em Área pela busca de Equipamento, e entraram Nunchaku, Bandagens da Lótus e Pesos de Treino. Os demais decks ainda não têm a lista. O Ninja da Névoa perdeu Espadachim. Os Espadachins da lista das Espadas da Névoa têm a característica por escrito. Konohamaru usa as características do arquivo do Fogo.
 
 **Títulos:** os 18 Campeões do Relâmpago, da Terra e da Chuva ganharam título. Os ids não mudaram.
 
