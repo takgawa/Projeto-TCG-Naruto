@@ -1,25 +1,25 @@
 /* Aura dos portões do Rock Lee e do Maito Gai: chamas em volta da carta, que mudam de cor e de altura a cada portão.
    Só visual: não lê nem muda regra nenhuma. Se a folha não carregar, fica a aura comum do estilo.css.
-   A folha imagens/efeitos/portoes.webp é cinza sobre preto, em 3 colunas de 416 px: 6 quadros da abertura e 6 da aura contínua.
+   A folha imagens/efeitos/portoes.webp é cinza sobre preto, em 4 colunas de 352 px: 11 quadros da abertura, uma vaga vazia e 12 da aura contínua.
    A cor é aplicada aqui: para mudar uma, basta trocar o código dela em ESTAGIOS.
    A mesa é refeita a cada jogada, então as telas são guardadas e presas de novo: as chamas não recomeçam. */
 window.PORTOES = (() => {
 'use strict';
-/* topo e lado: tamanho das chamas (1 = o do desenho); forca: opacidade; ms: duração de cada quadro. */
+/* topo e lado: tamanho das chamas (1 = o do desenho); forca: opacidade; ms: duração de cada um dos 12 quadros. */
 const LEE = 'fogo-rock-lee-genin', GAI = 'fogo-maito-gai-jonin';
 const ESTAGIOS = {
   [LEE]: {
-    1: { cor: '#4be86a', topo: .5, lado: .6, forca: .8, ms: 115 }, 2: { cor: '#4be86a', topo: .66, lado: .7, forca: .85, ms: 110 },
-    3: { cor: '#4be86a', topo: .86, lado: .85, forca: .92, ms: 100 }, 4: { cor: '#4be86a', topo: 1.08, lado: 1, forca: 1, ms: 90 },
-    5: { cor: '#b6ff3c', topo: 1.3, lado: 1.1, forca: 1, ms: 65, solta: 'faisca', treme: true }
+    1: { cor: '#4be86a', topo: .5, lado: .6, forca: .8, ms: 63 }, 2: { cor: '#4be86a', topo: .66, lado: .7, forca: .85, ms: 61 },
+    3: { cor: '#4be86a', topo: .86, lado: .85, forca: .92, ms: 55 }, 4: { cor: '#4be86a', topo: 1.08, lado: 1, forca: 1, ms: 50 },
+    5: { cor: '#b6ff3c', topo: 1.3, lado: 1.1, forca: 1, ms: 36, solta: 'faisca', treme: true }
   },
   [GAI]: {
-    6: { cor: '#22d65b', topo: 1.12, lado: 1.05, forca: 1, ms: 85 }, 7: { cor: '#3aa8ff', topo: 1.26, lado: 1.1, forca: 1, ms: 80, solta: 'vapor' },
-    8: { cor: '#ff2a1a', topo: 1.45, lado: 1.2, forca: 1, ms: 65, solta: 'brasa' }
+    6: { cor: '#22d65b', topo: 1.12, lado: 1.05, forca: 1, ms: 47 }, 7: { cor: '#3aa8ff', topo: 1.26, lado: 1.1, forca: 1, ms: 44, solta: 'vapor' },
+    8: { cor: '#ff2a1a', topo: 1.45, lado: 1.2, forca: 1, ms: 36, solta: 'brasa' }
   }
 };
-const N = 416, X0 = 126, X1 = 289, Y0 = 133, Y1 = 360;            // quadro e, nele, o vão da carta
-const ABRE = [90, 100, 110, 190, 130, 130], EXPLODE = ABRE[0] + ABRE[1] + ABRE[2], T_ABRE = ABRE.reduce((a, b) => a + b), T_APAGA = 550;
+const N = 416, L = 352, COL = 4, NA = 11, AURA = 12, NC = 12, X0 = 126, X1 = 289, Y0 = 133, Y1 = 360;            // quadro do desenho (na folha, reduzido a L) e, nele, o vão da carta
+const soma = l => l.reduce((a, b) => a + b, 0), ABRE = [50, 50, 55, 55, 55, 55, 115, 90, 85, 70, 70], ESTOURO = 6, FORMA = 8, EXPLODE = soma(ABRE.slice(0, ESTOURO)), T_ABRE = soma(ABRE), VOLTA = 7, T_APAGA = 550;
 const TOPO = 1.55, LADO = 1.3;                                    // folga da tela em volta da carta
 const folha = new Image(); let pronta = false, ultima = null;
 const rnd = (a, b) => a + Math.random() * (b - a), limita = (v, a, b) => Math.max(a, Math.min(b, v)), mistura = (a, b, k) => a + (b - a) * k;
@@ -62,14 +62,14 @@ function criar(id) {
   const seguir = () => { const d = abre >= 0 || lugar.getAnimations().length > 0; if (d !== junto) colocar(d); };
   /* O vão do desenho encaixa na carta; topo, lados e base esticam cada um por si. */
   function quadro(c, cor, k, alfa, topo, lado, dentro) {
-    if (alfa <= .004) return; const im = tinta(cor), sx = k % 3 * N, sy = Math.floor(k / 3) * N, D = g.D; c.globalAlpha = Math.min(1, alfa);
-    if (dentro) { c.drawImage(im, sx + X0 + 2, sy + Y0 + 2, X1 - X0 - 4, Y1 - Y0 - 4, g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0); return; }
-    const base = Math.min(1, mistura(.7, 1, lado)), dx = [Math.round(g.x0 - X0 * g.e * lado * D), g.x0, g.x1, Math.round(g.x1 + (N - X1) * g.e * lado * D)], dy = [Math.round(g.y0 - Y0 * g.f * topo * D), g.y0, g.y1, Math.round(g.y1 + (N - Y1) * g.f * base * D)], ox = [0, X0, X1, N], oy = [0, Y0, Y1, N];
+    if (alfa <= .004) return; const im = tinta(cor), sx = k % COL * L, sy = Math.floor(k / COL) * L, q = L / N, D = g.D; c.globalAlpha = Math.min(1, alfa);
+    if (dentro) { c.drawImage(im, sx + (X0 + 2) * q, sy + (Y0 + 2) * q, (X1 - X0 - 4) * q, (Y1 - Y0 - 4) * q, g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0); return; }
+    const base = Math.min(1, mistura(.7, 1, lado)), dx = [Math.round(g.x0 - X0 * g.e * lado * D), g.x0, g.x1, Math.round(g.x1 + (N - X1) * g.e * lado * D)], dy = [Math.round(g.y0 - Y0 * g.f * topo * D), g.y0, g.y1, Math.round(g.y1 + (N - Y1) * g.f * base * D)], ox = [0, X0, X1, N].map(v => v * q), oy = [0, Y0, Y1, N].map(v => v * q);
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== 1 || j !== 1) c.drawImage(im, sx + ox[i], sy + oy[j], ox[i + 1] - ox[i], oy[j + 1] - oy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
   }
   function chamas(e, alfa, k) {                                   // a aura contínua, passando de um quadro ao outro
-    const p = fase % 6, i = Math.floor(p), m = limita((p - i - .4) / .6, 0, 1), sopro = calmo ? 1 : 1 + .05 * Math.sin(fase * 1.1) + .03 * Math.sin(fase * 2.7);
-    x.globalCompositeOperation = 'lighter'; quadro(x, e.cor, 6 + i, alfa * (1 - m), e.topo * sopro * k, e.lado * k); quadro(x, e.cor, 6 + (i + 1) % 6, alfa * m, e.topo * sopro * k, e.lado * k); x.globalCompositeOperation = 'source-over';
+    const p = fase % NC, i = Math.floor(p), m = limita((p - i - .3) / .7, 0, 1), sopro = calmo ? 1 : 1 + .05 * Math.sin(fase * .55) + .025 * Math.sin(fase * 1.3);
+    x.globalCompositeOperation = 'lighter'; quadro(x, e.cor, AURA + i, alfa * (1 - m), e.topo * sopro * k, e.lado * k); quadro(x, e.cor, AURA + (i + 1) % NC, alfa * m, e.topo * sopro * k, e.lado * k); x.globalCompositeOperation = 'source-over';
   }
   function soltar(dt) {
     const tipo = !calmo && est && apaga < 0 && est.solta, w = g.w, h = g.h; resto = tipo ? resto + dt * { faisca: 20, vapor: 9, brasa: 24 }[tipo] : 0;
@@ -91,14 +91,14 @@ function criar(id) {
     if (apaga >= 0) { const k = 1 - apaga / T_APAGA; if (est) chamas(est, est.forca * k, .35 + .65 * k); soltar(dt); return; }
     if (!est) return;
     if (abre < 0) { chamas(est, est.forca, 1); soltar(dt); return; }
-    let i = 0, ms = abre; while (i < 5 && ms >= ABRE[i]) ms -= ABRE[i++];
+    let i = 0, ms = abre; while (i < NA - 1 && ms >= ABRE[i]) ms -= ABRE[i++];
     const f = limita(ms / ABRE[i], 0, 1), m = limita((f - .5) / .5, 0, 1), topo = Math.max(1, est.topo), lado = Math.max(1, est.lado);
     if (abre < EXPLODE && velho) chamas(velho, velho.forca, 1);     // a aura do portão anterior segue até a explosão
-    /* quadros 5 e 6 já têm a forma da aura e chegam ao tamanho do portão novo */
-    const t = q => q < 4 ? [topo, lado] : [mistura(topo, est.topo, q === 4 ? .5 : 1), mistura(lado, est.lado, q === 4 ? .5 : 1)];
-    x.globalCompositeOperation = 'lighter'; quadro(x, est.cor, i, 1 - m, ...t(i)); if (i < 5) quadro(x, est.cor, i + 1, m, ...t(i + 1)); x.globalCompositeOperation = 'source-over';
-    if (i === 5 && m) { fase = 5; chamas(est, est.forca * m, 1); }
-    y.globalCompositeOperation = 'lighter'; if (i > 0 && i < 5) { quadro(y, est.cor, i, .9 * (1 - m), 1, 1, true); if (i < 4) quadro(y, est.cor, i + 1, .9 * m, 1, 1, true); } y.globalCompositeOperation = 'source-over';
+    /* os três últimos quadros já têm a forma da aura e chegam ao tamanho do portão novo */
+    const t = q => { const k = limita((q - FORMA + 1) / (NA - FORMA), 0, 1); return [mistura(topo, est.topo, k), mistura(lado, est.lado, k)]; };
+    x.globalCompositeOperation = 'lighter'; quadro(x, est.cor, i, 1 - m, ...t(i)); if (i < NA - 1) quadro(x, est.cor, i + 1, m, ...t(i + 1)); x.globalCompositeOperation = 'source-over';
+    if (i === NA - 1 && m) { fase = VOLTA; chamas(est, est.forca * m, 1); }
+    y.globalCompositeOperation = 'lighter'; if (i > 1 && i <= FORMA) { quadro(y, est.cor, i, .9 * (1 - m), 1, 1, true); if (i < FORMA) quadro(y, est.cor, i + 1, .9 * m, 1, 1, true); } y.globalCompositeOperation = 'source-over';
     soltar(dt);
   }
   function passo(agora) {
@@ -107,7 +107,7 @@ function criar(id) {
     if (abre < 0 && agora - pintou < 30 && !calmo) { requestAnimationFrame(passo); return; }   // a aura contínua não precisa de 60 quadros por segundo
     antes = agora; pintou = agora;
     lentos = Math.max(0, lentos + (dt > .05 ? 1 : -1)); if (lentos > 25 && teto > 1.2) { teto = 1.2; lentos = 0; medir(); }   // celular lento: desenha com menos pontos
-    if (abre >= 0) { abre += dt * 1000; if (abre >= T_ABRE) { abre = -1; velho = null; fase = 5; frente.remove(); if (lugar) lugar.classList.remove('abrindoPortao'); } }
+    if (abre >= 0) { abre += dt * 1000; if (abre >= T_ABRE) { abre = -1; velho = null; fase = VOLTA; frente.remove(); if (lugar) lugar.classList.remove('abrindoPortao'); } }
     else if (est && !calmo) fase += dt * 1000 / est.ms;
     if (apaga >= 0) { apaga += dt * 1000; if (apaga >= T_APAGA) { apaga = -1; est = null; soltos.length = 0; atras.remove(); ligado = false; return; } }
     pintar(calmo ? 0 : dt);
@@ -149,7 +149,7 @@ function mesa(T, calmo) {
 function acompanhar() { for (const a of ativas.values()) if (a.n) a.acordar(); }   // uma carta vai se mexer
 function limpar() { for (const a of ativas.values()) a.soltar(); ativas.clear(); tintas.clear(); ultima = null; }
 addEventListener('resize', () => { for (const a of ativas.values()) a.medir(); });
-folha.src = 'imagens/efeitos/portoes.webp?v=1';
+folha.src = 'imagens/efeitos/portoes.webp?v=2';
 folha.decode().then(() => { pronta = true; if (ultima) mesa(...ultima); }).catch(() => { /* fica a aura comum */ });
 return { mesa, acompanhar, limpar, get pronta() { return pronta; } };
 })();
