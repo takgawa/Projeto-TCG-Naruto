@@ -154,4 +154,4 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 - **Arte nova:** o gerador cria o desenho em `arte/svg/`. Falta converter para `.webp` nos três tamanhos e incluir o nome em `js/imagens.js`.
 - **Antes de publicar:** rode os testes e termine as partidas em andamento. O site leva alguns minutos para atualizar.
 - **Regras do banco:** mudar `ferramentas/firebase-regras.json` não muda o banco. É preciso colar o arquivo no painel do Firebase e publicar.
-- **Banco online:** Firebase Realtime Database, projeto `duelo-de-vilas`. O endereço está em `js/firebase.js`, e o acesso ao painel é pela conta Google do dono.
+- **Banco online:** Firebase Realtime Database, projeto `tcg-card-game-15315`, na conta Google pessoal do dono. O endereço está em `js/firebase.js`, e o acesso ao painel é pela conta Google do dono.
