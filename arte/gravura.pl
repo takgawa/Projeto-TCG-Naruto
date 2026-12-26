@@ -14,8 +14,9 @@ sub r { my($a,$b)=@_; int($a+rand($b-$a)) }
 sub pontas { my($s,$cx,$cy,$f)=@_; my @n=$s=~/(-?\d+)/g; my @p; push @p,[splice @n,0,2] while @n; my $d="M$p[0][0] $p[0][1]"; for my $i(1..$#p){ my $mx=($p[$i-1][0]+$p[$i][0])/2; my $my=($p[$i-1][1]+$p[$i][1])/2; $d.=sprintf 'Q%d %d %d %d',$mx+($cx-$mx)*$f,$my+($cy-$my)*$f,@{$p[$i]} } $d.'Z' }
 
 # ---------- papel, céu, sol e selo
+our $SELO=Li('M24 37C20 31 30 29 32 37C34 48 15 48 15 35C15 20 39 20 39 39',5,'claro');
 sub carta { my($id,$ceu,$sol,@c)=@_; my($a,$b,$k)=map{$C{$_}||$_}@$ceu; my $s=$sol?Ci(@{$sol}[1,2,3],$sol->[0],0):'';
- my $selo=G('translate(404 150)','<rect width="46" height="70" rx="4" fill="#b5301f"/>',Li('M24 37C20 31 30 29 32 37C34 48 15 48 15 35C15 20 39 20 39 39',5,'claro'));
+ my $selo=G('translate(404 150)','<rect width="46" height="70" rx="4" fill="#b5301f"/>',$SELO);
  open my $f,'>:raw',"arte/svg/$id.svg" or die $!;
  print $f qq{<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 640" width="480" height="640" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="ceu" y1="0" y2="1" x2="0"><stop offset="0" stop-color="$a"/><stop offset=".34" stop-color="$b"/><stop offset=".64" stop-color="$k"/></linearGradient><filter id="tinta" x="-.05" y="-.05" width="1.1" height="1.1"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="papel" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".02 .55" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .13  0 0 0 0 .07  0 0 0 1.5 -.74"/></filter></defs><rect width="480" height="640" fill="url(#ceu)"/><g filter="url(#tinta)">$s@{[join '',@c]}$selo</g><rect width="480" height="640" filter="url(#papel)" opacity=".5"/></svg>}; close $f }
 my %S=(dia=>['#1f3f5c','#8fa9a6','papel'],tarde=>['#7a2a22','#d98a55','papel'],noite=>['#0f1a2c','#24405c','#5f7f8c'],areia=>['#8a5a30','#d9b27a','#efdcb4'],mata=>['#2d4a3c','#8fa888','papel'],roxo=>['#2b2044','#7a6796','#d9cbc4'],sangue=>['#1c1218','#6d1f1c','#b5301f'],rosa=>['#8a4a5c','#e0a9a2','papel'],cinza=>['#3d4650','#9aa3a3','papel']);
@@ -504,3 +505,51 @@ carta('fogo-tenten-genin',$S{dia},['#d98a8c',@SOL],
  G('translate(240 470) rotate(-52) scale(.86)',espada('translate(0 0)')),G('translate(240 470) rotate(52) scale(.86)',lanca('translate(0 -60) scale(.9)')),
  G('translate(240 430) rotate(-26)',kunai('translate(0 -190) scale(1.15)')),G('translate(240 430) rotate(26)',kunai('translate(0 -190) scale(1.15)')),shuriken('translate(240 200) rotate(14) scale(.72)'),
  P('M96 430H384V560H96Z','claro'),Li('M124 462H356M124 494H300M124 526H336',4),Ci(330,508,16,'verm',4),P('M60 412H104V578H60Z','verde'),P('M376 412H420V578H376Z','verde'),P('M52 392H112V414H52ZM52 576H112V598H52ZM368 392H428V414H368ZM368 576H428V598H368Z','ocre2'));
+
+# ---------- deck do Kakashi: artes simbólicas, só com objetos e cenário, até chegarem as ilustrações do usuário. O selo é liso.
+$SELO=Li('M13 22H33M13 35H33M13 48H33',4,'claro');
+sub arco { my($x,$y,$rx,$ry,$w,$c)=@_; Li("M@{[$x-$rx]} ${y}Q$x @{[$y-$ry]} @{[$x+$rx]} $y",$w,$c) }
+
+carta('fogo-jonin-de-konoha',$S{noite},['#e9dcc0',352,150,54],montes('#24384c','#8fa3ab'),
+ (map{ Ci(@$_,3,'claro',0) }([60,60],[130,110],[210,52],[280,96],[430,70],[40,170],[170,180])),
+ P('M196 560L284 560L340 680H140Z','areia2',4),Li('M178 604H302M160 640H322',3),
+ P('M92 236H132V610H92ZM348 236H388V610H348Z','marrom'),Li('M104 260V590M118 280V560M360 260V590M376 290V570',3),
+ P('M84 596H140V624H84ZM340 596H396V624H340Z','cinza'),
+ P('M70 284H410V312H70Z','marrom2'),P('M30 226Q240 172 450 226L464 196Q240 138 16 196Z','preto'),P('M52 230Q240 184 428 230V246Q240 202 52 246Z','marrom'),
+ Li('M240 312V352',5),Ci(240,430,118,'rgba(240,176,70,.20)',0),Ci(240,430,92,'rgba(248,200,100,.32)',0),
+ P('M210 352H270V368H210Z','preto'),P('M206 368C164 396 164 464 206 492H274C316 464 316 396 274 368Z','ocre'),
+ P('M224 372C200 400 200 460 224 488H256C280 460 280 400 256 372Z','claro',0),Li('M182 404Q240 418 298 404M176 430Q240 444 304 430M184 458Q240 472 296 458',4),
+ P('M210 492H270V508H210Z','preto'),Li('M240 508V540M232 540V556M240 540V562M248 540V556',4,'verm'),
+ nuvem(60,600,.7,'#8fa3ab'),nuvem(430,606,.8,'#8fa3ab'));
+
+{ my $br=join '',map{ my($x,$y,$t)=(r(16,464),r(120,600),r(5,12)); G("translate($x $y) rotate(@{[r(-50,10)]})",P("M@{[-$t]} 0Q0 @{[-$t]} @{[$t*1.6]} 0Q0 $t @{[-$t]} 0Z",$_%3?'lar':'ocre',2)) }1..44;
+ carta('fogo-asuma-sarutobi-jonin',$S{tarde},['#e3b03c',150,210,96],montes('#6e4038','#d9a06a'),
+ P('M-20 470C90 380 170 470 270 400C350 344 330 250 262 256C214 262 216 318 256 318C222 350 158 310 176 248C198 176 330 170 372 262C414 360 330 440 500 420V520C360 550 260 480 -20 560Z','claro'),
+ P('M-20 560C120 500 220 570 330 530C400 504 440 520 500 500V590C400 600 330 640 210 610C120 590 60 620 -20 640Z','#cfd3c4'),
+ Li('M-10 500C100 430 190 490 288 424C372 366 366 262 292 226M30 520C130 470 220 510 330 470M210 262C226 214 290 214 318 262M-10 596C110 548 210 600 330 566C390 548 440 552 490 540M60 600C140 580 200 596 260 596',4),
+ Li('M20 340C80 318 120 330 160 348M330 160C380 150 420 164 460 190M40 400C70 392 100 396 124 408',6,'claro'),$br,chamas('verm','lar')); }
+
+carta('fogo-yamato-capitao',$S{mata},['#e3b03c',@SOL],montes('verde2','verde'),
+ P('M-20 460Q120 440 240 456T500 452V680H-20Z','mar',4),
+ P('M150 560L132 150L186 138L206 560Z','marrom2'),P('M284 566L306 190L358 200L344 566Z','marrom2'),P('M84 262L398 214L404 256L90 306Z','marrom'),P('M104 388L388 356L392 394L108 428Z','marrom'),
+ Li('M150 172L166 540M170 160L186 520M322 214L308 540M342 220L330 530M104 284L386 238M120 408L376 376',3),Ci(166,280,7,'ocre2',3),Ci(332,232,7,'ocre2',3),Ci(172,404,7,'ocre2',3),Ci(326,378,7,'ocre2',3),
+ P('M20 600C40 500 30 420 84 372C126 336 150 372 126 398C96 420 100 500 112 600Z','marrom2'),P('M366 600C392 520 372 450 408 398C436 356 480 384 456 414C432 440 446 520 452 600Z','marrom2'),
+ P('M190 610C196 540 176 500 214 470C250 440 290 460 270 486C244 500 256 550 262 610Z','marrom'),Li('M52 580C64 500 60 440 100 390M396 580C416 520 400 460 432 408M216 590C222 540 212 510 240 480',3),
+ P('M126 372C150 340 178 346 190 362C170 382 146 386 126 372ZM408 380C392 344 368 340 352 352C364 376 386 388 408 380Z','verde',4),P('M186 138C196 102 226 96 246 106C236 134 212 146 186 138Z','verde',4),
+ arco(70,604,64,20,5,'claro'),arco(228,614,72,22,5,'claro'),arco(410,604,64,20,5,'claro'),ondas('mar','azul',650));
+
+{ my $folha=sub { my($x,$y,$e,$c)=@_; G("translate($x $y) scale($e)",P('M10 -4L78 -26C40 -48 -50 -46 -80 -14C-104 20 -40 44 14 40C70 36 100 10 90 -8Z',$c,5),Li('M4 0L-66 -8M4 2L-40 28M8 4L22 34M10 2L74 12M2 -4L-24 -32',3)) };
+ carta('fogo-gamabunta-chefe-dos-sapos',$S{cinza},['#d06a2a',@SOL],montes('#4a5a62','#aab5b2'),nuvem(90,330,1.3,'#cfd3cc'),nuvem(380,346,1.4,'#cfd3cc'),nuvem(240,376,1.5),
+ P('M-20 420Q60 380 130 418T280 414T420 410T520 420V680H-20Z','mar'),
+ P('M-20 520C60 430 150 400 214 440C262 470 236 516 204 500C214 540 300 560 380 500C430 460 470 470 500 490V680H-20Z','azul'),
+ Li('M10 526C70 460 150 430 204 456M40 556C110 510 160 500 190 520M300 552C360 540 400 506 450 500',5,'claro'),
+ (map{ Ci(@$_,'claro',3) }([222,436,9],[246,452,7],[196,424,6],[260,480,6],[454,470,7],[478,480,5])),
+ $folha->(110,590,1.05,'verde'),$folha->(340,610,1.2,'verde2'),$folha->(398,540,.6,'verde'),$folha->(60,450,.45,'verde2'),
+ G('translate(340 582)',P('M0 6C-40 0 -52 -28 -50 -44C-26 -40 -10 -22 0 6ZM0 6C40 0 52 -28 50 -44C26 -40 10 -22 0 6Z','rosa',4),P('M0 8C-24 -16 -20 -50 0 -66C20 -50 24 -16 0 8Z','claro',4)),
+ Li('M70 200L56 244M150 176L136 222M320 186L304 236M420 210L406 250M236 206L224 244',4,'claro')); }
+
+carta('fogo-mangekyo-sharingan',$S{sangue},undef,
+ (map{ my $a=$_*15; my $c=$_%2?168:206; G("translate(240 270) rotate($a)",P("M-13 -120Q@{[$_%3*6-6]} -@{[$c-20]} 0 -${c}Q8 -150 13 -120Z",$_%2?'lar':'verm',3)) }0..23),
+ Ci(240,270,140,'verm',5),Ci(240,270,128,'ocre',0),Ci(240,270,118,'#17131a',4),Li('M150 214A106 106 0 0 1 216 168',5,'#6d1f1c'),
+ (map{ Ci(@$_,3,'claro',0) }([50,80],[110,130],[380,90],[60,240],[440,260],[330,60])),
+ nuvem(70,430,1.4,'#3a2a34'),nuvem(410,440,1.5,'#3a2a34'),nuvem(240,476,1.7,'#54343a'),nuvem(60,540,1.6,'#2a2028'),nuvem(420,556,1.6,'#2a2028'),nuvem(240,590,2.1,'#3a2a34'),P('M-20 610H500V680H-20Z','#2a2028',0));

@@ -1,5 +1,5 @@
 {
- "versao": "2.7",
+ "versao": "2.8",
  "data": "2026-12-26",
  "base": "cartas/*.md e decisões aprovadas até 25/12/2026",
  "regras": "regras_do_jogo.md",
@@ -1947,7 +1947,10 @@
    ],
    "caracteristicas": [
     "Sarutobi",
-    "Time 10"
+    "Time 10",
+    "Ninjutsu",
+    "Fūton",
+    "Katon"
    ],
    "palavras_chave": [
     {
@@ -2587,7 +2590,10 @@
     "yamato"
    ],
    "caracteristicas": [
-    "Mokuton"
+    "Mokuton",
+    "Ninjutsu",
+    "Doton",
+    "Suiton"
    ],
    "palavras_chave": [
     {
@@ -2688,7 +2694,9 @@
     "gamabunta"
    ],
    "caracteristicas": [
-    "Sapo"
+    "Sapo",
+    "Ninjutsu",
+    "Suiton"
    ],
    "palavras_chave": [
     {

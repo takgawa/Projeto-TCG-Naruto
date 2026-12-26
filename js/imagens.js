@@ -1,6 +1,11 @@
 // Cartas com ilustração: imagens/<carta>-120.webp, -240.webp e -480.webp. As outras aparecem com o kanji.
 // O final --assinatura é a magia de assinatura do personagem.
 window.IMAGENS = [
+  'fogo-mangekyo-sharingan',
+  'fogo-gamabunta-chefe-dos-sapos',
+  'fogo-yamato-capitao',
+  'fogo-asuma-sarutobi-jonin',
+  'fogo-jonin-de-konoha',
   'ficha-clone-das-sombras',
   'ficha-guarda',
   'fogo-choji-akimichi-genin',
