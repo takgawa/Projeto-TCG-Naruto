@@ -59,6 +59,19 @@ function avaliar(M) {
     return { mata, morre, saldo: (mata ? val(alvo) + 2 : alvo.barreira ? 1.5 : a * 0.8) - (morre ? val(att) : v * 0.4) + extra };
   }
 
+  /* Devolver um ninja à mão do rival: vale o ritmo que ele perde ao pagar de novo e tudo o que o ninja tinha ganhado.
+     Criado por efeito some de vez. Já ferido ou preso vale menos, porque volta inteiro; com Ao entrar, o rival o usa outra vez. */
+  const devolvido = a => {
+    if (!a) return -9;
+    const d = M.def(a); if (d.ficha) return 3 + val(a);
+    const ganho = (M.atk(a) - d.atk) * 1.5 + (M.maxHp(a) - d.hp) + a.caudas * 2 + a.coracoes * 2.5 + O.tras.filter(s => s && s.ligado === a.uid).length * 3;
+    let s = 1.5 + (M.ninjas(p).some(x => x.id === 'vento-temari-jonin' && x.luas < 3) ? 2 : 0) + d.custo * 1.7 + ganho - (M.maxHp(a) - a.hp) * .8 - (a.par || a.ilusao ? 2 : 0) - (/Ao entrar/.test(d.texto) ? 1.5 : 0);
+    if (G.fase !== 'principal1' || q.tipo === 'resposta') return s;
+    const resto = M.ninjas(1 - p).filter(x => x !== a), livre = !resto.length || (M.kw(a, 'guardiao') && !resto.some(x => M.kw(x, 'guardiao')));
+    if (livre) { const f = M.ninjas(p).filter(x => M.podeAtacar(x)).reduce((t, x) => t + M.atk(x), 0); s += resto.length ? Math.min(f, 6) * .4 : f >= O.vida ? 60 : f * .8; }
+    return s;
+  };
+
   function nota(o) {
     const n = o.uid && achar(o.uid), a = o.alvo && o.alvo !== 'jogador' ? achar(o.alvo) : null;
     switch (o.k) {
@@ -93,6 +106,8 @@ function avaliar(M) {
           const k = M.ninjas(p).find(x => x.id === 'chuva-kakuzu'), s = ini.map(x => danoEm(x, 3)).sort((x, y) => y - x).slice(0, k.coracoes).reduce((t, v) => t + v, 0) - k.coracoes * 3;
           return s > 3 ? s : -2;
         }
+        if (o.prop === 'devolver') { const s = devolvido(a); return s > 4 ? s : -2; }
+        if (f.id === 'vento-temari-jonin--assinatura') { const s = ini.filter(x => M.def(x).custo <= 5).map(devolvido).sort((x, y) => y - x).slice(0, 2).reduce((t, v) => t + Math.max(0, v), 0); return s > 8 ? s : -2; }
         if (f.id === 'chuva-konan--assinatura') { const s = M.selosNoDeck(1 - p); return s >= 6 ? Math.min(s, 30) : -2; }
         if (f.id === 'chuva-shuriken-de-papel') return 3.5 + (a.id.includes('jinchuriki') && a.hp > 1 && !a.barreira ? -3 : danoEm(a, 1));
         if (o.prop === 'circulo') { const h = M.ninjas(p).find(x => x.id === 'chuva-hidan'); return h && !h.circulo && G.fase === 'principal1' && M.podeAtacar(h) && ini.length ? 3 + val(a) * .4 : -2; }
@@ -110,6 +125,11 @@ function avaliar(M) {
         const id = n.id;
         if (id === 'chuva-kakuzu') return danoEm(a, 3) - (a.hp <= 3 && !a.barreira && !a.coracoes ? 0 : 5);
         if (id === 'chuva-konan') return 5;
+        if (id.includes('temari')) {                   // a lufada fere todos os outros ninjas, os dois lados
+          const meu = x => x.barreira ? 1 : x.hp <= 1 ? val(x) : .6;
+          const s = devolvido(a) + M.ninjas(1 - p).filter(x => x !== a).reduce((t, x) => t + (x.id.includes('jinchuriki') && x.hp > 1 && !x.barreira ? -3 : danoEm(x, 1)), 0) - M.ninjas(p).filter(x => x !== n).reduce((t, x) => t + meu(x), 0);
+          return s > 3 ? s : -3;
+        }
         if (id === 'chuva-hidan') return O.vida <= 2 && n.ritual < 2 ? 100 : n.barreira || n.ritual > 1 ? -3 : n.circulo ? 6 : n.hp > 2 ? 2 : -3;
         if (id.includes('ninja-que-copia')) return q.tipo === 'resposta' ? -3 : Math.max(...M.copiaveis(n, a).map(k => palavra(n, k))) - 1.5;
         if (id.includes('naruto')) return 6;
@@ -142,6 +162,7 @@ function avaliar(M) {
           const antes = vale(golpe(0)), dep = vale(mata || morre ? [mata, morre] : golpe(2));
           return dep - antes > 3 ? 6 : -1;
         }
+        if (o.id === 'vento-redemoinho-cortante') return devolvido(a) > 5 || (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
         if (o.id === 'fogo-visao-do-inferno') return M.atk(x.att) >= 2 || (x.alvo && trocar(x.att, x.alvo).mata) ? 6 : -1;
         if (o.id === 'vento-lamina-de-vento') return danoEm(a, 2) > 3 ? 6 : -1;
         if (o.id === 'fogo-jutsu-da-sombra') return (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
@@ -161,7 +182,7 @@ function avaliar(M) {
         }
         return -1;
       }
-      case 'alvo': return q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.includes('jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
+      case 'alvo': return q.prop === 'devolver' ? devolvido(a) : q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.includes('jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
       case 'palavra': return palavra(achar(q.de), o.id);
       case 'busca': if (q.prop === 'buscar' && o.id.startsWith('chuva-')) {   // Akatsuki: primeiro o Campeão que ainda falta
           const d = M.def({ id: o.id }), tenho = P.mao.some(c => c.id === o.id) || M.ninjas(p).some(x => x.id === o.id);
@@ -204,8 +225,8 @@ function situacao(M, p) {                          // quanto a mesa vale para p
 // Embaralha o que p não vê: a mão do rival com o deck dele e a ordem do próprio deck.
 function esconder(M, p, sorte) {
   const mistura = l => { const ids = l.map(c => c.id); for (let i = ids.length - 1; i > 0; i--) { const k = Math.floor(sorte() * (i + 1)); [ids[i], ids[k]] = [ids[k], ids[i]]; } l.forEach((c, i) => { c.id = ids[i]; }); };
-  // a cópia dos Mil Jutsus fica de fora: o rival viu qual foi
-  mistura(M.G.j[1 - p].mao.filter(c => !c.copia).concat(M.G.j[1 - p].deck)); mistura(M.G.j[p].deck);
+  // a cópia dos Mil Jutsus e o ninja devolvido pela Temari ficam de fora: o rival viu quais são
+  mistura(M.G.j[1 - p].mao.filter(c => !c.copia && !c.mais).concat(M.G.j[1 - p].deck)); mistura(M.G.j[p].deck);
   // Selos: caem perto do topo, então o ensaio os espalha só até a carta mais funda que tem um.
   for (const j of [0, 1]) {
     const d = M.G.j[j].deck, q = M.selosNoDeck(j); if (!q) continue;

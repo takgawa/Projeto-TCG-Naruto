@@ -288,7 +288,7 @@ Quando há X, o número vem escrito na carta.
 | **Reviver** | Trazer um ninja do cemitério para o campo. Ele entra com o HP cheio e sem os bônus que tinha antes, salvo texto da carta. Ativa o Ao entrar e tem enjoo de invocação. |
 | **Jogar da mão** | Invocar um ninja da mão, pagando o custo. Rede de Captura e Cimento (Kurotsuchi) só valem para ninjas jogados da mão, não para revividos nem criados por efeito. |
 | **Perder HP** | Não é sofrer dano. Não gasta a Barreira, não é reduzido e não ativa efeitos de quem sofre dano. Com 0 de HP, o ninja é derrotado do mesmo jeito. |
-| **Devolver** | Mandar um ninja de volta para a mão do dono. Ninjas criados por efeito somem. |
+| **Devolver** | Mandar um ninja de volta para a mão do dono. Não é ser derrotado: não ativa Ao morrer, e o ninja perde o dano, os bônus, os contadores e os estados. Os equipamentos dele vão para o cemitério. Ninjas criados por efeito somem, mas contam como devolvidos. |
 | **Controlar** | Usar um ninja do adversário como seu. Ele tem enjoo de invocação, salvo quando a carta diz que pode atacar (Marca da Serpente). Derrotado, vai para o cemitério do dono original. Não dá para controlar um Campeão que você já tem em campo. |
 | **Banir** | A carta sai da partida e não pode ser revivida. |
 
@@ -342,6 +342,14 @@ Quando há X, o número vem escrito na carta.
 **Pesos de Treino:** tirar os pesos só é possível no próprio turno, não custa Chakra e não abre resposta. Funciona mesmo com o ninja paralisado ou em ilusão. Não livra o Rock Lee da paralisia que vem do 5º portão.
 
 **Neji (Genin):** o ninja que sofre dano dele perde as palavras-chave que tem, inclusive a Barreira, até o fim do próximo turno do dono. Se o dano aconteceu no turno do próprio dono, esse turno não entra na conta. Uma Barreira ou um Ataque Duplo ganhos depois valem normalmente. Vale quando ele ataca e quando revida.
+
+**Vento Contrário (Temari, Jōnin):** vale para os ninjas devolvidos com ela em campo. Se o ninja voltar durante o turno do próprio dono, por exemplo com o Redemoinho Cortante, o turno em andamento não entra: ele custa 1 a mais no turno seguinte do dono. A magia de assinatura não fica mais cara. As três luas do leque se abrem só com ela em campo, no turno de quem for; se ela sair, a próxima cópia começa sem nenhuma.
+
+**Kamaitachi (Temari, Jōnin):** o limite de custo conta as luas abertas ao usar. O ninja volta para a mão primeiro; depois, a lufada causa 1 de dano a todos os outros ninjas em campo, dos dois lados, menos à própria Temari. Se o alvo sumir antes, não há lufada.
+
+**Kirikiri Mai (Temari, Jōnin):** os ninjas são escolhidos quando a magia resolve. O segundo é opcional.
+
+**Naruto (Jinchūriki) devolvido:** ele não foi derrotado, então as caudas se perdem e a próxima cópia não as recebe.
 
 **Jutsu de Substituição:** só responde a ataque contra um ninja, não a ataque direto ao jogador.
 

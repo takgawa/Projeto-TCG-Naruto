@@ -92,7 +92,7 @@ async function golpe(el, A, B) {                               // técnica indo 
   estouro(el, B, 22);
 }
 // Elemento do ataque físico de cada ninja
-const LUTA = [[/minato/, 'relampago'], [/gaara|shukaku|sentinela|shamon|yashamaru|matsuri/, 'areia'], [/rasa|garimpeiro/, 'ouro'], [/sasuke|kakashi/, 'raiton'], [/pakura|uchiha/, 'katon'], [/jinchuriki/, 'kyubi'], [/naruto|clone|konohamaru/, 'chakra'], [/rock-lee|maito-gai|neji|hashirama/, 'verde'], [/fukasaku/, 'vento'], [/kurama/, 'kyubi'], [/kurenai/, 'genjutsu'], [/hayate|genma|raido|maki|tenten/, 'metal']];
+const LUTA = [[/minato/, 'relampago'], [/gaara|shukaku|sentinela|shamon|yashamaru|matsuri/, 'areia'], [/rasa|garimpeiro/, 'ouro'], [/sasuke|kakashi/, 'raiton'], [/pakura|uchiha/, 'katon'], [/jinchuriki/, 'kyubi'], [/naruto|clone|konohamaru/, 'chakra'], [/rock-lee|maito-gai|neji|hashirama/, 'verde'], [/fukasaku|temari|kamatari|baki|reto-/, 'vento'], [/kurama/, 'kyubi'], [/kurenai/, 'genjutsu'], [/hayate|genma|raido|maki|tenten/, 'metal']];
 DE.verde = { c: VERDE, luz: 1, g: -40, forma: 'bola', tam: [5, 10] };
 const elemento = id => { const r = LUTA.find(l => l[0].test(id)); return r ? r[1] : null; };
 function rastro(id, a, ms) {                                   // segue a carta durante a investida
@@ -136,6 +136,8 @@ function desfazer(k, areia) {
   }
 }
 /* Maito Gai derrotado com o 8º portão aberto: a carta queima de cima para baixo e as cinzas sobem. */
+// Ninja devolvido: o vento o leva na direção da mão do dono, sem se desfazer como quem é derrotado.
+function voar(k, meu) { k.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translate(14px,${meu ? 30 : -30}px) rotate(10deg)`, offset: .4 }, { opacity: 0, transform: `translate(40px,${meu ? 190 : -190}px) rotate(38deg) scale(.55)` }], { duration: 620, easing: 'ease-in', fill: 'forwards' }).onfinish = () => k.remove(); }
 function virarCinzas(k) {
   const cx = 9, cy = 12, w = k.w / cx, h = k.h / cy;
   for (let i = 0; i < cx; i++) for (let j = 0; j < cy; j++) solta({ forma: 'pedaco', img: k.img, sx: i * w * 1.5, sy: j * h * 1.5, sw: w * 1.5, sh: h * 1.5, w, h, x: k.x - k.w / 2 + (i + .5) * w, y: k.y - k.h / 2 + (j + .5) * h, firme: true,
@@ -184,11 +186,11 @@ function guardar() {
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
 const portoes = () => { if (window.PORTOES && T.M && !$('#mesa').hidden) window.PORTOES.mesa(T, !ligado); };   // js/portoes.js: aura do Rock Lee e do Maito Gai
 const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
-const POR_NOME = { 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Caixão de Areia': ['areia', 1, 'hab'], 'Máscaras Elementais': ['raiton', 1, 'hab'], 'Campo de Selos': ['katon'], 'Shuriken de Papel': ['metal'] };
-const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9], [/maito-gai/, 'katon', 3], [/chuva-kakuzu/, 'raiton', 4]];
+const POR_NOME = { 'Grande Rajada': ['vento'], 'Redemoinho Cortante': ['vento'], 'Kamaitachi': ['vento', 1, 'hab'], 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Caixão de Areia': ['areia', 1, 'hab'], 'Máscaras Elementais': ['raiton', 1, 'hab'], 'Campo de Selos': ['katon'], 'Shuriken de Papel': ['metal'] };
+const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/temari-jonin/, 'vento', 2], [/rasa/, 'ouro', 9], [/maito-gai/, 'katon', 3], [/chuva-kakuzu/, 'raiton', 4]];
 Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CAMPEAO.find(q => q[0].test(d.id)); if (r) POR_NOME[s.nome] = [r[1], r[2] || 1, 'ass', d.id]; else if (s && !POR_NOME[s.nome]) POR_NOME[s.nome] = null; });
 POR_NOME.Rasengan = ['rasengan'];
-const DONO_HAB = { 'Caixão de Areia': /gaara-kazekage/, 'Máscaras Elementais': /chuva-kakuzu/ };
+const DONO_HAB = { 'Caixão de Areia': /gaara-kazekage/, 'Máscaras Elementais': /chuva-kakuzu/, 'Kamaitachi': /temari-jonin/ };
 /* Naruto e Minato têm um Rasengan cada: o dono é o Campeão cuja carta acabou de sair da mão. */
 const donoDoRasengan = p => { const P = T.M.G.j[p], V = foto.j[p], dele = id => C[id].magia_de_assinatura && C[id].magia_de_assinatura.nome === 'Rasengan'; return V.cartas.find((id, i) => dele(id) && !P.mao.some(c => c.uid === V.mao[i])) || (P.frente.find(n => n && dele(n.id)) || {}).id; };
 /* Junta cada dano à técnica que o causou. As respostas resolvem antes, da última para a primeira. */
@@ -336,7 +338,7 @@ function antesDeMudar() {                                      // copia as carta
 function depois(r, novos) {                                    // a mesa já mostra o estado novo
   if (!r) return; const G = T.M.G, V = r.foto;
   const g = window.ESCUDO_DE_AREIA && novos.find(e => e.t === 'impacto' && e.escudo), caido = g && r.saem.find(s => s.p !== g.p && s.slot === g.alvo), espera = g ? ESCUDO_DE_AREIA.golpear(caido && caido.k) : 0;
-  r.saem.forEach(s => { const some = () => s.cinzas ? virarCinzas(s.k) : desfazer(s.k, C[s.id].pais === 'vento'); if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
+  r.saem.forEach(s => { const volta = novos.some(e => e.t === 'devolve' && e.p === s.p && e.slot === s.slot), some = () => volta ? voar(s.k, s.p === T.eu) : s.cinzas ? virarCinzas(s.k) : desfazer(s.k, C[s.id].pais === 'vento'); if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && !volta && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
   let k = 0; const caiu = new Set();
   novos.forEach(e => {
     const n = typeof e.slot === 'number' && G.j[e.p].frente[e.slot], l = e.slot !== undefined && T.lugar(e.p, e.slot), c = l && T.centro(l); if (!c) return;

@@ -37,6 +37,8 @@ const KAKUZU = 'chuva-kakuzu', HIDAN = 'chuva-hidan', PACTO = 'chuva-pacto-de-sa
 const CORACOES = { inicio: 0, max: 4, volta: 3 }, RITUAL = 3;
 // Selos Explosivos: cada um cai, ao acaso, em uma das próximas cartas do deck rival (o topo é o fim da lista).
 const SELOS_PERTO = 5;
+const LUAS = 3;                                          // luas do leque da Temari
+const TEMARI = 'vento-temari-jonin', KAMATARI = 'vento-kamatari-doninha-da-temari', RAJADA = 'vento-grande-rajada', REDEMOINHO = 'vento-redemoinho-cortante';
 class Fim extends Error {}
 
 function sorteador(a) {
@@ -112,7 +114,9 @@ function criarPartida(cfg) {
       const m = d.magia_de_assinatura;
       return { id: m.id, nome: m.nome, custo: m.custo, texto: m.texto, categoria: 'tecnica', caracteristicas: m.caracteristicas || [], assinatura: true, def: d };
     }
-    return { id: d.id, nome: d.nome, custo: d.custo, texto: d.texto, categoria: d.categoria, subtipo: d.subtipo, caracteristicas: d.caracteristicas || [], copia: !!carta.copia, def: d };
+    // Vento Contrário: o ninja devolvido custa 1 a mais, só no turno marcado na carta.
+    const mais = d.categoria === 'personagem' && carta.mais && p === G.ativo && G.j[p].turnos === carta.mais ? 1 : 0;
+    return { id: d.id, nome: d.nome, custo: d.custo + mais, mais, texto: d.texto, categoria: d.categoria, subtipo: d.subtipo, caracteristicas: d.caracteristicas || [], copia: !!carta.copia, def: d };
   }
 
   // ---------- fim da partida ----------
@@ -279,7 +283,7 @@ function criarPartida(cfg) {
   // Mar de Papel: cada vez que a Konan causa dano em combate, atacando ou revidando.
   const marDePapel = n => { if (n.id === KONAN) enfileirar(n.dono, 0, n.ordem, function* () { esconderSelos(1 - n.dono, 3); }); };
   function entrar(p, id, slot) {
-    const n = { uid: ++uid, id, dono: p, slot, ordem: ++ordem, hp: C[id].hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, circulo: null, veneno: false };
+    const n = { uid: ++uid, id, dono: p, slot, ordem: ++ordem, hp: C[id].hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], luas: 0, coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, circulo: null, veneno: false };
     n.barreira = C[id].palavras_chave.some(k => k.id === 'barreira');
     const m = G.j[p].memNaruto;
     if (id === NARUTO && m) { n.caudas = m.caudas; n.atkCaudas = n.atkB = m.atk; }
@@ -301,6 +305,29 @@ function criarPartida(cfg) {
     return achar(r.alvo);
   }
   const achar = u => todos().find(n => n.uid === u) || null;
+
+  /* Devolver à mão do dono (seção 12). Não é derrota: nada de Ao morrer, de cemitério nem de crédito para ninguém, e o ninja perde bônus, dano e estados.
+   * Ninja criado por efeito some, mas conta como devolvido. por: o jogador dono do efeito. */
+  function devolver(n, por) {
+    if (!n || !emCampo(n)) return false;
+    const P = G.j[n.dono], D = def(n);
+    P.frente[n.slot] = null; ev({ t: 'devolve', p: n.dono, slot: n.slot });
+    P.tras.forEach((s, i) => { if (s && s.ligado === n.uid) { P.tras[i] = null; P.cemiterio.push(s.id); } });
+    if (D.ficha) reg(`${nome(n)} some ao ser devolvido.`);
+    else if (P.mao.length >= 10) { P.cemiterio.push(n.id); reg(`${nome(n)} volta, mas a mão de ${quem(n.dono)} está cheia: vai para o cemitério.`); }
+    else {
+      const c = { uid: ++uid, id: n.id };
+      if (por !== n.dono && temNinja(por, TEMARI)) c.mais = P.turnos + 1;   // no turno do próprio dono, o turno em andamento não conta
+      P.mao.push(c); reg(`${nome(n)} volta para a mão de ${quem(n.dono)}${c.mais ? ' e custará 1 a mais no próximo turno' : ''}.`);
+    }
+    auras();
+    const t = por !== n.dono && temNinja(por, TEMARI);   // Vento Contrário: cada devolução abre 1 lua do leque
+    if (t && t.luas < LUAS) { t.luas++; fortalecer(t, 1); reg(`Temari abre a ${t.luas}ª lua do leque e ganha +1/+1.`); }
+    if (por !== n.dono) ninjas(por).filter(k => k.id === KAMATARI && efetivo(k)).forEach(k => enfileirar(por, 0, k.ordem, function* () { if (emCampo(k)) { k.atkB++; reg(`${nome(k)} ganha +1 ATK.`); } }));
+    return true;
+  }
+  const ateCusto = (p, v) => ninjas(1 - p).filter(x => def(x).custo <= v);
+  const devolveAoEntrar = (v, quemE) => function* (p) { const a = yield* escolher(p, ateCusto(p, v), 'devolver', `${quemE}: devolva um ninja de custo ${v}${v > 1 ? ' ou menor' : ''} para a mão`); if (a) devolver(a, p); };
 
   function* buscar(p, serve, txt) {
     const P = G.j[p], ids = [...new Set(P.deck.map(c => c.id).filter(i => serve(C[i])))].sort();
@@ -352,6 +379,9 @@ function criarPartida(cfg) {
       reg(`Sakura cuida de ${nome(a)}.`);
     },
     [YAMATO]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.barreira), 'buff', 'Yamato: um aliado ganha Barreira'); if (a) { a.barreira = true; reg(`${nome(a)} ganha Barreira.`); } },
+    'vento-temari-genin': devolveAoEntrar(1, 'Temari'),
+    'vento-baki-jonin': devolveAoEntrar(2, 'Baki'),
+    'vento-reto-primeiro-kazekage': devolveAoEntrar(4, 'Reto'),
     'vento-garimpeiro-de-ouro': function* (p) { G.j[p].bonusCh++; reg(`${quem(p)} terá 1 de Chakra a mais no próximo turno.`); },
     'vento-maki-jonin': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2), 'par', 'Maki: paralise um ninja de custo 2 ou menor'); if (a) paralisar(a, 1, p); },
     'fogo-ino-yamanaka-aluna': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2), 'par', 'Ino: paralise um ninja de custo 1 ou 2'); if (a) paralisar(a, 1, p); },
@@ -406,6 +436,13 @@ function criarPartida(cfg) {
     [ass(HIDAN)]: { alvos: p => ninjas(1 - p), prop: 'circulo', fx: function* (p, a) { const h = ninjas(p).find(n => n.id === HIDAN); if (h) h.circulo = a; } },
     'chuva-shuriken-de-papel': { alvos: p => ninjas(1 - p), prop: 'dano', valor: () => 1, fx: function* (p, a) { dano(a, 1, { modo: 'tecnica' }); esconderSelos(1 - p, 2); } },
     [ass(KONAN)]: { pode: p => selosNoDeck(1 - p) > 0, fx: function* (p) { G.j[1 - p].deck.forEach(c => { if (c.selo) c.selo *= 2; }); reg(`600 Bilhões de Selos: agora são ${selosNoDeck(1 - p)} no deck de ${quem(1 - p)}.`); } },
+    [RAJADA]: { alvos: p => ateCusto(p, 2), prop: 'devolver', fx: function* (p, a) { devolver(a, p); } },
+    [ass(TEMARI)]: { pode: p => ateCusto(p, 5).length > 0, fx: function* (p) {
+      const us = [], a = yield* escolher(p, ateCusto(p, 5), 'devolver', 'Kirikiri Mai: devolva um ninja de custo 5 ou menor'); if (!a) return; us.push(a);
+      const l = ateCusto(p, 5).filter(x => x !== a);
+      if (l.length) { const r = yield pedir(p, 'escolha', l.map(x => ({ k: 'alvo', alvo: x.uid, txt: rotulo(x) })).concat({ k: 'passar', txt: 'Não devolver outro' }), 'Kirikiri Mai: devolva mais um ninja?', { prop: 'devolver' }); if (r.k !== 'passar') us.push(achar(r.alvo)); }
+      us.forEach(x => devolver(x, p));
+    } },
     [ass(MINATO)]: danoTec(4),
     [ass(SASUKE)]: danoTec(4),
     [ass(COPIA)]: danoTec(5),
@@ -426,6 +463,8 @@ function criarPartida(cfg) {
     [KONAN]: { pode: n => G.j[1 - n.dono].deck.length > 0, fx: function* (n) { esconderSelos(1 - n.dono, 2); } },
     [HIDAN]: { fx: function* (n) { if (emCampo(n)) dano(n, 2, { por: n, modo: 'habilidade' }); } },
     [NARUTO]: { pode: n => livres(n.dono).length > 0, fx: function* (n) { criar(n.dono, CLONE, 1); } },
+    // Kamaitachi: o limite olha as luas ao usar. A lufada vem depois e poupa só a própria Temari.
+    [TEMARI]: { alvos: n => ateCusto(n.dono, 3 + n.luas), fx: function* (n, a) { devolver(a, n.dono); reg('A lufada fere todos os outros ninjas em campo.'); todos().filter(x => x !== n).forEach(x => dano(x, 1, { por: n, modo: 'habilidade' })); } },
     [MINATO]: { alvos: n => ninjas(n.dono).filter(x => x !== n && !x.hira), fx: function* (n, a) { a.hira = true; } },
     [SASUKE]: { pode: n => !n.leitura, fx: function* (n) { if (emCampo(n)) n.leitura = true; } },
     [RASA]: { pode: n => G.j[n.dono].maxCh < 10, fx: function* (n) { maisChakra(n.dono); } },
@@ -543,6 +582,7 @@ function criarPartida(cfg) {
       if (s.id === 'neutra-fio-com-kunais' && defendo) r.push({ k: 'armadilha', uid: s.uid, id: s.id, custo: 0, nome: C[s.id].nome, alvo: dele.uid, txt: `${C[s.id].nome}: 2 de dano em ${nome(dele)}` });
       if (s.id === CAMPO_SELOS && defendo) r.push({ k: 'armadilha', uid: s.uid, id: s.id, custo: 0, nome: C[s.id].nome, alvo: dele.uid, txt: `${C[s.id].nome}: 2 de dano em ${nome(dele)} e 2 Selos` });
       if (s.id === VISAO && defendo && def(dele).custo <= 4 && !dele.ilusao) r.push({ k: 'armadilha', uid: s.uid, id: s.id, custo: 0, nome: C[s.id].nome, alvo: dele.uid, txt: `${C[s.id].nome}: ${nome(dele)} cai em ilusão e não ataca` });
+      if (s.id === REDEMOINHO && defendo && def(dele).custo <= 4) r.push({ k: 'armadilha', uid: s.uid, id: s.id, custo: 0, nome: C[s.id].nome, alvo: dele.uid, txt: `${C[s.id].nome}: ${nome(dele)} volta para a mão` });
     });
     r.push(...opsAtiva(p));
     return r;
@@ -560,6 +600,7 @@ function criarPartida(cfg) {
       else if (op.id === CLONE_FRENTE) ctx.protegidos.add(a.uid);
       else if (op.id === 'fogo-jutsu-da-sombra') { ctx.cancelado = true; paralisar(a, 1, p); }
       else if (op.id === SUBSTITUICAO || op.id === DESFAZER) ctx.cancelado = true;
+      else if (op.id === REDEMOINHO) devolver(a, p);
       else if (op.id === VISAO) { ctx.cancelado = true; iludir(a, p); }
       else if (op.id === 'vento-lamina-de-vento') ctx.antes.push(() => { if (emCampo(a)) { reg(`Lâmina de Vento atinge ${nome(a)}.`); dano(a, 2, { modo: 'efeito' }); } });
       else if (op.id === 'vento-casulo-de-areia') a.casulo = true;
@@ -619,7 +660,7 @@ function criarPartida(cfg) {
     P.mao.splice(i, 1);
     if (op.k === 'colocar') { P.ch -= f.custo; P.tras[livresTras(p)[0]] = { uid: carta.uid, id: carta.id, virada: true, turno: G.turno }; reg(`${quem(p)} coloca uma carta virada para baixo.`); return; }
     pagar(p, f);
-    if (f.custo >= 7) { const r = temNinja(p, RASA); if (r) enfileirar(p, 0, r.ordem, function* () { reg(`Tesouro da Vila: ${quem(p)} compra 1 carta.`); comprar(p); }); }
+    if (f.custo - (f.mais || 0) >= 7) { const r = temNinja(p, RASA); if (r) enfileirar(p, 0, r.ordem, function* () { reg(`Tesouro da Vila: ${quem(p)} compra 1 carta.`); comprar(p); }); }
     ev({ t: 'usa', p, nome: f.nome });
     if (f.categoria === 'personagem') { reg(`${quem(p)} invoca ${f.nome}.`); entrar(p, carta.id, op.slot); yield* cadeia(p, nada, { tipo: 'invocar', txt: `${quem(p)} invoca ${f.nome}` }); return; }
     reg(`${quem(p)} joga ${f.nome}.`);
@@ -821,7 +862,7 @@ function criarPartida(cfg) {
     desistir(p) { if (!G.fim) { G.fim = { vencedor: 1 - p, motivo: `${quem(p)} desistiu` }; G.fase = 'acabou'; M.pedido = null; } },
     // consultas para a tela, o computador e os testes
     atk, maxHp, kw, face, faltaElemento, podePagar, daReserva, custoAtiva, copiaveis, sobrepuja, podeAtacar, ninjas, achar, def, efetivo, selosNoDeck,
-    teste: { atualizar() { M.pedido.ops = opsPrincipal(M.pedido.j, G.fase === 'principal1'); }, entrar, limparMortos, comprar, dano, paralisar, iludir, esconderSelos },
+    teste: { atualizar() { M.pedido.ops = opsPrincipal(M.pedido.j, G.fase === 'principal1'); }, entrar, limparMortos, comprar, dano, paralisar, iludir, esconderSelos, devolver },
   };
   M.pedido = it.next().value || null;
   return M;
