@@ -17,8 +17,8 @@ Atualizado em 25/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Todas as cartas dos oito decks funcionam conforme o texto delas.
 
 **Decks e cartas**
-- Oito decks prontos: Minato, Gaara, Sasuke, Naruto (Jinchūriki da Kyūbi), Rock Lee, Naruto (Modo Sábio), Rasa e Itachi.
-- 71 cartas jogáveis, sendo 9 Campeões: Naruto (Jinchūriki), Naruto (Modo Sábio), Rock Lee, Kakashi (Ninja que Copia), Sasuke, Itachi (Akatsuki), Minato, Rasa e Gaara.
+- Oito decks prontos: Minato, Gaara, Sasuke, Naruto (Jinchūriki da Kyūbi), Time Gai (Rock Lee e Maito Gai), Naruto (Modo Sábio), Rasa e Itachi.
+- 77 cartas jogáveis, sendo 10 Campeões: Naruto (Jinchūriki), Naruto (Modo Sábio), Rock Lee, Maito Gai, Kakashi (Ninja que Copia), Sasuke, Itachi (Akatsuki), Minato, Rasa e Gaara.
 - Editor de decks próprios, com aviso do que falta ou sobra. Os decks ficam salvos só no navegador em que foram criados.
 - Tela de preparação para escolher o deck antes da batalha.
 
@@ -43,7 +43,9 @@ Não mudar sem uma nova decisão do dono do projeto.
 - **Ninjas, campos e suportes** continuam pedindo um Campeão do país.
 - **Armadilha:** o Chakra é pago ao colocar a carta virada. Ativar não custa nada.
 - **Alvo do ataque:** quem ataca escolhe, salvo quando uma palavra-chave obriga.
-- **Rock Lee (Campeão)** tem só Taijutsu, sem elemento.
+- **Rock Lee e Maito Gai (Campeões)** têm só Taijutsu, sem elemento.
+- **Sobrepujar** vale só no primeiro ataque de cada turno, e em ninjas escolhidos, não em todo Taijutsu. Neji não tem.
+- **Maito Gai** sempre morre no fim do turno do 8º portão.
 - **Vila da Folha** vale também para Guardas e Clones das Sombras.
 - **Mobilizar do Minato:** um ataque interrompido conta entre os 3, e o Minato precisa estar em campo quando o terceiro ninja declara o ataque.
 - **Naruto (Jinchūriki):** derrotar um ninja com Golpe em Área não dá cauda.
@@ -52,11 +54,11 @@ Não mudar sem uma nova decisão do dono do projeto.
 
 ## 3. A ideia atual
 
-**Próximo passo desejado: cartas de Taijutsu.** Dar ao Rock Lee um conjunto próprio de cartas, já que ele não usa elementos. Ainda não há cartas definidas. Maito Gai e Furacão da Folha já estão no jogo. Neji (Genin) tem Taijutsu em `cartas.json`, mas ainda não está.
+**Taijutsu.** O deck Time Gai (25/12/2026) deu ao Rock Lee um conjunto próprio: a palavra-chave Sobrepujar, Maito Gai como Campeão, Neji, Tenten e três equipamentos. O computador venceu 32% das partidas com ele contra os outros sete decks, no nível Normal (2.800 partidas), então ele ainda precisa de ajuste.
 
 **Rumo do projeto:** liberdade para montar decks e variedade de jutsus, sem prender a pessoa a um país.
 
-**O que já existe no papel:** `cartas.json` tem 370 cartas, com 43 Campeões de 7 países, e `decks.json` tem um deck para cada Campeão. Os 35 decks que não estão no jogo ainda precisam de:
+**O que já existe no papel:** `cartas.json` tem 373 cartas, com 44 Campeões de 7 países, e `decks.json` tem 43 decks: um para cada Campeão, com Rock Lee e Maito Gai no mesmo. Os 35 decks que não estão no jogo ainda precisam de:
 1. a lista de elementos dos ninjas;
 2. o código de cada efeito em `js/motor.js`;
 3. a arte das cartas.
@@ -72,7 +74,7 @@ Não mudar sem uma nova decisão do dono do projeto.
 
 O Minato está fraco e precisa de ajuste.
 
-Contra esses quatro, os decks novos venceram: Rasa 62%, Rock Lee 54%, Itachi 51% e Naruto Modo Sábio 50%.
+Contra esses quatro, os decks novos venceram: Rasa 62%, o antigo deck do Rock Lee 54%, Itachi 51% e Naruto Modo Sábio 50%.
 
 **Ideias já conversadas, ainda sem decisão**
 - Revanche na mesma sala, com placar.
@@ -130,7 +132,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador.
 | `js/caudas.js`, `imagens/efeitos/cauda-*.webp` | Caudas e manto do Naruto (Jinchūriki) |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
-| `js/testes.js`, `testes.html` | 75 testes de regras |
+| `js/testes.js`, `testes.html` | 88 testes de regras |
 | `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
 | `regras_do_jogo.md` | Regras vigentes |
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |

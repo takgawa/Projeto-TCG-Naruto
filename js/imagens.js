@@ -83,4 +83,11 @@ window.IMAGENS = [
   'fogo-hashirama-senju-primeiro-hokage',
   'fogo-kurama-biju-de-nove-caudas',
   'vento-po-de-ouro',
+  'fogo-maito-gai-jonin--assinatura',
+  'fogo-neji-hyuga-genin',
+  'fogo-tenten-genin',
+  'neutra-jutsu-de-substituicao',
+  'neutra-pesos-de-treino',
+  'neutra-nunchaku',
+  'neutra-bandagens-da-lotus',
 ];

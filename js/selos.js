@@ -20,6 +20,7 @@ window.SELOS = {
     'Rasengan': ['忍', '#173455', '#7fd4ff', 'carneiro galo'],
     'Treino de Clones': ['忍', '#173455', '#7fd4ff', 'carneiro tigre'],
     'Clone na Frente': ['忍', '#173455', '#7fd4ff', 'tigre carneiro'],
+    'Jutsu de Substituição': ['替', '#3b2a1c', '#e9dcc0', 'carneiro cao'],
     'Jutsu da Sombra': ['影', '#1d1a2b', '#c9bfe6', 'cao galo rato'],
     'Casulo de Areia': ['砂', '#5a3d1c', '#f1ddb0', 'boi serpente'],
     'Muralha de Areia': ['砂', '#5a3d1c', '#f1ddb0', 'carneiro boi serpente'],

@@ -1,7 +1,7 @@
 {
- "versao": "2.5",
- "data": "2026-12-24",
- "base": "cartas/*.md e decisões aprovadas até 24/12/2026",
+ "versao": "2.6",
+ "data": "2026-12-25",
+ "base": "cartas/*.md e decisões aprovadas até 25/12/2026",
  "regras": "regras_do_jogo.md",
  "leia_me": [
   "Uma entrada por carta. O id nunca muda, mesmo que nome, custo ou texto mudem.",
@@ -10,16 +10,16 @@
   "apoia, arquetipo e fonte são anotações de design e não aparecem na carta.",
   "Marcadores: maldicao (no jogador, limite 3), selo_explosivo (em cartas do deck), cauda, sintonia, coracao, veneno (no ninja, não acumula)."
  ],
- "total": 370,
+ "total": 373,
  "contagem": {
-  "campeoes": 43,
-  "ninjas": 211,
-  "outras": 116
+  "campeoes": 44,
+  "ninjas": 210,
+  "outras": 119
  },
  "contagem_por_pais": {
   "fogo": {
-   "campeoes": 7,
-   "ninjas": 67,
+   "campeoes": 8,
+   "ninjas": 66,
    "outras": 18
   },
   "vento": {
@@ -55,7 +55,7 @@
   "neutra": {
    "campeoes": 0,
    "ninjas": 0,
-   "outras": 18
+   "outras": 21
   }
  },
  "paises": [
@@ -112,6 +112,12 @@
    "nome": "Ataque Duplo",
    "tem_valor": false,
    "resumo": "Pode atacar duas vezes por turno."
+  },
+  {
+   "id": "sobrepujar",
+   "nome": "Sobrepujar",
+   "tem_valor": false,
+   "resumo": "No primeiro ataque de cada turno contra um ninja, o dano que passar do HP dele vai para a vida do adversário. Não vale ao revidar."
   },
   {
    "id": "guardiao",
@@ -271,10 +277,13 @@
    "palavras_chave": [
     {
      "id": "impeto"
+    },
+    {
+     "id": "sobrepujar"
     }
    ],
    "efeitos": [],
-   "texto": "Ímpeto. Contínua: Ganha +1 ATK permanente ao sobreviver a um combate, até +3. Ativa, Abrir Portão [2], 1 vez por turno: O primeiro uso abre o 1º e o 2º portão; cada uso seguinte abre mais um. 1º: +1 ATK. 2º: cura 2. 3º: +1 ATK e uma Barreira. 4º: +1 ATK e perde 1 HP. 5º (Lótus Reversa): Ataque Duplo neste turno, e o dano que sobrar vai para o jogador; no fim do turno os portões se fecham, ele perde o ATK ganho com eles e fica com 1 de HP e paralisado por 2 turnos.",
+   "texto": "Ímpeto, Sobrepujar. Contínua: Ganha +1 ATK permanente ao sobreviver a um combate, até +3. Ativa, Abrir Portão [2], 1 vez por turno: O primeiro uso abre o 1º e o 2º portão; cada uso seguinte abre mais um. 1º: +1 ATK. 2º: cura 2. 3º: +1 ATK e uma Barreira. 4º: +1 ATK e perde 1 HP. 5º (Lótus Reversa): Ataque Duplo neste turno, e os dois ataques têm Sobrepujar; no fim do turno os portões se fecham, ele perde o ATK ganho com eles e fica com 1 de HP e paralisado por 2 turnos.",
    "habilidade_continua": {
     "nome": null,
     "texto": "Ganha +1 ATK permanente ao sobreviver a um combate, até +3."
@@ -284,7 +293,7 @@
     "custo": 2,
     "limite_por_turno": 1,
     "quando_usar": "proprio_turno",
-    "texto": "O primeiro uso abre o 1º e o 2º portão; cada uso seguinte abre mais um. 1º: +1 ATK. 2º: cura 2. 3º: +1 ATK e uma Barreira. 4º: +1 ATK e perde 1 HP. 5º (Lótus Reversa): Ataque Duplo neste turno, e o dano que sobrar vai para o jogador; no fim do turno os portões se fecham, ele perde o ATK ganho com eles e fica com 1 de HP e paralisado por 2 turnos."
+    "texto": "O primeiro uso abre o 1º e o 2º portão; cada uso seguinte abre mais um. 1º: +1 ATK. 2º: cura 2. 3º: +1 ATK e uma Barreira. 4º: +1 ATK e perde 1 HP. 5º (Lótus Reversa): Ataque Duplo neste turno, e os dois ataques têm Sobrepujar; no fim do turno os portões se fecham, ele perde o ATK ganho com eles e fica com 1 de HP e paralisado por 2 turnos."
    },
    "magia_de_assinatura": {
     "id": "fogo-rock-lee-genin--assinatura",
@@ -292,7 +301,7 @@
     "categoria": "tecnica",
     "custo": 3,
     "caracteristicas": [],
-    "texto": "Rock Lee ganha Ataque Duplo neste turno e sofre 2 de dano no fim do turno.",
+    "texto": "Rock Lee ganha Ataque Duplo neste turno e sofre 2 de dano no fim do turno. O segundo ataque não tem Sobrepujar, salvo com o 5º portão aberto.",
     "apos_uso": "volta_embaralhada_ao_deck"
    },
    "arquetipo": "Crescimento",
@@ -300,6 +309,57 @@
    "aprovacao": "aprovada",
    "pendencias": [],
    "fonte": "cartas/fogo_campeoes_motores_v1.md",
+   "apoia": null
+  },
+  {
+   "id": "fogo-maito-gai-jonin",
+   "nome": "Maito Gai",
+   "titulo": "Jōnin",
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": true,
+   "custo": 6,
+   "atk": 5,
+   "hp": 5,
+   "personagens": [
+    "maito-gai"
+   ],
+   "caracteristicas": [
+    "Taijutsu"
+   ],
+   "palavras_chave": [
+    {
+     "id": "sobrepujar"
+    }
+   ],
+   "efeitos": [],
+   "texto": "Sobrepujar. Contínua: A ativa Abrir Portão do Rock Lee custa 1 a menos. Ativa, Oito Portões [3], 1 vez por turno: O primeiro uso abre os portões 1 a 6; cada uso seguinte abre mais um. 1º ao 6º: +2 ATK e cura 2. 7º (Tigre Diurno): +1 ATK, uma Barreira e perde 1 HP. 8º (Noite Gai): +2 ATK e Ataque Duplo neste turno, e os dois ataques têm Sobrepujar; no fim do turno, ele é derrotado.",
+   "habilidade_continua": {
+    "nome": null,
+    "texto": "A ativa Abrir Portão do Rock Lee custa 1 a menos."
+   },
+   "habilidade_ativa": {
+    "nome": "Oito Portões",
+    "custo": 3,
+    "limite_por_turno": 1,
+    "quando_usar": "proprio_turno",
+    "texto": "O primeiro uso abre os portões 1 a 6; cada uso seguinte abre mais um. 1º ao 6º: +2 ATK e cura 2. 7º (Tigre Diurno): +1 ATK, uma Barreira e perde 1 HP. 8º (Noite Gai): +2 ATK e Ataque Duplo neste turno, e os dois ataques têm Sobrepujar; no fim do turno, ele é derrotado."
+   },
+   "magia_de_assinatura": {
+    "id": "fogo-maito-gai-jonin--assinatura",
+    "nome": "Pavão da Manhã",
+    "categoria": "tecnica",
+    "custo": 3,
+    "caracteristicas": [],
+    "texto": "Cause 2 de dano a um ninja e 1 aos ninjas adjacentes a ele.",
+    "apos_uso": "volta_embaralhada_ao_deck"
+   },
+   "arquetipo": "Taijutsu",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "decisão de 25/12/2026",
    "apoia": null
   },
   {
@@ -1416,18 +1476,18 @@
    "caracteristicas": [
     "Armas Ninja"
    ],
-   "palavras_chave": [
+   "palavras_chave": [],
+   "efeitos": [
     {
-     "id": "golpe_em_area",
-     "valor": 1
+     "gatilho": "ao_entrar",
+     "texto": "Procure um Equipamento no seu deck e coloque-o na mão."
     }
    ],
-   "efeitos": [],
-   "texto": "Golpe em Área 1.",
+   "texto": "Ao entrar: procure um Equipamento no seu deck e coloque-o na mão.",
    "cria": [],
    "aprovacao": "aprovada",
    "pendencias": [],
-   "fonte": "cartas/fogo_custo_2_v1.md",
+   "fonte": "decisão de 25/12/2026",
    "apoia": null
   },
   {
@@ -2511,41 +2571,6 @@
    "pendencias": [],
    "fonte": "cartas/fogo_apoio_aprovados_v1.md",
    "apoia": "Sasuke, Itachi"
-  },
-  {
-   "id": "fogo-maito-gai-jonin",
-   "nome": "Maito Gai",
-   "titulo": "Jōnin",
-   "pais": "fogo",
-   "categoria": "personagem",
-   "subtipo": null,
-   "campeao": false,
-   "custo": 6,
-   "atk": 5,
-   "hp": 5,
-   "personagens": [
-    "maito-gai"
-   ],
-   "caracteristicas": [
-    "Taijutsu"
-   ],
-   "palavras_chave": [
-    {
-     "id": "ataque_duplo"
-    }
-   ],
-   "efeitos": [
-    {
-     "gatilho": "continuo",
-     "texto": "A ativa Abrir Portão do Rock Lee custa 1 a menos."
-    }
-   ],
-   "texto": "Ataque Duplo. Contínuo: a ativa Abrir Portão do Rock Lee custa 1 a menos.",
-   "cria": [],
-   "aprovacao": "aprovada",
-   "pendencias": [],
-   "fonte": "cartas/fogo_apoio_aprovados_v1.md",
-   "apoia": "Rock Lee"
   },
   {
    "id": "fogo-yamato-capitao",
@@ -11742,6 +11767,92 @@
    "pendencias": [],
    "fonte": "cartas/neutras_tecnicas_suportes_v1.md",
    "apoia": null
+  },
+  {
+   "id": "neutra-pesos-de-treino",
+   "nome": "Pesos de Treino",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "suporte",
+   "subtipo": "equipamento",
+   "campeao": false,
+   "custo": 1,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "continuo",
+     "texto": "-1 ATK. No seu turno, você pode tirá-los: o ninja se livra de Paralisia e ilusão e ganha +2 ATK neste turno, e esta carta vai para o cemitério."
+    }
+   ],
+   "texto": "Equipamento: só para ninjas com Taijutsu. -1 ATK. No seu turno, você pode tirá-los: o ninja se livra de Paralisia e ilusão e ganha +2 ATK neste turno, e esta carta vai para o cemitério.",
+   "requisito": "Exige um ninja com Taijutsu.",
+   "concede": [],
+   "bonus": {
+    "atk": -1,
+    "hp": 0
+   },
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "decisão de 25/12/2026",
+   "apoia": "Rock Lee"
+  },
+  {
+   "id": "neutra-nunchaku",
+   "nome": "Nunchaku",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "suporte",
+   "subtipo": "equipamento",
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "continuo",
+     "texto": "+1 ATK. Se o primeiro ataque do turno derrotar um ninja, o adversário perde 1 de vida."
+    }
+   ],
+   "texto": "Equipamento: +1 ATK. Se o primeiro ataque do turno derrotar um ninja, o adversário perde 1 de vida.",
+   "concede": [],
+   "bonus": {
+    "atk": 1,
+    "hp": 0
+   },
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "decisão de 25/12/2026",
+   "apoia": "Rock Lee"
+  },
+  {
+   "id": "neutra-bandagens-da-lotus",
+   "nome": "Bandagens da Lótus",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "suporte",
+   "subtipo": "equipamento",
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "continuo",
+     "texto": "+1 ATK e +2 HP."
+    }
+   ],
+   "texto": "Equipamento: só para ninjas com Taijutsu. +1 ATK e +2 HP.",
+   "requisito": "Exige um ninja com Taijutsu.",
+   "concede": [],
+   "bonus": {
+    "atk": 1,
+    "hp": 2
+   },
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "decisão de 25/12/2026",
+   "apoia": "Rock Lee"
   },
   {
    "id": "neutra-colete-ninja",

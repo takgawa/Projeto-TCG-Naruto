@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.6, 25/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.7, 25/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.
@@ -169,7 +169,7 @@ Cada jogador tem:
 2. Um ninja não ataca no turno em que entra em campo (**enjoo de invocação**), salvo com Ímpeto ou texto da carta. Vale para todo ninja que entra: invocado, revivido ou criado por efeito.
 3. Se o adversário tem ninjas em campo, o ataque vai contra um ninja. O atacante escolhe o alvo, respeitando Guardião e Camuflagem.
 4. Se o adversário não tem ninjas em campo, ou se **todos** os ninjas dele estão camuflados, o ataque pode ir direto ao jogador, com dano igual ao ATK. A exceção é o Guardião camuflado, que ainda obriga o ataque de quem pode atingi-lo.
-5. Com pelo menos um ninja adversário visível em campo, só ataca direto quem tem efeito para isso, como Infiltração. O dano que sobra de um combate não passa para o jogador, salvo texto de carta.
+5. Com pelo menos um ninja adversário visível em campo, só ataca direto quem tem efeito para isso, como Infiltração. O dano que sobra de um combate não passa para o jogador, salvo com Sobrepujar (seção 11) ou texto de carta.
 
 ### 9.2 Passo a passo
 1. O atacante declara quem ataca e qual é o alvo.
@@ -228,6 +228,7 @@ Quando há X, o número vem escrito na carta.
 |---|---|
 | **Ímpeto** | Pode atacar no turno em que entra. Não dá ataques extras. |
 | **Ataque Duplo** | Pode atacar 2 vezes por turno. |
+| **Sobrepujar** | No primeiro ataque do ninja em cada turno, se o alvo for um ninja, o dano que passar do HP dele vai para a vida do adversário. Não vale ao revidar. A Barreira segura tudo, e reduções de dano diminuem a sobra. Um ataque cancelado conta como o primeiro. |
 | **Guardião** | O adversário precisa atacá-lo antes dos outros ninjas. Infiltração e Hiraishin passam por ele e vão direto ao jogador. Um Guardião camuflado só obriga o ataque de quem pode atingi-lo (Camuflagem ou Sensor). |
 | **Barreira** | Anula o primeiro dano que receber e some. Não acumula: o ninja tem no máximo uma por vez. |
 | **Regeneração X** | Cura X de HP no início do turno do dono. Não soma: com duas, vale a maior. |
@@ -302,7 +303,9 @@ Quando há X, o número vem escrito na carta.
 
 **Formas do Killer Bee:** ao mudar de forma, ele mantém o dano sofrido e os bônus. Só soma a diferença de ATK e HP entre as formas. Exemplo: um 4/6 com 3 de HP que vira 5/7 fica com 4 de HP.
 
-**Portões do Rock Lee:** quando se fecham, ele perde o +3 de ATK dos portões e pode abri-los de novo, desde o início. O bônus da contínua por sobreviver a combates fica.
+**Portões do Rock Lee:** quando se fecham, ele perde o +3 de ATK dos portões e pode abri-los de novo, desde o início. O bônus da contínua por sobreviver a combates fica. Com o 5º portão aberto, os dois ataques têm Sobrepujar.
+
+**Lótus Primária (Rock Lee):** o segundo ataque não tem Sobrepujar, a menos que o 5º portão esteja aberto.
 
 **Desenho do Sai (Chōjū Giga):** não é um ninja. Ocupa um espaço da fileira da frente até o fim do turno, não ataca e não pode ser atacado.
 
@@ -320,7 +323,15 @@ Quando há X, o número vem escrito na carta.
 
 **Olho que Copia (Kakashi, Ninja que Copia):** copia uma palavra-chave que o alvo tem naquele momento e que o Kakashi ainda não tem. Uma Barreira já gasta não pode ser copiada. A Barreira copiada some no fim do prazo, se não for usada antes.
 
-**Maito Gai:** com dois em campo, o desconto no Abrir Portão continua sendo de 1.
+**Oito Portões (Maito Gai):** são três usos: portões 1 a 6, depois o 7º e depois o 8º. No turno do 8º, os dois ataques têm Sobrepujar, e ele é sempre derrotado no fim do turno, mesmo que um ataque seja cancelado. A Barreira não o salva, porque ser derrotado não é sofrer dano. Outra cópia que entrar depois começa com os portões fechados.
+
+**Nunchaku:** o adversário perde a vida se o primeiro ataque do ninja no turno derrotar pelo menos um ninja, inclusive por Golpe em Área. Dois Nunchakus no mesmo ninja somam.
+
+**Pesos de Treino:** tirar os pesos só é possível no próprio turno, não custa Chakra e não abre resposta. Funciona mesmo com o ninja paralisado ou em ilusão. Não livra o Rock Lee da paralisia que vem do 5º portão.
+
+**Neji (Genin):** o ninja que sofre dano dele perde as palavras-chave que tem, inclusive a Barreira, até o fim do próximo turno do dono. Se o dano aconteceu no turno do próprio dono, esse turno não entra na conta. Uma Barreira ou um Ataque Duplo ganhos depois valem normalmente. Vale quando ele ataca e quando revida.
+
+**Jutsu de Substituição:** só responde a ataque contra um ninja, não a ataque direto ao jogador.
 
 **Visão do Inferno:** o ninja em ilusão não ataca, então o ataque dele é cancelado.
 
@@ -380,7 +391,7 @@ O corte dos ninjas do Fogo (hoje 67) fica para antes do lançamento. A proposta 
 Um jutsu que já é de um Campeão (contínua, ativa ou assinatura) não vira carta comum. Armas ficam fora dessa regra: a Samehada é a contínua do Kisame e também uma das Espadas da Névoa.
 
 ### 14.4 O que mudou nas cartas em relação aos arquivos antigos
-**Características:** Itachi (Akatsuki) e Deidara ganharam Akatsuki. Naruto (Jinchūriki da Kyūbi) ganhou Jinchūriki e, na versão 2.2, Fūton. Na versão 2.3, Kakashi (ANBU), Itachi (Akatsuki), Iruka (Chūnin) e Naruto (Genin) ganharam Ninjutsu. Na versão 2.4, os ninjas dos quatro decks do jogo ganharam os elementos da lista aprovada em 24/12/2026; Rock Lee fica só com Taijutsu. Na versão 2.5, os ninjas novos dos decks de Rock Lee, Naruto Modo Sábio, Rasa e Itachi ganharam elementos, e Naruto (Modo Sábio) e Kakashi (Ninja que Copia) ganharam Ninjutsu; Maito Gai fica só com Taijutsu. Os demais decks ainda não têm a lista. O Ninja da Névoa perdeu Espadachim. Os Espadachins da lista das Espadas da Névoa têm a característica por escrito. Konohamaru usa as características do arquivo do Fogo.
+**Características:** Itachi (Akatsuki) e Deidara ganharam Akatsuki. Naruto (Jinchūriki da Kyūbi) ganhou Jinchūriki e, na versão 2.2, Fūton. Na versão 2.3, Kakashi (ANBU), Itachi (Akatsuki), Iruka (Chūnin) e Naruto (Genin) ganharam Ninjutsu. Na versão 2.4, os ninjas dos quatro decks do jogo ganharam os elementos da lista aprovada em 24/12/2026; Rock Lee fica só com Taijutsu. Na versão 2.5, os ninjas novos dos decks de Rock Lee, Naruto Modo Sábio, Rasa e Itachi ganharam elementos, e Naruto (Modo Sábio) e Kakashi (Ninja que Copia) ganharam Ninjutsu; Maito Gai fica só com Taijutsu. Na versão 2.6, Maito Gai virou Campeão, Rock Lee ganhou Sobrepujar, Tenten trocou o Golpe em Área pela busca de Equipamento, e entraram Nunchaku, Bandagens da Lótus e Pesos de Treino. Os demais decks ainda não têm a lista. O Ninja da Névoa perdeu Espadachim. Os Espadachins da lista das Espadas da Névoa têm a característica por escrito. Konohamaru usa as características do arquivo do Fogo.
 
 **Títulos:** os 18 Campeões do Relâmpago, da Terra e da Chuva ganharam título. Os ids não mudaram.
 

@@ -92,7 +92,7 @@ async function golpe(el, A, B) {                               // técnica indo 
   estouro(el, B, 22);
 }
 // Elemento do ataque físico de cada ninja
-const LUTA = [[/minato/, 'relampago'], [/gaara|shukaku|sentinela|shamon|yashamaru|matsuri/, 'areia'], [/rasa|garimpeiro/, 'ouro'], [/sasuke|kakashi/, 'raiton'], [/pakura|uchiha/, 'katon'], [/jinchuriki/, 'kyubi'], [/naruto|clone|konohamaru/, 'chakra'], [/rock-lee|maito-gai|hashirama/, 'verde'], [/fukasaku/, 'vento'], [/kurama/, 'kyubi'], [/kurenai/, 'genjutsu'], [/hayate|genma|raido|maki/, 'metal']];
+const LUTA = [[/minato/, 'relampago'], [/gaara|shukaku|sentinela|shamon|yashamaru|matsuri/, 'areia'], [/rasa|garimpeiro/, 'ouro'], [/sasuke|kakashi/, 'raiton'], [/pakura|uchiha/, 'katon'], [/jinchuriki/, 'kyubi'], [/naruto|clone|konohamaru/, 'chakra'], [/rock-lee|maito-gai|neji|hashirama/, 'verde'], [/fukasaku/, 'vento'], [/kurama/, 'kyubi'], [/kurenai/, 'genjutsu'], [/hayate|genma|raido|maki|tenten/, 'metal']];
 DE.verde = { c: VERDE, luz: 1, g: -40, forma: 'bola', tam: [5, 10] };
 const elemento = id => { const r = LUTA.find(l => l[0].test(id)); return r ? r[1] : null; };
 function rastro(id, a, ms) {                                   // segue a carta durante a investida
@@ -175,7 +175,7 @@ function guardar() {
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
 const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
 const POR_NOME = { 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Tsukuyomi': ['genjutsu', 1, 'hab'], 'Caixão de Areia': ['areia', 1, 'hab'] };
-const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9]];
+const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9], [/maito-gai/, 'katon', 3]];
 Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CAMPEAO.find(q => q[0].test(d.id)); if (r) POR_NOME[s.nome] = [r[1], r[2] || 1, 'ass', d.id]; else if (s && !POR_NOME[s.nome]) POR_NOME[s.nome] = null; });
 POR_NOME.Rasengan = ['rasengan'];
 const DONO_HAB = { 'Tsukuyomi': /itachi-uchiha-akatsuki/, 'Caixão de Areia': /gaara-kazekage/ };
