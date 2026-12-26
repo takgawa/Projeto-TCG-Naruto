@@ -147,7 +147,7 @@ function toque(d) {
   switch (d.ini) {
     case 'ir': if (d.id === 'oficina') T.oficina(); else { T.menu(); if (d.id === 'colecao') $('#menu').innerHTML = colecao(); if (d.id === 'historico') { erroHist = ''; $('#menu').innerHTML = historico(); HISTORICO.sincronizar(); } } scrollTo(0, 0); return true;
     case 'rever': comBatalha(d.id, T.rever); return true;
-    case 'baixar': comBatalha(d.id, HISTORICO.baixar); return true;
+    case 'baixar': comBatalha(d.id, T.baixar); return true;
     case 'aba': aba = d.id; trocar('#vitrine', vitrine()); return true;
     case 'deck': ver = d.id; if (D.vale(D.achar(ver))) { op.deck = ver; T.guardado('deck', ver); } trocar('#vitrine', vitrine()); return true;
     case 'novo': T.criar(); return true;

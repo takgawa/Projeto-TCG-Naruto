@@ -63,18 +63,18 @@ const FAZ = {
   vel() { vel = VELS[(VELS.indexOf(vel) + 1) % VELS.length]; pintar(); },
   lista() { gaveta.hidden = !gaveta.hidden; if (!gaveta.hidden) { pausar(); pintar(); } },
   lado() { tocando = false; lado = 1 - lado; ir(k); },
-  baixar() { HISTORICO.baixar(P); },
+  baixar() { pausar(); T.baixar(P); },
   sair() { T.sair(); },
 };
 function toque(e) {
-  if (!P) return; const b = e.target.closest && e.target.closest('[data-rp]');
+  if (!P || filme) return; const b = e.target.closest && e.target.closest('[data-rp]');
   if (b) { e.stopPropagation(); if (!b.disabled) FAZ[b.dataset.rp](b); } else if (gaveta.contains(e.target)) e.stopPropagation(); else if (e.target.closest && e.target.closest('#mesa button')) pausar();   // olhar uma carta para o filme
 }
 document.addEventListener('click', toque, true);
 gaveta.addEventListener('pointerdown', e => e.stopPropagation());
 gaveta.addEventListener('input', e => { e.stopPropagation(); tocando = false; ir(+e.target.value); });
 document.addEventListener('keydown', e => {
-  if (!P || !$('#camada').hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.matches && e.target.matches('input')) return;
+  if (!P || filme || !$('#camada').hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.matches && e.target.matches('input')) return;
   const f = { ArrowLeft: 'antes', ArrowRight: 'depois', ' ': tocando ? 'pausar' : 'tocar' }[e.key]; if (!f || e.key === ' ' && e.target.closest('button')) return;
   e.preventDefault(); FAZ[f]();
 });
@@ -85,12 +85,32 @@ function acelerar() {
   requestAnimationFrame(acelerar);
 }
 
-function abrir(p) {
+/* Replay do começo ao fim, sem botões nem lista, para gravar a tela (js/video.js). Abre com o título e termina com o resultado.
+   Devolve quando acaba ou quando alguém para. pausa(true) congela, para quando a aba sai da frente. */
+const cartela = document.createElement('div'); cartela.id = 'cartela'; cartela.hidden = true; document.body.append(cartela);
+let filme = null;
+async function filmar(v) {
+  const f = filme = { parou: false, preso: false }, antes = vel, dormir = async ms => { for (let t = 0; t < ms && !f.parou; t += 100) await new Promise(r => setTimeout(r, 100)); };
+  const mostra = async (t, s, ms) => { cartela.innerHTML = `<b>${t}</b><span>${s}</span>`; cartela.hidden = false; await dormir(ms); cartela.hidden = true; };
+  document.body.classList.add('filmando'); gaveta.hidden = true; $('#virar').hidden = true; tocando = false; lado = P.l; vel = v; ir(0);
+  dispatchEvent(new Event('resize')); await mostra(`${P.d[P.l].n} x ${P.d[1 - P.l].n}`, `${HISTORICO.contra(P)} · ${HISTORICO.quando(P.t)}`, 2200);
+  while (P && !f.parou && k < fim()) { if (f.preso) await dormir(100); else await tocar(); }
+  if (P && !f.parou) { await andando; await dormir(900); await mostra(R.parou ? 'O replay para aqui' : HISTORICO.resultado(P), `${P.u} turnos`, 2600); }
+  filme = null; vel = antes; document.body.classList.remove('filmando');
+  if (P) { gaveta.hidden = !larga.matches; tocando = false; vez++; T.desenhar(); pintar(); }
+  return !f.parou;
+}
+const cortar = () => { if (filme) { filme.parou = true; pausar(); } };
+const segurar = sim => { if (filme && filme.preso !== sim) { filme.preso = sim; if (sim) pausar(); } };
+/* Quanto dura o replay, mais ou menos: a animação de cada jogada varia. */
+const segundos = (p, v) => { const r = HISTORICO.roteiro(p), c = new Set(r.itens.filter(i => i.calmo).map(i => i.k)); return 6 + r.passos.reduce((s, _, i) => s + (c.has(i + 1) ? .5 : 1.6), 0) / v; };
+
+function abrir(p, parado) {
   P = p; R = HISTORICO.roteiro(p); lado = p.l; k = 0; tocando = false; vez++;
   turnos = R.itens.filter(i => i.turno).map(i => i.k); calmas = new Set(R.itens.filter(i => i.calmo).map(i => i.k));
   document.body.classList.add('replay'); montar(); gaveta.hidden = !larga.matches;
-  T.entrar(R.cfg, lado); ir(0); acelerar(); tocar();
+  T.entrar(R.cfg, lado); ir(0); acelerar(); if (!parado) tocar();
 }
-function fechar() { if (!P) return; P = R = null; vez++; tocando = false; gaveta.hidden = true; gaveta.innerHTML = ''; document.body.classList.remove('replay'); }
-return { abrir, fechar, controles, rotulo, get ligado() { return !!P; }, get vel() { return P ? vel : 1; }, get meu() { return P.l; } };
+function fechar() { if (!P) return; cortar(); P = R = null; vez++; tocando = false; gaveta.hidden = true; gaveta.innerHTML = ''; document.body.classList.remove('replay'); }
+return { abrir, fechar, filmar, cortar, segurar, segundos, controles, rotulo, get ligado() { return !!P; }, get vel() { return P ? vel : 1; }, get meu() { return P.l; } };
 };
