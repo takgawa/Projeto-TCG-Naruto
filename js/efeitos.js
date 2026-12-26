@@ -314,9 +314,9 @@ async function ferirJogadores(novos, V) {
 function mexerChakra(V) {                                      // gastar apaga as gotas; o turno novo acende uma a uma
   T.M.G.j.forEach((P, p) => {
     const r = $(`[data-reserva="${p}"]`), de = V.j[p].reserva, ate = P.reserva;
-    if (r && de !== ate) {                                     // a gema entra ou se parte em faíscas douradas
+    if (r && de !== ate) {                                     // a gema entra ou se parte em faíscas azuis
       const l = r.querySelectorAll('.gema');
-      for (let i = Math.min(de, ate); i < Math.max(de, ate); i++) { if (ate > de) l[i].animate([{ opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1.5, filter: 'brightness(2.2)', offset: .5 }, { opacity: 1, scale: 1, filter: 'none' }], { duration: 480, delay: i * 90, fill: 'backwards' }); estouro('ouro', meio(l[i]), 12, 130); }
+      for (let i = Math.min(de, ate); i < Math.max(de, ate); i++) { if (ate > de) l[i].animate([{ opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1.5, filter: 'brightness(2.2)', offset: .5 }, { opacity: 1, scale: 1, filter: 'none' }], { duration: 480, delay: i * 90, fill: 'backwards' }); estouro('chakra', meio(l[i]), 12, 130); }
     }
     const e = $(`[data-chakra="${p}"]`), a = V.j[p].ch, b = P.ch; if (!e || a === b) return; const g = [...e.querySelectorAll('.gt')], menos = b < a;
     const l = g.slice(Math.min(a, b), Math.max(a, b)), n = e.querySelector('.nucleo'), passo = menos ? 60 : 75, minha = T.M;

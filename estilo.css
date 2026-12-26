@@ -648,6 +648,6 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 .pecaChakra .qt{font-size:calc(var(--lat)*.05)}.pecaChakra .qt b{font-size:calc(var(--lat)*.062)}.pecaChakra .qt i{font-size:calc(var(--lat)*.044)}
 .mesa-pergaminho #mesa>.minha{margin-top:calc(var(--ph)*-1)}   /* a placa é mais alta que a mão: não empurra a mesa para cima */
 @media(max-height:760px){.mesa-pergaminho .painel.resumo .x{margin-left:auto}}
-.gema.vai{animation:vaiGema .45s ease-in-out infinite alternate}@keyframes vaiGema{to{filter:brightness(.45)}}.calmo .gema.vai{animation:none;filter:brightness(1.5)}
+.gema.vai{animation:vaiConta .45s ease-in-out infinite alternate}.calmo .gema.vai{animation:none;filter:sepia(1) saturate(6) hue-rotate(-12deg)}
 .gema.vazia{opacity:0}
 .gema{transform-origin:0 0}
