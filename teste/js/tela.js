@@ -7,11 +7,13 @@ const kanji = id => { const b = id.startsWith('vento-braco') ? '腕' : null; if 
 // Ilustrações de js/imagens.js; carta sem imagem continua com o kanji.
 const IMG = new Set(window.IMAGENS || []), LARG = { ilus: '(orientation:landscape) 130px, min(18.2vw, 112px)', capa: '(min-width:700px) 200px, 45vw', retrato: '84px', grande: '(orientation:landscape) 300px, 82vw', mini: '(min-width:560px) 130px, 19vw' };
 const fontes = id => [120, 240, 480].map(w => `imagens/${id}-${w}.webp ${w}w`).join(', ');
+// Arte com o personagem longe: a versão --perto, recortada da mesma imagem, aparece em todo lugar menos na carta aberta.
+const dePerto = id => IMG.has(id + '--perto') ? id + '--perto' : id;
 // Carrega antes as artes dos dois decks, para não piscar a cada redesenho.
 let prontas = [];
-const preparar = decks => { const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
+const preparar = decks => { const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(dePerto).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
 const daFace = (id, f) => f && f.assinatura && IMG.has(id + '--assinatura') ? id + '--assinatura' : id;
-const arte = (id, cl) => IMG.has(id) ? `<img class="${cl}" sizes="${LARG[cl]}" srcset="${fontes(id)}" src="imagens/${id}-240.webp" alt="" draggable="false" decoding="sync">` : '';
+const arte = (id, cl, perto = cl !== 'grande') => { if (!IMG.has(id)) return ''; const f = perto ? dePerto(id) : id; return `<img class="${cl}" sizes="${LARG[cl]}" srcset="${fontes(f)}" src="imagens/${f}-240.webp" alt="" draggable="false" decoding="sync">`; };
 const cor = id => `var(--${C[id].pais === 'neutra' ? 'neutra' : C[id].pais})`;
 const PC = { impeto: 'Ímpeto', guardiao: 'Guardião', genjutsu: 'Genjutsu', golpe_em_area: 'Área', paralisia: 'Paralisia', ataque_duplo: '2 ataques', sobrepujar: 'Sobrepuja', regeneracao: 'Regen.' };
 const TIPO = { tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' };
