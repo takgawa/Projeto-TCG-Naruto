@@ -19,6 +19,7 @@ const MINATO = 'fogo-minato-namikaze-quarto-hokage', LEE = 'fogo-rock-lee-genin'
   SABIO = 'fogo-naruto-uzumaki-modo-sabio', COPIA = 'fogo-kakashi-hatake-ninja-que-copia', GAI = 'fogo-maito-gai-jonin', FUKASAKU = 'fogo-fukasaku-e-shima-sabios-de-myoboku',
   FURACAO = 'fogo-furacao-da-folha', TREINO = 'fogo-treino-de-clones', VISAO = 'fogo-visao-do-inferno', PO_DE_OURO = 'vento-po-de-ouro',
   ESFERAS = 'fogo-esferas-de-vacuo', ONDAS = 'fogo-ondas-de-vacuo-em-serie',
+  ASUMA = 'fogo-asuma-sarutobi-jonin', YAMATO = 'fogo-yamato-capitao', MANGEKYO = 'fogo-mangekyo-sharingan',
   NEJI = 'fogo-neji-hyuga-genin', NUNCHAKU = 'neutra-nunchaku', BANDAGENS = 'neutra-bandagens-da-lotus', PESOS = 'neutra-pesos-de-treino', SUBSTITUICAO = 'neutra-jutsu-de-substituicao';
 // Equipamentos: o que somam em quem os usa e o que exigem dele.
 const EQUIPA = { [KUNAI4]: { atk: 1 }, [NUNCHAKU]: { atk: 1 }, [BANDAGENS]: { atk: 1, hp: 2, exige: 'Taijutsu' }, [PESOS]: { atk: -1, exige: 'Taijutsu' } };
@@ -74,6 +75,7 @@ function criarPartida(cfg) {
     if (n.semPalavras) return v;                         // Neji tira as que ele tinha; as ganhas depois valem
     if (id === 'impeto' && equipes(n).some(s => s.id === KUNAI4)) v = 1;
     if (id === 'golpe_em_area') { v = Math.max(v, n.areaB); if (n.id === NARUTO && n.caudas >= 4) v = Math.max(v, 1); }
+    if (id === 'genjutsu') v = Math.max(v, n.genjutsuB);
     if (id === 'regeneracao' && n.id === NARUTO && n.caudas >= 1) v = Math.max(v, 1);
     return v;
   }
@@ -89,6 +91,7 @@ function criarPartida(cfg) {
     let v = d.atk + n.atkB + n.atkTurno + doEquipe(n, 'atk');
     const outros = ninjas(n.dono).filter(x => x !== n);
     if ((d.caracteristicas || []).includes('Uchiha')) v += outros.filter(x => x.id === FUGAKU && efetivo(x)).length;
+    if (d.personagens.some(q => /^(shikamaru|ino|choji)-/.test(q))) v += outros.filter(x => x.id === ASUMA && efetivo(x)).length;
     if (n.id === CLONE) v += outros.filter(x => x.id === FUKASAKU && efetivo(x)).length;
     if (efetivo(n)) {
       if (n.id === 'fogo-choji-akimichi-genin' && outros.some(x => def(x).personagens.some(q => /shikamaru|^ino-/.test(q)))) v += 1;
@@ -243,7 +246,7 @@ function criarPartida(cfg) {
     if (P.mao.length >= 10) { P.cemiterio.push(c.id); reg(`Mão cheia: ${quem(p)} descarta ${C[c.id].nome}.`); } else P.mao.push(c);
   }
   function entrar(p, id, slot) {
-    const n = { uid: ++uid, id, dono: p, slot, ordem: ++ordem, hp: C[id].hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [] };
+    const n = { uid: ++uid, id, dono: p, slot, ordem: ++ordem, hp: C[id].hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [] };
     n.barreira = C[id].palavras_chave.some(k => k.id === 'barreira');
     const m = G.j[p].memNaruto;
     if (id === NARUTO && m) { n.caudas = m.caudas; n.atkCaudas = n.atkB = m.atk; }
@@ -294,6 +297,7 @@ function criarPartida(cfg) {
       if (q) { if (q.q === 'par') a.par = 0; else if (q.q === 'ilusao') despertar(a); else a[q.q] = false; }
       reg(`Sakura cuida de ${nome(a)}.`);
     },
+    [YAMATO]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.barreira), 'buff', 'Yamato: um aliado ganha Barreira'); if (a) { a.barreira = true; reg(`${nome(a)} ganha Barreira.`); } },
     'vento-garimpeiro-de-ouro': function* (p) { G.j[p].bonusCh++; reg(`${quem(p)} terá 1 de Chakra a mais no próximo turno.`); },
     'vento-maki-jonin': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2), 'par', 'Maki: paralise um ninja de custo 2 ou menor'); if (a) paralisar(a, 1, p); },
     'fogo-ino-yamanaka-aluna': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2), 'par', 'Ino: paralise um ninja de custo 1 ou 2'); if (a) paralisar(a, 1, p); },
@@ -337,6 +341,7 @@ function criarPartida(cfg) {
     'neutra-pergaminho-secreto': { fx: function* (p) { comprar(p); comprar(p); } },
     'fogo-convocar-a-guarda': { pode: p => livres(p).length > 0, fx: function* (p) { criar(p, GUARDA, temMinato(p) ? 3 : 2); } },
     'vento-braco-do-shukaku': { alvos: p => ninjas(p).filter(n => kw(n, 'guardiao')), prop: 'buff', fx: function* (p, a) { a.atkB += 2; a.hpB += 2; a.hp += 2; a.areaB = 1; } },
+    [MANGEKYO]: { alvos: p => ninjas(p).filter(n => (def(n).caracteristicas || []).includes('Sharingan')), prop: 'buff', fx: function* (p, a) { fortalecer(a, 2); a.genjutsuB = 5; reg(`${nome(a)} desperta o Mangekyō Sharingan: +2/+2 e Genjutsu 5.`); } },
     [ass(MINATO)]: danoTec(4),
     [ass(SASUKE)]: danoTec(4),
     [ass(COPIA)]: danoTec(5),
