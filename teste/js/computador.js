@@ -49,8 +49,10 @@ function avaliar(M) {
   function trocar(att, alvo, bA, bV) {            // saldo de um combate
     const a = M.atk(att) + (bA || 0);
     const gen = M.kw(att, 'genjutsu');
-    const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) ? 0 : M.atk(alvo) + (bV || 0);
-    const cai = (n, f) => !n.barreira && n.hp <= f, mata = cai(alvo, a) && !alvo.coracoes, morre = cai(att, v) && !att.coracoes;
+    const cai = (n, f) => !n.barreira && n.hp <= f;
+    // quem cai não revida
+    const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) || (cai(alvo, a) && !alvo.coracoes && !alvo.circulo) ? 0 : M.atk(alvo) + (bV || 0);
+    const mata = cai(alvo, a) && !alvo.coracoes, morre = cai(att, v) && !att.coracoes;
     const extra = (cai(alvo, a) && alvo.coracoes ? 3 : 0) - (cai(att, v) && att.coracoes ? 3 : 0) + (mata && att.id === 'chuva-kakuzu' && att.coracoes < 4 ? 2 : 0)
       + (att.id === 'chuva-konan' && !alvo.barreira ? 1.8 : 0) - (alvo.id === 'chuva-konan' && v && !att.barreira ? 1.5 : 0)
       + (att.id === 'chuva-hidan' ? Math.min(v, 3) * .6 : 0) - (alvo.id === 'chuva-hidan' ? Math.min(a, 3) * .6 : 0);
@@ -112,7 +114,7 @@ function avaliar(M) {
         if (id.includes('ninja-que-copia')) return q.tipo === 'resposta' ? -3 : Math.max(...M.copiaveis(n, a).map(k => palavra(n, k))) - 1.5;
         if (id.includes('naruto')) return 6;
         if (id.includes('minato')) return M.ninjas(1 - p).length && M.podeAtacar(a) ? 5 + M.atk(a) : -3;
-        if (id.includes('sasuke')) return q.ctx && q.ctx.att && [q.ctx.att, q.ctx.alvo].includes(n) && q.ctx.alvo && M.atk(q.ctx.att === n ? q.ctx.alvo : q.ctx.att) >= 2 ? 4 : -3;
+        if (id.includes('sasuke')) return q.ctx && q.ctx.att && [q.ctx.att, q.ctx.alvo].includes(n) && q.ctx.alvo && !(q.ctx.att === n && trocar(n, q.ctx.alvo).mata) && M.atk(q.ctx.att === n ? q.ctx.alvo : q.ctx.att) >= 2 ? 4 : -3;
         if (id.includes('maito-gai')) return n.portoes === 7 ? noiteGai(n) : n.portoes === 6 && n.hp < 2 ? -9 : 7;
         if (id.includes('rock-lee')) return n.portoes === 4 ? (M.podeAtacar(n) && O.vida <= 12 ? 5 : -3) : n.portoes === 3 && n.hp < 3 ? -3 : 6;
         if (id.includes('rasa')) return P.maxCh < 8 ? 7 : -1;
@@ -134,8 +136,10 @@ function avaliar(M) {
         if (o.id === 'chuva-pacto-de-sangue') {      // 2 de dano nos dois antes do combate
           const meu = x.att.dono === p ? x.att : x.alvo, dele = meu === x.att ? x.alvo : x.att, cai = (n, v) => !n.barreira && !n.coracoes && n.hp <= v;
           const fm = M.atk(meu), fd = dele.ilusao ? 0 : M.atk(dele); if (meu.barreira && !dele.barreira) return cai(dele, 2) || (!cai(dele, fm) && cai(dele, fm + 2)) ? 6 : -1;
-          const antes = (cai(dele, fm) ? val(dele) : 0) - (cai(meu, fd) ? val(meu) : 0);
-          const mata = cai(dele, 2), morre = cai(meu, 2), dep = (mata || (!morre && cai(dele, fm + 2)) ? val(dele) : 0) - (morre || (!mata && cai(meu, fd + 2)) ? val(meu) : 0);
+          // troca de golpes depois de os dois sofrerem x: quem ataca bate primeiro, e quem cai não revida
+          const golpe = x => { const eu = cai(meu, fd + x), ele = cai(dele, fm + x); return meu === q.ctx.att ? [ele, eu && !ele] : [ele && !eu, eu]; };
+          const vale = ([ele, eu]) => (ele ? val(dele) : 0) - (eu ? val(meu) : 0), mata = cai(dele, 2), morre = cai(meu, 2);
+          const antes = vale(golpe(0)), dep = vale(mata || morre ? [mata, morre] : golpe(2));
           return dep - antes > 3 ? 6 : -1;
         }
         if (o.id === 'fogo-visao-do-inferno') return M.atk(x.att) >= 2 || (x.alvo && trocar(x.att, x.alvo).mata) ? 6 : -1;
@@ -146,6 +150,7 @@ function avaliar(M) {
         if (o.id === 'vento-casulo-de-areia') return x.tipo === 'ataque' && a === x.alvo && trocar(x.att, x.alvo).mata ? 6 : -2;
         if (o.id === 'fogo-clone-na-frente') {    // salva o Naruto que cairia: ele vive e ganha a cauda
           const r = x.att === a ? x.alvo : x.att, f = r.ilusao ? 0 : M.atk(r) + (x.bonus.get(r.uid) || 0);
+          if (x.att === a && trocar(a, r).mata) return -1;   // o rival cai e não revida
           return !a.barreira && a.hp <= f && a.hp > Math.max(1, f - 3) ? 9 : -1;
         }
         if (o.id === 'neutra-golpe-surpresa') {

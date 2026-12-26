@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.12, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.13 (em teste), 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.
@@ -182,14 +182,14 @@ Cada jogador tem:
 4. O **atacante** pode responder, mesmo que o defensor tenha passado.
 5. A cadeia resolve.
 6. Se o ataque ainda vale, resolvem os efeitos que a carta coloca "antes do combate". Só agem aqui os que dizem isso por escrito.
-7. Os dois ninjas causam dano ao mesmo tempo, cada um igual ao próprio ATK. Junto com esse dano vem o de efeitos do combate, como o Escudo de Areia do Gaara.
-8. Quem ficou com 0 de HP ou menos é derrotado.
+7. O atacante causa dano igual ao próprio ATK. **O defensor só revida se sobreviver ao golpe:** aí ele causa dano igual ao próprio ATK. Se cair, não causa esse dano, nem o que vem dele, como a Paralisia ou o Mar de Papel.
+8. Quem ficou com 0 de HP ou menos é derrotado. Um defensor que um efeito mantém em campo, como um Coração Roubado do Kakuzu, sobreviveu e revida. O dano de efeitos do combate, como o 1 do Escudo de Areia do Gaara, não é revide: fere o atacante mesmo que o defensor caia.
 9. Um atacante com Camuflagem a perde, mesmo que o ataque tenha sido cancelado (seção 11.1).
 
-Exemplo: Rock Lee 4/4 ataca Kotetsu e Izumo 2/4 sem Barreira. Rock Lee fica com 2 de HP, e Kotetsu e Izumo são derrotados.
+Exemplo: Rock Lee 4/4 ataca Kotetsu e Izumo 2/4 sem Barreira. Kotetsu e Izumo são derrotados e não revidam, e o Rock Lee continua com 4 de HP. Se eles tivessem 5 de HP, ficariam com 1, revidariam, e o Rock Lee ficaria com 2.
 
 ### 9.3 Ataques alterados
-- **Combate sem ataque (Banshō Ten'in):** os dois ninjas causam dano normalmente, mas não conta como ataque nem gasta o ataque de ninguém.
+- **Combate sem ataque (Banshō Ten'in):** os dois ninjas causam dano ao mesmo tempo, porque ninguém atacou, e não conta como ataque nem gasta o ataque de ninguém.
 - **Cancelado:** ninguém sofre dano, e aquele ninja perde o ataque do turno. O jogador continua o turno.
 - **Redirecionado:** o combate acontece normalmente com o novo alvo.
 - **Alvo que sai de campo antes do combate:** o ataque se perde, como um ataque cancelado. O atacante não escolhe outro alvo.
@@ -250,7 +250,7 @@ Quando há X, o número vem escrito na carta.
 
 ### 11.1 Camuflagem
 1. Um ninja camuflado só pode ser atacado por ninjas com Camuflagem ou Sensor.
-2. Ele ataca escolhendo um alvo normalmente. Só ninjas com Camuflagem ou Sensor podem bloquear; aí o combate é contra quem bloqueou, com dano dos dois lados. Isso vale também quando o camuflado ataca o jogador direto.
+2. Ele ataca escolhendo um alvo normalmente. Só ninjas com Camuflagem ou Sensor podem bloquear; aí o combate é contra quem bloqueou, e ele revida se sobreviver. Isso vale também quando o camuflado ataca o jogador direto.
 3. Sem bloqueio, o alvo escolhido sofre o dano e **não revida**.
 4. **Quem ataca se revela.** Depois do combate, o atacante perde a Camuflagem até o início do próximo turno do dono. Ataque cancelado também revela. Bloquear não revela. Vale também para a Camuflagem dada por equipamento, como a Máscara de Caçador-nin: ela volta no início do próximo turno do dono.
 5. **Mais de um ataque no turno:** a partir do segundo ataque, o ninja já está visível. O ataque segue as regras normais, e o alvo revida. Vale para Ataque Duplo, Mobilizar e ataques extras de cartas.
@@ -327,7 +327,7 @@ Quando há X, o número vem escrito na carta.
 
 **Olho que Copia (Kakashi, Ninja que Copia):** copia uma palavra-chave que o alvo tem naquele momento e que o Kakashi ainda não tem. Uma Barreira já gasta não pode ser copiada. A Barreira copiada some no fim do prazo, se não for usada antes.
 
-**Corações Roubados (Kakuzu):** ele entra em campo sem nenhum, e o máximo é 4. Ganha 1 quando derrota um ninja adversário em combate, atacando ou revidando, inclusive um criado por efeito. Ganha 1 também sempre que o dono dele sacrifica um aliado com o Kakuzu em campo. Aliado que cai em combate ou por dano não é sacrifício. Nas Máscaras Elementais, o Coração Roubado gasto volta se o alvo cair, mas não vem outro junto. Ninjas derrotados pelo Jiongu não dão Coração Roubado. No dano letal, ele gasta 1 na hora e fica com 3 de HP, e quem o atacou não o derrotou. Sem nenhum, é derrotado. Outra cópia que entrar depois começa do zero.
+**Corações Roubados (Kakuzu):** ele entra em campo sem nenhum, e o máximo é 4. Ganha 1 quando derrota um ninja adversário em combate, atacando ou revidando, inclusive um criado por efeito. Ganha 1 também sempre que o dono dele sacrifica um aliado com o Kakuzu em campo. Aliado que cai em combate ou por dano não é sacrifício. Nas Máscaras Elementais, o Coração Roubado gasto volta se o alvo cair, mas não vem outro junto. Ninjas derrotados pelo Jiongu não dão Coração Roubado. No dano letal, ele gasta 1 na hora e fica com 3 de HP, e quem o atacou não o derrotou. Se estava defendendo, ele sobreviveu e revida. Sem nenhum, é derrotado. Outra cópia que entrar depois começa do zero.
 
 **Mar de Papel (Konan):** vale quando ela ataca, quando revida e quando ataca o jogador diretamente. Se uma Barreira anular o dano, nenhum selo é escondido. O número de selos em cada deck é público; as cartas em que eles estão, não.
 

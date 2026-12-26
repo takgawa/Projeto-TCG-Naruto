@@ -676,16 +676,18 @@ function criarPartida(cfg) {
       reg(ilude ? `Genjutsu: ${nome(alvo)} não revida.` : `Em ilusão, ${nome(alvo)} não revida.`);
       ev({ t: 'calado', p: 1 - p, slot: alvo.slot, gen: ilude });
     }
-    if (ctx.escudo) v += 1;
     const area = kw(att, 'golpe_em_area'), viz = area ? [alvo.slot - 1, alvo.slot + 1].map(s => O.frente[s]).filter(Boolean) : [];
     const redA = att.leitura ? [2] : [], redV = [];
     if (alvo.leitura) redV.push(2); if (ctx.escudo) redV.push(2);
     if (ctx.protegidos.has(att.uid)) redA.push(3); if (ctx.protegidos.has(alvo.uid)) redV.push(3);
     att.leitura = alvo.leitura = false;
     const parA = kw(att, 'paralisia'), parV = kw(alvo, 'paralisia'), hpAntes = alvo.hp, sobra = sobrepuja(att, primeiro), nunchakus = primeiro ? tem(att, NUNCHAKU) : 0;
-    const cala = (n, f) => n.id === NEJI && efetivo(n) && f > 0, calaA = cala(att, a), calaV = cala(alvo, ilude || alvo.ilusao ? 0 : forca(alvo));
+    const cala = (n, f) => n.id === NEJI && efetivo(n) && f > 0, calaA = cala(att, a), calaV = cala(alvo, v);
     const feito = dano(alvo, a, { por: att, modo: 'combate', red: redV });
-    const volta = dano(att, v, { por: alvo, modo: 'combate', red: redA });
+    // O defensor só revida se sobreviver ao golpe. O 1 do Escudo de Areia é efeito: fere o atacante mesmo assim, e aí ninguém o derrotou.
+    const revida = alvo.hp > 0, fere = ctx.escudo ? 1 : 0;
+    if (!revida && v > 0) reg(`${nome(alvo)} cai e não revida.`);
+    const volta = revida ? dano(att, v + fere, { por: alvo, modo: 'combate', red: redA }) : (dano(att, fere, { modo: 'efeito', red: redA }), 0);
     if (feito) marDePapel(att); if (volta) marDePapel(alvo);
     viz.forEach(n => dano(n, area, { por: att, modo: 'area' }));
     if (sobra && feito > hpAntes) { reg(`Sobrepujar: ${feito - hpAntes} de dano passa para ${quem(1 - p)}.`); danoJogador(1 - p, feito - hpAntes, { p: 1 - p, slot: alvo.slot, por: 'sobrepujar' }); }
