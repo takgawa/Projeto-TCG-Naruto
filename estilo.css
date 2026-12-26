@@ -267,7 +267,6 @@ h1,h2,h3,p{margin:0}
 /* resumo da carta na faixa do meio */
 .painel.resumo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:7px 10px}
 .painel.resumo h3{flex:1;min-width:0;padding:0;line-height:1.2}
-.resumo .ver{padding:5px 12px;min-height:40px;font-size:.86rem;border-color:var(--claro)}
 .painel.resumo .x{position:static;order:1;width:36px;height:40px}
 .painel.resumo .ops,.painel.resumo .dica{order:2;flex:1 1 100%}
 .folha .resumo,.pergunta .resumo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-top:1px solid var(--linha);padding-top:8px}
@@ -280,8 +279,7 @@ h1,h2,h3,p{margin:0}
 @media(orientation:landscape) and (min-width:560px){
   .painel.resumo{position:absolute;padding-right:10px}
   .painel.resumo .retrato{order:-1}.painel.resumo h3{flex:1 1 calc(100% - 50px);order:0;padding-right:0}
-  .painel.resumo .ver{order:3;flex:1 1 100%}
-}
+  .painel}
 @media(orientation:landscape) and (min-width:560px) and (min-height:561px){.painel.resumo{position:relative}.painel.resumo .retrato{flex:0 0 auto;margin-right:auto}.painel.resumo .x{order:-1;align-self:start}.painel.resumo h3{flex-basis:100%}}
 
 /* carta por extenso */
@@ -354,7 +352,7 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 @media(orientation:landscape) and (min-width:560px){
   .folha.larga{--w:min(320px,(100dvh - 60px)/1.4);width:min(100%,800px);grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:14px}
   .folha.larga .porExtenso{--w:inherit;display:contents}
-  .folha.larga .cartao{grid-column:1;grid-row:1/3}.folha.larga [data-faz=fecharCarta]{grid-column:2;grid-row:2}
+  .folha.larga .cartao{grid-column:1;grid-row:1/3}.folha.larga .acoesCarta{grid-column:2;grid-row:2}
   .folha.larga .efeitos{grid-column:2;grid-row:1;width:100%;min-width:0;overflow-y:auto;align-content:start;scrollbar-width:thin;scrollbar-color:var(--linha) transparent}
 }
 .carta .n.longo{font-size:clamp(.48rem,calc(var(--c)*.112),.8rem)}
@@ -678,8 +676,7 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 .mesa-placa .painel.resumo{position:static;transform:none;order:0;margin:auto 0;min-height:0;max-height:100%;padding:5px 8px;gap:4px 8px}
 .mesa-placa .painel.resumo .retrato{display:none}
 .mesa-placa .painel.resumo h3{font-size:.86rem;flex:1 1 0;order:0}.mesa-placa .painel.resumo .x{order:2;width:32px;height:32px}
-.mesa-placa .painel.resumo .ver{order:1;flex:0 0 auto;min-height:32px;padding:3px 9px;font-size:.76rem}
-.mesa-placa .painel.resumo .dica,.mesa-placa .painel.resumo .ops,.mesa-placa .painel.resumo .jutsu{order:3;font-size:.76rem;line-height:1.25}
+.mesa-placa .painel.mesa-placa .painel.resumo .dica,.mesa-placa .painel.resumo .ops,.mesa-placa .painel.resumo .jutsu{order:3;font-size:.76rem;line-height:1.25}
 .mesa-placa .faixa .acoes{order:4}
 @media(orientation:portrait){
   .mesa-placa .faixa{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px}
@@ -695,8 +692,7 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 @media(orientation:portrait) and (max-height:760px){.mesa-placa .faixa{grid-template-rows:minmax(0,1fr) auto}}
 @media(orientation:landscape){
   .mesa-placa .faixa .acoes{gap:4px}.mesa-placa .faixa .acoes .bt{flex:1 1 29%;font-size:.72rem}
-  .mesa-placa .painel.resumo h3{flex:1 1 0}.mesa-placa .painel.resumo .ver{flex:1 1 100%;order:4}
-}
+  .mesa-placa .painel.resumo h3{flex:1 1 0}.mesa-placa .painel}
 /* celular baixo: cartas um pouco menores para o resumo da carta caber na faixa do meio */
 @media(orientation:portrait) and (max-height:760px){
   :root:has(body.mesa-placa){--c:min(18.2vw,9.9vh);--t:min(calc(var(--h)*.5),6.5vh);--b:min(calc(var(--h)*.42),5.3vh)}
@@ -704,7 +700,7 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
   .mesa-placa .painel.resumo{padding:3px 8px;gap:3px 8px}
 }
 @media(orientation:landscape){
-  .mesa-placa .painel.resumo .ver{min-height:28px}.mesa-placa .painel.resumo .jutsu .bt{min-height:34px;padding:3px 8px;font-size:.78rem}
+  .mesa-placa .painel.resumo .jutsu .bt{min-height:34px;padding:3px 8px;font-size:.78rem}
   .mesa-placa .quem{gap:0 4px}.mesa-placa .quem .tempo{min-width:2.5em;padding:1px 4px;font-size:.66rem}.mesa-placa .quem .info{font-size:.68rem}
 }
 @media(orientation:landscape) and (max-height:379px){.mesa-placa .resumo .jutsu p{display:none}}
@@ -716,3 +712,31 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
   .mesa-placa .painel.pergunta{position:relative;inset:auto;transform:none;align-self:center;order:0;padding:7px 10px}
 }
 @media(orientation:landscape){.mesa-placa .painel.pergunta{inset:0 0 37px;max-height:100%;padding:6px 8px;gap:5px}.mesa-placa .faixa:has(.pergunta) .diz,.mesa-placa .faixa:has(.pergunta) .trilha{display:none}.mesa-placa .faixa:has(.pergunta) .acoes{margin-top:auto}}
+
+/* ---------- carta aberta: ações embaixo, no toque ---------- */
+.acoesCarta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-height:44dvh;overflow-y:auto}
+.acoesCarta .ops{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 auto}.acoesCarta .bt{flex:1 1 auto;min-height:44px}
+.acoesCarta .dica{flex:1 1 100%;margin:0;color:var(--alvo);font-size:.88rem;line-height:1.3}
+.acoesCarta .jutsu{flex:1 1 100%}.acoesCarta .jutsu p{font-size:.84rem;line-height:1.3;flex:1 1 100%}.acoesCarta .jutsu p:not(:has(b)){display:none}
+@media(orientation:portrait){.folha.larga .porExtenso{--w:min(230px,56vw,30dvh)}}
+@media(orientation:landscape) and (max-height:520px){.acoesCarta .bt,.acoesCarta .jutsu .bt{min-height:36px;padding:4px 10px;font-size:.82rem}.acoesCarta{gap:5px}}
+/* mouse parado 0,5 s: a carta se abre ao lado */
+#espiada{position:fixed;z-index:34;pointer-events:none;background:var(--mata);border:1px solid var(--papel2);border-radius:10px;padding:12px;box-shadow:0 14px 40px #000c;max-height:calc(100dvh - 16px);overflow:hidden;animation:abreEspiada .16s ease-out;transform-origin:50% 50%}
+#espiada[hidden]{display:none}
+#espiada .porExtenso{--w:min(270px,(100dvh - 44px)/1.4);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;margin:0;padding:0;overflow:hidden;align-items:start}
+#espiada .efeitos{grid-column:2;max-height:calc(100dvh - 42px);overflow:hidden;gap:7px}#espiada .efeitos>li{padding:7px 10px}
+#espiada .efeitos p,#espiada .efeitos ul{font-size:.86rem;line-height:1.35}#espiada .efeitos h3{font-size:.92rem}
+#espiada.cheia .porExtenso{--w:220px}#espiada.cheia .efeitos p,#espiada.cheia .efeitos ul{font-size:.76rem;line-height:1.25}#espiada.cheia .efeitos h3{font-size:.8rem}#espiada.cheia .efeitos{gap:4px}#espiada.cheia .efeitos>li{padding:4px 8px;gap:2px}
+@keyframes abreEspiada{from{opacity:0;transform:scale(.9)}}.calmo #espiada{animation:none}
+/* computador: vez, fases, Log e botões à direita, ao lado do deck; vida, chakra e últimas jogadas à esquerda */
+@media(orientation:landscape) and (min-width:560px){
+  :root:has(body.mesa-pergaminho){--dir:clamp(150px,15.5vw,230px);--c:max(36px,min(140px,(100dvh - 46px)/6.2,(100vw - var(--lat) - var(--dir) - var(--doca) - var(--safe) - 102px)/6.7))}
+  .mesa-pergaminho #mesa{grid-template-columns:var(--lat) calc(var(--c)*6.7 + 66px) var(--dir)}
+  .mesa-pergaminho #mesa>.faixa{grid-column:3;grid-row:1/3;margin:50px 0 0;justify-content:flex-end}
+  .mesa-pergaminho #mesa>.ditos{grid-column:1;grid-row:1/4;margin:calc(var(--ph) + 6px) 0;justify-content:center}
+  .mesa-pergaminho .painel,.mesa-pergaminho .painel.pergunta{margin:0}
+}
+.acoesCarta .jutsu{order:0}.acoesCarta .bt[data-faz=fecharCarta]{order:9}
+@media(orientation:landscape) and (min-width:560px){.acoesCarta .jutsu{flex:2 1 auto}}
+.mesa-pergaminho .acoes .bt,.mesa-pergaminho .trilha li{white-space:nowrap}
+@media(max-width:1199px){.mesa-pergaminho .trilha li{padding:5px 3px;font-size:.6rem}.mesa-pergaminho .faixa .acoes .bt{padding:4px 5px;font-size:.74rem}}
