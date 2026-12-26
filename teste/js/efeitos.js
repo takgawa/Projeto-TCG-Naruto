@@ -106,7 +106,7 @@ function impacto(id, p) { if (!ligado) return; const el = elemento(id); if (el) 
 // ---------- cartas ----------
 const folha = (cl, html) => { const d = document.createElement('div'); d.className = cl; d.innerHTML = html || ''; $('#efeitos').append(d); return d; };
 async function campeao(id) {                                   // a arte cruza a tela com o nome
-  const d = C[id], e = folha('corte', `<div class="fundo"></div><div class="tarja" style="--cor:${T.cor(id)}">${T.arte(id, 'grande')}<div class="dizeres"><b>${d.nome}</b><span>${d.titulo || ''}</span></div></div>`);
+  const d = C[id], e = folha('corte', `<div class="fundo"></div><div class="tarja" style="--cor:${T.cor(id)}">${T.arte(id, 'grande', true)}<div class="dizeres"><b>${d.nome}</b><span>${d.titulo || ''}</span></div></div>`);
   vibrar(20); await pausa(1150); e.remove();
 }
 async function revelar(p, i, id) {                             // armadilha: sai virada da zona, gira e brilha

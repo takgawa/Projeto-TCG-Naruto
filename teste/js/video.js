@@ -39,7 +39,7 @@ function cenas(p, vel) {
 const cor = id => PAIS[C[id].pais] || PAIS.neutra;
 async function carregar(ids) {
   const r = {}, um = async (k, src) => { const i = new Image(); i.src = src; try { await i.decode(); r[k] = i; } catch (e) { /* fica sem a arte */ } };
-  await Promise.all([um('fundo', 'imagens/tabuleiro-deitado.webp'), ...[...ids].filter(id => IMG.has(id)).map(id => um(id, `imagens/${id}-240.webp`))]); return r;
+  await Promise.all([um('fundo', 'imagens/tabuleiro-deitado.webp'), ...[...ids].filter(id => IMG.has(id)).map(id => um(id, `imagens/${IMG.has(id + '--perto') ? id + '--perto' : id}-240.webp`))]); return r;
 }
 function pintor(p, lado, mostrarMao, R, artes) {
   const tela = document.createElement('canvas'); tela.width = W; tela.height = H; const x = tela.getContext('2d', { alpha: false }), eu = lado, el = 1 - lado;

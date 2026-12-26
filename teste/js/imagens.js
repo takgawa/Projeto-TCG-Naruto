@@ -1,5 +1,6 @@
 // Cartas com ilustração: imagens/<carta>-120.webp, -240.webp e -480.webp. As outras aparecem com o kanji.
 // O final --assinatura é a magia de assinatura do personagem.
+// O final --perto é um recorte mais próximo da mesma arte, para os lugares pequenos e a entrada em campo; a carta aberta usa a arte inteira.
 window.IMAGENS = [
   'ficha-zetsu',
   'chuva-konan',
@@ -104,6 +105,7 @@ window.IMAGENS = [
   'fogo-furacao-da-folha',
   'fogo-naruto-uzumaki-modo-sabio--assinatura',
   'fogo-naruto-uzumaki-modo-sabio',
+  'fogo-naruto-uzumaki-modo-sabio--perto',
   'fogo-fukasaku-e-shima-sabios-de-myoboku',
   'fogo-treino-de-clones',
   'fogo-kakashi-hatake-ninja-que-copia--assinatura',
