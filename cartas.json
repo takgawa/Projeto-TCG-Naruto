@@ -1,5 +1,5 @@
 {
- "versao": "2.8",
+ "versao": "2.9",
  "data": "2026-12-26",
  "base": "cartas/*.md e decisões aprovadas até 25/12/2026",
  "regras": "regras_do_jogo.md",
@@ -8809,7 +8809,8 @@
     "hidan"
    ],
    "caracteristicas": [
-    "Akatsuki"
+    "Akatsuki",
+    "Taijutsu"
    ],
    "palavras_chave": [
     {
@@ -8962,7 +8963,13 @@
     "kakuzu"
    ],
    "caracteristicas": [
-    "Akatsuki"
+    "Akatsuki",
+    "Ninjutsu",
+    "Katon",
+    "Fūton",
+    "Raiton",
+    "Doton",
+    "Suiton"
    ],
    "palavras_chave": [
     {
@@ -9495,7 +9502,9 @@
     "zetsu-branco"
    ],
    "caracteristicas": [
-    "Akatsuki"
+    "Akatsuki",
+    "Doton",
+    "Suiton"
    ],
    "palavras_chave": [],
    "efeitos": [
@@ -9557,7 +9566,8 @@
     "hidan"
    ],
    "caracteristicas": [
-    "Akatsuki"
+    "Akatsuki",
+    "Taijutsu"
    ],
    "palavras_chave": [
     {
@@ -9708,7 +9718,10 @@
     "zetsu"
    ],
    "caracteristicas": [
-    "Akatsuki"
+    "Akatsuki",
+    "Ninjutsu",
+    "Doton",
+    "Suiton"
    ],
    "palavras_chave": [
     {
@@ -9742,7 +9755,11 @@
    "personagens": [
     "hanzo"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Ninjutsu",
+    "Katon",
+    "Suiton"
+   ],
    "palavras_chave": [
     {
      "id": "guardiao"

@@ -1,6 +1,6 @@
 # Card game Naruto: regras do jogo
 
-**Versão 2.9, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
+**Versão 2.10, 26/12/2026.** Reúne só as regras vigentes, com todas as decisões aprovadas até esta data.
 
 - As cartas estão em `cartas.json`, na mesma pasta. Este arquivo diz como o jogo funciona; aquele diz o que cada carta faz.
 - **Texto da carta vence regra geral.** Quando os dois discordam, vale a carta.
@@ -326,6 +326,12 @@ Quando há X, o número vem escrito na carta.
 **Mil Jutsus (Kakashi, Ninja que Copia):** só vale a primeira Técnica do adversário no turno. Se ela for uma Transformação ou uma assinatura, nada é copiado naquele turno. A cópia dispensa qualquer ninja exigido, inclusive o de elemento, mas não o que faz parte do custo, como sacrificar um clone. Depois de usada, ela some: não vai para o cemitério. Com a mão cheia, a cópia se perde.
 
 **Olho que Copia (Kakashi, Ninja que Copia):** copia uma palavra-chave que o alvo tem naquele momento e que o Kakashi ainda não tem. Uma Barreira já gasta não pode ser copiada. A Barreira copiada some no fim do prazo, se não for usada antes.
+
+**Corações Roubados (Kakuzu):** ele ganha o Coração quando derrota um ninja em combate, atacando ou revidando. Nas Máscaras Elementais, o Coração gasto volta se o alvo cair, mas não vem outro junto. Ninjas derrotados pelo Jiongu não dão Coração. Quando ele gasta um Coração para não cair, a troca acontece na hora, e quem o atacou não o derrotou.
+
+**Ritual de Jashin (Hidan):** o limite de 3 vale por turno, no turno de quem for. O dano que derrota o Hidan também conta.
+
+**Recrutador da Akatsuki:** as cartas que não forem para a mão continuam no topo do deck, na mesma ordem.
 
 **Oito Portões (Maito Gai):** são três usos: portões 1 a 6, depois o 7º e depois o 8º. No turno do 8º, os dois ataques têm Sobrepujar, e ele é sempre derrotado no fim do turno, mesmo que um ataque seja cancelado. A Barreira não o salva, porque ser derrotado não é sofrer dano. Outra cópia que entrar depois começa com os portões fechados.
 

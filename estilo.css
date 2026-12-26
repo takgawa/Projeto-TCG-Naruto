@@ -1,6 +1,6 @@
 :root{
   --mata:#1d2b2a;--mata2:#263937;--linha:#48605c;--papel:#efe6d0;--papel2:#dccfaf;--tinta:#1b1a17;--claro:#f3eddd;--suave:#a9bbb4;
-  --selo:#c8402f;--fogo:#c8372d;--vento:#a8761f;--neutra:#5b6b78;--ok:#8fd19e;--alvo:#ffcf5a;
+  --selo:#c8402f;--fogo:#c8372d;--vento:#a8761f;--chuva:#5a5f95;--neutra:#5b6b78;--ok:#8fd19e;--alvo:#ffcf5a;
   --estreita:Bahnschrift,"Avenir Next Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow","Segoe UI",sans-serif;
   --c:min(18.2vw,112px,12.2vh);--h:calc(var(--c)*1.36);--mesa:760px;--t:min(calc(var(--h)*.64),7.9vh);--b:min(calc(var(--h)*.56),6.9vh);
 }

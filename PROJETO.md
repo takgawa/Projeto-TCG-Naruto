@@ -14,11 +14,11 @@ Atualizado em 26/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Relógio de 20 segundos por jogada, na barra de quem está com a vez. Estourar passa o turno (ou só a resposta, no turno do outro) e tira 5 segundos do limite, até 10; cada ação no prazo devolve 5. Vale também contra o computador, onde para se o jogo ficar em segundo plano.
 - Desistir pede confirmação, com Sim ou Não. A partida continua enquanto a janela está aberta.
 - Contra o computador, em três níveis: Fácil, Normal e Difícil.
-- Todas as cartas dos nove decks funcionam conforme o texto delas.
+- Todas as cartas dos dez decks funcionam conforme o texto delas.
 
 **Decks e cartas**
-- Nove decks prontos: Minato, Gaara, Sasuke, Naruto (Jinchūriki da Kyūbi), Time Gai (Rock Lee e Maito Gai), Naruto (Modo Sábio), Rasa, Itachi e Kakashi (Ninja que Copia).
-- 82 cartas jogáveis, sendo 10 Campeões: Naruto (Jinchūriki), Naruto (Modo Sábio), Rock Lee, Maito Gai, Kakashi (Ninja que Copia), Sasuke, Itachi (Akatsuki), Minato, Rasa e Gaara.
+- Dez decks prontos: Minato, Gaara, Sasuke, Naruto (Jinchūriki da Kyūbi), Time Gai (Rock Lee e Maito Gai), Naruto (Modo Sábio), Rasa, Itachi, Kakashi (Ninja que Copia) e Kakuzu.
+- 99 cartas jogáveis, sendo 12 Campeões: Naruto (Jinchūriki), Naruto (Modo Sábio), Rock Lee, Maito Gai, Kakashi (Ninja que Copia), Sasuke, Itachi (Akatsuki), Minato, Rasa, Gaara, Kakuzu e Hidan.
 - Editor de decks próprios, com aviso do que falta ou sobra. Os decks ficam salvos no navegador em que foram criados.
 - Entrar com a conta Google, opcional: os decks passam para a conta e aparecem em qualquer aparelho. Cada pessoa vê só os seus. O botão só aparece quando a `apiKey` está em `js/firebase.js`.
 - Tela de preparação para escolher o deck antes da batalha.
@@ -67,7 +67,7 @@ Não mudar sem uma nova decisão do dono do projeto.
 
 **Rumo do projeto:** liberdade para montar decks e variedade de jutsus, sem prender a pessoa a um país.
 
-**O que já existe no papel:** `cartas.json` tem 373 cartas, com 44 Campeões de 7 países, e `decks.json` tem 43 decks: um para cada Campeão, com Rock Lee e Maito Gai no mesmo. Os 34 decks que não estão no jogo ainda precisam de:
+**O que já existe no papel:** `cartas.json` tem 373 cartas, com 44 Campeões de 7 países, e `decks.json` tem 43 decks: um para cada Campeão, com Rock Lee e Maito Gai no mesmo. Os 33 decks que não estão no jogo ainda precisam de:
 1. a lista de elementos dos ninjas;
 2. o código de cada efeito em `js/motor.js`;
 3. a arte das cartas.
@@ -92,6 +92,12 @@ Com a reserva de chakra (26/12/2026), nas mesmas condições (7.000 partidas de 
 Com o deck do Kakashi (26/12/2026), já com 2 Kurenai no lugar de 2 Tenten: 61% contra os outros oito (24.000 partidas, nível Normal). No Difícil, cerca de 50%, em só 256 partidas. O nível Normal joga mal com o Minato, então as vitórias contra ele saem infladas.
 
 As artes de Jōnin de Konoha, Asuma, Yamato, Gamabunta e Mangekyō Sharingan são símbolos provisórios, até o usuário mandar as ilustrações.
+
+Com o deck do Kakuzu (26/12/2026), já com 2 Destilador de Venenos no lugar de 2 Zetsu (Espião): 61% contra os outros nove (36.000 partidas, nível Normal). Com os Zetsu, eram 74%. O Zetsu (Espião) está no jogo e pode entrar em decks próprios.
+
+As artes das 17 cartas do deck do Kakuzu, das duas assinaturas e do Zetsu criado também são símbolos provisórios.
+
+Selos Explosivos e Veneno já estão no motor e servem aos outros decks da Chuva.
 
 **Ideias já conversadas, ainda sem decisão**
 - Revanche na mesma sala, com placar.
@@ -154,7 +160,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |
 | `js/firebase.js` | Endereço do projeto no Firebase: único lugar a mudar para trocar de projeto ou de conta |
 | `js/conta.js` | Login com Google e cópia dos decks na conta |
-| `js/testes.js`, `testes.html` | 98 testes de regras |
+| `js/testes.js`, `testes.html` | 107 testes de regras |
 | `cartas.json`, `decks.json` | Todas as cartas e decks planejados |
 | `regras_do_jogo.md` | Regras vigentes |
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |

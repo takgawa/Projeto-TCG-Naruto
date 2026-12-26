@@ -39,7 +39,7 @@ function oficina() {
 
 // ---------- editor ----------
 const TIPOS = { todas: ['Todas', () => true], deck: ['No deck', (c, q) => q > 0], camp: ['Campeões', c => c.campeao], ninja: ['Ninjas', c => c.categoria === 'personagem' && !c.campeao], outras: ['Magias e armadilhas', c => c.categoria !== 'personagem'] };
-const PAISES = { todos: 'Todos', fogo: 'Fogo', vento: 'Vento', neutra: 'Neutras' }, NOMES = { tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' };
+const PAISES = { todos: 'Todos', fogo: 'Fogo', vento: 'Vento', chuva: 'Chuva', neutra: 'Neutras' }, NOMES = { tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' };
 const lista = () => T.D.cartas.slice().sort((a, b) => (b.campeao ? 1 : 0) - (a.campeao ? 1 : 0) || a.custo - b.custo || a.nome.localeCompare(b.nome, 'pt'));
 function editor() {
   const d = D.achar(v.id), q = Object.fromEntries(d.cartas), f = TIPOS[v.tipo || 'todas'][1], chip = (a, k, t, on) => `<button class="bt" data-${a}="${k}" aria-pressed="${on}">${t}</button>`;

@@ -184,11 +184,11 @@ function guardar() {
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
 const portoes = () => { if (window.PORTOES && T.M && !$('#mesa').hidden) window.PORTOES.mesa(T, !ligado); };   // js/portoes.js: aura do Rock Lee e do Maito Gai
 const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
-const POR_NOME = { 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Caixão de Areia': ['areia', 1, 'hab'] };
-const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9], [/maito-gai/, 'katon', 3]];
+const POR_NOME = { 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Caixão de Areia': ['areia', 1, 'hab'], 'Máscaras Elementais': ['raiton', 1, 'hab'], 'Campo de Selos': ['katon'] };
+const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/rasa/, 'ouro', 9], [/maito-gai/, 'katon', 3], [/chuva-kakuzu/, 'raiton', 4]];
 Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CAMPEAO.find(q => q[0].test(d.id)); if (r) POR_NOME[s.nome] = [r[1], r[2] || 1, 'ass', d.id]; else if (s && !POR_NOME[s.nome]) POR_NOME[s.nome] = null; });
 POR_NOME.Rasengan = ['rasengan'];
-const DONO_HAB = { 'Caixão de Areia': /gaara-kazekage/ };
+const DONO_HAB = { 'Caixão de Areia': /gaara-kazekage/, 'Máscaras Elementais': /chuva-kakuzu/ };
 /* Naruto e Minato têm um Rasengan cada: o dono é o Campeão cuja carta acabou de sair da mão. */
 const donoDoRasengan = p => { const P = T.M.G.j[p], V = foto.j[p], dele = id => C[id].magia_de_assinatura && C[id].magia_de_assinatura.nome === 'Rasengan'; return V.cartas.find((id, i) => dele(id) && !P.mao.some(c => c.uid === V.mao[i])) || (P.frente.find(n => n && dele(n.id)) || {}).id; };
 /* Junta cada dano à técnica que o causou. As respostas resolvem antes, da última para a primeira. */
@@ -259,7 +259,7 @@ function mostrarVida(p) {
   const b = placa(p); if (!b || !T.M) return; const v = Math.max(0, T.M.G.j[p].vida + voando[p]);
   b.querySelector('.vida').textContent = v; b.style.setProperty('--v', Math.min(100, v * 5)); b.querySelector('.selo').classList.toggle('fraca', v <= 5);
 }
-const QUEIMA = { hosenka: ['katon', 'Hōsenka'], sobrepujar: ['verde', 'Sobrepujar'], cauda: ['kyubi', 'Fúria da Kyūbi'], nunchaku: ['metal', 'Nunchaku'], fadiga: ['negro', 'Fadiga'] };
+const QUEIMA = { hosenka: ['katon', 'Hōsenka'], sobrepujar: ['verde', 'Sobrepujar'], cauda: ['kyubi', 'Fúria da Kyūbi'], nunchaku: ['metal', 'Nunchaku'], fadiga: ['negro', 'Fadiga'], ritual: ['negro', 'Ritual de Jashin'], selo: ['katon', 'Selo Explosivo'] };
 /* Folhas de quadros da mesa grande: chakra acendendo, chakra gasto e golpe na vida. */
 const FOLHAS = { acumula: 9, gasta: 8, golpe: 8 }, QUADROS = {};
 Object.keys(FOLHAS).forEach(n => { const i = new Image(); i.src = `imagens/mesa/${n}.webp`; QUADROS[n] = i; });

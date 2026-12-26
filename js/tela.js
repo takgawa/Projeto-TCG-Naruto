@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const { criarPartida, C, D } = MOTOR, $ = s => document.querySelector(s);
-const KANJI = { 'nunchaku': '棍', 'bandagens': '帯', 'pesos-de': '重', 'substituicao': '替', 'neji': '柔', 'tenten': '具', 'maito-gai': '猛', 'furacao': '旋', 'modo-sabio': '仙', 'fukasaku': '蛙', 'treino-de-clones': '分', 'ino-yamanaka': '花', 'shisui': '瞬', 'visao-do': '獄', 'hashirama': '木', 'kurama': '九', 'po-de-ouro': '粉', 'matsuri': '祭', 'minato-namikaze': '閃', 'rock-lee': '蓮', 'naruto-uzumaki-jin': '狐', 'naruto-uzumaki-genin': '影', 'clone-das': '影', 'clone-na-frente': '盾', 'clone-explosivo': '爆', 'esferas-de-vacuo': '空', 'ondas-de-vacuo': '波', 'sasuke': '雷', 'itachi-uchiha-akatsuki': '月', 'itachi-uchiha-renegado': '烏', 'gaara': '砂', 'rasa': '金', 'garimpeiro': '金', 'konohamaru': '孫', 'hayate': '剣', 'iwashi': '衛', 'genma': '針', 'raido': '刀', 'ficha-guarda': '兵', 'guarda-do-kaz': '衛', 'kiba': '牙', 'tsume': '爪', 'kakashi': '写', 'genin-da': '学', 'iruka': '師', 'kurenai': '幻', 'choji': '丸', 'choza': '棍', 'kotetsu': '門', 'matilha': '犬', 'sakura': '桜', 'gamakichi': '蛙', 'policial': '警', 'membro-do': '眼', 'fugaku': '長', 'marionete': '偶', 'maki': '布', 'yashamaru': '夜', 'sentinela': '壁', 'pakura': '灼', 'shamon': '紋', 'shukaku': '狸', 'golpe-surpresa': '襲', 'kunai-do': '苦', 'convocar': '召', 'grande-bola': '火', 'dragao': '龍', 'vila-da-folha': '葉', 'shuriken': '手', 'fio-com': '罠', 'jutsu-da-sombra': '縛', 'pergaminho': '巻', 'casulo': '繭', 'lamina': '風', 'vila-da-areia': '里', 'quatro-pilares': '結' };
+const KANJI = { 'kakuzu': '心', 'hidan': '儀', 'amegakure': '雨', 'envenenador': '毒', 'protetor-da': '傘', 'recrutador': '誘', 'cacador-de': '賞', 'guarda-costas': '盾', 'zetsu': '根', 'destilador': '瓶', 'hanzo': '霧', 'campo-de-selos': '符', 'pacto-de': '血', 'livro-de': '帳', 'pele-de-ferro': '鉄', 'nunchaku': '棍', 'bandagens': '帯', 'pesos-de': '重', 'substituicao': '替', 'neji': '柔', 'tenten': '具', 'maito-gai': '猛', 'furacao': '旋', 'modo-sabio': '仙', 'fukasaku': '蛙', 'treino-de-clones': '分', 'ino-yamanaka': '花', 'shisui': '瞬', 'visao-do': '獄', 'hashirama': '木', 'kurama': '九', 'po-de-ouro': '粉', 'matsuri': '祭', 'minato-namikaze': '閃', 'rock-lee': '蓮', 'naruto-uzumaki-jin': '狐', 'naruto-uzumaki-genin': '影', 'clone-das': '影', 'clone-na-frente': '盾', 'clone-explosivo': '爆', 'esferas-de-vacuo': '空', 'ondas-de-vacuo': '波', 'sasuke': '雷', 'itachi-uchiha-akatsuki': '月', 'itachi-uchiha-renegado': '烏', 'gaara': '砂', 'rasa': '金', 'garimpeiro': '金', 'konohamaru': '孫', 'hayate': '剣', 'iwashi': '衛', 'genma': '針', 'raido': '刀', 'ficha-guarda': '兵', 'guarda-do-kaz': '衛', 'kiba': '牙', 'tsume': '爪', 'kakashi': '写', 'genin-da': '学', 'iruka': '師', 'kurenai': '幻', 'choji': '丸', 'choza': '棍', 'kotetsu': '門', 'matilha': '犬', 'sakura': '桜', 'gamakichi': '蛙', 'policial': '警', 'membro-do': '眼', 'fugaku': '長', 'marionete': '偶', 'maki': '布', 'yashamaru': '夜', 'sentinela': '壁', 'pakura': '灼', 'shamon': '紋', 'shukaku': '狸', 'golpe-surpresa': '襲', 'kunai-do': '苦', 'convocar': '召', 'grande-bola': '火', 'dragao': '龍', 'vila-da-folha': '葉', 'shuriken': '手', 'fio-com': '罠', 'jutsu-da-sombra': '縛', 'pergaminho': '巻', 'casulo': '繭', 'lamina': '風', 'vila-da-areia': '里', 'quatro-pilares': '結' };
 const kanji = id => { const b = id.startsWith('vento-braco') ? '腕' : null; if (b) return b; const k = Object.keys(KANJI).find(x => id.includes(x)); return k ? KANJI[k] : '忍'; };
 // Ilustrações de js/imagens.js; carta sem imagem continua com o kanji.
 const IMG = new Set(window.IMAGENS || []), LARG = { ilus: '(orientation:landscape) 130px, min(18.2vw, 112px)', capa: '(min-width:700px) 200px, 45vw', retrato: '84px', grande: '(orientation:landscape) 300px, 82vw', mini: '(min-width:560px) 130px, 19vw' };
@@ -325,8 +325,8 @@ function cartaHTML(id, o) {
   const marcas = [];
   if (n) {
     if (n.dono === eu && minhasOps().some(o => o.k === 'ativa' && o.uid === n.uid)) marcas.push(['Jutsu', 'jut']);
-    if (n.par) marcas.push(['Paralisado', 1]); if (n.ilusao) marcas.push(['Em ilusão', 1]); if (n.amaterasu) marcas.push(['Amaterasu', 1]); if (n.semPalavras) marcas.push(['Sem palavras', 1]);
-    if (n.caudas) marcas.push([n.caudas + '/9 caudas']); if (n.portoes) marcas.push([n.portoes + 'º portão']); if (n.hira) marcas.push(['Hiraishin']); if (n.atkTurno) marcas.push([`+${n.atkTurno} ATQ`]);
+    if (n.par) marcas.push(['Paralisado', 1]); if (n.ilusao) marcas.push(['Em ilusão', 1]); if (n.amaterasu) marcas.push(['Amaterasu', 1]); if (n.veneno) marcas.push(['Veneno', 1]); if (n.semPalavras) marcas.push(['Sem palavras', 1]);
+    if (n.caudas) marcas.push([n.caudas + '/9 caudas']); if (n.coracoes) marcas.push([n.coracoes + (n.coracoes > 1 ? ' Corações' : ' Coração')]); if (n.circulo) marcas.push(['Círculo']); if (n.portoes) marcas.push([n.portoes + 'º portão']); if (n.hira) marcas.push(['Hiraishin']); if (n.atkTurno) marcas.push([`+${n.atkTurno} ATQ`]);
     for (const k of ['guardiao', 'impeto', 'genjutsu', 'golpe_em_area', 'paralisia', 'ataque_duplo']) if (marcas.length < 3 && M.kw(n, k) && (k !== 'impeto' || n.enjoo)) marcas.push([PC[k]]);
     if (marcas.length < 3 && n.enjoo && !M.kw(n, 'impeto')) marcas.push(['Novo']);
   } else if (f && f.copia) marcas.push(['Cópia']);
@@ -446,6 +446,8 @@ const REGRA = {
 const termo = s => s.replace(/\bATK\b/g, 'ATQ').replace(/(\d) HP\b/g, '$1 de vida').replace(/\bHP\b/g, 'vida');
 /* Resumo impresso nos Campeões: [etiqueta, nome, texto, etapas]. A regra completa fica na lista do "Ver carta". */
 const RESUMO = {
+  'chuva-kakuzu': [['c', 'Corações Roubados', 'derrotou: +1 Coração (máx. 4). Cairia: gasta 1 e volta com 3.'], ['a', 'Máscaras Elementais', 'gasta 1 Coração: 3 de dano.']],
+  'chuva-hidan': [['c', 'Ritual de Jashin', 'dano nele também fere o rival (até 3 por turno).'], ['a', 'Autossacrifício', '2 de dano nele mesmo.']],
   'fogo-naruto-uzumaki-jinchuriki-da-kyubi': [['c', 'Fúria da Kyūbi', '+1 cauda por luta.', [[1, 'Regeneração'], [4, 'Golpe em Área'], [6, 'Barreira'], [9, 'Vitória']]], ['a', 'Kage Bunshin', 'cria um Clone 1/1.']],
   'fogo-rock-lee-genin': [['c', 'Gênio do Esforço', '+1 por combate (máx. +3)'], ['a', 'Abrir Portão', 'avança um quadro.', [['1-2', '+1 e cura'], [3, 'Barreira'], [4, '+1 ATQ'], [5, 'Ataque Duplo']]]],
   'fogo-maito-gai-jonin': [['c', 'Mestre do Lee', 'Abrir Portão: −1 chakra.'], ['a', 'Oito Portões', 'avança um quadro.', [['1-6', '+2 e cura'], [7, 'Barreira'], [8, 'Noite Gai']]]],
@@ -458,7 +460,7 @@ const RESUMO = {
   'vento-rasa-quarto-kazekage': [['c', 'Tesouro da Vila', 'jogou custo 7+: +1 carta.'], ['a', 'Garimpar Ouro', '+1 Chakra máximo.']],
 };
 const NOME_CONTINUA = { 'fogo-naruto-uzumaki-jinchuriki-da-kyubi': 'Fúria da Kyūbi', 'fogo-rock-lee-genin': 'Gênio do Esforço', 'fogo-maito-gai-jonin': 'Mestre do Lee' };
-const VILA = { fogo: 'Fogo', vento: 'Vento', neutra: 'Neutra' };
+const VILA = { fogo: 'Fogo', vento: 'Vento', chuva: 'Chuva', neutra: 'Neutra' };
 const maiuscula = s => s.charAt(0).toUpperCase() + s.slice(1);
 // Efeitos em etapas (caudas, portões) viram uma sublista.
 function etapas(txt) {
@@ -493,7 +495,9 @@ function estados(n) {
   if (n.barreira) est.push('Barreira ativa'); if (n.par) est.push('Paralisado: não ataca nem usa a ativa'); if (n.ilusao) est.push(`Em ilusão: não ataca, não revida e perde efeitos${n.ilusaoFirme ? '. Dano não o desperta' : ''}`);
   if (n.semPalavras) est.push('Perdeu as palavras-chave por enquanto');
   if (n.furaBarreira) est.push(`Lâmina Voadora: +${n.atkTurno} de ATQ e ignora Barreira neste turno`);
-  if (n.amaterasu) est.push('Amaterasu: sofre 1 por turno e não pode ser curado'); if (n.enjoo && !M.kw(n, 'impeto')) est.push('Chegou agora: ataca no próximo turno');
+  if (n.amaterasu) est.push('Amaterasu: sofre 1 por turno e não pode ser curado'); if (n.veneno) est.push('Envenenado: sofre 1 no início de cada turno do dono');
+  if (n.circulo) est.push(`Círculo da Maldição: ${C[n.circulo.id].nome} sofre o dano dele, e ele não cai`);
+  if (n.enjoo && !M.kw(n, 'impeto')) est.push('Chegou agora: ataca no próximo turno');
   n.copias.forEach(c => est.push(`Copiou ${MOTOR.PALAVRAS[c.id]} até o fim do ${n.dono === eu ? 'seu ' : ''}${M.G.ativo === n.dono && c.ate === M.G.j[n.dono].turnos ? 'turno' : 'próximo turno'}${n.dono === eu ? '' : ' dele'}`));
   M.G.j[n.dono].tras.forEach(s => { if (s && s.ligado === n.uid) est.push('Equipado com ' + C[s.id].nome); });
   return est;
@@ -515,7 +519,7 @@ let naFaixa = null, cartaAberta = null;                        // carta resumida
 function telaCarta(c, volta) {
   const { id, n, f } = c, d = C[id], ac = f && f.assinatura, s = d.magia_de_assinatura, est = estados(n);
   // A carta mostra os valores impressos; aqui entram os de agora.
-  if (n) est.unshift(`Ataque ${M.atk(n)}${M.atk(n) !== d.atk ? ` (na carta, ${d.atk})` : ''} e vida ${n.hp} de ${M.maxHp(n)}`, ...(n.caudas ? [`${n.caudas} de 9 caudas`] : []), ...(n.portoes ? [`${n.portoes}º portão aberto`] : []));
+  if (n) est.unshift(`Ataque ${M.atk(n)}${M.atk(n) !== d.atk ? ` (na carta, ${d.atk})` : ''} e vida ${n.hp} de ${M.maxHp(n)}`, ...(n.caudas ? [`${n.caudas} de 9 caudas`] : []), ...(n.portoes ? [`${n.portoes}º portão aberto`] : []), ...(n.coracoes ? [`${n.coracoes} de 4 Corações`] : []));
   // A cópia na mão com o Campeão em campo vale como assinatura: só ela interessa.
   const l = ac ? [{ tipo: 'Efeito', txt: termo(s.texto) }, { tipo: 'Depois de usar', txt: 'Volta embaralhada ao deck.' }] : efeitos(id);
   const ics = ICONES.separar(ac ? d.magia_de_assinatura.caracteristicas : d.caracteristicas).icones;

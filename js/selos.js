@@ -25,6 +25,8 @@ window.SELOS = {
     'Casulo de Areia': ['砂', '#5a3d1c', '#f1ddb0', 'boi serpente'],
     'Muralha de Areia': ['砂', '#5a3d1c', '#f1ddb0', 'carneiro boi serpente'],
     'Pó de Ouro': ['金', '#5c430c', '#ffd24a', 'dragao cavalo boi'],
+    'Jiongu': ['心', '#1d1a2b', '#c9bfe6', 'boi cao dragao rato serpente'],
+    'Pele de Ferro': ['土', '#3b2a1c', '#e9dcc0', 'serpente boi carneiro'],
     'Funeral de Ouro': ['金', '#5c430c', '#ffd24a', 'boi dragao macaco cavalo serpente'],
   },
 };
