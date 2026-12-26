@@ -553,7 +553,7 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 @keyframes rotulo{0%{transform:scale(.5);opacity:0}18%{transform:scale(1.15);opacity:1}75%{opacity:1}100%{transform:translateY(-16px);opacity:0}}
 .ferida{position:absolute;inset:0;box-shadow:inset 0 0 70px 18px #d02a18c0;animation:susto .6s ease-out both}
 /* celular: placa única, com o Campeão no retrato */
-.mesa-placa{--pw:290px;--pa:.2182;--r0:5.35%;--rw:12.4%;--k0:21.7%;--kw:.728;--s0:23.1%;--sd:3.47%;--sw:2.5%;--g0:60.1%;--gd:4.77%;--gw:4.6%;--fundo:url("mesa/placa-larga.webp");--ph:calc(var(--pw)*var(--pa))}
+.mesa-placa{--pw:236px;--pa:.2182;--r0:5.35%;--rw:12.4%;--k0:21.7%;--kw:.728;--s0:23.1%;--sd:3.47%;--sw:2.5%;--g0:60.1%;--gd:4.77%;--gw:4.6%;--fundo:url("mesa/placa-larga.webp");--ph:calc(var(--pw)*var(--pa))}
 .placaC,.chakraC,.reservaC{position:absolute;left:0;bottom:0;width:var(--pw);height:calc(var(--pw)*var(--pa))}
 .placaC{background:url("imagens/mesa/placa-larga.webp") 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #000a)}
 .naVez .placaC{filter:drop-shadow(0 0 1px #ffe9a8) drop-shadow(0 0 7px #ffcf5a)}
@@ -574,8 +574,8 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 #mesa>.barra.mira::after,#mesa>.barra.mirado::after{inset:auto auto -3px -3px;width:calc(var(--pw) + 6px);height:calc(var(--pw)*var(--pa) + 6px)}
 #mesa>.barra.alvo .placaC{filter:drop-shadow(0 0 6px #ff4a35)}
 .mesa-placa .quem{left:calc(var(--pw) + 8px);right:0;top:0;bottom:0;flex-flow:column;justify-content:center;align-items:flex-start;gap:3px}.mesa-placa .quem .nome{max-width:100%}
-@media(orientation:portrait) and (max-width:389px),(orientation:portrait) and (max-height:760px){.mesa-placa{--pw:252px}.placaC .numero{font-size:.7rem}.barra .placaC .vida{font-size:.92rem}.chakraC .qt{font-size:.7rem}.chakraC .qt b{font-size:1rem}.mesa-placa .quem{gap:1px}}
-.mesa-placa.online:not(.com-chat) #mesa>.rival{--pw:min(252px,100vw - 138px);padding:0}
+@media(orientation:portrait) and (max-width:389px),(orientation:portrait) and (max-height:760px){.mesa-placa{--pw:212px}.placaC .numero{font-size:.7rem}.barra .placaC .vida{font-size:.92rem}.chakraC .qt{font-size:.7rem}.chakraC .qt b{font-size:1rem}.mesa-placa .quem{gap:1px}}
+.mesa-placa.online:not(.com-chat) #mesa>.rival{--pw:min(212px,100vw - 138px);padding:0}
 /* fases do turno */
 .trilha{list-style:none;margin:0;padding:0;display:flex;gap:4px;font:700 .76rem/1 var(--estreita);white-space:nowrap}
 .trilha li{padding:6px 9px;border-radius:5px;background:#101a1acc;color:#9fb0aa;flex:1;text-align:center}
@@ -603,14 +603,14 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
   .faixa:has(.painel) .trilha{display:none}
 }
 @media(orientation:landscape) and (min-width:560px) and (max-height:599px){
-  :root{--lat:clamp(188px,min(62dvh,100vw - var(--safe) - (100dvh - 38px)/5.2*6.7 - 110px),240px)}
+  :root{--lat:clamp(168px,min(47dvh,100vw - var(--safe) - (100dvh - 38px)/5.2*6.7 - 110px),190px)}
   .trilha .dono{display:none}.trilha li{padding:5px 4px;font-size:.68rem}
   .faixa .diz span:not(:last-child){display:none}
 }
 
 /* mesa grande (computador): pergaminho da vida, régua de chakra e reserva, com as peças de imagens/mesa/ */
-:root:has(body.mesa-pergaminho){--lat:clamp(250px,min(42dvh,100vw - var(--doca) - (100dvh - 46px)/6.2*6.7 - 110px),380px)}
-.mesa-pergaminho{--topo:46px;--ph:calc(var(--topo) + var(--lat)*.485)}
+:root:has(body.mesa-pergaminho){--lat:clamp(210px,min(33dvh,100vw - var(--doca) - (100dvh - 46px)/6.2*6.7 - 110px),300px)}
+.mesa-pergaminho{--topo:36px;--ph:calc(var(--topo) + var(--lat)*.485)}
 .mesa-pergaminho #mesa>.barra{display:block;height:var(--ph);padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .mesa-pergaminho #mesa>.barra .quem{position:absolute;left:4px;top:0;width:calc(100% - var(--lat)*.36);height:var(--topo);align-content:center;padding:0;gap:0 8px}
 .mesa-pergaminho .quem .nome{font-size:1.08rem}
@@ -651,3 +651,16 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 .gema.vai{animation:vaiConta .45s ease-in-out infinite alternate}.calmo .gema.vai{animation:none;filter:sepia(1) saturate(6) hue-rotate(-12deg)}
 .gema.vazia{opacity:0}
 .gema{transform-origin:0 0}
+/* mesa compacta: botões menores e o log sempre à vista */
+.faixa .acoes .bt{min-height:34px;padding:4px 10px;font-size:.8rem;border-radius:5px}
+.btLog{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#101a1ad9;border-color:var(--papel2)}
+.btLog svg{width:14px;height:14px;flex:none;fill:none;stroke:var(--alvo);stroke-width:1.8;stroke-linecap:round}
+.trilha li{padding:5px 7px;font-size:.7rem}
+.placaC .numero{font-size:.66rem}.barra .placaC .vida{font-size:.86rem}.chakraC .qt{font-size:.66rem}.chakraC .qt b{font-size:.94rem}.retratoC{font-size:1.1rem}
+.mesa-placa .quem .nome{font-size:.84rem}.mesa-pergaminho .quem .nome{font-size:.98rem}
+@media(orientation:portrait){.btLog span{display:none}}
+@media(orientation:portrait) and (max-height:760px){.faixa .acoes .bt{padding:4px 8px;font-size:.76rem}.faixa .diz span:not(:last-child){display:none}}
+@media(orientation:landscape) and (max-height:599px){.faixa .acoes .bt{min-height:32px;font-size:.76rem;padding:3px 6px}.chakraC .qt{font-size:.74rem}.chakraC .qt b{font-size:1.02rem}}
+.btLog{white-space:nowrap}
+@media(max-width:1399px),(max-height:700px){.btLog span{display:none}}
+@media(orientation:landscape) and (max-height:599px){.trilha li:not(.dono){padding:4px 3px;font-size:.62rem;flex:1 1 0;white-space:nowrap}}
