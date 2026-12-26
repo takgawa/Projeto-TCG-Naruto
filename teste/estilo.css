@@ -937,3 +937,11 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 /* deitado, a faixa é estreita: duas linhas de botões */
 @media(orientation:landscape) and (max-width:1239px){.replay #mesa .ctlR{display:grid;grid-template-columns:repeat(5,1fr)}.replay #mesa .velR{grid-column:1/3}.replay #mesa .abreR{grid-column:3/6;display:flex;gap:6px;justify-content:center;align-items:center}.replay #mesa .abreR span{display:inline}.replay #mesa .ctlR svg{width:17px;height:17px}}
 @media(orientation:landscape) and (max-height:560px){#replay header{padding:2px 2px 2px 12px}#replay .x{height:38px}#replay footer{gap:5px;padding:5px 8px}#replay footer .ctlR{display:none}.maisR{grid-template-columns:1.3fr 1fr .8fr}.maisR [data-rp=lado]{grid-column:auto}.maisR .bt{font-size:.74rem;min-height:38px;line-height:1.1}}
+
+/* ---------- baixar a partida, em texto ou vídeo (js/video.js) ---------- */
+.baixaV{display:grid;gap:12px}.baixaV section{display:grid;gap:9px;padding:12px;border:1px solid var(--linha);border-radius:7px;background:var(--mata2)}
+.baixaV h3{font:700 1.02rem/1.2 var(--estreita);color:#e6b566}.baixaV p{font-size:.9rem;line-height:1.35}.baixaV .avisoV{color:var(--alvo)}
+.velV{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.velV .bt[aria-pressed=true]{background:linear-gradient(#f6cf83,#e0a245);color:#2a1a05;border-color:#f6cf83}
+.maoV{display:flex;align-items:center;gap:9px;min-height:40px;font-size:.92rem;cursor:pointer}.maoV input{width:20px;height:20px;accent-color:#f3a63b}
+.baixaV progress{width:100%;height:14px;accent-color:#f3a63b}.pctV{text-align:center;font-variant-numeric:tabular-nums}
+.baixaV video{width:100%;aspect-ratio:16/9;background:#000;border-radius:6px}.ladoV{display:flex;flex-wrap:wrap;gap:8px}.ladoV .bt{flex:1 1 auto}

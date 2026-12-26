@@ -763,7 +763,7 @@ document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.tar
 document.addEventListener('input', e => { if (e.target.name === 'codigo') op.codigo = e.target.value.toUpperCase(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !M && cartaAberta) fecharCarta(); else if (e.key === 'Escape' && !M && $('.folhaRegras,.folhaDeck')) $('#camada').hidden = true; else if (e.key === 'Escape' && M && !animando) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
 const PREPARO_ = PREPARO({ C, D, arte, cor, kanji, op, termo, guardado, menu, verCarta: id => telaCarta({ id }), topo: onde => INICIO_.topo(onde), voltarAoInicio(id) { if (id) INICIO_.mostrar(id); menu(); scrollTo(0, 0); } });
-const INICIO_ = INICIO({ C, D, arte, kanji, op, guardado, menu, abrir, niveis: NIVEIS, tipos: TIPO, salva: () => REDE.salvo(), rever, rede: () => ({ ocupado, erro: erroNet }), efeitos: () => FX.ligado, instalado: jaInstalado, palavras: () => Object.keys(REGRA).filter(k => D.cartas.some(c => (c.palavras_chave || []).some(x => x.id === k) || (c.texto || '').includes(REGRA[k][0]))).map(k => [REGRA[k][0] + (REGRA[k][1].length ? ' X' : ''), REGRA[k][1]('X')]),
+const INICIO_ = INICIO({ C, D, arte, kanji, op, guardado, menu, abrir, niveis: NIVEIS, tipos: TIPO, salva: () => REDE.salvo(), rever, baixar: p => VIDEO_.baixar(p), rede: () => ({ ocupado, erro: erroNet }), efeitos: () => FX.ligado, instalado: jaInstalado, palavras: () => Object.keys(REGRA).filter(k => D.cartas.some(c => (c.palavras_chave || []).some(x => x.id === k) || (c.texto || '').includes(REGRA[k][0]))).map(k => [REGRA[k][0] + (REGRA[k][1].length ? ' X' : ''), REGRA[k][1]('X')]),
   verCarta: (id, volta) => telaCarta({ id }, volta), oficina: () => PREPARO_.oficina(), editar: id => PREPARO_.editar(id), criar: base => PREPARO_.criar(base) });
 /* Replay: a mesma mesa, comandada por js/replay.js. A cada pulo a partida é refeita do começo, sem animação. */
 let voltaAoHistorico = false;
@@ -773,11 +773,13 @@ const REPLAY_ = REPLAY({ pausa, animando: () => animando,
   entrar(cfg) { preparar(cfg.decks); $('#menu').hidden = true; $('#mesa').hidden = false; pedirParaVirar(); },
   mesa(cfg, lado, passos) { fecharCamada(); novaMesa(cfg, lado); passos.forEach(jogar); lido = M.G.eventos.length; desenhar(); },
   andar(x) { sel = modo = vendo = null; if (cartaAberta) fecharCamada(); jogar(x); return seguir(); },
+  baixar: p => VIDEO_.baixar(p),
   sair() { menu(); if (voltaAoHistorico) INICIO_.toque({ ini: 'ir', id: 'historico' }); },
 });
 function rever(p) { voltaAoHistorico = !M; menu(); REPLAY_.abrir(p); }
+const VIDEO_ = VIDEO({ C, kanji, abrir, fechar: fecharCamada });
 const FX = EFEITOS({ C, get M() { return M; }, get eu() { return eu; }, get voce() { return voce(); }, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
-window.TELA = { efeitos, cartao, get M() { return M; }, get eu() { return eu; } };
+window.TELA = { video: VIDEO_, efeitos, cartao, get M() { return M; }, get eu() { return eu; } };
 menu();
 { // recarregou a página no meio de um duelo recente: volta sozinho
   const s = REDE.salvo();

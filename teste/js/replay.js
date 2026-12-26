@@ -63,7 +63,7 @@ const FAZ = {
   vel() { vel = VELS[(VELS.indexOf(vel) + 1) % VELS.length]; pintar(); },
   lista() { gaveta.hidden = !gaveta.hidden; if (!gaveta.hidden) { pausar(); pintar(); } },
   lado() { tocando = false; lado = 1 - lado; ir(k); },
-  baixar() { HISTORICO.baixar(P); },
+  baixar() { pausar(); T.baixar(P); },
   sair() { T.sair(); },
 };
 function toque(e) {

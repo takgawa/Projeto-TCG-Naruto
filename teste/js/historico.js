@@ -124,9 +124,10 @@ function escrever(p) {
   return l.concat('', MARCA, JSON.stringify(Object.assign({}, p, { sala: undefined })), '').join('\r\n');
 }
 const simples = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const nomeArquivo = p => { const d = new Date(p.t); return `duelo-${d.getFullYear()}-${doisDig(d.getMonth() + 1)}-${doisDig(d.getDate())}-${doisDig(d.getHours())}h${doisDig(d.getMinutes())}-${simples(p.d[p.l].n)}-x-${simples(p.d[1 - p.l].n)}`; };
 function baixar(p) {
-  const d = new Date(p.t), a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + escrever(p)], { type: 'text/plain;charset=utf-8' }));
-  a.href = u; a.download = `duelo-${d.getFullYear()}-${doisDig(d.getMonth() + 1)}-${doisDig(d.getDate())}-${doisDig(d.getHours())}h${doisDig(d.getMinutes())}-${simples(p.d[p.l].n)}-x-${simples(p.d[1 - p.l].n)}.txt`;
+  const a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + escrever(p)], { type: 'text/plain;charset=utf-8' }));
+  a.href = u; a.download = nomeArquivo(p) + '.txt';
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
 }
 async function abrirArquivo(f) {
@@ -176,6 +177,6 @@ async function abrir(id) {
   return p;
 }
 
-raiz.HISTORICO = { MAX, lista: () => lista(D.dono()), acompanhar, falhou, sincronizar, abrir, abrirArquivo, baixar, escrever, roteiro, limpar, marcar, resultado, contra, quando, emJogo,
+raiz.HISTORICO = { MAX, lista: () => lista(D.dono()), acompanhar, falhou, sincronizar, abrir, abrirArquivo, baixar, nomeArquivo, escrever, roteiro, limpar, marcar, resultado, contra, quando, emJogo,
   get situacao() { return situacao; }, get ultima() { return atual && atual.p; } };
 })(window);
