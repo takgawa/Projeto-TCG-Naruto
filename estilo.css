@@ -366,6 +366,7 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .tarja{position:relative;height:min(46vh,300px);background:linear-gradient(90deg,var(--cor),#14191b 75%);border-block:4px solid #fff;overflow:hidden;clip-path:polygon(0 9%,100% 0,100% 91%,0 100%);animation:tarja 1.15s cubic-bezier(.2,.9,.3,1) both}
 .tarja .grande{position:absolute;right:4%;top:50%;height:175%;width:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;-webkit-mask:linear-gradient(90deg,#0000,#000 22% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 22% 88%,#0000);animation:arte 1.15s linear both}
 /* arte com o rosto mais no alto: desce para a faixa não cortar a testa */
+.tarja .grande[src*="maito-gai-jonin"]:not([src*="assinatura"]){top:84%}
 .tarja .grande[src*="itachi-uchiha-akatsuki"]{top:73%}
 .tarja .grande[src*="naruto-uzumaki-jinchuriki-da-kyubi"]{top:78%}
 .tarja .grande[src*="sasuke-uchiha-genin"]:not([src*="assinatura"]){top:78%}

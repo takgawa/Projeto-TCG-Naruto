@@ -25,6 +25,7 @@ Atualizado em 26/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 
 **Visual**
 - Arte em gravura japonesa em todas as cartas, com arte própria para as magias de assinatura. O Itachi (Akatsuki), o Naruto (Jinchūriki da Kyūbi), o Sasuke (Genin) e o Gaara (Kazekage) usam ilustrações enviadas pelo usuário, no lugar da gravura.
+- O Maito Gai (Jōnin) também usa ilustração enviada pelo usuário; a arte da assinatura dele continua em gravura.
 - Mesa em 5 colunas, para celular em pé, celular deitado e computador, com o Vale do Fim ao fundo.
 - Placa de cada jogador com peças ilustradas (`imagens/mesa/`): no computador, pergaminho da vida, régua com 10 contas de chakra e reserva; no celular, placa única com o Campeão no retrato. O retrato do rival só mostra o Campeão depois que um dele entra em campo.
 - Ao escolher uma carta ou jutsu, o chakra que vai ser gasto pisca. Gastar, recarregar e perder vida têm animação própria.
