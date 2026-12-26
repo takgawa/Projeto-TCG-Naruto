@@ -28,6 +28,7 @@ O commit que criou a pasta `teste/` não vai para a oficial.
 | Mudança | Por quê | Commit | Situação |
 |---|---|---|---|
 | **O defensor só revida se sobreviver ao golpe.** Quem cai não causa o dano do próprio ATK. O 1 do Escudo de Areia continua, e o Kakuzu salvo por um Coração Roubado revida. | Pedido do dono do projeto: um 3/2 que ataca um 2/2 vence e sai ileso; contra um 1/4, sai ferido. | `4349b60` | Em teste desde 26/12/2026, sem ok para a oficial |
+| **Login com o Google ligado no teste,** com os mesmos decks da conta na oficial. | Pedido do dono do projeto: jogar no teste com o deck salvo em qualquer aparelho. | `95aa5a1` | No teste desde 26/12/2026. Só vale para o teste: não há o que levar para a oficial |
 
 ### Medição da regra do revide
 
