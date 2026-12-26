@@ -34,6 +34,7 @@ Atualizado em 26/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Dragão de Fogo com animação própria: sai do ninja de Katon e se divide em um dragão menor para cada ninja adversário, com curva leve nos lados; contra um ninja só, vai inteiro. Cerca de 1,3 s.
 - Rasengan com animação própria: 20 quadros, 1,2 s, em linha reta do Campeão que o usa (Naruto ou Minato) até o alvo. Com 4 caudas ou mais, o do Naruto aparece como Bijūdama, em vermelho-escuro e 20% maior; para desligar só ela, `BIJUDAMA = false` em `js/rasengan.js`.
 - Impacto do genjutsu com animação própria: 15 quadros, 0,9 s. A estrela roxa nasce na carta atingida, a arte dela ondula e as penas saem de trás. Se a carta é sua, as bordas da tela também ficam roxas. Vale também para o Tsukuyomi do Itachi.
+- Escudo de Areia do Gaara com animação própria: a areia sobe na frente do ninja atacado, segura o golpe e se desfaz, em cerca de 1,3 s, junto com o ataque. Se o ninja é derrotado, o escudo se quebra e não se refaz.
 - Naruto (Jinchūriki) com caudas em campo: uma por batalha, brotando de trás da carta e balançando, com um manto de chakra em volta. Escurecem com 4 e com 6; com 8 a carta treme. Com o celular deitado, as suas saem para baixo.
 
 ## 2. Decisões de regra já tomadas
@@ -135,6 +136,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `js/icones.js`, `js/imagens.js` | Ícones e lista das cartas com arte |
 | `js/bola-de-fogo.js`, `js/dragao-de-fogo.js`, `js/rasengan.js`, `imagens/efeitos/` | Animações próprias da Grande Bola de Fogo, do Dragão de Fogo e do Rasengan |
 | `js/genjutsu.js`, `imagens/efeitos/genjutsu.webp` | Impacto do genjutsu |
+| `js/escudo-de-areia.js`, `imagens/efeitos/escudo-de-areia.webp` | Escudo de Areia do Gaara |
 | `js/caudas.js`, `imagens/efeitos/cauda-*.webp` | Caudas e manto do Naruto (Jinchūriki) |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |

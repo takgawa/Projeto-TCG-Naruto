@@ -9,7 +9,7 @@ const pausa = T.pausa, C = T.C;
 let ligado = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 try { const g = localStorage.getItem('efeitos'); if (g) ligado = g === 'completos'; } catch (e) { /* sem armazenamento */ }
 const aplicar = () => document.body.classList.toggle('calmo', !ligado); aplicar();
-function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; } clima(); caudas(); }
+function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); } clima(); caudas(); }
 const vibrar = p => { if (ligado && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* aparelho sem vibração */ } };
 
 // ---------- partículas (uma só tela, parada quando vazia) ----------
@@ -99,6 +99,8 @@ function rastro(id, a, ms) {                                   // segue a carta 
   const el = ligado && elemento(id), e = el && DE[el]; if (!e) return; let u = null;
   correr(ms, () => { const c = T.centro(a); if (u && (el === 'raiton' || el === 'relampago')) raio(u, c, e.c[1], 2); if (!u || Math.hypot(u.x - c.x, u.y - c.y) > 30) u = c; for (let i = 0; i < 4; i++) solta({ x: c.x + rnd(-c.w * .4, c.w * .4), y: c.y + rnd(-c.h * .4, c.h * .4), vx: rnd(-20, 20), vy: rnd(-20, 20), g: e.g * .4, vida: rnd(.25, .5), tam: rnd(...e.tam), cor: um(e.c), luz: e.luz, forma: e.forma }); });
 }
+/* Escudo de Areia do Gaara (js/escudo-de-areia.js): sobe enquanto o atacante flutua e recebe o golpe quando a mesa muda. */
+function escudo(p, slot) { if (ligado && !document.hidden && window.ESCUDO_DE_AREIA && ESCUDO_DE_AREIA.pronta) ESCUDO_DE_AREIA.erguer(() => T.lugar(p, slot)); }
 function impacto(id, p) { if (!ligado) return; const el = elemento(id); if (el) estouro(el, p, 26, 300); vibrar(35); }
 
 // ---------- cartas ----------
@@ -119,7 +121,7 @@ function copiar(c) {
   q.width = w * 1.5; q.height = h * 1.5; const g = q.getContext('2d'); g.scale(1.5, 1.5);
   const f = getComputedStyle(c).borderTopColor, faixa = w * .3, i = c.querySelector('.ilus');
   g.fillStyle = f; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(3, 3, w - 6, h - 6);
-  if (i && i.complete && i.naturalWidth) { const W = w - 6, H = h - 6 - faixa, k = Math.max(W / i.naturalWidth, H / i.naturalHeight), sw = W / k, sh = H / k; g.drawImage(i, (i.naturalWidth - sw) / 2, (i.naturalHeight - sh) * .14, sw, sh, 3, 3, W, H); }
+  if (i && i.complete && i.naturalWidth) { const W = w - 6, H = h - 6 - faixa, k = Math.max(W / i.naturalWidth, H / i.naturalHeight), iw = i.naturalWidth * k, ih = i.naturalHeight * k; g.save(); g.beginPath(); g.rect(3, 3, W, H); g.clip(); g.drawImage(i, 3 - (iw - W) / 2, 3 - (ih - H) * .14, iw, ih); g.restore(); }   // sem recorte na origem: com srcset, o navegador mede a imagem em outra escala
   const n = c.querySelector('.n'); g.fillStyle = '#1b1a17'; g.font = `700 ${Math.max(8, w * .13)}px ${getComputedStyle(n).fontFamily}`; g.textBaseline = 'middle'; g.fillText(n.textContent, 6, h - 3 - faixa / 2, w - 12);
   return { img: q, x: r.left + r.width / 2, y: r.top + r.height / 2, w, h };
 }
@@ -170,7 +172,7 @@ let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
   const G = T.M.G;
   foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid })), fase: G.fase };
-  clima(); caudas();
+  clima(); caudas(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender();
 }
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
 const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
@@ -244,12 +246,13 @@ async function preludio(novos) {                               // o que acontece
 }
 function antesDeMudar() {                                      // copia as cartas que vão sair da mesa
   if (!boa()) return null; const G = T.M.G, r = { foto, saem: [] };
-  foto.j.forEach((P, p) => P.frente.forEach((n, s) => { if (!n || G.j[p].frente.some(a => a && a.uid === n.uid)) return; const l = T.lugar(p, s), c = l && l.querySelector('.carta'), k = c && copiar(c); if (k) r.saem.push({ k, p, id: n.id }); }));
+  foto.j.forEach((P, p) => P.frente.forEach((n, s) => { if (!n || G.j[p].frente.some(a => a && a.uid === n.uid)) return; const l = T.lugar(p, s), c = l && l.querySelector('.carta'), k = c && copiar(c); if (k) r.saem.push({ k, p, slot: s, id: n.id }); }));
   return r;
 }
 function depois(r, novos) {                                    // a mesa já mostra o estado novo
   if (!r) return; const G = T.M.G, V = r.foto;
-  r.saem.forEach(s => { desfazer(s.k, C[s.id].pais === 'vento'); const z = !C[s.id].ficha && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
+  const g = window.ESCUDO_DE_AREIA && novos.find(e => e.t === 'impacto' && e.escudo), caido = g && r.saem.find(s => s.p !== g.p && s.slot === g.alvo), espera = g ? ESCUDO_DE_AREIA.golpear(caido && caido.k) : 0;
+  r.saem.forEach(s => { const some = () => desfazer(s.k, C[s.id].pais === 'vento'); if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
   let k = 0; const caiu = new Set();
   novos.forEach(e => {
     const n = typeof e.slot === 'number' && G.j[e.p].frente[e.slot], l = e.slot !== undefined && T.lugar(e.p, e.slot), c = l && T.centro(l); if (!c) return;
@@ -283,8 +286,8 @@ function clima() {
   const oito = !!G && !G.fim && G.j.some(P => P.frente.some(n => n && n.caudas === 8)), pouca = !!G && !G.fim && G.j[T.eu].vida <= 5;
   bordas.className = oito ? 'oito' : pouca ? 'pouca' : '';
 }
-function limpar() { foto = null; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); clima(); }
+function limpar() { foto = null; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); clima(); }
 const seguro = f => async (...a) => { try { return await f(...a); } catch (e) { console.warn('efeito', e); } };   // um efeito com defeito não pode parar o duelo
 const seguroJa = f => (...a) => { try { return f(...a); } catch (e) { console.warn('efeito', e); return null; } };
-return { get ligado() { return ligado; }, trocar, limpar, acompanhar: seguroJa(() => window.CAUDAS && window.CAUDAS.acompanhar()), guardar: seguroJa(guardar), preludio: seguro(preludio), antes: seguroJa(antesDeMudar), depois: seguroJa(depois), rastro: seguroJa(rastro), impacto: seguroJa(impacto), golpeFinal: seguro(p => ligado && !document.hidden ? golpeFinal(p) : null) };
+return { get ligado() { return ligado; }, trocar, limpar, acompanhar: seguroJa(() => window.CAUDAS && window.CAUDAS.acompanhar()), guardar: seguroJa(guardar), preludio: seguro(preludio), antes: seguroJa(antesDeMudar), depois: seguroJa(depois), rastro: seguroJa(rastro), escudo: seguroJa(escudo), get escudado() { return !!window.ESCUDO_DE_AREIA && ESCUDO_DE_AREIA.ativo; }, impacto: seguroJa(impacto), golpeFinal: seguro(p => ligado && !document.hidden ? golpeFinal(p) : null) };
 };

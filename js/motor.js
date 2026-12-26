@@ -581,7 +581,7 @@ function criarPartida(cfg) {
     const perdeu = () => { reg('O ataque se perde.'); ev({ t: 'perdido', p, slot: att.slot }); };
     if (!vale()) { perdeu(); return; }
     if (ctx.antes.length) { while (ctx.antes.length) ctx.antes.pop()(); yield* rodarFila(); if (!vale()) { perdeu(); return; } }
-    ev({ t: 'impacto', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador' });
+    ev({ t: 'impacto', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador', escudo: ctx.escudo });   // escudo: só para a animação
     const forca = n => atk(n) + (ctx.bonus.get(n.uid) || 0);
     if (!alvo) { danoJogador(1 - p, forca(att)); yield* rodarFila(); return; }
 
