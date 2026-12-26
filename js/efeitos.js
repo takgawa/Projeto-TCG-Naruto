@@ -256,6 +256,7 @@ function depois(r, novos) {                                    // a mesa já mos
     if (e.t === 'entra' && n && !caiu.has(n.uid)) { caiu.add(n.uid); pousar(e.p, e.slot, n.id, k++); }
     if (e.t === 'barreira') { for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), v = rnd(60, 260); solta({ x: c.x + Math.cos(a) * c.w * .4, y: c.y + Math.sin(a) * c.h * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, g: 520, vida: rnd(.45, .8), tam: rnd(4, 11), cor: um(['#8fdcffaa', '#c8f0ffaa', '#5fb8e8aa']), forma: 'caco', giro: rnd(0, 6), vg: rnd(-9, 9), firme: true }); } solta({ x: c.x, y: c.y, forma: 'anel', tam: 46, cor: '#bfeaff', vida: .35 }); }
     if (e.t === 'cura') for (let i = 0; i < 14; i++) solta({ x: c.x + rnd(-c.w * .45, c.w * .45), y: c.y + rnd(0, c.h * .5), vy: rnd(-90, -35), vida: rnd(.5, 1), tam: i % 3 ? rnd(3, 7) : rnd(8, 13), cor: um(VERDE), luz: i % 3 ? 1 : 0, forma: i % 3 ? 'bola' : 'mais', atraso: rnd(0, .25) });
+    if (e.t === 'preso' && n && n.ilusao && window.GENJUTSU && GENJUTSU.pronta) { GENJUTSU.atingir(PINCEL, l, c, copiar(l.querySelector('.carta'))); if (e.p === T.eu) { GENJUTSU.susto($('#efeitos')); vibrar(40); } }   // js/genjutsu.js
     if (e.t === 'cauda') { estouro('kyubi', c, 24, 200); }
     if (e.t === 'dano' && e.slot === 'jogador' && e.p === T.eu) vibrar(60);
   });
