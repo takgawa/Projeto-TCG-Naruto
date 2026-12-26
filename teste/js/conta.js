@@ -38,9 +38,9 @@ function assumir(u) {
   nomeSalvo(DECKS.limpo(u.displayName)); DECKS.usar(u.uid); erro = '';
   // Decks feitos antes de entrar passam para a conta. A cópia antiga só sai quando o envio der certo.
   const soltos = DECKS.bruto(null); if (soltos.length) juntar(u.uid, soltos.map(d => Object.assign({ t: 1 }, d)));
-  if (novo) avisar(); sincronizar();
+  if (novo) avisar(); sincronizar(); dispatchEvent(new Event('conta'));
 }
-function largar() { nomeSalvo(''); DECKS.usar(null); aviso = ''; avisar(); }
+function largar() { nomeSalvo(''); DECKS.usar(null); aviso = ''; avisar(); dispatchEvent(new Event('conta')); }
 const ERROS = {
   'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/user-cancelled': '',
   'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Permita janelas pop-up e tente de novo.',
@@ -107,5 +107,10 @@ if (ativo) {
   document.addEventListener('visibilitychange', voltou); addEventListener('online', voltou);
   addEventListener('load', () => carregar().catch(() => {}));
 }
-raiz.CONTA = { html, entrar, sair, logado };
+/* Outros dados da pessoa (js/historico.js), em usuarios/<uid>/<caminho>. Devolve null se o login ainda não ficou pronto. */
+async function banco(caminho, opcoes) {
+  const u = usuario; if (!u || DECKS.dono() !== u.uid) return null;
+  return fetch(`${FIREBASE.databaseURL}/usuarios/${u.uid}/${caminho}.json?auth=${await u.getIdToken()}`, opcoes);
+}
+raiz.CONTA = { html, entrar, sair, logado, banco };
 })(window);

@@ -17,13 +17,17 @@ const DES = {
   efeitos: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
   aparelho: '<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M12 7v6.5M9.3 11l2.7 2.7 2.7-2.7"/>',
   regras: '<path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M8.5 9h7M8.5 12.5h7"/>',
+  historico: '<path d="M4.2 9A8.3 8.3 0 1 1 3.7 13.5"/><path d="M3.6 4.4v5h5M12 7.8v4.7l3.2 2"/>',
+  rever: '<path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/>',
+  baixar: '<path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15"/>',
+  arquivo: '<path d="M3.5 18.5v-13h6l2 2.5h9v10.5z"/>',
   espada: '<path d="M20.5 3.5L9.8 16.6 7.4 14.2z" fill="currentColor"/><path d="M5.6 13.4l5 5M7.4 16.6L3.6 20.4" stroke-width="2.6"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${DES[n]}</svg>`;
 const NINJA = '<svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#22333f" stroke="#b99a62" stroke-width="3"/><path d="M12 55c2-11 10-15 20-15s18 4 20 15a30 30 0 0 1-40 0z" fill="#8a98a0"/><path d="M20 27c0 12 5 18 12 18s12-6 12-18z" fill="#cdd5d8"/><path d="M15 25l4-10 4 3 3-9 6 6 6-6 3 9 4-3 4 10z" fill="#8a98a0"/><path d="M17 23h30v7H17z" fill="#33454f"/><rect x="25" y="23.5" width="14" height="6" rx="1.5" fill="#e8ecec"/></svg>';
 
 // ---------- topo ----------
-const ABAS = { jogar: ['Jogar', 'jogar'], colecao: ['Coleção de cartas', 'cartas'], oficina: ['Meus decks', 'decks'] };
+const ABAS = { jogar: ['Jogar', 'jogar'], colecao: ['Coleção de cartas', 'cartas'], oficina: ['Meus decks', 'decks'], historico: ['Histórico', 'historico'] };
 function topo(onde) {
   const conta = CONTA.html(true), nome = '<img src="imagens/inicio/logo.svg?v=1" alt="Duelo de Vilas" width="680" height="222">';
   return `<header class="iniTopo ${conta ? '' : 'semConta'}">${onde === 'jogar' ? `<div class="logo"><h1>${nome}</h1></div>` : `<button class="logo" data-ini="ir" data-id="jogar" aria-label="Duelo de Vilas, voltar ao início">${nome}</button>`}
@@ -101,6 +105,30 @@ function achadas() {
 const fichas = () => [['tipo', TIPOS], ['pais', PAISES]].map(([k, l]) => `<div class="rivais filtros">${l.map(([v, t]) => `<button class="bt" data-ini="filtro" data-id="${k}:${v}" aria-pressed="${filtro[k] === v}">${t}</button>`).join('')}</div>`).join('');
 const colecao = () => `<div class="ini">${topo('colecao')}<div class="iniMeio"><h2>${ic('cartas')}Coleção de cartas</h2><input class="busca" type="search" name="buscaCarta" autocomplete="off" placeholder="Buscar por nome, clã ou elemento" aria-label="Buscar carta" value="${filtro.busca.replace(/[&"<>]/g, '')}"><div id="fichas">${fichas()}</div><div id="achadas">${achadas()}</div></div></div>`;
 
+// ---------- histórico de batalhas ----------
+let erroHist = '';
+const SITUACAO = { conta: 'Salvas na sua conta: aparecem em qualquer aparelho.', aparelho: 'Por enquanto, salvas só neste aparelho.', falhou: 'Sem conexão com a conta agora. As partidas estão salvas neste aparelho.' };
+function batalha(r) {
+  const res = HISTORICO.resultado(r), eu = r.d[r.l], el = r.d[1 - r.l], vale = HISTORICO.emJogo(r), nome = d => (D.prontos.find(x => x.principal === d.p && x.nome === d.n) ? curto(D.prontos.find(x => x.principal === d.p && x.nome === d.n)) : d.n);
+  return `<li class="batalha"><span class="duo" aria-hidden="true"><span class="rosto p-${pais(eu.p)}">${rosto(eu.p)}</span><span class="rosto p-${pais(el.p)}">${rosto(el.p)}</span></span>
+  <div><h3>${nome(eu)} x ${nome(el)}</h3><p><b class="res-${res.split(' ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}">${vale ? 'Em andamento' : res}</b> · ${r.u} ${r.u === 1 ? 'turno' : 'turnos'}<br>${HISTORICO.contra(r)} · ${HISTORICO.quando(r.t)}</p></div>
+  <div class="fazB"><button class="bt" data-ini="rever" data-id="${r.id}" ${vale ? 'disabled' : ''}>${ic('rever')}Rever</button><button class="bt" data-ini="baixar" data-id="${r.id}" ${vale ? 'disabled' : ''}>${ic('baixar')}Baixar</button></div></li>`;
+}
+function batalhas() {
+  const dentro = CONTA.logado(), l = dentro ? HISTORICO.lista() : [];
+  return `<p class="erroNet" role="status">${erroHist}</p>` + (!dentro ? '<p>Entre com a sua conta Google para guardar as suas batalhas e rever cada uma, turno a turno.</p>'
+    : l.length ? `<p class="contra">As últimas ${HISTORICO.MAX} batalhas. ${SITUACAO[HISTORICO.situacao] || ''}</p><ol class="listaB">${l.map(batalha).join('')}</ol>`
+      : '<p>Nenhuma batalha ainda. A próxima que você jogar aparece aqui.</p>');
+}
+const historico = () => `<div class="ini">${topo('historico')}<div class="iniMeio"><h2>${ic('historico')}Histórico de batalhas</h2><div class="quadro"><div id="batalhas">${batalhas()}</div><label class="bt abreArq" for="arquivoB">${ic('arquivo')}Abrir partida baixada</label><input id="arquivoB" type="file" accept=".txt,text/plain" name="arquivoB"></div></div></div>`;
+async function comBatalha(id, f) {
+  erroHist = 'Abrindo…'; trocar('#batalhas', batalhas());
+  try { const p = await (typeof id === 'string' ? HISTORICO.abrir(id) : HISTORICO.abrirArquivo(id)); erroHist = ''; if ($('#batalhas')) { trocar('#batalhas', batalhas()); f(p); } }
+  catch (e) { erroHist = e instanceof TypeError || /^banco/.test(e.message) ? 'Não consegui abrir essa partida. Tente de novo com internet.' : e.message; trocar('#batalhas', batalhas()); }
+}
+document.addEventListener('change', e => { if (e.target.name === 'arquivoB' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; comBatalha(f, T.rever); } });
+['conta', 'batalhas', 'decks'].forEach(t => addEventListener(t, () => { if ($('#batalhas')) { trocar('#batalhas', batalhas()); if (t === 'conta') HISTORICO.sincronizar(); } }));
+
 /* Troca só um pedaço da tela: a rolagem e o foco do teclado ficam onde estavam. */
 function trocar(sel, h) {
   const e = $(sel); if (!e) return;
@@ -117,7 +145,9 @@ function toque(d) {
   if (d.rival) { op.rival = d.rival; trocar('#rivais', rivais()); return true; }
   if (d.nivel) { op.nivel = d.nivel; T.guardado('nivel', d.nivel); trocar('#niveis', nivel()); return true; }
   switch (d.ini) {
-    case 'ir': if (d.id === 'oficina') T.oficina(); else { T.menu(); if (d.id === 'colecao') $('#menu').innerHTML = colecao(); } scrollTo(0, 0); return true;
+    case 'ir': if (d.id === 'oficina') T.oficina(); else { T.menu(); if (d.id === 'colecao') $('#menu').innerHTML = colecao(); if (d.id === 'historico') { erroHist = ''; $('#menu').innerHTML = historico(); HISTORICO.sincronizar(); } } scrollTo(0, 0); return true;
+    case 'rever': comBatalha(d.id, T.rever); return true;
+    case 'baixar': comBatalha(d.id, HISTORICO.baixar); return true;
     case 'aba': aba = d.id; trocar('#vitrine', vitrine()); return true;
     case 'deck': ver = d.id; if (D.vale(D.achar(ver))) { op.deck = ver; T.guardado('deck', ver); } trocar('#vitrine', vitrine()); return true;
     case 'novo': T.criar(); return true;

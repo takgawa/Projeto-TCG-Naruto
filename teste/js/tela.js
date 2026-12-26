@@ -22,7 +22,7 @@ const op = { nivel: NIVEIS[guardado('nivel')] ? guardado('nivel') : 'normal', de
 
 // ---------- menu ----------
 function menu() {
-  PREPARO_.fechar(); M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; if (rede) { rede.fechar(); rede = null; } aviso = null; CHAT.fechar(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); $('#camada').hidden = true; $('#menu').hidden = false;
+  PREPARO_.fechar(); REPLAY_.fechar(); M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; if (rede) { rede.fechar(); rede = null; } aviso = null; CHAT.fechar(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); $('#camada').hidden = true; $('#menu').hidden = false;
   $('#menu').innerHTML = INICIO_.html();
 }
 // ---------- tela inicial do aparelho ----------
@@ -48,13 +48,15 @@ function comecar() {
   const nDe = id => { const d = DECKS.achar(id); return d.meu ? d : d.id; };
   const r = op.rival === 'sorte' || !DECKS.vale(DECKS.achar(op.rival)) ? D.decks[Math.floor(Math.random() * D.decks.length)].id : nDe(op.rival);
   const a = new Uint32Array(1); crypto.getRandomValues(a);
-  abrirMesa({ semente: a[0], decks: [nDe(op.deck), r] }, 0); seguir();
+  const cfg = { semente: a[0], decks: [nDe(op.deck), r] }; abrirMesa(cfg, 0); HISTORICO.acompanhar(M, cfg, 0, op.nivel); seguir();
 }
 function abrirMesa(cfg, lado) {
-  PREPARO_.fechar(); preparar(cfg.decks);
-  config = cfg; M = criarPartida(Object.assign(cfg, { nomes: lado ? ['Rival', 'Você'] : ['Você', 'Rival'] }));
-  animando = false; arrasto = null; semSeta(); semFantasma(); eu = lado; vendo = null; sel = modo = fechado = null; lido = 0; trocas = []; anim = []; FX.limpar();
+  PREPARO_.fechar(); REPLAY_.fechar(); preparar(cfg.decks); novaMesa(Object.assign(cfg, { nomes: lado ? ['Rival', 'Você'] : ['Você', 'Rival'] }), lado);
   $('#menu').hidden = true; $('#mesa').hidden = false; $('#camada').hidden = true; pedirParaVirar();
+}
+function novaMesa(cfg, lado) {
+  config = cfg; M = criarPartida(cfg); clearTimeout(relogio);
+  animando = false; arrasto = null; semSeta(); semFantasma(); eu = lado; vendo = null; sel = modo = fechado = null; lido = 0; trocas = []; anim = []; FX.limpar();
 }
 // O CSS só mostra este aviso em celular na vertical; ao virar, ele some sozinho.
 let ficarEmPe = false;
@@ -82,7 +84,7 @@ function entrarSala(s) {
   rede = REDE.conectar(s, {
     preparo(e) { PREPARO_.estado({ estado: e }); },
     invalido() { REDE.esquecer(); erroNet = 'Um dos decks da sala não é válido. Criem uma sala nova.'; menu(); },
-    pronta(cfg) { abrirMesa(cfg, s.eu); CHAT.abrir(rede); },
+    pronta(cfg) { abrirMesa(cfg, s.eu); HISTORICO.acompanhar(M, cfg, s.eu, 'online', s.codigo); CHAT.abrir(rede); },
     mudou() { receber(); },
     chat() { CHAT.atualizar(); },
     sumiu() { REDE.esquecer(); erroNet = 'Essa sala não existe mais. Crie uma nova.'; menu(); },
@@ -100,7 +102,7 @@ let prazo = null;
 const esgotou = () => !!(prazo && prazo.pedido && M && prazo.M === M && prazo.n === M.respostas.length);
 function contar() {
   const q = M && M.pedido, agora = Date.now(), n = M ? M.respostas.length : 0;
-  if (!q || M.G.fim || !rede && q.j !== eu) { prazo = null; pintarTempo(); return; }
+  if (!q || M.G.fim || REPLAY_.ligado || !rede && q.j !== eu) { prazo = null; pintarTempo(); return; }
   if (!prazo || prazo.M !== M || prazo.n !== n) prazo = { M, n, j: q.j, lim: M.G.j[q.j].tempo * 1000, usado: 0, ult: agora, comecou: false, visto: false, pedido: false };
   const p = prazo, meu = p.j === eu, passou = Math.max(0, agora - p.ult); p.ult = agora;
   if (!p.comecou) {
@@ -136,7 +138,7 @@ function receber() {
   while (rede.jogada(M.respostas.length + falta)) falta++;
   const tudo = falta > 4;                                      // voltou de uma queda: sem reprisar animações
   try { for (let j, k = 0; M.pedido && (tudo || k < 1) && (j = rede.jogada(M.respostas.length)); mudou = true, k++) { if (j[0] !== M.pedido.j) throw new Error('vez trocada'); if (j[1] === 't' && j[0] === eu) largar(); M.responder(j[1]); } }
-  catch (e) { abrir('<h2>A partida perdeu a sincronia</h2><p>Os dois precisam estar na mesma versão do jogo. Recarregue a página para tentar de novo.</p><button class="bt forte" data-faz="menu">Voltar ao menu</button>'); return; }
+  catch (e) { HISTORICO.falhou(e); abrir('<h2>A partida perdeu a sincronia</h2><p>Os dois precisam estar na mesma versão do jogo. Recarregue a página para tentar de novo.</p><button class="bt forte" data-faz="menu">Voltar ao menu</button>'); return; }
   if (tudo || !falta) [0, 1].forEach(j => { if (rede.desistiu(j)) { M.desistir(j); mudou = true; } });
   if (tudo) lido = M.G.eventos.length;
   if (mudou) { primeiraCarga = false; sel = modo = null; seguir(); }
@@ -156,7 +158,7 @@ async function procurarSala() {
 
 // ---------- andamento ----------
 function responder(i) {
-  if (!M.pedido || M.pedido.j !== eu || esgotou()) return;     // toque repetido ou tarde demais: a vez já passou
+  if (!M.pedido || M.pedido.j !== eu || esgotou() || REPLAY_.ligado) return;     // toque repetido ou tarde demais: a vez já passou
   const n = M.respostas.length; M.responder(i); if (rede) rede.enviar(n, [eu, i]);
   sel = modo = fechado = null; seguir(); }
 async function seguir() {
@@ -176,6 +178,7 @@ async function seguir() {
     if (M !== minha) return;
   } else mostrar();
   if (desistindo === M && !M.G.fim) { desistir(); return; }
+  if (REPLAY_.ligado) return;                                  // no replay, quem anda é js/replay.js
   if (rede) { receber(); return; }
   const q = M.pedido;
   if (!rede && q && q.j !== eu) relogio = setTimeout(() => { if (M === minha && M.pedido) { M.responder(COMPUTADOR.pensar(M, op.nivel, config)); seguir(); } }, q.tipo === 'mulligan' ? 0 : imp ? 500 : novos.length ? 950 : 350);
@@ -184,7 +187,7 @@ async function seguir() {
 // ---------- ataque: mira, seta e investida ----------
 const lugar = (p, s) => s === 'jogador' ? $(`.barra[data-jog="${p}"]`) : $(`[data-lugar="${p}-${s}"]`);
 const centro = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
-const pausa = ms => new Promise(r => setTimeout(r, ms));
+const pausa = ms => new Promise(r => setTimeout(r, ms / REPLAY_.vel));   // o replay pode ir mais rápido
 // A espera tem limite próprio: em segundo plano o navegador pode congelar animações.
 const animar = (e, q, o) => { const a = e.animate(q, Object.assign({ fill: 'forwards' }, o)); return Promise.race([a.finished.catch(() => {}), pausa(o.duration + 120)]).then(() => a); };
 function seta(a, b) {
@@ -214,15 +217,18 @@ async function investida(e, mostrar) {
   const A = centro(a), B = centro(b), dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
   const d = Math.max(0, L - (e.alvo === 'jogador' ? A.h * .35 : A.h * .55)), X = ux * d, Y = uy * d, giro = Math.max(-14, Math.min(14, ux * 16));
   a.style.zIndex = 24; b.classList.add('mirado'); seta(A, B); FX.acompanhar(); if (e.escudo) FX.escudo(1 - e.p, e.alvo);
-  const T = (x, y, s, r) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+  const minha = M, T = (x, y, s, r) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
   // flutua
   await animar(a, [{ transform: T(0, 0, 1, 0), filter: 'drop-shadow(0 0 0 #0000)' }, { transform: T(0, -9, 1.13, -1.5), filter: 'drop-shadow(0 18px 9px #000a)', offset: .45 }, { transform: T(0, -4, 1.12, 1.2), filter: 'drop-shadow(0 13px 8px #000a)', offset: .75 }, { transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }], { duration: 560, easing: 'ease-in-out' });
+  if (M !== minha) return;                                     // saiu da partida, ou pulou de jogada no replay
   semSeta();
   // recua e dispara, cada vez mais rápido
   await animar(a, [{ transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }, { transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5), filter: 'drop-shadow(0 20px 10px #000a)' }], { duration: 170, easing: 'ease-out' });
+  if (M !== minha) return;
   const fim = FX.ligado && M.G.fim && M.G.fim.vencedor >= 0, vel = fim ? 420 : 210, quem = a.querySelector('.carta').dataset.id;
   FX.rastro(quem, a, vel + 170);
   await animar(a, [{ transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5) }, { transform: T(X, Y, 1.08, giro) }], { duration: vel, easing: 'cubic-bezier(.75,0,1,.45)' });
+  if (M !== minha) return;
   // impacto: o estado novo aparece junto com o golpe
   const ponto = { x: A.x + ux * (d + A.h * .4), y: A.y + uy * (d + A.h * .4) };
   if (!(e.escudo && FX.escudado)) explosao(ponto); FX.impacto(quem, ponto);   // com o escudo de areia, quem mostra o golpe é ele
@@ -329,7 +335,7 @@ function cartaHTML(id, o) {
   const nome = f ? f.nome : d.nome;
   return `<button class="${cls}" style="--cor:${cor(id)}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}<span class="n ${nome.length > 17 ? 'longo' : ''}">${nome}</span>${IMG.has(id) ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}${st}<span class="custo">${f ? f.custo : d.custo}</span><span class="marcas">${marcas.map(m => `<span class="marca ${m[1] === 1 ? 'ruim' : m[1] || ''}">${m[0]}</span>`).join('')}</span></button>`;
 }
-const minhasOps = () => M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao' ? M.pedido.ops.map((o, i) => Object.assign({ i }, o)) : [];
+const minhasOps = () => M.pedido && !REPLAY_.ligado && M.pedido.j === eu && M.pedido.tipo === 'acao' ? M.pedido.ops.map((o, i) => Object.assign({ i }, o)) : [];
 function opsSel() {
   const t = minhasOps().filter(o => o.uid === sel && o.k !== 'tirar');   // tirar os Pesos tem botão próprio if (!t.length) return { t, m: [] };
   const ks = [...new Set(t.map(o => o.k))]; if (!ks.includes(modo)) modo = ks.includes('atacar') ? 'atacar' : ks[0] === 'ativa' ? null : ks[0];   // o jutsu só mira depois do botão
@@ -417,13 +423,14 @@ const PASSOS = [['principal1', 'Principal'], ['batalha', 'Batalha'], ['principal
 const FASES = { principal1: 'fase principal', batalha: 'batalha', principal2: 'segunda fase principal', inicio: 'início', fim: 'fim do turno', mulligan: 'troca inicial', acabou: 'fim' };
 function faixa() {
   const G = M.G, q = M.pedido, ult = G.registro.filter(l => !l.startsWith('—')).slice(-5).map(l => `<span>${l}</span>`).join('');
+  const replay = REPLAY_.ligado, dono = G.ativo === voce() ? 'Sua vez' : 'Vez do rival';
   let b = '';
-  if (q && q.j === eu && q.tipo === 'acao') {
+  if (q && !replay && q.j === eu && q.tipo === 'acao') {
     const i = k => q.ops.findIndex(o => o.k === k), bt = (k, t, f) => i(k) >= 0 ? `<button class="bt ${f ? 'forte' : ''}" data-op="${i(k)}">${t}</button>` : '';
     b = bt('moeda', 'Moeda +1') + bt('fimBatalha', G.mobilizar && !G.mobUsado ? 'Segunda Batalha' : 'Fim da batalha', 1) + bt('batalha', 'Batalhar', 1) + bt('encerrar', 'Encerrar', i('batalha') < 0);
   }
-  const diz = `<button class="diz" data-faz="registro" aria-label="Abrir registro da partida"><b>${G.ativo === eu ? 'Sua vez' : 'Vez do rival'}: ${FASES[G.fase]}${q && q.j !== eu && rede && G.ativo === eu ? ' (esperando o rival)' : ''}</b>${ult}</button>`;
-  return `<div class="faixa">${grande ? '' : diz}<ol class="trilha ${G.ativo === eu ? 'minha' : ''}" aria-hidden="true"><li class="dono">${G.ativo === eu ? 'Sua vez' : 'Vez do rival'}</li>${PASSOS.map(([k, t]) => `<li class="${G.fase === k ? 'agora' : ''}">${t}</li>`).join('')}</ol><div class="acoes">${b}<button class="bt btLog" data-faz="registro" aria-label="Log de batalha e opções"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h8M2 13.5h5"/></svg>Log<span> e opções</span></button>${!grande && document.body.classList.contains('online') ? `<button class="bt btChat ${$('#abreChat').className}" data-faz="chat">${$('#abreChat').textContent || 'Chat'}</button>` : ''}</div>${painel()}</div>${grande ? `<div class="faixa ditos">${diz}</div>` : ''}`;
+  const diz = `<button class="diz" data-faz="registro" aria-label="Abrir registro da partida"><b>${replay ? REPLAY_.rotulo() + '. ' : ''}${dono}: ${FASES[G.fase]}${q && q.j !== eu && rede && G.ativo === eu ? ' (esperando o rival)' : ''}</b>${ult}</button>`;
+  return `<div class="faixa">${grande ? '' : diz}<ol class="trilha ${G.ativo === eu ? 'minha' : ''}" aria-hidden="true"><li class="dono">${dono}</li>${PASSOS.map(([k, t]) => `<li class="${G.fase === k ? 'agora' : ''}">${t}</li>`).join('')}</ol><div class="acoes">${replay ? REPLAY_.controles() : ''}${b}<button class="bt btLog" data-faz="registro" aria-label="Log de batalha e opções"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h8M2 13.5h5"/></svg>Log<span> e opções</span></button>${!grande && document.body.classList.contains('online') ? `<button class="bt btChat ${$('#abreChat').className}" data-faz="chat">${$('#abreChat').textContent || 'Chat'}</button>` : ''}</div>${painel()}</div>${grande ? `<div class="faixa ditos">${diz}</div>` : ''}`;
 }
 // ---------- carta por extenso ----------
 const REGRA = {
@@ -608,8 +615,8 @@ const PRECISA = {                                              // por que a cart
 const faltaElem = f => { const l = M.faltaElemento(eu, f); return l.length ? `Precisa de um ninja seu com ${l.join(' e ')} em campo.` : ''; };
 let vendo = null;
 function painel() {
-  const q = M.pedido;
-  if (q && q.j === eu && (q.tipo === 'resposta' || q.tipo === 'escolha')) {
+  const q = M.pedido, replay = REPLAY_.ligado;
+  if (q && !replay && q.j === eu && (q.tipo === 'resposta' || q.tipo === 'escolha')) {
     if (q.prop === 'esfera') {                                 // até 10 alvos: a faixa fica curta e a pessoa toca no ninja
       const ja = [...new Set(q.ja)].map(u => { const n = M.achar(u); return `${n.dono === eu ? 'seu ' : ''}${C[n.id].nome}: ${q.ja.filter(x => x === u).length}`; }).join(', ');
       return `<section class="painel pergunta" role="dialog" aria-label="Escolher"><h3>${q.txt}</h3><p class="dica">Toque em um ninja destacado. Pode repetir o mesmo. Já escolhido: ${ja}.</p></section>`;
@@ -629,9 +636,9 @@ function painel() {
     const direto = m.find(o => o.alvo === undefined && o.slot === undefined);
     if (modo === 'ativa') a = `<p class="dica">${m[0].nome}: escolha o alvo, toque em um ninja destacado em amarelo.</p>` + (a || '<div class="ops"><button class="bt" data-faz="semModo">Cancelar</button></div>');
     else if (m.length) a += direto ? `<div class="ops"><button class="bt forte" data-op="${direto.i}">${direto.txt}${direto.k === 'colocar' ? ` [${direto.custo}]` : ''}</button></div>` : m[0].k === 'atacar' ? `<p class="dica">Escolha quem atacar: toque no alvo ou arraste até ele.${guardioes().length ? ` ${guardioes().map(n => C[n.id].nome).join(' e ')} tem Guardião e precisa ser atacado antes dos outros.` : ''}</p>` : `<p class="dica">Toque em ${m[0].slot !== undefined ? 'um espaço destacado para invocar' : 'um alvo destacado'}${f ? ', ou arraste a carta até ele' : ''}.</p>`;
-  } else if (f && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? PRECISA[f.id] || faltaElem(f) || 'Você poderá usar quando o rival agir ou num ataque.' : !M.podePagar(eu, f) ? faltaChakra(f.custo, M.daReserva(eu, f)) : PRECISA[f.id] || faltaElem(f) || 'Não dá para jogar agora.'}</p>`;
+  } else if (f && !replay && M.pedido && M.pedido.j === eu && M.pedido.tipo === 'acao') a = `<p class="dica">${f.categoria === 'resposta' ? PRECISA[f.id] || faltaElem(f) || 'Você poderá usar quando o rival agir ou num ataque.' : !M.podePagar(eu, f) ? faltaChakra(f.custo, M.daReserva(eu, f)) : PRECISA[f.id] || faltaElem(f) || 'Não dá para jogar agora.'}</p>`;
   if (f && f.copia) a += '<p class="dica">Cópia dos Mil Jutsus: não pede ninja em campo e some no fim do seu turno.</p>';
-  if (n && n.dono === eu && modo !== 'ativa') {
+  if (n && !replay && n.dono === eu && modo !== 'ativa') {
     const x = minhasOps().find(o => o.k === 'tirar' && o.uid === n.uid);
     if (x) a += `<div class="jutsu"><button class="bt" data-op="${x.i}">${x.txt}</button><p>Livra de Paralisia e ilusão e dá +2 de ATQ neste turno.${n.par && n.parPropria ? ' <b>A paralisia dos portões continua.</b>' : ''}</p></div>`;
     a += jutsu(n);
@@ -653,6 +660,7 @@ function desenhar() {
   if (cartaAberta && q && q !== cartaAberta.pedido && q.j === eu && q.tipo !== 'acao') { cartaAberta = null; fecharCamada(); }   // chegou uma pergunta
   else if (cartaAberta && cartaAberta.mesa && q !== cartaAberta.pedido) { if (sel !== null || vendo && (!vendo.n || M.achar(vendo.n.uid))) abrirDaMesa(); else { cartaAberta = null; fecharCamada(); } }   // as ações mudaram
   if (G.fim && $('.simNao')) fecharCamada();                   // a partida acabou antes da resposta
+  if (REPLAY_.ligado) return;                                  // sem perguntas nem tela de fim
   if (q && q.tipo === 'mulligan' && q.j === eu) telaTroca();
   else if (G.fim) setTimeout(telaFim, (FX.ligado && G.fim.vencedor >= 0 ? 1500 : 700) + voa);
 }
@@ -664,10 +672,10 @@ function telaTroca() {
 }
 function telaFim() {
   if (!M || !M.G.fim) return; const f = M.G.fim;
-  abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '<button class="bt forte" data-faz="menu">Voltar ao menu</button>' : '<button class="bt forte" data-faz="denovo">Jogar de novo</button><button class="bt" data-faz="jogar">Trocar de deck</button><button class="bt" data-faz="menu">Voltar ao menu</button>'}</div>`);
+  abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '<button class="bt forte" data-faz="menu">Voltar ao menu</button>' : '<button class="bt forte" data-faz="denovo">Jogar de novo</button><button class="bt" data-faz="jogar">Trocar de deck</button><button class="bt" data-faz="menu">Voltar ao menu</button>'}<button class="bt" data-faz="rever">Rever partida</button></div>`);
 }
 function telaRegistro() {
-  abrir(`<h2>Log de batalha</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao jogo</button>${M.G.fim ? '' : (rede ? '<button class="bt" data-faz="menu">Sair sem desistir</button>' : '') + '<button class="bt" data-faz="desistir">Desistir da partida</button>'}${botaoEfeitos()}</div>`);
+  abrir(`<h2>Log de batalha</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao ${REPLAY_.ligado ? 'replay' : 'jogo'}</button>${M.G.fim || REPLAY_.ligado ? '' : (rede ? '<button class="bt" data-faz="menu">Sair sem desistir</button>' : '') + '<button class="bt" data-faz="desistir">Desistir da partida</button>'}${botaoEfeitos()}</div>`);
   const r = $('.registro'); r.scrollTop = r.scrollHeight;
 }
 /* Pede confirmação antes de desistir. A partida continua por trás da janela. */
@@ -716,6 +724,7 @@ document.addEventListener('click', e => {
   if (!M) return;
   if (d.faz === 'efeitos') { FX.trocar(); telaRegistro(); return; }
   if (d.faz === 'registro') return telaRegistro();
+  if (d.faz === 'rever') { HISTORICO.abrir(HISTORICO.ultima.id).then(rever); return; }
   if (d.faz === 'chat') return CHAT.mostrar();
   if (d.faz === 'voltar') return fecharCamada();
   if (d.faz === 'desistir') return telaDesistir();
@@ -754,9 +763,20 @@ document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.tar
 document.addEventListener('input', e => { if (e.target.name === 'codigo') op.codigo = e.target.value.toUpperCase(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !M && cartaAberta) fecharCarta(); else if (e.key === 'Escape' && !M && $('.folhaRegras,.folhaDeck')) $('#camada').hidden = true; else if (e.key === 'Escape' && M && !animando) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
 const PREPARO_ = PREPARO({ C, D, arte, cor, kanji, op, termo, guardado, menu, verCarta: id => telaCarta({ id }), topo: onde => INICIO_.topo(onde), voltarAoInicio(id) { if (id) INICIO_.mostrar(id); menu(); scrollTo(0, 0); } });
-const INICIO_ = INICIO({ C, D, arte, kanji, op, guardado, menu, abrir, niveis: NIVEIS, tipos: TIPO, salva: () => REDE.salvo(), rede: () => ({ ocupado, erro: erroNet }), efeitos: () => FX.ligado, instalado: jaInstalado, palavras: () => Object.keys(REGRA).filter(k => D.cartas.some(c => (c.palavras_chave || []).some(x => x.id === k) || (c.texto || '').includes(REGRA[k][0]))).map(k => [REGRA[k][0] + (REGRA[k][1].length ? ' X' : ''), REGRA[k][1]('X')]),
+const INICIO_ = INICIO({ C, D, arte, kanji, op, guardado, menu, abrir, niveis: NIVEIS, tipos: TIPO, salva: () => REDE.salvo(), rever, rede: () => ({ ocupado, erro: erroNet }), efeitos: () => FX.ligado, instalado: jaInstalado, palavras: () => Object.keys(REGRA).filter(k => D.cartas.some(c => (c.palavras_chave || []).some(x => x.id === k) || (c.texto || '').includes(REGRA[k][0]))).map(k => [REGRA[k][0] + (REGRA[k][1].length ? ' X' : ''), REGRA[k][1]('X')]),
   verCarta: (id, volta) => telaCarta({ id }, volta), oficina: () => PREPARO_.oficina(), editar: id => PREPARO_.editar(id), criar: base => PREPARO_.criar(base) });
-const FX = EFEITOS({ C, get M() { return M; }, get eu() { return eu; }, lugar, centro, pausa, arte, cor, cartaHTML });
+/* Replay: a mesma mesa, comandada por js/replay.js. A cada pulo a partida é refeita do começo, sem animação. */
+let voltaAoHistorico = false;
+const voce = () => REPLAY_.ligado ? REPLAY_.meu : eu;          // no replay dá para olhar do lado do rival
+const jogar = x => { if (x.desiste !== undefined) M.desistir(x.desiste); else M.responder(x.r); };
+const REPLAY_ = REPLAY({ pausa, animando: () => animando,
+  entrar(cfg) { preparar(cfg.decks); $('#menu').hidden = true; $('#mesa').hidden = false; pedirParaVirar(); },
+  mesa(cfg, lado, passos) { fecharCamada(); novaMesa(cfg, lado); passos.forEach(jogar); lido = M.G.eventos.length; desenhar(); },
+  andar(x) { sel = modo = vendo = null; if (cartaAberta) fecharCamada(); jogar(x); return seguir(); },
+  sair() { menu(); if (voltaAoHistorico) INICIO_.toque({ ini: 'ir', id: 'historico' }); },
+});
+function rever(p) { voltaAoHistorico = !M; menu(); REPLAY_.abrir(p); }
+const FX = EFEITOS({ C, get M() { return M; }, get eu() { return eu; }, get voce() { return voce(); }, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
 window.TELA = { efeitos, cartao, get M() { return M; }, get eu() { return eu; } };
 menu();
 { // recarregou a página no meio de um duelo recente: volta sozinho

@@ -144,5 +144,5 @@ function conectar(s, av) {
     fechar() { viva = false; clearInterval(relogio); if (fonte) fonte.close(); document.removeEventListener('visibilitychange', voltou); removeEventListener('online', voltou); removeEventListener('pageshow', reviver); },
   };
 }
-raiz.REDE = { criar, espiar, assumir, entrar, conectar, salvo, esquecer };
+raiz.REDE = { VERSAO, criar, espiar, assumir, entrar, conectar, salvo, esquecer };
 })(window);
