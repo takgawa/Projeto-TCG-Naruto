@@ -3443,17 +3443,17 @@
    ],
    "palavras_chave": [],
    "efeitos": [],
-   "texto": "Contínua, Vento Contrário: Ninjas adversários devolvidos à mão por um efeito seu custam 1 a mais no próximo turno do dono. Ativa, Kamaitachi [3], 1 vez por turno: Devolva um ninja adversário de custo 3 ou menor para a mão.",
+   "texto": "Contínua, Vento Contrário: Ninjas adversários devolvidos à mão por um efeito seu custam 1 a mais no próximo turno do dono. Sempre que um efeito seu devolver um ninja adversário, abra 1 lua: ela ganha +1/+1. Máximo de 3 luas. Ativa, Kamaitachi [3], 1 vez por turno: Devolva um ninja adversário de custo 3 ou menor para a mão. Cada lua aberta aumenta esse limite em 1. Depois, cause 1 de dano a todos os outros ninjas em campo.",
    "habilidade_continua": {
     "nome": "Vento Contrário",
-    "texto": "Ninjas adversários devolvidos à mão por um efeito seu custam 1 a mais no próximo turno do dono."
+    "texto": "Ninjas adversários devolvidos à mão por um efeito seu custam 1 a mais no próximo turno do dono. Sempre que um efeito seu devolver um ninja adversário, abra 1 lua: ela ganha +1/+1. Máximo de 3 luas."
    },
    "habilidade_ativa": {
     "nome": "Kamaitachi",
     "custo": 3,
     "limite_por_turno": 1,
     "quando_usar": "proprio_turno",
-    "texto": "Devolva um ninja adversário de custo 3 ou menor para a mão."
+    "texto": "Devolva um ninja adversário de custo 3 ou menor para a mão. Cada lua aberta aumenta esse limite em 1. Depois, cause 1 de dano a todos os outros ninjas em campo."
    },
    "magia_de_assinatura": {
     "id": "vento-temari-jonin--assinatura",

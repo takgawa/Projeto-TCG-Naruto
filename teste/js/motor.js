@@ -37,6 +37,7 @@ const KAKUZU = 'chuva-kakuzu', HIDAN = 'chuva-hidan', PACTO = 'chuva-pacto-de-sa
 const CORACOES = { inicio: 0, max: 4, volta: 3 }, RITUAL = 3;
 // Selos Explosivos: cada um cai, ao acaso, em uma das próximas cartas do deck rival (o topo é o fim da lista).
 const SELOS_PERTO = 5;
+const LUAS = 3;                                          // luas do leque da Temari
 const TEMARI = 'vento-temari-jonin', KAMATARI = 'vento-kamatari-doninha-da-temari', RAJADA = 'vento-grande-rajada', REDEMOINHO = 'vento-redemoinho-cortante';
 class Fim extends Error {}
 
@@ -282,7 +283,7 @@ function criarPartida(cfg) {
   // Mar de Papel: cada vez que a Konan causa dano em combate, atacando ou revidando.
   const marDePapel = n => { if (n.id === KONAN) enfileirar(n.dono, 0, n.ordem, function* () { esconderSelos(1 - n.dono, 3); }); };
   function entrar(p, id, slot) {
-    const n = { uid: ++uid, id, dono: p, slot, ordem: ++ordem, hp: C[id].hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, circulo: null, veneno: false };
+    const n = { uid: ++uid, id, dono: p, slot, ordem: ++ordem, hp: C[id].hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], luas: 0, coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, circulo: null, veneno: false };
     n.barreira = C[id].palavras_chave.some(k => k.id === 'barreira');
     const m = G.j[p].memNaruto;
     if (id === NARUTO && m) { n.caudas = m.caudas; n.atkCaudas = n.atkB = m.atk; }
@@ -320,6 +321,8 @@ function criarPartida(cfg) {
       P.mao.push(c); reg(`${nome(n)} volta para a mão de ${quem(n.dono)}${c.mais ? ' e custará 1 a mais no próximo turno' : ''}.`);
     }
     auras();
+    const t = por !== n.dono && temNinja(por, TEMARI);   // Vento Contrário: cada devolução abre 1 lua do leque
+    if (t && t.luas < LUAS) { t.luas++; fortalecer(t, 1); reg(`Temari abre a ${t.luas}ª lua do leque e ganha +1/+1.`); }
     if (por !== n.dono) ninjas(por).filter(k => k.id === KAMATARI && efetivo(k)).forEach(k => enfileirar(por, 0, k.ordem, function* () { if (emCampo(k)) { k.atkB++; reg(`${nome(k)} ganha +1 ATK.`); } }));
     return true;
   }
@@ -460,7 +463,8 @@ function criarPartida(cfg) {
     [KONAN]: { pode: n => G.j[1 - n.dono].deck.length > 0, fx: function* (n) { esconderSelos(1 - n.dono, 2); } },
     [HIDAN]: { fx: function* (n) { if (emCampo(n)) dano(n, 2, { por: n, modo: 'habilidade' }); } },
     [NARUTO]: { pode: n => livres(n.dono).length > 0, fx: function* (n) { criar(n.dono, CLONE, 1); } },
-    [TEMARI]: { alvos: n => ateCusto(n.dono, 3), fx: function* (n, a) { devolver(a, n.dono); } },
+    // Kamaitachi: o limite olha as luas ao usar. A lufada vem depois e poupa só a própria Temari.
+    [TEMARI]: { alvos: n => ateCusto(n.dono, 3 + n.luas), fx: function* (n, a) { devolver(a, n.dono); reg('A lufada fere todos os outros ninjas em campo.'); todos().filter(x => x !== n).forEach(x => dano(x, 1, { por: n, modo: 'habilidade' })); } },
     [MINATO]: { alvos: n => ninjas(n.dono).filter(x => x !== n && !x.hira), fx: function* (n, a) { a.hira = true; } },
     [SASUKE]: { pode: n => !n.leitura, fx: function* (n) { if (emCampo(n)) n.leitura = true; } },
     [RASA]: { pode: n => G.j[n.dono].maxCh < 10, fx: function* (n) { maisChakra(n.dono); } },

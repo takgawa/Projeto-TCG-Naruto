@@ -329,7 +329,7 @@ function cartaHTML(id, o) {
   if (n) {
     if (n.dono === eu && minhasOps().some(o => o.k === 'ativa' && o.uid === n.uid)) marcas.push(['Jutsu', 'jut']);
     if (n.par) marcas.push(['Paralisado', 1]); if (n.ilusao) marcas.push(['Em ilusão', 1]); if (n.amaterasu) marcas.push(['Amaterasu', 1]); if (n.veneno) marcas.push(['Veneno', 1]); if (n.semPalavras) marcas.push(['Sem palavras', 1]);
-    if (n.caudas) marcas.push([n.caudas + '/9 caudas']); if (n.coracoes) marcas.push([n.coracoes + (n.coracoes > 1 ? ' Corações Roubados' : ' Coração Roubado')]); if (n.circulo) marcas.push(['Círculo']); if (n.portoes) marcas.push([n.portoes + 'º portão']); if (n.hira) marcas.push(['Hiraishin']); if (n.atkTurno) marcas.push([`+${n.atkTurno} ATQ`]);
+    if (n.caudas) marcas.push([n.caudas + '/9 caudas']); if (n.coracoes) marcas.push([n.coracoes + (n.coracoes > 1 ? ' Corações Roubados' : ' Coração Roubado')]); if (n.luas) marcas.push([n.luas + (n.luas > 1 ? ' luas' : ' lua')]); if (n.circulo) marcas.push(['Círculo']); if (n.portoes) marcas.push([n.portoes + 'º portão']); if (n.hira) marcas.push(['Hiraishin']); if (n.atkTurno) marcas.push([`+${n.atkTurno} ATQ`]);
     for (const k of ['guardiao', 'impeto', 'genjutsu', 'golpe_em_area', 'paralisia', 'ataque_duplo']) if (marcas.length < 3 && M.kw(n, k) && (k !== 'impeto' || n.enjoo)) marcas.push([PC[k]]);
     if (marcas.length < 3 && n.enjoo && !M.kw(n, 'impeto')) marcas.push(['Novo']);
   } else if (f && f.copia) marcas.push(['Cópia']);
@@ -464,7 +464,7 @@ const RESUMO = {
   'fogo-naruto-uzumaki-modo-sabio': [['c', 'Experiência Compartilhada', '1º clone derrotado no turno: clones +1/+1 (máx. +3).'], ['a', 'Tajū Kage Bunshin', 'cria 2 Clones 1/1.']],
   'fogo-kakashi-hatake-ninja-que-copia': [['c', 'Mil Jutsus', 'copia a 1ª Técnica do rival no turno.'], ['a', 'Olho que Copia', 'copia 1 palavra-chave de um rival.']],
   'fogo-minato-namikaze-quarto-hokage': [['c', 'Relâmpago Amarelo', '3 atacantes: Mobilizar.'], ['a', 'Hiraishin', 'outro ninja ataca direto.']],
-  'vento-temari-jonin': [['c', 'Vento Contrário', 'ninja que você devolve custa +1 no próximo turno do rival.'], ['a', 'Kamaitachi', 'devolve 1 ninja rival de custo até 3.']],
+  'vento-temari-jonin': [['c', 'Vento Contrário', 'cada ninja devolvido custa +1 e abre 1 lua: +1/+1 (máx. 3).'], ['a', 'Kamaitachi', 'devolve 1 rival de custo até 3 + luas; 1 de dano nos outros.']],
   'vento-rasa-quarto-kazekage': [['c', 'Tesouro da Vila', 'jogou custo 7+: +1 carta.'], ['a', 'Garimpar Ouro', '+1 Chakra máximo.']],
 };
 const NOME_CONTINUA = { 'fogo-naruto-uzumaki-jinchuriki-da-kyubi': 'Fúria da Kyūbi', 'fogo-rock-lee-genin': 'Gênio do Esforço', 'fogo-maito-gai-jonin': 'Mestre do Lee' };
@@ -530,7 +530,7 @@ document.addEventListener('pointerdown', e => { toque = e.pointerType !== 'mouse
 function miolo(c) {
   const { id, n, f } = c, d = C[id], ac = f && f.assinatura, s = d.magia_de_assinatura, est = estados(n);
   // A carta mostra os valores impressos; aqui entram os de agora.
-  if (n) est.unshift(`Ataque ${M.atk(n)}${M.atk(n) !== d.atk ? ` (na carta, ${d.atk})` : ''} e vida ${n.hp} de ${M.maxHp(n)}`, ...(n.caudas ? [`${n.caudas} de 9 caudas`] : []), ...(n.portoes ? [`${n.portoes}º portão aberto`] : []), ...(n.id === 'chuva-kakuzu' ? [`${n.coracoes} de 4 Corações Roubados`] : []));
+  if (n) est.unshift(`Ataque ${M.atk(n)}${M.atk(n) !== d.atk ? ` (na carta, ${d.atk})` : ''} e vida ${n.hp} de ${M.maxHp(n)}`, ...(n.caudas ? [`${n.caudas} de 9 caudas`] : []), ...(n.portoes ? [`${n.portoes}º portão aberto`] : []), ...(n.id === 'vento-temari-jonin' ? [`${n.luas} de 3 luas abertas`] : []), ...(n.id === 'chuva-kakuzu' ? [`${n.coracoes} de 4 Corações Roubados`] : []));
   // A cópia na mão com o Campeão em campo vale como assinatura: só ela interessa.
   const l = ac ? [{ tipo: 'Efeito', txt: termo(s.texto) }, { tipo: 'Depois de usar', txt: 'Volta embaralhada ao deck.' }] : efeitos(id);
   const ics = ICONES.separar(ac ? d.magia_de_assinatura.caracteristicas : d.caracteristicas).icones;
@@ -590,7 +590,7 @@ const USO = {                                                  // o que o jutsu 
   'fogo-naruto-uzumaki-modo-sabio': 'Cria 2 Clones das Sombras em espaços vazios.',
   'fogo-kakashi-hatake-ninja-que-copia': 'Copia uma palavra-chave de um ninja rival até o fim do seu próximo turno.',
   'fogo-minato-namikaze-quarto-hokage': 'Outro ninja seu pode atacar o jogador direto.',
-  'vento-temari-jonin': 'Devolve 1 ninja rival de custo 3 ou menor para a mão dele. Ninja criado por efeito some.',
+  'vento-temari-jonin': 'Devolve 1 ninja rival de custo 3 ou menor, mais 1 por lua aberta. Depois, 1 de dano em todos os outros ninjas, os seus também.',
   'vento-rasa-quarto-kazekage': 'Aumenta em 1 o seu chakra máximo.',
 };
 // Bloco da habilidade ativa: botão com o custo, o que faz e, se não der para usar, o motivo.

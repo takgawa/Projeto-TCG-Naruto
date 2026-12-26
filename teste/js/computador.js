@@ -65,7 +65,7 @@ function avaliar(M) {
     if (!a) return -9;
     const d = M.def(a); if (d.ficha) return 3 + val(a);
     const ganho = (M.atk(a) - d.atk) * 1.5 + (M.maxHp(a) - d.hp) + a.caudas * 2 + a.coracoes * 2.5 + O.tras.filter(s => s && s.ligado === a.uid).length * 3;
-    let s = 1.5 + d.custo * 1.7 + ganho - (M.maxHp(a) - a.hp) * .8 - (a.par || a.ilusao ? 2 : 0) - (/Ao entrar/.test(d.texto) ? 1.5 : 0);
+    let s = 1.5 + (M.ninjas(p).some(x => x.id === 'vento-temari-jonin' && x.luas < 3) ? 2 : 0) + d.custo * 1.7 + ganho - (M.maxHp(a) - a.hp) * .8 - (a.par || a.ilusao ? 2 : 0) - (/Ao entrar/.test(d.texto) ? 1.5 : 0);
     if (G.fase !== 'principal1' || q.tipo === 'resposta') return s;
     const resto = M.ninjas(1 - p).filter(x => x !== a), livre = !resto.length || (M.kw(a, 'guardiao') && !resto.some(x => M.kw(x, 'guardiao')));
     if (livre) { const f = M.ninjas(p).filter(x => M.podeAtacar(x)).reduce((t, x) => t + M.atk(x), 0); s += resto.length ? Math.min(f, 6) * .4 : f >= O.vida ? 60 : f * .8; }
@@ -125,7 +125,11 @@ function avaliar(M) {
         const id = n.id;
         if (id === 'chuva-kakuzu') return danoEm(a, 3) - (a.hp <= 3 && !a.barreira && !a.coracoes ? 0 : 5);
         if (id === 'chuva-konan') return 5;
-        if (id.includes('temari')) { const s = devolvido(a); return s > 3 ? s : -3; }
+        if (id.includes('temari')) {                   // a lufada fere todos os outros ninjas, os dois lados
+          const meu = x => x.barreira ? 1 : x.hp <= 1 ? val(x) : .6;
+          const s = devolvido(a) + M.ninjas(1 - p).filter(x => x !== a).reduce((t, x) => t + (x.id.includes('jinchuriki') && x.hp > 1 && !x.barreira ? -3 : danoEm(x, 1)), 0) - M.ninjas(p).filter(x => x !== n).reduce((t, x) => t + meu(x), 0);
+          return s > 3 ? s : -3;
+        }
         if (id === 'chuva-hidan') return O.vida <= 2 && n.ritual < 2 ? 100 : n.barreira || n.ritual > 1 ? -3 : n.circulo ? 6 : n.hp > 2 ? 2 : -3;
         if (id.includes('ninja-que-copia')) return q.tipo === 'resposta' ? -3 : Math.max(...M.copiaveis(n, a).map(k => palavra(n, k))) - 1.5;
         if (id.includes('naruto')) return 6;

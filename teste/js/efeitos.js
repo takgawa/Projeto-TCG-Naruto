@@ -136,6 +136,8 @@ function desfazer(k, areia) {
   }
 }
 /* Maito Gai derrotado com o 8º portão aberto: a carta queima de cima para baixo e as cinzas sobem. */
+// Ninja devolvido: o vento o leva na direção da mão do dono, sem se desfazer como quem é derrotado.
+function voar(k, meu) { k.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translate(14px,${meu ? 30 : -30}px) rotate(10deg)`, offset: .4 }, { opacity: 0, transform: `translate(40px,${meu ? 190 : -190}px) rotate(38deg) scale(.55)` }], { duration: 620, easing: 'ease-in', fill: 'forwards' }).onfinish = () => k.remove(); }
 function virarCinzas(k) {
   const cx = 9, cy = 12, w = k.w / cx, h = k.h / cy;
   for (let i = 0; i < cx; i++) for (let j = 0; j < cy; j++) solta({ forma: 'pedaco', img: k.img, sx: i * w * 1.5, sy: j * h * 1.5, sw: w * 1.5, sh: h * 1.5, w, h, x: k.x - k.w / 2 + (i + .5) * w, y: k.y - k.h / 2 + (j + .5) * h, firme: true,
@@ -336,7 +338,7 @@ function antesDeMudar() {                                      // copia as carta
 function depois(r, novos) {                                    // a mesa já mostra o estado novo
   if (!r) return; const G = T.M.G, V = r.foto;
   const g = window.ESCUDO_DE_AREIA && novos.find(e => e.t === 'impacto' && e.escudo), caido = g && r.saem.find(s => s.p !== g.p && s.slot === g.alvo), espera = g ? ESCUDO_DE_AREIA.golpear(caido && caido.k) : 0;
-  r.saem.forEach(s => { const some = () => s.cinzas ? virarCinzas(s.k) : desfazer(s.k, C[s.id].pais === 'vento'); if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && !novos.some(e => e.t === 'devolve' && e.p === s.p && e.slot === s.slot) && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
+  r.saem.forEach(s => { const volta = novos.some(e => e.t === 'devolve' && e.p === s.p && e.slot === s.slot), some = () => volta ? voar(s.k, s.p === T.eu) : s.cinzas ? virarCinzas(s.k) : desfazer(s.k, C[s.id].pais === 'vento'); if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && !volta && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
   let k = 0; const caiu = new Set();
   novos.forEach(e => {
     const n = typeof e.slot === 'number' && G.j[e.p].frente[e.slot], l = e.slot !== undefined && T.lugar(e.p, e.slot), c = l && T.centro(l); if (!c) return;
