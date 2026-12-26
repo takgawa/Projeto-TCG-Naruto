@@ -369,6 +369,7 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 /* arte com o rosto mais no alto: desce para a faixa não cortar a testa */
 .tarja .grande[src*="itachi-uchiha-akatsuki"]{top:73%}
 .tarja .grande[src*="naruto-uzumaki-jinchuriki-da-kyubi"]{top:78%}
+.tarja .grande[src*="sasuke-uchiha-genin"]:not([src*="assinatura"]){top:78%}
 .dizeres{position:absolute;left:5%;bottom:17%;font-family:var(--estreita);font-stretch:condensed;font-style:italic;line-height:1;text-shadow:0 3px 0 #000,0 0 14px #000;max-width:70%;animation:dizer 1.15s cubic-bezier(.2,.9,.3,1) both}
 .dizeres b{display:block;font-size:clamp(2rem,9vw,4.4rem);text-transform:uppercase}.dizeres span{font-size:clamp(1rem,3.4vw,1.6rem)}
 @keyframes some{0%{opacity:0}14%,82%{opacity:1}100%{opacity:0}}
