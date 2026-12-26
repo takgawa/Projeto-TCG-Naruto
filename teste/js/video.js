@@ -1,5 +1,7 @@
-/* Partida em vídeo. A mesa é HTML, e o navegador não deixa filmar HTML sem pedir para gravar a tela (e no celular, nem assim).
- * Por isso o vídeo é desenhado à parte, em um canvas, a partir do mesmo roteiro do replay: mesa, cartas, vida, chakra e jogadas,
+/* Partida em vídeo, de dois jeitos.
+ * Com os efeitos: grava a própria tela enquanto o replay roda sem botões. O navegador pede permissão, leva o tempo do vídeo e quase nenhum
+ * celular deixa; nesses, só aparece o simples.
+ * Simples: a mesa é HTML, que o navegador não transforma em vídeo sem gravar a tela. Por isso é desenhado à parte, em um canvas, a partir do mesmo roteiro do replay: mesa, cartas, vida, chakra e jogadas,
  * com animações simples. As animações próprias dos jutsus ficam só no replay.
  * O próprio navegador codifica (WebCodecs), mais rápido que o tempo real, e js/externo/mp4-muxer.js monta o .mp4. Nada sai do aparelho. */
 window.VIDEO = function (T) {
@@ -169,35 +171,71 @@ async function gerar(p, o) {
 }
 
 // ---------- janela de escolha ----------
-let P = null, vez = 0, vel = 2, mao = false, pronto = null;
+let P = null, vez = 0, vel = 2, mao = false, pronto = null, jeito = 'tela', gravando = null;
 const tempo = s => { s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const caixaV = h => { T.abrir(`<div class="baixaV">${h}</div>`); $('#camada .folha').setAttribute('aria-label', 'Baixar partida'); };
 const largar = () => { vez++; if (pronto) { URL.revokeObjectURL(pronto.url); pronto = null; } };
+const grava = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.MediaRecorder), dedo = () => matchMedia('(pointer:coarse)').matches;
+const JEITOS = {
+  tela: () => { const s = `cerca de ${tempo(T.replay.segundos(P, vel))}`;
+    return `<p>Grava o replay em tela cheia, com todas as animações dos jutsus. Leva o tempo do próprio vídeo, e esta aba precisa ficar na frente. Para encerrar antes, aperte Esc.</p><p>O navegador vai pedir para gravar: escolha esta aba, ou esta janela, e permita.</p><button type="button" class="bt forte" data-vd="gravar">Gravar vídeo de ${s}</button>`; },
+  simples: () => pode() ? `<p>${grava() ? 'Fica pronto mais rápido. ' : ''}Mostra a mesa e a lista de jogadas, sem as animações dos jutsus.</p><label class="maoV"><input type="checkbox" name="maoRival" ${mao ? 'checked' : ''}> Mostrar a mão do rival</label><button type="button" class="bt forte" data-vd="gerar">Criar vídeo de ${tempo(cenas(P, vel).segundos)}</button>`
+    : '<p>Este navegador não consegue criar o vídeo simples. Use o Chrome, o Edge ou o Safari atualizado.</p>',
+};
 function escolha(aviso) {
-  const s = pode() ? tempo(cenas(P, vel).segundos) : '';
+  const opcoes = (n, l, atual) => l.map(([v, t]) => `<button type="button" class="bt" data-vd="${n}" data-v="${v}" aria-pressed="${v === atual}">${t}</button>`).join('');
   caixaV(`<h2>Baixar partida</h2><p>${P.d[P.l].n} x ${P.d[1 - P.l].n}, ${HISTORICO.quando(P.t)}</p>${aviso ? `<p class="avisoV" role="alert">${aviso}</p>` : ''}
-  <section><h3>Vídeo</h3>${pode() ? `<p>Para assistir ou mandar para alguém. Mostra a mesa, as cartas e as jogadas, com animações simples.</p>
-  <div class="velV" role="group" aria-label="Velocidade do vídeo">${[1, 2, 4].map(v => `<button type="button" class="bt" data-vd="vel" data-v="${v}" aria-pressed="${v === vel}">${v}x</button>`).join('')}</div>
-  <label class="maoV"><input type="checkbox" name="maoRival" ${mao ? 'checked' : ''}> Mostrar a mão do rival</label><button type="button" class="bt forte" data-vd="gerar">Criar vídeo de ${s}</button>` : '<p>Este navegador não consegue criar o vídeo. Use o Chrome, o Edge ou o Safari atualizado.</p>'}</section>
+  <section><h3>Vídeo</h3>${grava() ? `<div class="velV jeitoV" role="group" aria-label="Tipo de vídeo">${opcoes('jeito', [['tela', 'Com os efeitos'], ['simples', 'Simples']], jeito)}</div>` : ''}
+  <div class="velV" role="group" aria-label="Velocidade do vídeo">${opcoes('vel', [[1, '1x'], [2, '2x'], [4, '4x']], vel)}</div>${JEITOS[grava() ? jeito : 'simples']()}</section>
   <section><h3>Texto</h3><p>Para relatar um bug: abre de novo no replay.</p><button type="button" class="bt" data-vd="texto">Baixar texto</button></section><button type="button" class="bt" data-vd="fechar">Fechar</button>`);
+}
+function entregar(blob, segundos, mp4) {
+  const nome = HISTORICO.nomeArquivo(P) + (mp4 === 'webm' ? '.webm' : '.mp4'), arq = new File([blob], nome, { type: blob.type }); pronto = { url: URL.createObjectURL(arq), nome, arq };
+  let da = false; try { da = dedo() && navigator.canShare && navigator.canShare({ files: [arq] }); } catch (e) { /* sem compartilhar */ }
+  caixaV(`<h2>Vídeo pronto</h2><video controls playsinline preload="metadata" src="${pronto.url}"></video><p>${tempo(segundos)}, ${(blob.size / 1048576).toFixed(1).replace('.', ',')} MB${mp4 === 'avc' ? '' : '. Este navegador não cria no formato mais comum: alguns aparelhos e o WhatsApp podem não abrir'}</p>
+    <div class="ladoV">${da ? '<button type="button" class="bt forte" data-vd="mandar">Compartilhar ou salvar</button>' : ''}<button type="button" class="bt ${da ? '' : 'forte'}" data-vd="salvar">Baixar vídeo</button><button type="button" class="bt" data-vd="voltar">Voltar</button></div>`);
+}
+
+// ---------- gravar a tela, com todos os efeitos ----------
+const TIPOS = [['video/mp4;codecs=avc1.640028', 'avc'], ['video/mp4;codecs=avc1.42E01E', 'avc'], ['video/mp4', 'avc'], ['video/webm;codecs=vp9', 'webm'], ['video/webm', 'webm']];
+/* Roda o replay sem botões. Efeitos reduzidos voltam ao completo só durante o filme. */
+async function filme(antes) {
+  const p = P, calmo = !T.efeitos.ligado; if (calmo) T.efeitos.trocar();
+  let trava = null; try { trava = await navigator.wakeLock.request('screen'); } catch (e) { /* a tela pode apagar */ }
+  T.rever(p, true); try { if (antes) await antes(); return await T.replay.filmar(vel); } finally { if (calmo) T.efeitos.trocar(); if (trava) trava.release().catch(() => {}); }
+}
+async function gravar() {
+  let s = null; const v = vez;
+  try { s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, cursor: 'never' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude' }); }
+  catch (e) { if (v === vez && P) escolha(e.name === 'NotAllowedError' ? 'A gravação não foi permitida. Tente de novo e escolha esta aba.' : 'Este navegador não conseguiu gravar a tela.'); return; }
+  const faixa = s.getVideoTracks()[0], tipo = TIPOS.find(([t]) => MediaRecorder.isTypeSupported(t)), partes = []; let rec = null, ini = 0, parado = 0, quando = 0;
+  const vista = () => { const fora = document.hidden; T.replay.segurar(fora); if (!rec || rec.state === 'inactive') return; if (fora && rec.state === 'recording') { rec.pause(); quando = performance.now(); } else if (!fora && rec.state === 'paused') { rec.resume(); parado += performance.now() - quando; } };
+  gravando = { parar: () => T.replay.cortar() }; faixa.addEventListener('ended', gravando.parar); document.addEventListener('visibilitychange', vista);
+  try {
+    if (!tipo) throw new Error('sem formato');
+    await filme(async () => {
+      await new Promise(r => setTimeout(r, 900));              // o navegador abre a barra de "compartilhando" e a mesa muda de tamanho
+      rec = new MediaRecorder(s, { mimeType: tipo[0], videoBitsPerSecond: 5000000 }); rec.ondataavailable = e => { if (e.data.size) partes.push(e.data); }; rec.start(1000); ini = performance.now(); vista();
+    });
+    const dura = performance.now() - ini - parado; if (rec.state !== 'inactive') await new Promise(r => { rec.onstop = r; rec.stop(); });
+    if (!partes.length) throw new Error('vídeo vazio'); entregar(new Blob(partes, { type: tipo[0].split(';')[0] }), dura / 1000, tipo[1]);
+  } catch (e) { console.warn('gravação', e); if (P) escolha('Não consegui gravar a tela neste navegador. Tente o Chrome ou o Edge no computador, ou o vídeo simples.'); }
+  finally { gravando = null; document.removeEventListener('visibilitychange', vista); s.getTracks().forEach(t => t.stop()); }
 }
 async function criar() {
   largar(); const v = vez; caixaV('<h2>Criando o vídeo</h2><p role="status">Deixe esta tela aberta até terminar.</p><progress max="1" value="0" aria-label="Andamento"></progress><p class="pctV">0%</p><button type="button" class="bt" data-vd="cancelar">Cancelar</button>');
   try {
     const r = await gerar(P, { vel, mao, parou: () => v !== vez, andamento: k => { const b = $('.baixaV progress'); if (b) { b.value = k; $('.pctV').textContent = Math.round(k * 100) + '%'; } } });
-    if (!r || v !== vez) return; const nome = HISTORICO.nomeArquivo(P) + '.mp4', arq = new File([r.arquivo], nome, { type: 'video/mp4' }); pronto = { url: URL.createObjectURL(arq), nome, arq };
-    let da = false; try { da = matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [arq] }); } catch (e) { /* sem compartilhar */ }
-    caixaV(`<h2>Vídeo pronto</h2><video controls playsinline preload="metadata" src="${pronto.url}"></video><p>${tempo(r.segundos)}, ${(r.arquivo.size / 1048576).toFixed(1).replace('.', ',')} MB${r.formato === 'avc' ? '' : '. Este navegador não cria no formato mais comum: alguns aparelhos e o WhatsApp podem não abrir'}</p>
-    <div class="ladoV">${da ? '<button type="button" class="bt forte" data-vd="mandar">Compartilhar ou salvar</button>' : ''}<button type="button" class="bt ${da ? '' : 'forte'}" data-vd="salvar">Baixar vídeo</button><button type="button" class="bt" data-vd="fechar">Fechar</button></div>`);
+    if (!r || v !== vez) return; entregar(r.arquivo, r.segundos, r.formato);
   } catch (e) { console.warn('vídeo', e); if (v === vez) escolha('Não consegui criar o vídeo neste aparelho. Tente de novo, ou use o computador.'); }
 }
 const FAZ = {
-  vel(b) { vel = +b.dataset.v; escolha(); }, gerar: criar, texto() { HISTORICO.baixar(P); }, cancelar() { largar(); escolha(); }, fechar() { largar(); P = null; T.fechar(); },
+  vel(b) { vel = +b.dataset.v; escolha(); }, jeito(b) { jeito = b.dataset.v; escolha(); }, gerar: criar, gravar, voltar() { largar(); escolha(); }, texto() { HISTORICO.baixar(P); }, cancelar() { largar(); escolha(); }, fechar() { largar(); P = null; T.fechar(); },
   salvar() { const a = document.createElement('a'); a.href = pronto.url; a.download = pronto.nome; document.body.append(a); a.click(); a.remove(); },
   mandar() { navigator.share({ files: [pronto.arq] }).catch(() => {}); },
 };
-document.addEventListener('click', e => { const b = P && e.target.closest && e.target.closest('[data-vd]'); if (b) { e.stopPropagation(); FAZ[b.dataset.vd](b); } }, true);
+document.addEventListener('click', e => { if (gravando) { e.stopPropagation(); e.preventDefault(); return; } const b = P && e.target.closest && e.target.closest('[data-vd]'); if (b) { e.stopPropagation(); FAZ[b.dataset.vd](b); } }, true);
 document.addEventListener('change', e => { if (e.target.name === 'maoRival') mao = e.target.checked; });
-document.addEventListener('keydown', e => { if (P && e.key === 'Escape') { e.stopPropagation(); FAZ.fechar(); } }, true);
+document.addEventListener('keydown', e => { if (P && e.key === 'Escape') { e.stopPropagation(); if (gravando) gravando.parar(); else FAZ.fechar(); } }, true);
 return { baixar(p) { largar(); P = p; escolha(); }, gerar };
 };

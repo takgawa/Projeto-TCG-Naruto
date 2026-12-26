@@ -945,3 +945,9 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 .maoV{display:flex;align-items:center;gap:9px;min-height:40px;font-size:.92rem;cursor:pointer}.maoV input{width:20px;height:20px;accent-color:#f3a63b}
 .baixaV progress{width:100%;height:14px;accent-color:#f3a63b}.pctV{text-align:center;font-variant-numeric:tabular-nums}
 .baixaV video{width:100%;aspect-ratio:16/9;background:#000;border-radius:6px}.ladoV{display:flex;flex-wrap:wrap;gap:8px}.ladoV .bt{flex:1 1 auto}
+.jeitoV{grid-template-columns:1fr 1fr}
+/* replay filmado: sem botões, sem lista e sem ponteiro */
+.filmando,.filmando *{cursor:none!important}.filmando #mesa{pointer-events:none}.filmando #mesa .acoes,.filmando #espiada{display:none}
+@media(orientation:landscape) and (min-width:1240px){:root:has(body.filmando){--doca:0px}.replay.filmando #mesa{margin-right:0}}
+#cartela{position:fixed;z-index:60;left:0;right:0;top:50%;transform:translateY(-50%);display:grid;gap:6px;padding:26px 16px;text-align:center;background:#0a151ce8;border-block:3px solid #f3a63b;color:#fff}
+#cartela b{font:800 clamp(1.7rem,5vw,3.2rem)/1.1 var(--estreita)}#cartela span{font:600 clamp(1rem,2vw,1.35rem)/1.2 var(--estreita);color:#e6b566}

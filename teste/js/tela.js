@@ -773,11 +773,11 @@ const REPLAY_ = REPLAY({ pausa, animando: () => animando,
   entrar(cfg) { preparar(cfg.decks); $('#menu').hidden = true; $('#mesa').hidden = false; pedirParaVirar(); },
   mesa(cfg, lado, passos) { fecharCamada(); novaMesa(cfg, lado); passos.forEach(jogar); lido = M.G.eventos.length; desenhar(); },
   andar(x) { sel = modo = vendo = null; if (cartaAberta) fecharCamada(); jogar(x); return seguir(); },
-  baixar: p => VIDEO_.baixar(p),
+  baixar: p => VIDEO_.baixar(p), desenhar: () => desenhar(),
   sair() { menu(); if (voltaAoHistorico) INICIO_.toque({ ini: 'ir', id: 'historico' }); },
 });
-function rever(p) { voltaAoHistorico = !M; menu(); REPLAY_.abrir(p); }
-const VIDEO_ = VIDEO({ C, kanji, abrir, fechar: fecharCamada });
+function rever(p, parado) { voltaAoHistorico = !M || REPLAY_.ligado && voltaAoHistorico; menu(); REPLAY_.abrir(p, parado === true); }
+const VIDEO_ = VIDEO({ C, kanji, abrir, fechar: fecharCamada, rever, replay: REPLAY_, efeitos: { get ligado() { return FX.ligado; }, trocar: () => FX.trocar() } });
 const FX = EFEITOS({ C, get M() { return M; }, get eu() { return eu; }, get voce() { return voce(); }, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
 window.TELA = { video: VIDEO_, efeitos, cartao, get M() { return M; }, get eu() { return eu; } };
 menu();
