@@ -2,7 +2,7 @@
  * Carregar antes dos outros. O que fica separado da oficial:
  * - o que o navegador guarda (decks, sala, nível, efeitos), com "teste:" na frente do nome;
  * - as salas online, em js/rede.js: a oficial não entra em sala de teste, nem o contrário;
- * - a conta Google, desligada em js/conta.js: no banco, os decks do teste ficariam junto com os da oficial. */
+ * - o login na conta Google: entrar ou sair no teste não mexe no da oficial. Os decks da conta são os mesmos nas duas. */
 (function (raiz) {
 'use strict';
 raiz.TESTE = /\/teste\//.test(location.pathname);

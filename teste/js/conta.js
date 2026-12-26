@@ -6,7 +6,8 @@
 (function (raiz) {
 'use strict';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/', NOME = 'conta-nome';
-const ativo = !!FIREBASE.apiKey && !window.TESTE;
+const ativo = !!FIREBASE.apiKey;
+const SALVOS = window.TESTE ? 'São os mesmos decks da versão oficial: mudar ou apagar aqui muda lá também.' : 'Decks salvos na sua conta.';
 let auth = null, lib = null, carga = null, usuario = null, entrando = false, aviso = '', erro = '', relogio = null, fila = Promise.resolve();
 const nomeSalvo = v => { try { if (v === undefined) return localStorage.getItem(NOME); if (v) localStorage.setItem(NOME, v); else localStorage.removeItem(NOME); } catch (e) { return null; } };
 const logado = () => ativo && !!DECKS.dono();
@@ -14,8 +15,8 @@ const logado = () => ativo && !!DECKS.dono();
 // ---------- tela ----------
 function html() {
   if (!ativo) return '';
-  if (logado()) return `<div class="conta"><p><b>${DECKS.limpo(nomeSalvo()) || 'Conta Google'}</b><small role="status">${erro || aviso || 'Decks salvos na sua conta.'}</small></p><button class="bt" data-faz="sairConta">Sair</button></div>`;
-  return `<div class="conta"><p><b>Seus decks no celular e no computador</b><small role="status">${erro || 'Entre com a sua conta Google para salvá-los. É opcional.'}</small></p><button class="bt" data-faz="entrarConta" ${entrando ? 'disabled' : ''}>${entrando ? 'Entrando…' : 'Entrar com Google'}</button></div>`;
+  if (logado()) return `<div class="conta"><p><b>${DECKS.limpo(nomeSalvo()) || 'Conta Google'}</b><small role="status">${erro || aviso || SALVOS}</small></p><button class="bt" data-faz="sairConta">Sair</button></div>`;
+  return `<div class="conta"><p><b>Seus decks no celular e no computador</b><small role="status">${erro || (window.TESTE ? 'Entre com a sua conta Google para usar os mesmos decks da versão oficial. Os feitos aqui também vão para ela.' : 'Entre com a sua conta Google para salvá-los. É opcional.')}</small></p><button class="bt" data-faz="entrarConta" ${entrando ? 'disabled' : ''}>${entrando ? 'Entrando…' : 'Entrar com Google'}</button></div>`;
 }
 const pintar = () => document.querySelectorAll('.conta').forEach(e => { const h = html(); if (e.outerHTML !== h) e.outerHTML = h; });
 const avisar = () => { pintar(); dispatchEvent(new Event('decks')); };   // a lista de decks mudou por fora da tela
@@ -24,7 +25,8 @@ const avisar = () => { pintar(); dispatchEvent(new Event('decks')); };   // a li
 /* A biblioteca é carregada antes do toque: se a janela do Google demorar a abrir, o navegador a bloqueia. */
 function carregar() {
   return carga = carga || Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]).then(([app, a]) => {
-    lib = a; auth = a.getAuth(app.initializeApp(FIREBASE)); auth.languageCode = 'pt-BR';
+    // O teste tem login próprio: entrar ou sair nele não mexe no login da oficial, que fica no mesmo endereço.
+    lib = a; auth = a.getAuth(window.TESTE ? app.initializeApp(FIREBASE, 'teste') : app.initializeApp(FIREBASE)); auth.languageCode = 'pt-BR';
     a.onAuthStateChanged(auth, u => { usuario = u; if (u) assumir(u); else if (DECKS.dono()) largar(); });
   }).catch(e => { carga = null; throw e; });
 }

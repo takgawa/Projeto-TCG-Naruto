@@ -19,7 +19,9 @@ O commit que criou a pasta `teste/` não vai para a oficial.
 
 - **Decks e preferências do navegador:** os da oficial não aparecem no teste, nem o contrário.
 - **Salas online:** quem está no teste só joga com quem está no teste.
-- **Conta Google:** desligada no teste. Os decks feitos lá ficam só no navegador.
+- **Login na conta Google:** entrar ou sair em uma versão não muda a outra.
+
+**Não é separado:** os decks da conta. Quem entra com o Google no teste usa os mesmos decks da oficial, e mudar ou apagar em uma vale nas duas. Para separá-los é preciso mudar as regras do banco no painel do Firebase.
 
 ## Lista
 
