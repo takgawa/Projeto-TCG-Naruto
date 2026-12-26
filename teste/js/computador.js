@@ -1,0 +1,241 @@
+/* Adversário de computador, em três níveis. Todos usam só o que um jogador veria.
+   normal: escolhe pela pontuação de cada opção; fácil: a mesma conta, com descuidos;
+   difícil: ensaia as melhores opções até o próximo turno dele e fica com a que termina melhor. */
+(function (raiz) {
+'use strict';
+function avaliar(M) {
+  const q = M.pedido, G = M.G, p = q.j, P = G.j[p], O = G.j[1 - p], C = raiz.MOTOR.C;
+  const val = n => n ? M.atk(n) * 1.5 + Math.min(n.hp, 8) + (M.def(n).campeao ? 4 : 0) + n.caudas + n.coracoes * 2.5 : 0;
+  const achar = M.achar;
+
+  const danoEm = (n, v) => {                      // valor de causar v de dano em n
+    if (!n) return -9;
+    let s;
+    if (n.barreira) s = 1; else if (n.coracoes && n.hp <= v) s = 5; else if (n.hp <= v) s = 4 + val(n) - (v - n.hp) * 0.7; else s = v >= 3 ? 2 + v * 0.4 : 0.5;
+    if (n.dono !== p) return s;
+    return n.id.includes('jinchuriki') && !n.barreira && n.hp > v && v === 1 ? 5 : -9;
+  };
+  // Esferas de Vácuo: a melhor divisão dos pontos que faltam, dado o que já foi escolhido.
+  const esferas = ja => {
+    const l = M.ninjas(1 - p).concat(M.ninjas(p).filter(n => n.id.includes('jinchuriki')));
+    const soma = us => [...new Set(us)].reduce((s, u) => s + danoEm(achar(u), us.filter(x => x === u).length), 0);
+    const ir = (us, i) => us.length >= 3 ? soma(us) : l.slice(i).reduce((m, n, k) => Math.max(m, ir(us.concat(n.uid), i + k)), -99);
+    return ir(ja, 0);
+  };
+  // Olho que Copia: quanto vale cada palavra-chave para o Kakashi agora.
+  const palavra = (n, id) => {
+    const bate = G.fase === 'principal1' && !n.par && M.ninjas(1 - p).length;
+    return { ataque_duplo: bate && M.podeAtacar(n) ? 7 : 1, impeto: n.enjoo && G.fase === 'principal1' ? 7 : 0, barreira: 6, gedo_mazo: 4, paralisia: bate ? 4 : 2, golpe_em_area: bate ? 3 : 1, guardiao: 2, regeneracao: 2, genjutsu: 1, sobrepujar: bate ? 3 : 1 }[id] || 0;
+  };
+  const buff = n => n && n.dono === p ? 3 + M.atk(n) * 0.5 : -9;
+
+  // Preso por um efeito que os Pesos de Treino tiram.
+  const soltavel = n => n.ilusao > 0 || (n.par > 0 && !n.parPropria);
+  // +v de ATK neste turno: só vale se derrubar alguém ou acabar com a partida.
+  const forcaNoTurno = (a, v) => {
+    if (G.fase === 'principal2' || !M.podeAtacar(a)) return -2;
+    const ini = M.ninjas(1 - p), gs = ini.filter(x => M.kw(x, 'guardiao')), forca = M.atk(a);
+    if (!ini.length) return forca + v >= O.vida ? 50 : 1;
+    return (gs.length ? gs : ini).some(x => !x.barreira && x.hp <= forca + v && x.hp > forca) ? 6 + forca * 0.5 : -2;
+  };
+  // Noite Gai: ele morre no fim do turno, então os dois ataques precisam compensar.
+  const noiteGai = n => {
+    if (!M.podeAtacar(n)) return -5;
+    const f = M.atk(n) + 2, ini = M.ninjas(1 - p); if (!ini.length) return f * 2 >= O.vida ? 60 : 2;
+    const hp = ini.map(x => x.barreira ? 99 : x.hp).sort((x, y) => x - y), passa = Math.max(0, f - hp[0]) + (hp.length > 1 ? Math.max(0, f - hp[1]) : f);
+    return passa >= O.vida ? 60 : passa >= 8 || n.hp <= 2 ? 5 : -3;
+  };
+
+  function trocar(att, alvo, bA, bV) {            // saldo de um combate
+    const a = M.atk(att) + (bA || 0);
+    const gen = M.kw(att, 'genjutsu');
+    const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) ? 0 : M.atk(alvo) + (bV || 0);
+    const cai = (n, f) => !n.barreira && n.hp <= f, mata = cai(alvo, a) && !alvo.coracoes, morre = cai(att, v) && !att.coracoes;
+    const extra = (cai(alvo, a) && alvo.coracoes ? 3 : 0) - (cai(att, v) && att.coracoes ? 3 : 0) + (mata && att.id === 'chuva-kakuzu' && att.coracoes < 4 ? 2 : 0)
+      + (att.id === 'chuva-konan' && !alvo.barreira ? 1.8 : 0) - (alvo.id === 'chuva-konan' && v && !att.barreira ? 1.5 : 0)
+      + (att.id === 'chuva-hidan' ? Math.min(v, 3) * .6 : 0) - (alvo.id === 'chuva-hidan' ? Math.min(a, 3) * .6 : 0);
+    return { mata, morre, saldo: (mata ? val(alvo) + 2 : alvo.barreira ? 1.5 : a * 0.8) - (morre ? val(att) : v * 0.4) + extra };
+  }
+
+  function nota(o) {
+    const n = o.uid && achar(o.uid), a = o.alvo && o.alvo !== 'jogador' ? achar(o.alvo) : null;
+    switch (o.k) {
+      case 'passar': case 'fimBatalha': return 0;
+      case 'encerrar': return -1;
+      case 'batalha': return 0.2;
+      case 'moeda': return P.mao.some(c => { const f = M.face(p, c); return f.custo - M.daReserva(p, f) === P.ch + 1; }) && G.fase !== 'batalha' ? 20 : -5;
+      case 'colocar': return 9;
+      case 'jogar': {
+        const c = P.mao.find(x => x.uid === o.uid), f = M.face(p, c), ini = M.ninjas(1 - p);
+        if (f.categoria === 'personagem') return 10 + f.custo * 2 - o.slot * 0.01;
+        if (f.categoria === 'campo') return P.campo ? -5 : 6;
+        if (f.id === 'neutra-pesos-de-treino') return soltavel(a) ? 8 + M.atk(a) : forcaNoTurno(a, 2);
+        if (f.id === 'neutra-nunchaku' || f.id === 'neutra-bandagens-da-lotus') return 5 + M.atk(a) * 0.4 + (M.def(a).campeao ? 2 : 0);
+        if (f.subtipo === 'equipamento') return a.enjoo && !M.kw(a, 'impeto') ? 6 + M.atk(a) : 3;
+        if (f.subtipo === 'jutsu_continuo') return P.tras.some(s => s && s.id === f.id) ? -5 : 7;
+        const quei = M.ninjas(p).some(x => x.id.includes('sasuke-uchiha-genin')) ? 2 : 0;
+        if (f.id === 'fogo-clone-explosivo') { const s = danoEm(a, 3) - 2; return s > 3 ? s : -2; }
+        if (f.id === 'fogo-lamina-voadora') {    // só vale se mudar o resultado de um ataque deste turno
+          if (G.fase !== 'principal1' || !M.podeAtacar(a)) return -2;
+          if (!ini.length) return M.atk(a) + 2 >= O.vida ? 50 : 1;
+          const gs = ini.filter(x => M.kw(x, 'guardiao')), forca = M.atk(a);
+          return (gs.length ? gs : ini).some(x => x.hp <= forca + 2 && (x.barreira || x.hp > forca)) ? 6 + forca * 0.5 : -2;
+        }
+        if (f.id === 'fogo-furacao-da-folha') return forcaNoTurno(a, 2);
+        if (f.id.includes('maito-gai')) {          // Pavão da Manhã: 2 no alvo e 1 em quem está ao lado
+          const s = danoEm(a, 2) + [a.slot - 1, a.slot + 1].map(i => G.j[a.dono].frente[i]).filter(Boolean).reduce((v, x) => v + danoEm(x, 1), 0);
+          return s > 3 ? s : -2;
+        }
+        if (f.id === 'vento-po-de-ouro') return P.maxCh < 8 ? 11 : -2;
+        if (f.id === 'chuva-kakuzu--assinatura') {   // Jiongu: os melhores alvos, menos os Corações gastos
+          const k = M.ninjas(p).find(x => x.id === 'chuva-kakuzu'), s = ini.map(x => danoEm(x, 3)).sort((x, y) => y - x).slice(0, k.coracoes).reduce((t, v) => t + v, 0) - k.coracoes * 3;
+          return s > 3 ? s : -2;
+        }
+        if (f.id === 'chuva-konan--assinatura') { const s = M.selosNoDeck(1 - p); return s >= 6 ? Math.min(s, 30) : -2; }
+        if (f.id === 'chuva-shuriken-de-papel') return 3.5 + (a.id.includes('jinchuriki') && a.hp > 1 && !a.barreira ? -3 : danoEm(a, 1));
+        if (o.prop === 'circulo') { const h = M.ninjas(p).find(x => x.id === 'chuva-hidan'); return h && !h.circulo && G.fase === 'principal1' && M.podeAtacar(h) && ini.length ? 3 + val(a) * .4 : -2; }
+        if (o.prop === 'esfera') { const s = esferas([a.uid]); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
+        if (f.id === 'fogo-ondas-de-vacuo-em-serie') return ini.reduce((s, x) => s + (x.hp <= (x.barreira ? 1 : 2) ? val(x) : 1.5), 0) - 4 + quei * 2;
+        if (o.prop === 'dano') { const s = danoEm(a, o.valor); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
+        if (o.prop === 'buff') return buff(a) + 2;
+        if (f.id === 'fogo-dragao-de-fogo') return ini.reduce((s, x) => s + (x.hp <= 2 ? val(x) : 1.5), 0) - 4 + quei * 2;
+        if (f.id.includes('rasa')) return ini.reduce((s, x) => s + (x.hp <= 3 ? val(x) : 2), 0) - 4;
+        if (f.id === 'neutra-pergaminho-secreto') return P.mao.length < 8 && P.deck.length > 4 ? 8 : -2;
+        if (f.id.includes('gaara')) return M.ninjas(p).filter(x => !x.barreira).length * 3 - 2;
+        return 9;                                  // Convocar a Guarda e Treino de Clones
+      }
+      case 'ativa': {
+        const id = n.id;
+        if (id === 'chuva-kakuzu') return danoEm(a, 3) - (a.hp <= 3 && !a.barreira && !a.coracoes ? 0 : 5);
+        if (id === 'chuva-konan') return 5;
+        if (id === 'chuva-hidan') return O.vida <= 2 && n.ritual < 2 ? 100 : n.barreira || n.ritual > 1 ? -3 : n.circulo ? 6 : n.hp > 2 ? 2 : -3;
+        if (id.includes('ninja-que-copia')) return q.tipo === 'resposta' ? -3 : Math.max(...M.copiaveis(n, a).map(k => palavra(n, k))) - 1.5;
+        if (id.includes('naruto')) return 6;
+        if (id.includes('minato')) return M.ninjas(1 - p).length && M.podeAtacar(a) ? 5 + M.atk(a) : -3;
+        if (id.includes('sasuke')) return q.ctx && q.ctx.att && [q.ctx.att, q.ctx.alvo].includes(n) && q.ctx.alvo && M.atk(q.ctx.att === n ? q.ctx.alvo : q.ctx.att) >= 2 ? 4 : -3;
+        if (id.includes('maito-gai')) return n.portoes === 7 ? noiteGai(n) : n.portoes === 6 && n.hp < 2 ? -9 : 7;
+        if (id.includes('rock-lee')) return n.portoes === 4 ? (M.podeAtacar(n) && O.vida <= 12 ? 5 : -3) : n.portoes === 3 && n.hp < 3 ? -3 : 6;
+        if (id.includes('rasa')) return P.maxCh < 8 ? 7 : -1;
+        if (q.tipo === 'resposta') return -3;
+        if (id.includes('itachi')) return a.ilusao ? 1 : 3 + val(a) * 0.4;   // já em ilusão: só o dano e a duração
+        return a.par ? -1 : 3 + val(a) * 0.4;      // Gaara
+      }
+      case 'tirar': return soltavel(n) ? 12 : forcaNoTurno(n, 3);
+      case 'atacar': {
+        const f = M.atk(n);
+        if (!f) return -5;
+        if (o.alvo === 'jogador') return f >= O.vida ? 100 : 20 + f;
+        const passa = M.sobrepuja(n, !n.ataques) && !a.barreira ? Math.max(0, f - a.hp) : 0; if (passa >= O.vida) return 100;
+        const t = trocar(n, a); return t.saldo + passa * 0.8 + (t.mata && !t.morre ? 6 : 0);
+      }
+      case 'resposta': case 'armadilha': {
+        const x = q.ctx;
+        if (o.id === 'neutra-fio-com-kunais' || o.id === 'chuva-campo-de-selos') return 6;
+        if (o.id === 'chuva-pacto-de-sangue') {      // 2 de dano nos dois antes do combate
+          const meu = x.att.dono === p ? x.att : x.alvo, dele = meu === x.att ? x.alvo : x.att, cai = (n, v) => !n.barreira && !n.coracoes && n.hp <= v;
+          const fm = M.atk(meu), fd = dele.ilusao ? 0 : M.atk(dele); if (meu.barreira && !dele.barreira) return cai(dele, 2) || (!cai(dele, fm) && cai(dele, fm + 2)) ? 6 : -1;
+          const antes = (cai(dele, fm) ? val(dele) : 0) - (cai(meu, fd) ? val(meu) : 0);
+          const mata = cai(dele, 2), morre = cai(meu, 2), dep = (mata || (!morre && cai(dele, fm + 2)) ? val(dele) : 0) - (morre || (!mata && cai(meu, fd + 2)) ? val(meu) : 0);
+          return dep - antes > 3 ? 6 : -1;
+        }
+        if (o.id === 'fogo-visao-do-inferno') return M.atk(x.att) >= 2 || (x.alvo && trocar(x.att, x.alvo).mata) ? 6 : -1;
+        if (o.id === 'vento-lamina-de-vento') return danoEm(a, 2) > 3 ? 6 : -1;
+        if (o.id === 'fogo-jutsu-da-sombra') return (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
+        if (o.id === 'chuva-desfazer-em-papel') return trocar(x.att, x.alvo).mata || M.atk(x.att) >= 4 ? 6 : -1;
+        if (o.id === 'neutra-jutsu-de-substituicao') return trocar(x.att, x.alvo).mata ? 6 : -1;
+        if (o.id === 'vento-casulo-de-areia') return x.tipo === 'ataque' && a === x.alvo && trocar(x.att, x.alvo).mata ? 6 : -2;
+        if (o.id === 'fogo-clone-na-frente') {    // salva o Naruto que cairia: ele vive e ganha a cauda
+          const r = x.att === a ? x.alvo : x.att, f = r.ilusao ? 0 : M.atk(r) + (x.bonus.get(r.uid) || 0);
+          return !a.barreira && a.hp <= f && a.hp > Math.max(1, f - 3) ? 9 : -1;
+        }
+        if (o.id === 'neutra-golpe-surpresa') {
+          if (x.bonus.get(a.uid)) return -1;
+          if (!x.alvo) return M.atk(a) + 2 >= O.vida ? 50 : -1;
+          const s0 = trocar(x.att, x.alvo), s1 = a === x.att ? trocar(x.att, x.alvo, 2) : trocar(x.att, x.alvo, 0, 2);
+          return a === x.att ? (s1.mata && !s0.mata ? 5 : -1) : (s1.morre && !s0.morre ? 5 : -1);
+        }
+        return -1;
+      }
+      case 'alvo': return q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.includes('jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
+      case 'palavra': return palavra(achar(q.de), o.id);
+      case 'busca': if (q.prop === 'buscar' && o.id.startsWith('chuva-')) {   // Akatsuki: primeiro o Campeão que ainda falta
+          const d = M.def({ id: o.id }), tenho = P.mao.some(c => c.id === o.id) || M.ninjas(p).some(x => x.id === o.id);
+          return o.id === 'chuva-konan' ? (tenho ? 4 : 9) : o.id === 'chuva-kakuzu' ? (tenho ? 3 : 8) : o.id === 'chuva-hidan' ? (tenho ? 1 : 5) : d.custo <= P.maxCh + 1 ? 2 + d.custo * .4 : 1;
+        }
+        if (M.def({ id: o.id }).subtipo === 'equipamento') return (P.mao.some(c => c.id === o.id) ? 0 : 2) + (o.id === 'neutra-bandagens-da-lotus' ? .5 : 0) - (o.id === 'neutra-pesos-de-treino' ? 1 : 0);
+        return o.id === 'fogo-dragao-de-fogo' && P.maxCh >= 4 ? 2 : 1;
+    }
+    return 0;
+  }
+  return q.ops.map(nota);
+}
+const troca = M => { const P = M.G.j[M.pedido.j]; return P.mao.filter(c => raiz.MOTOR.C[c.id].custo >= 5).map(c => c.uid); };
+const maior = l => { let m = 0; l.forEach((s, i) => { if (s > l[m]) m = i; }); return m; };
+const normal = M => M.pedido.tipo === 'mulligan' ? troca(M) : maior(avaliar(M));
+
+/* Fácil: não troca a mão, deixa passar respostas, às vezes encerra antes da hora e joga sem calcular. */
+function facil(M) {
+  const q = M.pedido; if (q.tipo === 'mulligan') return [];
+  const l = avaliar(M), r = Math.random();
+  if (q.tipo === 'resposta') { const i = q.ops.findIndex(o => o.k === 'passar'); return i >= 0 && r < .7 ? i : maior(l); }
+  const da = q.ops.map((o, i) => i).filter(i => l[i] > -4 && q.ops[i].k !== 'encerrar' && q.ops[i].k !== 'fimBatalha');
+  if (r < .45 && da.length) return da[Math.floor(Math.random() * da.length)];
+  if (r < .55) { const i = q.ops.findIndex(o => o.k === 'encerrar' || o.k === 'fimBatalha'); if (i >= 0) return i; }
+  return maior(l);
+}
+
+// ---------- difícil ----------
+function situacao(M, p) {                          // quanto a mesa vale para p
+  const G = M.G; if (G.fim) return G.fim.vencedor === p ? 1000 - G.turno : G.fim.vencedor < 0 ? 0 : G.turno - 1000;
+  const lado = j => {
+    const P = G.j[j]; let s = Math.min(P.vida, 20) * 1.1 - (P.vida <= 6 ? (7 - P.vida) * 2 : 0) + Math.min(P.mao.length, 8) * 1.8 + P.maxCh * .8 + P.reserva * .5 + (P.campo ? 2 : 0) + P.tras.filter(Boolean).length * 1.5 + P.gedo * 2;
+    M.ninjas(j).forEach(n => { s += 1.5 + M.atk(n) * 1.5 + Math.min(n.hp, 9) + (n.barreira ? 2 : 0) + (M.def(n).campeao ? 3 : 0) + n.caudas * (n.caudas >= 6 ? 3 : 1.6) - (n.par ? 2 : 0) - (n.ilusao ? 2 : 0) - (n.amaterasu ? 3 : 0) - (n.veneno ? 2 : 0) + n.coracoes * 3; });
+    s -= M.selosNoDeck(j) * .8;
+    if (P.memNaruto) s += P.memNaruto.caudas;
+    return s;
+  };
+  return lado(p) - lado(1 - p);
+}
+// Embaralha o que p não vê: a mão do rival com o deck dele e a ordem do próprio deck.
+function esconder(M, p, sorte) {
+  const mistura = l => { const ids = l.map(c => c.id); for (let i = ids.length - 1; i > 0; i--) { const k = Math.floor(sorte() * (i + 1)); [ids[i], ids[k]] = [ids[k], ids[i]]; } l.forEach((c, i) => { c.id = ids[i]; }); };
+  // a cópia dos Mil Jutsus fica de fora: o rival viu qual foi
+  mistura(M.G.j[1 - p].mao.filter(c => !c.copia).concat(M.G.j[1 - p].deck)); mistura(M.G.j[p].deck);
+  // Selos: caem perto do topo, então o ensaio os espalha só até a carta mais funda que tem um.
+  for (const j of [0, 1]) {
+    const d = M.G.j[j].deck, q = M.selosNoDeck(j); if (!q) continue;
+    const n = Math.min(d.length, Math.max(raiz.MOTOR.SELOS_PERTO, d.length - d.findIndex(c => c.selo)));
+    d.forEach(c => { delete c.selo; });
+    for (let i = 0; i < q; i++) { const c = d[d.length - 1 - Math.floor(sorte() * n)]; c.selo = (c.selo || 0) + 1; }
+  }
+}
+const dado = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function dificil(M, cfg, limite) {
+  const q = M.pedido; if (q.tipo === 'mulligan') return troca(M);
+  const l = avaliar(M); if (!cfg || q.ops.length < 2) return maior(l);
+  const p = q.j, vez = M.G.turno, cand = l.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]).slice(0, 7).map(x => x[1]);
+  const fim = q.ops.findIndex(o => o.k === 'encerrar' || o.k === 'passar' || o.k === 'fimBatalha'); if (fim >= 0 && !cand.includes(fim)) cand.push(fim);
+  const soma = cand.map(() => 0), t0 = Date.now(); let voltas = 0;
+  while (voltas < 12) {
+    const parcial = [], semente = M.respostas.length * 977 + voltas * 7919 + vez;
+    for (const i of cand) {
+      if (voltas && Date.now() - t0 > (limite || 160)) break;
+      const E = raiz.MOTOR.criarPartida(cfg); for (const r of M.respostas) E.responder(r);
+      esconder(E, p, dado(semente)); E.responder(i);
+      for (let k = 0; E.pedido && k < 160 && !(E.G.turno > vez && E.G.ativo === p); k++) E.responder(normal(E));
+      parcial.push(situacao(E, p));
+    }
+    if (parcial.length < cand.length) break;       // volta incompleta não conta
+    parcial.forEach((s, k) => { soma[k] += s; }); voltas++;
+    if (Date.now() - t0 > (limite || 160)) break;
+  }
+  if (!voltas) return maior(l);
+  return cand[maior(soma.map((s, k) => s / voltas + Math.max(-3, Math.min(10, l[cand[k]])) * .05))];
+}
+function pensar(M, nivel, cfg, limite) {
+  if (nivel === 'facil') return facil(M);
+  if (nivel === 'dificil') try { return dificil(M, cfg, limite); } catch (e) { console.warn('computador', e); }
+  return normal(M);
+}
+raiz.COMPUTADOR = { pensar };
+})(typeof window !== 'undefined' ? window : globalThis);

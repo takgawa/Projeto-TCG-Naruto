@@ -1,0 +1,829 @@
+/* Motor de regras. Não conhece a tela.
+ * A partida é um gerador: para em cada decisão (um "pedido") e continua com a resposta.
+ * Mesma semente + mesmas respostas = mesma partida. O modo online só precisa trocar respostas.
+ * Camuflagem, Sensor em combate, Do Além e "anular" não aparecem nos decks prontos e ainda não estão aqui.
+ */
+(function (raiz) {
+'use strict';
+const D = raiz.DADOS, C = {};
+D.cartas.forEach(c => { C[c.id] = c; });
+// Decisão do projeto: Guardas e Clones contam como ninjas do Fogo.
+D.fichas.forEach(c => { C[c.id] = Object.assign({ ficha: true, pais: 'fogo', categoria: 'personagem', campeao: false, personagens: [], titulo: null, texto: 'Criado por efeito. Some ao sair de campo.' }, c); });
+
+const MINATO = 'fogo-minato-namikaze-quarto-hokage', LEE = 'fogo-rock-lee-genin', NARUTO = 'fogo-naruto-uzumaki-jinchuriki-da-kyubi',
+  SASUKE = 'fogo-sasuke-uchiha-genin', ITACHI = 'fogo-itachi-uchiha-akatsuki', GAARA = 'vento-gaara-kazekage', RASA = 'vento-rasa-quarto-kazekage',
+  SHAMON = 'vento-shamon-segundo-kazekage', FUGAKU = 'fogo-fugaku-uchiha-chefe-da-policia', KAKASHI = 'fogo-kakashi-hatake-anbu',
+  KUNAI4 = 'fogo-kunai-do-quarto-hokage', PILARES = 'neutra-barreira-de-quatro-pilares', VILA_FOLHA = 'fogo-vila-da-folha', VILA_AREIA = 'vento-vila-da-areia',
+  GUARDA = 'ficha-guarda', CLONE = 'ficha-clone-das-sombras',
+  CLONE_FRENTE = 'fogo-clone-na-frente', CLONE_EXPLOSIVO = 'fogo-clone-explosivo', LAMINA_VOADORA = 'fogo-lamina-voadora',
+  SABIO = 'fogo-naruto-uzumaki-modo-sabio', COPIA = 'fogo-kakashi-hatake-ninja-que-copia', GAI = 'fogo-maito-gai-jonin', FUKASAKU = 'fogo-fukasaku-e-shima-sabios-de-myoboku',
+  FURACAO = 'fogo-furacao-da-folha', TREINO = 'fogo-treino-de-clones', VISAO = 'fogo-visao-do-inferno', PO_DE_OURO = 'vento-po-de-ouro',
+  ESFERAS = 'fogo-esferas-de-vacuo', ONDAS = 'fogo-ondas-de-vacuo-em-serie',
+  ASUMA = 'fogo-asuma-sarutobi-jonin', YAMATO = 'fogo-yamato-capitao', MANGEKYO = 'fogo-mangekyo-sharingan',
+  NEJI = 'fogo-neji-hyuga-genin', NUNCHAKU = 'neutra-nunchaku', BANDAGENS = 'neutra-bandagens-da-lotus', PESOS = 'neutra-pesos-de-treino', SUBSTITUICAO = 'neutra-jutsu-de-substituicao';
+// Equipamentos: o que somam em quem os usa e o que exigem dele.
+const EQUIPA = { [KUNAI4]: { atk: 1 }, [NUNCHAKU]: { atk: 1 }, [BANDAGENS]: { atk: 1, hp: 2, exige: 'Taijutsu' }, [PESOS]: { atk: -1, exige: 'Taijutsu' } };
+const ELEMENTOS = ['Katon', 'Fūton', 'Raiton', 'Doton', 'Suiton', 'Jiton'];
+const pede = f => f.assinatura || !['tecnica', 'resposta'].includes(f.categoria) ? [] : (f.caracteristicas || []).filter(x => ELEMENTOS.includes(x));
+// Palavras-chave que o Olho que Copia alcança.
+const PALAVRAS = { ataque_duplo: 'Ataque Duplo', impeto: 'Ímpeto', barreira: 'Barreira', gedo_mazo: 'Gedō Mazō', paralisia: 'Paralisia', golpe_em_area: 'Golpe em Área 1', guardiao: 'Guardião', regeneracao: 'Regeneração 1', genjutsu: 'Genjutsu 1', sensor: 'Sensor', sobrepujar: 'Sobrepujar' };
+// Segundos que cada um tem por jogada. Estourar tira um passo do limite; agir no prazo devolve um.
+const TEMPO = { max: 20, min: 10, passo: 5 };
+const ass = id => id + '--assinatura';
+
+const KAKUZU = 'chuva-kakuzu', HIDAN = 'chuva-hidan', PACTO = 'chuva-pacto-de-sangue', CAMPO_SELOS = 'chuva-campo-de-selos', LIVRO = 'chuva-livro-de-recompensas', DESTILADOR = 'chuva-destilador-de-venenos',
+  KONAN = 'chuva-konan', MESTRE = 'chuva-mestre-dos-selos', DESFAZER = 'chuva-desfazer-em-papel';
+// Corações Roubados do Kakuzu (com quantos entra, máximo e HP com que ele volta) e limite do Ritual de Jashin por turno.
+const CORACOES = { inicio: 0, max: 4, volta: 3 }, RITUAL = 3;
+// Selos Explosivos: cada um cai, ao acaso, em uma das próximas cartas do deck rival (o topo é o fim da lista).
+const SELOS_PERTO = 5;
+class Fim extends Error {}
+
+function sorteador(a) {
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
+function criarPartida(cfg) {
+  const rnd = sorteador(cfg.semente);
+  let uid = 0, ordem = 0, seq = 0;
+  const G = { j: [], ativo: 0, turno: 0, fase: 'inicio', registro: [], eventos: [], fila: [], fim: null, atacantes: new Set(), mobilizar: false, mobUsado: false, batalha2: false, ctx: null, esgotado: false };
+
+  // ---------- utilidades ----------
+  const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+  const reg = t => G.registro.push(t);
+  const ev = e => G.eventos.push(e);
+  const def = n => C[n.id];
+  const ninjas = p => G.j[p].frente.filter(Boolean);
+  const todos = () => ninjas(G.ativo).concat(ninjas(1 - G.ativo));
+  const emCampo = n => G.j[n.dono].frente[n.slot] === n;
+  const efetivo = n => !n.ilusao;                       // em ilusão perde palavras-chave e efeitos
+  const temNinja = (p, id) => ninjas(p).find(n => n.id === id && efetivo(n));
+  const livres = p => G.j[p].frente.map((x, i) => x ? -1 : i).filter(i => i >= 0);
+  const livresTras = p => G.j[p].tras.map((x, i) => x ? -1 : i).filter(i => i >= 0);
+  const equipes = n => G.j[n.dono].tras.filter(s => s && s.ligado === n.uid);
+  const nome = n => def(n).nome;
+  // Exigência de jutsu: um mesmo ninja em campo com todas as características pedidas. Paralisado ou em ilusão também conta.
+  const domina = (p, ...cs) => ninjas(p).some(n => cs.every(c => (def(n).caracteristicas || []).includes(c)));
+  // Afinidade: Técnica ou Resposta com elemento pede um ninja seu em campo com ele. A assinatura fica livre. Devolve o que falta.
+  // A cópia dos Mil Jutsus ignora requisitos de personagem, e o elemento é um deles.
+  const faltaElemento = (p, f) => f.copia ? [] : pede(f).filter(x => !domina(p, x));
+  const ehClone = n => (def(n).caracteristicas || []).includes('Clone');
+  const clones = p => ninjas(p).filter(ehClone);
+  const ehNaruto = n => def(n).personagens.includes('naruto-uzumaki');
+  const quem = p => G.j[p].nome;
+
+  function kw(n, id) {
+    if (!efetivo(n)) return 0;
+    let v = 0;
+    if (!n.semPalavras) for (const k of def(n).palavras_chave) if (k.id === id) v = Math.max(v, k.valor || 1);
+    if (n.copias.some(c => c.id === id)) v = Math.max(v, 1);
+    if (id === 'ataque_duplo' && n.duplo) v = 1;
+    if (n.semPalavras) return v;                         // Neji tira as que ele tinha; as ganhas depois valem
+    if (id === 'impeto' && equipes(n).some(s => s.id === KUNAI4)) v = 1;
+    if (id === 'golpe_em_area') { v = Math.max(v, n.areaB); if (n.id === NARUTO && n.caudas >= 4) v = Math.max(v, 1); }
+    if (id === 'genjutsu') v = Math.max(v, n.genjutsuB);
+    if (id === 'regeneracao' && n.id === NARUTO && n.caudas >= 1) v = Math.max(v, 1);
+    return v;
+  }
+  const tem = (n, id) => equipes(n).filter(s => s.id === id).length;
+  const doEquipe = (n, q) => equipes(n).reduce((v, s) => v + ((EQUIPA[s.id] || {})[q] || 0), 0);
+  const podeEquipar = (n, id) => { const e = EQUIPA[id]; return !e || !e.exige || (def(n).caracteristicas || []).includes(e.exige); };
+  // Último portão do Lee (5º) ou do Gai (8º): os dois ataques sobrepujam. Antes dele, só o primeiro ataque do turno.
+  const portaoFinal = n => (n.id === LEE && n.portoes === 5) || (n.id === GAI && n.portoes === 8);
+  const sobrepuja = (n, primeiro) => kw(n, 'sobrepujar') > 0 && (primeiro || portaoFinal(n));
+  const maxHp = n => def(n).hp + n.hpB + n.vila + doEquipe(n, 'hp');
+  function atk(n) {
+    const d = def(n);
+    let v = d.atk + n.atkB + n.atkTurno + doEquipe(n, 'atk');
+    const outros = ninjas(n.dono).filter(x => x !== n);
+    if ((d.caracteristicas || []).includes('Uchiha')) v += outros.filter(x => x.id === FUGAKU && efetivo(x)).length;
+    if (d.personagens.some(q => /^(shikamaru|ino|choji)-/.test(q))) v += outros.filter(x => x.id === ASUMA && efetivo(x)).length;
+    if (n.id === CLONE) v += outros.filter(x => x.id === FUKASAKU && efetivo(x)).length;
+    if (efetivo(n)) {
+      if (n.id === 'fogo-choji-akimichi-genin' && outros.some(x => def(x).personagens.some(q => /shikamaru|^ino-/.test(q)))) v += 1;
+      if (n.id === 'fogo-kiba-inuzuka-genin' && outros.some(x => def(x).personagens.includes('akamaru'))) v += 1;
+    }
+    return Math.max(0, v);
+  }
+  // A cópia de um Campeão que já está em campo vira a magia de assinatura.
+  function face(p, carta) {
+    const d = C[carta.id];
+    if (d.campeao && ninjas(p).some(n => n.id === carta.id)) {
+      const m = d.magia_de_assinatura;
+      return { id: m.id, nome: m.nome, custo: m.custo, texto: m.texto, categoria: 'tecnica', caracteristicas: m.caracteristicas || [], assinatura: true, def: d };
+    }
+    return { id: d.id, nome: d.nome, custo: d.custo, texto: d.texto, categoria: d.categoria, subtipo: d.subtipo, caracteristicas: d.caracteristicas || [], copia: !!carta.copia, def: d };
+  }
+
+  // ---------- fim da partida ----------
+  function verificar() {
+    const esp = [0, 1].map(p => G.j[p].gedo >= 9 || ninjas(p).some(n => n.id === NARUTO && n.caudas >= 9));
+    const morto = [0, 1].map(p => G.j[p].vida <= 0);
+    if (!esp[0] && !esp[1] && !morto[0] && !morto[1]) return;
+    let v;
+    if (esp[0] && esp[1]) v = -1;
+    else if (esp[0] || esp[1]) { const s = esp[0] ? 0 : 1; v = morto[s] ? -1 : s; }
+    else v = morto[0] && morto[1] ? -1 : morto[0] ? 1 : 0;
+    G.fim = { vencedor: v, motivo: v < 0 ? 'Os dois caíram juntos' : esp[v] ? '9 caudas reunidas' : 'A vida do adversário acabou' };
+    throw new Fim();
+  }
+
+  // ---------- fila de efeitos automáticos ----------
+  // grupo: 0 ninjas, 1 suportes, 2 campo, 3 cemitério
+  const enfileirar = (p, grupo, ord, fx) => G.fila.push({ p, grupo, ord, seq: seq++, fx });
+  function* rodarFila() {
+    limparMortos(); verificar();
+    while (G.fila.length) {
+      G.fila.sort((a, b) => (a.p === G.ativo ? 0 : 1) - (b.p === G.ativo ? 0 : 1) || a.grupo - b.grupo || a.ord - b.ord || a.seq - b.seq);
+      const e = G.fila.shift();
+      yield* e.fx();
+      limparMortos(); verificar();
+    }
+  }
+
+  // ---------- dano, cura e estados ----------
+  function ganharCauda(n, hp) {
+    n.caudas++; n.atkB++; n.atkCaudas++;
+    if (hp) { n.hpB++; n.hp++; }
+    ev({ t: 'cauda', p: n.dono, slot: n.slot }); reg(`Naruto chega a ${n.caudas} cauda${n.caudas > 1 ? 's' : ''}.`);
+  }
+  function dano(n, v, o) {
+    o = o || {};
+    if (!n || !emCampo(n) || v <= 0) return 0;
+    const fura = o.por && o.por.furaBarreira && (o.modo === 'combate' || o.modo === 'area');   // Lâmina Voadora: a Barreira não anula nem é gasta
+    if (n.barreira && efetivo(n) && !fura) { n.barreira = false; n.copias = n.copias.filter(c => c.id !== 'barreira'); ev({ t: 'barreira', p: n.dono, slot: n.slot }); reg(`A Barreira de ${nome(n)} anula o dano.`); return 0; }
+    const red = new Set(o.red || []);                    // reduções iguais não se somam
+    if (G.j[n.dono].tras.some(s => s && s.id === PILARES)) red.add(1);
+    if (kw(n, 'guardiao') && temNinja(n.dono, SHAMON)) red.add(1);
+    if (n.casulo) { red.add(3); n.casulo = false; }
+    let soma = 0; red.forEach(x => { soma += x; });
+    if (soma) v = Math.max(1, v - soma);
+    const era = efetivo(n);
+    if (n.ilusao && !n.ilusaoFirme) { n.ilusao = 0; reg(`${nome(n)} desperta da ilusão.`); }
+    n.hp -= v;
+    ev({ t: 'dano', p: n.dono, slot: n.slot, v });
+    if (n.hp <= 0 && n.circulo) n.hp = 1;                // Círculo da Maldição: Hidan não cai
+    if (n.id === HIDAN && era) {
+      const q = Math.min(v, RITUAL - n.ritual), c = n.circulo;
+      if (q > 0) { n.ritual += q; enfileirar(n.dono, 0, n.ordem, function* () { reg(`Ritual de Jashin: ${q} de dano ao jogador.`); danoJogador(1 - n.dono, q, { p: n.dono, slot: n.slot, por: 'ritual' }); }); }
+      if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'efeito' }); } });
+    }
+    if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); reg(`${nome(n)} perde um Coração Roubado e continua de pé.`); }
+    if (n.hp <= 0) n.golpe = o;
+    else if (n.id === NARUTO && era) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(n)) ganharCauda(n, false); });
+    return v;
+  }
+  // de: de onde o dano sai, só para a animação ({ p, slot, por }). Ataque direto não precisa: a própria carta vai até o jogador.
+  function danoJogador(p, v, de) { if (v <= 0) return; G.j[p].vida -= v; ev({ t: 'dano', p, slot: 'jogador', v, de }); }
+  function curar(n, v) {
+    if (!emCampo(n) || n.amaterasu) return 0;
+    const q = Math.max(0, Math.min(maxHp(n), n.hp + v) - n.hp);
+    if (q) { n.hp += q; ev({ t: 'cura', p: n.dono, slot: n.slot, v: q }); }
+    return q;
+  }
+  function preso(n, por) {
+    ev({ t: 'preso', p: n.dono, slot: n.slot });
+    if (por !== n.dono) {
+      const it = temNinja(por, ITACHI);
+      if (it && !G.j[por].itachiUsado) { G.j[por].itachiUsado = true; enfileirar(por, 0, it.ordem, function* () { reg(`Mestre das Ilusões: ${quem(por)} compra 1 carta.`); comprar(por); }); }
+    }
+  }
+  // Conta fins de turno do dono; se aplicada no turno dele, o turno em andamento não entra.
+  function paralisar(n, turnos, por) { if (!emCampo(n)) return; n.parPropria = por === n.dono || (n.par > 0 && n.parPropria); n.par = Math.max(n.par, turnos + (n.dono === G.ativo ? 1 : 0)); reg(`${nome(n)} fica paralisado.`); preso(n, por); }
+  // Firme (Tsukuyomi): sofrer dano não desperta.
+  function iludir(n, por, firme) { if (!emCampo(n)) return; n.ilusao = 1 + (n.dono === G.ativo ? 1 : 0); if (firme) n.ilusaoFirme = true; reg(`${nome(n)} cai em ilusão.`); preso(n, por); }
+
+  // Tirar a ilusão do Tsukuyomi também evita o dano do fim.
+  function despertar(n) { n.ilusao = 0; n.ilusaoFirme = false; n.tsuku = null; }
+
+  // Neji: some o que o ninja tinha de palavra-chave até o fim do próximo turno do dono dele.
+  function calarPalavras(n) {
+    if (!emCampo(n)) return;
+    n.semPalavras = 1 + (n.dono === G.ativo ? 1 : 0); n.barreira = n.duplo = false; n.copias = [];
+    reg(`${nome(n)} perde as palavras-chave.`);
+  }
+
+  function auras() {
+    for (const p of [0, 1]) {
+      const tem = G.j[p].campo && G.j[p].campo.id === VILA_FOLHA;
+      for (const n of ninjas(p)) {
+        const v = tem && def(n).pais === 'fogo' ? 1 : 0;
+        if (v > n.vila) { n.vila = 1; n.hp++; } else if (v < n.vila) { n.vila = 0; n.hp = Math.min(n.hp, maxHp(n)); }
+      }
+    }
+  }
+
+  const fortalecer = (n, v) => { n.atkB += v; n.hpB += v; n.hp += v; };
+  function roubarCoracao(k) { if (k.coracoes < CORACOES.max) { k.coracoes++; reg(`Kakuzu ganha um Coração Roubado (${k.coracoes}).`); } }
+  function limparMortos() {
+    const mortos = todos().filter(n => n.hp <= 0);
+    if (!mortos.length) return;
+    for (const n of mortos) {
+      const P = G.j[n.dono];
+      P.frente[n.slot] = null;
+      ev({ t: 'morte', p: n.dono, slot: n.slot }); reg(`${nome(n)} é derrotado.`);
+      P.tras.forEach((s, i) => { if (s && s.ligado === n.uid) { P.tras[i] = null; P.cemiterio.push(s.id); } });
+      if (!def(n).ficha) P.cemiterio.push(n.id);
+      if (n.id === NARUTO) P.memNaruto = { caudas: n.caudas, atk: n.atkCaudas };
+      if (!efetivo(n)) continue;
+      if (n.id === 'chuva-zetsu-branco') enfileirar(n.dono, 0, n.ordem, function* () { criar(n.dono, 'ficha-zetsu', 1); });
+      if (n.id === 'vento-yashamaru-cuidador') enfileirar(n.dono, 0, n.ordem, function* () {
+        const a = yield* escolher(n.dono, ninjas(1 - n.dono), 'dano', 'Yashamaru: cause 3 de dano a um ninja adversário', 3); if (a) { reg(`Yashamaru causa 3 de dano a ${nome(a)}.`); dano(a, 3, { modo: 'efeito' }); }
+      });
+      if (n.id === 'fogo-itachi-uchiha-renegado') enfileirar(n.dono, 0, n.ordem, function* () {
+        const a = yield* escolher(n.dono, ninjas(n.dono).filter(x => (def(x).caracteristicas || []).includes('Uchiha')), 'buff', 'Itachi: um Uchiha seu ganha +2/+2'); if (a) { a.atkB += 2; a.hpB += 2; a.hp += 2; reg(`${nome(a)} ganha +2/+2.`); }
+      });
+    }
+    for (const p of [0, 1]) {                            // Experiência Compartilhada
+      const P = G.j[p];
+      if (P.cloneCaiu || !mortos.some(n => n.dono === p && ehClone(n))) continue;
+      P.cloneCaiu = true; const s = temNinja(p, SABIO);
+      if (s && P.clones < 3) enfileirar(p, 0, s.ordem, function* () { P.clones++; clones(p).forEach(n => fortalecer(n, 1)); reg(`Experiência Compartilhada: os clones de ${quem(p)} têm +${P.clones}/+${P.clones}.`); });
+    }
+    for (const p of [0, 1]) {
+      const P = G.j[p], dele = mortos.filter(n => n.dono !== p);
+      if (!dele.length) continue;
+      const l = P.tras.find(s => s && s.id === LIVRO), d = temNinja(p, DESTILADOR);
+      if (d && !P.destilou && dele.some(n => n.veneno)) { P.destilou = true; enfileirar(p, 0, d.ordem, function* () { reg(`Destilador: ${quem(p)} compra 1 carta.`); comprar(p); }); }
+      if (l && !P.livro) { P.livro = true; enfileirar(p, 1, l.uid, function* () { reg(`Livro de Recompensas: ${quem(p)} compra 1 carta.`); comprar(p); }); }
+    }
+    for (const n of mortos) {                            // crédito de quem derrotou
+      const g = n.golpe || {}, k = g.por;
+      if (!k || k.dono === n.dono || !efetivo(k)) continue;
+      if (k.id === NARUTO && g.modo === 'combate' && emCampo(k)) enfileirar(k.dono, 0, k.ordem, function* () { if (emCampo(k)) ganharCauda(k, true); });
+      // Corações Roubados: derrota, só em combate. Nas Máscaras, o Coração gasto volta, sem somar outro.
+      if (k.id === KAKUZU && g.modo === 'combate' && emCampo(k)) roubarCoracao(k);
+      const gm = kw(k, 'gedo_mazo');
+      if (gm && !def(n).ficha && (g.modo === 'combate' || (g.modo === 'habilidade' && emCampo(k)))) {
+        const q = (def(n).caracteristicas || []).some(c => c === 'Bijū' || c === 'Jinchūriki') ? 2 : 1;
+        G.j[k.dono].gedo += q; reg(`Gedō Mazō: ${quem(k.dono)} sela ${q} cauda${q > 1 ? 's' : ''} (${G.j[k.dono].gedo}/9).`);
+      }
+    }
+    auras();
+  }
+
+  // ---------- cartas ----------
+  function comprar(p) {
+    const P = G.j[p];
+    if (!P.deck.length) { P.fadiga++; reg(`${quem(p)} está sem deck e sofre ${P.fadiga} de fadiga.`); danoJogador(p, P.fadiga, { p, slot: 'deck', por: 'fadiga' }); return; }
+    const c = P.deck.pop();
+    if (P.mao.length >= 10) { P.cemiterio.push(c.id); reg(`Mão cheia: ${quem(p)} descarta ${C[c.id].nome}.`); } else P.mao.push(c);
+    if (c.selo) { const v = c.selo; delete c.selo; reg(`Selo Explosivo: ${quem(p)} sofre ${v}.`); danoJogador(p, v, { p, slot: 'deck', por: 'selo' }); }
+  }
+  function esconderSelos(p, q) {
+    const d = G.j[p].deck, n = Math.min(SELOS_PERTO, d.length); if (!n) return;
+    for (let i = 0; i < q; i++) { const c = d[d.length - 1 - Math.floor(rnd() * n)]; c.selo = (c.selo || 0) + 1; }
+    reg(`${q} Selo${q > 1 ? 's Explosivos entram' : ' Explosivo entra'} no deck de ${quem(p)}.`);
+  }
+  const selosNoDeck = p => G.j[p].deck.reduce((t, c) => t + (c.selo || 0), 0);
+  // Mar de Papel: cada vez que a Konan causa dano em combate, atacando ou revidando.
+  const marDePapel = n => { if (n.id === KONAN) enfileirar(n.dono, 0, n.ordem, function* () { esconderSelos(1 - n.dono, 3); }); };
+  function entrar(p, id, slot) {
+    const n = { uid: ++uid, id, dono: p, slot, ordem: ++ordem, hp: C[id].hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, circulo: null, veneno: false };
+    n.barreira = C[id].palavras_chave.some(k => k.id === 'barreira');
+    const m = G.j[p].memNaruto;
+    if (id === NARUTO && m) { n.caudas = m.caudas; n.atkCaudas = n.atkB = m.atk; }
+    if (ehClone(n)) fortalecer(n, G.j[p].clones);
+    G.j[p].frente[slot] = n; auras(); ev({ t: 'entra', p, slot });
+    const fx = AO_ENTRAR[id];
+    if (fx) enfileirar(p, 0, n.ordem, function* () { if (emCampo(n) && efetivo(n)) yield* fx(p, n); });
+    return n;
+  }
+  function criar(p, id, q) { let f = 0; for (; f < q; f++) { const l = livres(p); if (!l.length) break; entrar(p, id, l[0]); } if (f) reg(`${quem(p)} cria ${f} ${C[id].nome}${f > 1 && id === GUARDA ? 's' : ''}.`); }
+  const guardas = q => function* (p) { criar(p, GUARDA, q); };
+
+  const rotulo = n => `${nome(n)} (${atk(n)}/${n.hp})`;
+  function pedir(j, tipo, ops, txt, extra) { return Object.assign({ j, tipo, ops, txt }, extra); }
+  function* escolher(p, lista, prop, txt, valor) {
+    if (!lista.length) return null;
+    if (lista.length === 1) return lista[0];
+    const r = yield pedir(p, 'escolha', lista.map(n => ({ k: 'alvo', alvo: n.uid, txt: rotulo(n) })), txt, { prop, valor });
+    return achar(r.alvo);
+  }
+  const achar = u => todos().find(n => n.uid === u) || null;
+
+  function* buscar(p, serve, txt) {
+    const P = G.j[p], ids = [...new Set(P.deck.map(c => c.id).filter(i => serve(C[i])))].sort();
+    if (!ids.length) return;
+    let id = ids[0];
+    if (ids.length > 1) id = (yield pedir(p, 'escolha', ids.map(i => ({ k: 'busca', id: i, txt: `${C[i].nome} [${C[i].custo}]` })), txt, { prop: 'buscar' })).id;
+    const c = P.deck.splice(P.deck.findIndex(x => x.id === id), 1)[0]; delete c.selo;
+    if (P.mao.length >= 10) P.cemiterio.push(c.id); else P.mao.push(c);
+    embaralhar(P.deck); reg(`${quem(p)} busca ${C[id].nome}.`);
+  }
+
+  const akatsuki = c => c.categoria === 'personagem' && (c.caracteristicas || []).includes('Akatsuki');
+  const AO_ENTRAR = {
+    'chuva-zetsu-espiao': p => buscar(p, akatsuki, 'Zetsu: escolha um ninja da Akatsuki do deck'),
+    'chuva-recrutador-da-akatsuki': function* (p) {
+      const P = G.j[p], ids = [...new Set(P.deck.slice(-3).map(c => c.id).filter(i => akatsuki(C[i])))]; if (!ids.length || P.mao.length >= 10) return;
+      const r = yield pedir(p, 'escolha', ids.map(i => ({ k: 'busca', id: i, txt: C[i].nome })).concat({ k: 'passar', txt: 'Não pegar' }), 'Recrutador: um ninja da Akatsuki entre as 3 do topo', { prop: 'buscar' });
+      if (r.k === 'passar') return;
+      const ini = Math.max(0, P.deck.length - 3), c = P.deck.splice(ini + P.deck.slice(ini).findIndex(x => x.id === r.id), 1)[0]; delete c.selo; P.mao.push(c); reg(`Recrutador traz ${C[c.id].nome}.`);
+    },
+    'chuva-protetor-da-chuva': function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.barreira), 'buff', 'Protetor da Chuva: um aliado ganha Barreira'); if (a) { a.barreira = true; reg(`${nome(a)} ganha Barreira.`); } },
+    'chuva-konan-jovem': function* (p) { esconderSelos(1 - p, 2); },
+    'chuva-envenenador-de-ame': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2 && !x.veneno), 'veneno', 'Envenenador: envenene um ninja de custo 2 ou menor'); if (a) { a.veneno = true; reg(`${nome(a)} fica envenenado.`); } },
+    'chuva-cacador-de-recompensas': function* (p) {
+      const alvos = [];
+      while (alvos.length < 2) {
+        const l = ninjas(1 - p).filter(x => !alvos.includes(x)); if (!l.length) break;
+        const r = yield pedir(p, 'escolha', l.map(x => ({ k: 'alvo', alvo: x.uid, txt: rotulo(x) })).concat({ k: 'passar', txt: 'Não causar dano' }), 'Caçador de Recompensas: 1 de dano', { prop: 'ate1' });
+        if (r.k === 'passar') break; alvos.push(achar(r.alvo));
+      }
+      alvos.forEach(a => dano(a, 1, { modo: 'efeito' }));
+    },
+    'fogo-iwashi-tatami-guarda-do-hokage': guardas(1),
+    'fogo-genma-shiranui-guarda-do-hokage': guardas(1),
+    'fogo-raido-namiashi-guarda-do-hokage': guardas(2),
+    'fogo-naruto-uzumaki-genin': function* (p) { criar(p, CLONE, 1); },
+    'fogo-policial-uchiha': p => buscar(p, c => c.categoria === 'tecnica' && (c.caracteristicas || []).includes('Katon'), 'Policial Uchiha: escolha uma Técnica Katon do deck'),
+    'fogo-tenten-genin': p => buscar(p, c => c.subtipo === 'equipamento', 'Tenten: escolha um Equipamento do deck'),
+    'fogo-sakura-haruno-genin': function* (p, n) {
+      const a = yield* escolher(p, ninjas(p).filter(x => x !== n), 'cura', 'Sakura: cure 2 de HP de um aliado e remova 1 efeito negativo'); if (!a) return;
+      const neg = [];
+      if (a.par && !a.parPropria) neg.push({ k: 'neg', q: 'par', txt: 'Remover Paralisia' });
+      if (a.ilusao) neg.push({ k: 'neg', q: 'ilusao', txt: 'Remover ilusão' });
+      if (a.veneno) neg.push({ k: 'neg', q: 'veneno', txt: 'Remover Veneno' });
+      if (a.amaterasu) neg.push({ k: 'neg', q: 'amaterasu', txt: 'Apagar Amaterasu' });
+      curar(a, 2);
+      let q = neg[0]; if (neg.length > 1) q = yield pedir(p, 'escolha', neg, `Qual efeito tirar de ${nome(a)}?`, { prop: 'negativo' });
+      if (q) { if (q.q === 'par') a.par = 0; else if (q.q === 'ilusao') despertar(a); else a[q.q] = false; }
+      reg(`Sakura cuida de ${nome(a)}.`);
+    },
+    [YAMATO]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.barreira), 'buff', 'Yamato: um aliado ganha Barreira'); if (a) { a.barreira = true; reg(`${nome(a)} ganha Barreira.`); } },
+    'vento-garimpeiro-de-ouro': function* (p) { G.j[p].bonusCh++; reg(`${quem(p)} terá 1 de Chakra a mais no próximo turno.`); },
+    'vento-maki-jonin': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2), 'par', 'Maki: paralise um ninja de custo 2 ou menor'); if (a) paralisar(a, 1, p); },
+    'fogo-ino-yamanaka-aluna': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2), 'par', 'Ino: paralise um ninja de custo 1 ou 2'); if (a) paralisar(a, 1, p); },
+    'fogo-shisui-uchiha-kotoamatsukami': function* (p) { const a = yield* escolher(p, ninjas(1 - p), 'par', 'Shisui: um ninja adversário fica em ilusão'); if (a) iludir(a, p); },
+    'vento-pakura-heroina-do-calor': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => x.hp < maxHp(x)), 'dano', 'Pakura: cause 3 de dano a um ninja ferido', 3); if (a) { reg(`Pakura causa 3 de dano a ${nome(a)}.`); dano(a, 3, { modo: 'efeito' }); } },
+  };
+
+  // Sacrifício de um clone: é parte do custo, então acontece ao jogar a carta. Com mais de um, o dono escolhe.
+  function* sacrificarClone(p, fora, ctx) {
+    const l = clones(p).filter(n => n.uid !== fora); let a = l[0];
+    if (l.length > 1) a = achar((yield pedir(p, 'escolha', l.map(n => ({ k: 'alvo', alvo: n.uid, txt: `${rotulo(n)}, espaço ${n.slot + 1}` })), 'Escolha o clone que será sacrificado', { prop: 'sacrificio', ctx })).alvo);
+    reg(`${quem(p)} sacrifica ${nome(a)}.`); a.hp = 0; a.golpe = {}; limparMortos();
+    const k = temNinja(p, KAKUZU); if (k) roubarCoracao(k);
+  }
+
+  // Esferas de Vácuo: o jogador distribui os 3 pontos ao jogar, um por vez; cada ninja recebe o total dele de uma vez só.
+  function* dividir(p, uid1, total) {
+    const ja = [uid1];
+    while (ja.length < total) {
+      const l = ninjas(1 - p).concat(ninjas(p)); if (l.length === 1) { ja.push(uid1); continue; }
+      const conta = n => ja.filter(u => u === n.uid).length;
+      ja.push((yield pedir(p, 'escolha', l.map(n => ({ k: 'alvo', alvo: n.uid, txt: `${n.dono === p ? 'Seu ' : ''}${rotulo(n)}${conta(n) ? `: já recebe ${conta(n)}` : ''}` })), `Esferas de Vácuo: quem recebe o ${ja.length + 1}º ponto de dano?`, { prop: 'esfera', ja: ja.slice() })).alvo);
+    }
+    return ja;
+  }
+
+  const qualquer = () => todos();
+  const vizinhos = n => [n.slot - 1, n.slot + 1].map(s => G.j[n.dono].frente[s]).filter(Boolean);
+  const danoTec = v => ({ alvos: qualquer, prop: 'dano', valor: () => v, fx: function* (p, a) { dano(a, v, { modo: 'tecnica' }); } });
+  // exige: ninja pedido pela carta, que a cópia dos Mil Jutsus ignora. pode: o que nem a cópia dispensa.
+  const TEC = {
+    'neutra-shuriken': danoTec(1),
+    'fogo-grande-bola-de-fogo': danoTec(3),
+    'fogo-dragao-de-fogo': { fx: function* (p) { ninjas(1 - p).forEach(n => dano(n, 2, { modo: 'tecnica' })); } },
+    [CLONE_EXPLOSIVO]: { clone: true, exige: p => domina(p, 'Ninjutsu'), alvos: p => todos().filter(x => clones(p).some(c => c !== x)), prop: 'dano', valor: () => 3, fx: function* (p, a) { dano(a, 3, { modo: 'tecnica' }); } },
+    [LAMINA_VOADORA]: { exige: p => domina(p, 'Ninjutsu', 'Fūton'), alvos: p => ninjas(p), prop: 'buff', fx: function* (p, a) { a.atkTurno += 2; a.furaBarreira = true; reg(`${nome(a)} ganha +2 ATK e ignora Barreira neste turno.`); } },
+    [ESFERAS]: { divide: 3, alvos: qualquer, prop: 'esfera', fx: function* (p, a, ja) { [...new Set(ja)].map(achar).filter(Boolean).forEach(n => dano(n, ja.filter(u => u === n.uid).length, { modo: 'tecnica' })); } },
+    [ONDAS]: { fx: function* (p) { for (let i = 0; i < 2; i++) { ninjas(1 - p).forEach(n => dano(n, 1, { modo: 'tecnica' })); limparMortos(); } } },
+    [FURACAO]: { alvos: p => ninjas(p).filter(n => (def(n).caracteristicas || []).includes('Taijutsu')), prop: 'buff', fx: function* (p, a) { a.atkTurno += 2; reg(`${nome(a)} ganha +2 ATK neste turno.`); } },
+    [TREINO]: { exige: p => ninjas(p).some(ehNaruto), pode: p => livres(p).length > 0, fx: function* (p) { criar(p, CLONE, 2); } },
+    [PO_DE_OURO]: { pode: p => G.j[p].maxCh < 10, fx: function* (p) { maisChakra(p); } },
+    'neutra-pergaminho-secreto': { fx: function* (p) { comprar(p); comprar(p); } },
+    'fogo-convocar-a-guarda': { pode: p => livres(p).length > 0, fx: function* (p) { criar(p, GUARDA, temMinato(p) ? 3 : 2); } },
+    'vento-braco-do-shukaku': { alvos: p => ninjas(p).filter(n => kw(n, 'guardiao')), prop: 'buff', fx: function* (p, a) { a.atkB += 2; a.hpB += 2; a.hp += 2; a.areaB = 1; } },
+    [MANGEKYO]: { alvos: p => ninjas(p).filter(n => (def(n).caracteristicas || []).includes('Sharingan')), prop: 'buff', fx: function* (p, a) { fortalecer(a, 2); a.genjutsuB = 5; reg(`${nome(a)} desperta o Mangekyō Sharingan: +2/+2 e Genjutsu 5.`); } },
+    'chuva-pele-de-ferro': { alvos: p => ninjas(p).filter(n => (def(n).caracteristicas || []).includes('Akatsuki')), prop: 'buff', fx: function* (p, a) { a.atkB++; a.hpB += 3; a.hp += 3; reg(`${nome(a)} ganha +1/+3.`); } },
+    [ass(KAKUZU)]: { pode: p => { const k = temNinja(p, KAKUZU); return !!k && k.coracoes > 0 && ninjas(1 - p).length > 0; }, fx: function* (p) {
+      const k = temNinja(p, KAKUZU); if (!k) return; const q = k.coracoes, us = []; k.coracoes = 0;
+      while (us.length < q) { const a = yield* escolher(p, ninjas(1 - p).filter(x => !us.includes(x)), 'dano', `Jiongu: alvo ${us.length + 1} de ${q}`, 3); if (!a) break; us.push(a); }
+      us.forEach(a => dano(a, 3, { modo: 'tecnica' }));
+    } },
+    [ass(HIDAN)]: { alvos: p => ninjas(1 - p), prop: 'circulo', fx: function* (p, a) { const h = ninjas(p).find(n => n.id === HIDAN); if (h) h.circulo = a; } },
+    'chuva-shuriken-de-papel': { alvos: p => ninjas(1 - p), prop: 'dano', valor: () => 1, fx: function* (p, a) { dano(a, 1, { modo: 'tecnica' }); esconderSelos(1 - p, 2); } },
+    [ass(KONAN)]: { pode: p => selosNoDeck(1 - p) > 0, fx: function* (p) { G.j[1 - p].deck.forEach(c => { if (c.selo) c.selo *= 2; }); reg(`600 Bilhões de Selos: agora são ${selosNoDeck(1 - p)} no deck de ${quem(1 - p)}.`); } },
+    [ass(MINATO)]: danoTec(4),
+    [ass(SASUKE)]: danoTec(4),
+    [ass(COPIA)]: danoTec(5),
+    [ass(SABIO)]: { alvos: qualquer, prop: 'dano', valor: p => 3 + clones(p).length, fx: function* (p, a) { dano(a, 3 + clones(p).length, { modo: 'tecnica' }); } },
+    [ass(NARUTO)]: { alvos: qualquer, prop: 'dano', valor: p => bijudama(p) ? 5 : 3, fx: function* (p, a) { dano(a, bijudama(p) ? 5 : 3, { modo: 'tecnica' }); } },
+    [ass(ITACHI)]: { alvos: qualquer, prop: 'dano', valor: () => 3, fx: function* (p, a) { a.amaterasu = true; dano(a, 3, { modo: 'tecnica' }); } },
+    [ass(LEE)]: { alvos: p => ninjas(p).filter(n => n.id === LEE), prop: 'buff', fx: function* (p, a) { a.duplo = true; a.lotus = true; } },
+    [ass(GAI)]: { alvos: qualquer, prop: 'dano', valor: () => 2, fx: function* (p, a) { const viz = vizinhos(a); dano(a, 2, { modo: 'tecnica' }); viz.forEach(n => dano(n, 1, { modo: 'tecnica' })); } },
+    [ass(GAARA)]: { fx: function* (p) { ninjas(p).forEach(n => { n.barreira = true; }); } },
+    [ass(RASA)]: { fx: function* (p) { ninjas(1 - p).forEach(n => dano(n, 3, { modo: 'tecnica' })); } },
+  };
+  const maisChakra = p => { const P = G.j[p]; P.maxCh = Math.min(10, P.maxCh + 1); };
+  const temMinato = p => ninjas(p).some(n => n.id === MINATO);
+  const bijudama = p => ninjas(p).some(n => n.id === NARUTO && n.caudas >= 4);
+
+  const ATIVA = {
+    [KAKUZU]: { alvos: n => n.coracoes > 0 ? ninjas(1 - n.dono) : [], fx: function* (n, a) { if (!n.coracoes) return; n.coracoes--; dano(a, 3, { por: n, modo: 'habilidade' }); if (a.hp <= 0) n.coracoes++; } },
+    [KONAN]: { pode: n => G.j[1 - n.dono].deck.length > 0, fx: function* (n) { esconderSelos(1 - n.dono, 2); } },
+    [HIDAN]: { fx: function* (n) { if (emCampo(n)) dano(n, 2, { por: n, modo: 'habilidade' }); } },
+    [NARUTO]: { pode: n => livres(n.dono).length > 0, fx: function* (n) { criar(n.dono, CLONE, 1); } },
+    [MINATO]: { alvos: n => ninjas(n.dono).filter(x => x !== n && !x.hira), fx: function* (n, a) { a.hira = true; } },
+    [SASUKE]: { pode: n => !n.leitura, fx: function* (n) { if (emCampo(n)) n.leitura = true; } },
+    [RASA]: { pode: n => G.j[n.dono].maxCh < 10, fx: function* (n) { maisChakra(n.dono); } },
+    [SABIO]: { pode: n => livres(n.dono).length > 0, fx: function* (n) { criar(n.dono, CLONE, 2); } },
+    [COPIA]: { alvos: n => ninjas(1 - n.dono).filter(a => copiaveis(n, a).length), fx: function* (n, a) {
+      const l = emCampo(n) ? copiaveis(n, a) : []; if (!l.length) return;
+      let id = l[0];
+      if (l.length > 1) id = (yield pedir(n.dono, 'escolha', l.map(i => ({ k: 'palavra', id: i, txt: PALAVRAS[i] })), `Olho que Copia: o que copiar de ${nome(a)}?`, { prop: 'palavra', de: n.uid })).id;
+      n.copias.push({ id, ate: G.j[n.dono].turnos + 1 }); if (id === 'barreira') n.barreira = true;
+      reg(`${nome(n)} copia ${PALAVRAS[id]} de ${nome(a)}.`);
+    } },
+    [GAARA]: { alvos: n => ninjas(1 - n.dono), fx: function* (n, a) {
+      const t = G.j[n.dono].turnos;
+      if (a.caixao === t - 1) { reg(`Funeral de Areia em ${nome(a)}!`); dano(a, 5, { por: n, modo: 'habilidade' }); } else { a.caixao = t; paralisar(a, 1, n.dono); }
+    } },
+    [ITACHI]: { alvos: n => ninjas(1 - n.dono).filter(a => a.tsukuT !== G.j[n.dono].turnos - 1), fx: function* (n, a) { a.tsukuT = G.j[n.dono].turnos; a.tsuku = n; iludir(a, n.dono, true); } },
+    [LEE]: { fx: function* (n) {
+      if (!emCampo(n)) return;
+      const forca = () => { n.atkB++; n.atkPortoes++; };
+      if (n.portoes === 0) { forca(); curar(n, 2); n.portoes = 2; }
+      else if (n.portoes === 2) { forca(); n.barreira = true; n.portoes = 3; }
+      else if (n.portoes === 3) { forca(); n.hp--; ev({ t: 'dano', p: n.dono, slot: n.slot, v: 1 }); n.portoes = 4; }
+      else if (n.portoes === 4) { n.duplo = true; n.portoes = 5; }
+      reg(`Rock Lee abre o ${n.portoes}º portão.`);
+    }, pode: n => n.portoes < 5 },
+    [GAI]: { pode: n => n.portoes < 8, fx: function* (n) {
+      if (!emCampo(n)) return;
+      if (n.portoes === 0) { n.atkB += 2; curar(n, 2); n.portoes = 6; reg('Maito Gai abre os portões 1 a 6.'); return; }
+      if (n.portoes === 6) { n.atkB++; n.barreira = true; n.hp--; ev({ t: 'dano', p: n.dono, slot: n.slot, v: 1 }); n.portoes = 7; }
+      else { n.atkB += 2; n.duplo = true; n.portoes = 8; }
+      reg(`Maito Gai abre o ${n.portoes}º portão: ${n.portoes === 7 ? 'Tigre Diurno' : 'Noite Gai'}!`);
+    } },
+  };
+
+  // O que n ainda não tem e a, sem ilusão, tem agora. Barreira já gasta não conta.
+  const copiaveis = (n, a) => Object.keys(PALAVRAS).filter(id => id === 'barreira' ? a.barreira && efetivo(a) && !n.barreira : kw(a, id) && !kw(n, id));
+  /* Reserva: a sobra do turno anterior, até 3, paga só Técnicas e Respostas. É gasta antes do Chakra comum. */
+  const RESERVA = 3, daReserva = (p, f) => f.categoria === 'tecnica' || f.categoria === 'resposta' ? Math.min(G.j[p].reserva, f.custo) : 0;
+  const podePagar = (p, f) => f.custo - daReserva(p, f) <= G.j[p].ch;
+  function pagar(p, f) { const r = daReserva(p, f); G.j[p].reserva -= r; G.j[p].ch -= f.custo - r; }
+  const custoAtiva = n => def(n).habilidade_ativa.custo - (n.id === LEE && temNinja(n.dono, GAI) ? 1 : 0);
+
+  // ---------- opções ----------
+  function opsAtiva(p) {
+    const r = [];
+    if (p !== G.ativo) return r;
+    for (const n of ninjas(p)) {
+      const a = ATIVA[n.id], h = def(n).habilidade_ativa;
+      if (!a || !h || !efetivo(n) || n.par || n.ativaTurno === G.turno || G.j[p].ch < custoAtiva(n) || (a.pode && !a.pode(n))) continue;
+      const b = { k: 'ativa', uid: n.uid, custo: custoAtiva(n), nome: h.nome };
+      if (a.alvos) a.alvos(n).forEach(x => r.push(Object.assign({ alvo: x.uid, txt: `${h.nome} em ${rotulo(x)}` }, b)));
+      else r.push(Object.assign({ txt: h.nome }, b));
+    }
+    return r;
+  }
+  // Pesos de Treino: tirar é uma escolha do dono, no turno dele. Não abre resposta.
+  const opsTirar = p => p !== G.ativo ? [] : G.j[p].tras.filter(s => s && s.id === PESOS).map(s => ({ k: 'tirar', uid: s.ligado, peso: s.uid, txt: 'Tirar os Pesos de Treino' }));
+  const opMoeda = p => G.j[p].moeda ? [{ k: 'moeda', txt: 'Moeda de Chakra: +1' }] : [];
+  function opsPrincipal(p, batalha) {
+    const P = G.j[p], r = [];
+    for (const c of P.mao) {
+      const f = face(p, c), b = { k: 'jogar', uid: c.uid, custo: f.custo, nome: f.nome };
+      if (!podePagar(p, f) || faltaElemento(p, f).length) continue;
+      // Decisão do projeto: a armadilha é paga ao ser colocada e ativa sem custo.
+      if (f.categoria === 'armadilha') { if (livresTras(p).length) r.push({ k: 'colocar', uid: c.uid, custo: f.custo, nome: f.nome, txt: `Colocar ${f.nome}` }); continue; }
+      if (f.categoria === 'personagem') livres(p).forEach(s => r.push(Object.assign({ slot: s, txt: `Invocar no espaço ${s + 1}` }, b)));
+      else if (f.categoria === 'tecnica') {
+        const t = TEC[f.id];
+        if ((t.pode && !t.pode(p)) || (t.exige && !f.copia && !t.exige(p))) continue;
+        if (t.alvos) t.alvos(p).forEach(x => r.push(Object.assign({ alvo: x.uid, prop: t.prop, valor: t.valor ? t.valor(p) : 0, txt: `${f.nome} em ${rotulo(x)}` }, b)));
+        else r.push(Object.assign({ txt: `Usar ${f.nome}` }, b));
+      } else if (f.categoria === 'suporte') {
+        if (!livresTras(p).length) continue;
+        if (f.subtipo === 'equipamento') ninjas(p).filter(x => podeEquipar(x, f.id)).forEach(x => r.push(Object.assign({ alvo: x.uid, prop: 'buff', txt: `Equipar ${rotulo(x)}` }, b)));
+        else r.push(Object.assign({ txt: `Colocar ${f.nome}` }, b));
+      } else if (f.categoria === 'campo') r.push(Object.assign({ txt: `Jogar ${f.nome}` }, b));
+    }
+    r.push(...opsAtiva(p), ...opsTirar(p), ...opMoeda(p));
+    if (batalha) r.push({ k: 'batalha', txt: 'Ir para a Batalha' });
+    r.push({ k: 'encerrar', txt: 'Encerrar turno' });
+    return r;
+  }
+  function podeAtacar(n) {
+    const max = G.batalha2 ? 1 : kw(n, 'ataque_duplo') ? 2 : 1;
+    return !n.par && !n.ilusao && (!n.enjoo || kw(n, 'impeto') > 0) && n.atqs < max && !(n.id === NARUTO && n.caudas >= 4 && G.j[n.dono].vida <= 1);
+  }
+  function opsBatalha(p) {
+    const r = [], ini = ninjas(1 - p), gs = ini.filter(n => kw(n, 'guardiao')), alvos = gs.length ? gs : ini;
+    for (const n of ninjas(p)) {
+      if (!podeAtacar(n)) continue;
+      alvos.forEach(a => r.push({ k: 'atacar', uid: n.uid, alvo: a.uid, txt: `Atacar ${rotulo(a)}` }));
+      if (!ini.length || n.hira) r.push({ k: 'atacar', uid: n.uid, alvo: 'jogador', txt: 'Atacar o jogador' });
+    }
+    return r;
+  }
+  function opsResposta(p, ctx) {
+    const P = G.j[p], r = [], atq = ctx.tipo === 'ataque';
+    const meu = atq ? [ctx.att, ctx.alvo].find(n => n && n.dono === p && emCampo(n)) : null;
+    const dele = atq ? [ctx.att, ctx.alvo].find(n => n && n.dono !== p && emCampo(n)) : null;
+    const defendo = atq && ctx.att.dono !== p && !ctx.cancelado && !!dele;
+    for (const c of P.mao) {
+      const d = C[c.id]; if (d.categoria !== 'resposta' || !podePagar(p, d) || faltaElemento(p, d).length) continue;
+      const b = { k: 'resposta', uid: c.uid, custo: d.custo, nome: d.nome, id: d.id };
+      if (d.id === 'neutra-golpe-surpresa' && meu) r.push(Object.assign({ alvo: meu.uid, txt: `${d.nome}: ${nome(meu)} ganha +2 ATK` }, b));
+      if (d.id === PACTO && meu && dele && !ctx.cancelado) r.push(Object.assign({ alvo: dele.uid, txt: `${d.nome}: 2 de dano nos dois ninjas` }, b));
+      if (d.id === CLONE_FRENTE && meu && ctx.alvo && !ctx.cancelado && ehNaruto(meu) && !ctx.protegidos.has(meu.uid) && domina(p, 'Ninjutsu') && clones(p).length) r.push(Object.assign({ alvo: meu.uid, txt: `${d.nome}: ${nome(meu)} sofre 3 a menos` }, b));
+      if (d.id === 'fogo-jutsu-da-sombra' && defendo) r.push(Object.assign({ alvo: dele.uid, txt: `${d.nome}: cancelar o ataque de ${nome(dele)}` }, b));
+      if (d.id === DESFAZER && defendo && ctx.alvo) r.push(Object.assign({ alvo: dele.uid, txt: `${d.nome}: cancela o ataque de ${nome(dele)} e esconde 2 Selos` }, b));
+      if (d.id === SUBSTITUICAO && defendo && ctx.alvo) r.push(Object.assign({ alvo: dele.uid, txt: `${d.nome}: ${nome(ctx.alvo)} escapa do ataque de ${nome(dele)}` }, b));
+      if (d.id === 'vento-lamina-de-vento' && dele) r.push(Object.assign({ alvo: dele.uid, txt: `${d.nome}: 2 de dano em ${nome(dele)}` }, b));
+      if (d.id === 'vento-casulo-de-areia') ninjas(p).filter(n => !n.casulo).forEach(n => r.push(Object.assign({ alvo: n.uid, txt: `${d.nome} em ${rotulo(n)}` }, b)));
+    }
+    P.tras.forEach(s => {
+      if (!s || !s.virada || s.turno === G.turno) return;
+      if (s.id === 'neutra-fio-com-kunais' && defendo) r.push({ k: 'armadilha', uid: s.uid, id: s.id, custo: 0, nome: C[s.id].nome, alvo: dele.uid, txt: `${C[s.id].nome}: 2 de dano em ${nome(dele)}` });
+      if (s.id === CAMPO_SELOS && defendo) r.push({ k: 'armadilha', uid: s.uid, id: s.id, custo: 0, nome: C[s.id].nome, alvo: dele.uid, txt: `${C[s.id].nome}: 2 de dano em ${nome(dele)} e 2 Selos` });
+      if (s.id === VISAO && defendo && def(dele).custo <= 4 && !dele.ilusao) r.push({ k: 'armadilha', uid: s.uid, id: s.id, custo: 0, nome: C[s.id].nome, alvo: dele.uid, txt: `${C[s.id].nome}: ${nome(dele)} cai em ilusão e não ataca` });
+    });
+    r.push(...opsAtiva(p));
+    return r;
+  }
+
+  // ---------- cadeia ----------
+  function fxResposta(p, op, ctx) {
+    return function* () {
+      const a = achar(op.alvo);
+      if (op.id === CAMPO_SELOS || op.id === DESFAZER) esconderSelos(1 - p, 2);
+      if (!a) { reg(`${op.nome} perde o alvo.`); return; }
+      if (op.id === CAMPO_SELOS) dano(a, 2, { modo: 'efeito' });
+      else if (op.id === PACTO) [ctx.att, ctx.alvo].forEach(n => dano(n, 2, { modo: 'efeito' }));
+      else if (op.id === 'neutra-golpe-surpresa') ctx.bonus.set(a.uid, (ctx.bonus.get(a.uid) || 0) + 2);
+      else if (op.id === CLONE_FRENTE) ctx.protegidos.add(a.uid);
+      else if (op.id === 'fogo-jutsu-da-sombra') { ctx.cancelado = true; paralisar(a, 1, p); }
+      else if (op.id === SUBSTITUICAO || op.id === DESFAZER) ctx.cancelado = true;
+      else if (op.id === VISAO) { ctx.cancelado = true; iludir(a, p); }
+      else if (op.id === 'vento-lamina-de-vento') ctx.antes.push(() => { if (emCampo(a)) { reg(`Lâmina de Vento atinge ${nome(a)}.`); dano(a, 2, { modo: 'efeito' }); } });
+      else if (op.id === 'vento-casulo-de-areia') a.casulo = true;
+      else if (op.id === 'neutra-fio-com-kunais') dano(a, 2, { modo: 'efeito' });
+    };
+  }
+  function pagarAtiva(p, op) {
+    const n = achar(op.uid); G.j[p].ch -= op.custo; n.ativaTurno = G.turno;
+    reg(`${quem(p)} usa ${op.nome} (${nome(n)}).`); ev({ t: 'usa', p, nome: op.nome });
+    return function* () {
+      const a = op.alvo ? achar(op.alvo) : null;
+      if (op.alvo && !a) { reg(`${op.nome} perde o alvo.`); return; }
+      yield* ATIVA[n.id].fx(n, a);
+    };
+  }
+  function* cadeia(p, baseFx, ctx) {
+    const pilha = [baseFx], ant = G.ctx; G.ctx = ctx;
+    let q = 1 - p, atacanteOuvido = false;
+    for (;;) {
+      const ops = opsResposta(q, ctx);
+      let r = null;
+      if (ops.length) { ops.push({ k: 'passar', txt: 'Não responder' }); r = yield pedir(q, 'resposta', ops, ctx.txt, { ctx }); }
+      if (!r || r.k === 'passar') {
+        // No ataque, o atacante pode responder mesmo que o defensor passe.
+        if (ctx.tipo === 'ataque' && q !== p && pilha.length === 1 && !atacanteOuvido) { atacanteOuvido = true; q = p; continue; }
+        break;
+      }
+      if (r.k === 'ativa') pilha.push(pagarAtiva(q, r));
+      else {
+        const P = G.j[q], fx = fxResposta(q, r, ctx); if (r.custo) pagar(q, C[r.id]);   // a armadilha já foi paga ao ser colocada
+        if (r.k === 'resposta') P.mao.splice(P.mao.findIndex(c => c.uid === r.uid), 1); else P.tras[P.tras.findIndex(s => s && s.uid === r.uid)] = null;
+        reg(`${quem(q)} responde com ${r.nome}.`); ev({ t: 'usa', p: q, nome: r.nome });
+        if (r.id === CLONE_FRENTE) yield* sacrificarClone(q, null, ctx);
+        pilha.push(function* () { yield* fx(); P.cemiterio.push(r.id); });
+      }
+      ctx.txt = `${quem(q)} respondeu com ${r.nome}`;
+      if (q === p) atacanteOuvido = true;
+      q = 1 - q;
+    }
+    while (pilha.length) { yield* pilha.pop()(); limparMortos(); verificar(); }
+    yield* rodarFila();
+    G.ctx = ant;
+  }
+  const nada = function* () {};
+
+  function* executar(p, op) {
+    const P = G.j[p];
+    if (op.k === 'moeda') { P.moeda = false; P.ch++; reg(`${quem(p)} usa a moeda de Chakra.`); return; }
+    if (op.k === 'tirar') {
+      const n = achar(op.uid), s = P.tras.findIndex(x => x && x.uid === op.peso);
+      P.tras[s] = null; P.cemiterio.push(PESOS);
+      if (n.par && !n.parPropria) n.par = 0;   // a paralisia do 5º portão do Lee fica
+      despertar(n); n.atkTurno += 2; reg(`${nome(n)} tira os Pesos de Treino e ganha +2 ATK neste turno.`); return;
+    }
+    if (op.k === 'ativa') { const fx = pagarAtiva(p, op); yield* cadeia(p, fx, { tipo: 'ativa', txt: `${quem(p)} usa ${op.nome}` }); return; }
+    const i = P.mao.findIndex(c => c.uid === op.uid), carta = P.mao[i], f = face(p, carta);
+    P.mao.splice(i, 1);
+    if (op.k === 'colocar') { P.ch -= f.custo; P.tras[livresTras(p)[0]] = { uid: carta.uid, id: carta.id, virada: true, turno: G.turno }; reg(`${quem(p)} coloca uma carta virada para baixo.`); return; }
+    pagar(p, f);
+    if (f.custo >= 7) { const r = temNinja(p, RASA); if (r) enfileirar(p, 0, r.ordem, function* () { reg(`Tesouro da Vila: ${quem(p)} compra 1 carta.`); comprar(p); }); }
+    ev({ t: 'usa', p, nome: f.nome });
+    if (f.categoria === 'personagem') { reg(`${quem(p)} invoca ${f.nome}.`); entrar(p, carta.id, op.slot); yield* cadeia(p, nada, { tipo: 'invocar', txt: `${quem(p)} invoca ${f.nome}` }); return; }
+    reg(`${quem(p)} joga ${f.nome}.`);
+    if (f.categoria === 'tecnica') {
+      const k = ++P.tecnicas === 1 && !f.assinatura && f.subtipo !== 'transformacao' && temNinja(1 - p, COPIA);
+      if (k) enfileirar(1 - p, 0, k.ordem, function* () {
+        const O = G.j[1 - p]; if (O.mao.length >= 10) { reg(`Mil Jutsus: mão cheia, a cópia de ${f.nome} se perde.`); return; }
+        O.mao.push({ uid: ++uid, id: carta.id, copia: true }); reg(`Mil Jutsus: ${quem(1 - p)} copia ${f.nome}.`);
+      });
+      if (TEC[f.id].clone) yield* sacrificarClone(p, op.alvo);
+      const ja = TEC[f.id].divide ? yield* dividir(p, op.alvo, TEC[f.id].divide) : null, em = ja ? [...new Set(ja)].map(u => nome(achar(u))).join(', ') : op.alvo ? nome(achar(op.alvo)) : '';
+      yield* cadeia(p, function* () {
+        const a = op.alvo ? achar(op.alvo) : null, falhou = ja ? !ja.some(achar) : op.alvo && !a;
+        if (falhou) reg(`${f.nome} perde o alvo.`); else yield* TEC[f.id].fx(p, a, ja);
+        if (f.assinatura) { P.deck.push(carta); embaralhar(P.deck); } else if (!f.copia) P.cemiterio.push(carta.id);
+        const s = temNinja(p, SASUKE);
+        if (s && !falhou) { const v = f.caracteristicas.some(c => c === 'Katon' || c === 'Raiton') ? 2 : 1; enfileirar(p, 0, s.ordem, function* () { reg(`Hōsenka: ${v} de dano ao jogador.`); danoJogador(1 - p, v, { p, slot: s.slot, por: 'hosenka' }); }); }
+      }, { tipo: 'tecnica', txt: `${quem(p)} joga ${f.nome}${em ? ' em ' + em : ''}` });
+      return;
+    }
+    if (f.categoria === 'suporte') {
+      P.tras[livresTras(p)[0]] = { uid: carta.uid, id: carta.id, ligado: op.alvo || null };
+      const a = op.alvo && achar(op.alvo); if (a) a.hp += (EQUIPA[carta.id] || {}).hp || 0;
+    }
+    else { if (P.campo) P.cemiterio.push(P.campo.id); P.campo = { uid: carta.uid, id: carta.id }; auras(); }
+    yield* cadeia(p, nada, { tipo: f.categoria, txt: `${quem(p)} joga ${f.nome}` });
+  }
+
+  // ---------- combate ----------
+  function* atacar(p, op) {
+    const att = achar(op.uid), alvo = op.alvo === 'jogador' ? null : achar(op.alvo), O = G.j[1 - p];
+    const primeiro = !att.ataques++;                     // Sobrepujar e Nunchaku: ataque cancelado também conta
+    att.atqs++; G.atacantes.add(att.uid);
+    if (G.atacantes.size >= 3 && temNinja(p, MINATO) && !G.mobUsado && !G.mobilizar) { G.mobilizar = true; reg('Relâmpago Amarelo: haverá uma segunda Batalha!'); }
+    const txt = `${nome(att)} ataca ${alvo ? nome(alvo) : quem(1 - p)}`;
+    reg(txt + '.'); ev({ t: 'ataque', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador' });
+    if (att.id === NARUTO && att.caudas >= 4) { danoJogador(p, 1, { p, slot: att.slot, por: 'cauda' }); verificar(); }
+    const ctx = { tipo: 'ataque', att, alvo, cancelado: false, bonus: new Map(), protegidos: new Set(), antes: [], escudo: false, txt };
+    if (alvo && !O.escudoUsado && temNinja(1 - p, GAARA)) { O.escudoUsado = true; ctx.escudo = true; }
+    yield* cadeia(p, nada, ctx);
+    const vale = () => !ctx.cancelado && emCampo(att) && (!alvo || emCampo(alvo));
+    const perdeu = () => { reg('O ataque se perde.'); ev({ t: 'perdido', p, slot: att.slot }); };
+    if (!vale()) { perdeu(); return; }
+    if (ctx.antes.length) { while (ctx.antes.length) ctx.antes.pop()(); yield* rodarFila(); if (!vale()) { perdeu(); return; } }
+    ev({ t: 'impacto', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador', escudo: ctx.escudo });   // escudo: só para a animação
+    const forca = n => atk(n) + (ctx.bonus.get(n.uid) || 0);
+    if (!alvo) { danoJogador(1 - p, forca(att)); if (forca(att) > 0) marDePapel(att); yield* rodarFila(); return; }
+
+    let a = forca(att);
+    if (att.id === KAKASHI && alvo.hp < maxHp(alvo)) a++;
+    const gen = kw(att, 'genjutsu'), ilude = gen > 0 && def(alvo).custo <= gen;
+    let v = ilude || alvo.ilusao ? 0 : forca(alvo);
+    if ((ilude || alvo.ilusao) && forca(alvo) > 0) {        // só o aviso: a regra está na linha de cima
+      reg(ilude ? `Genjutsu: ${nome(alvo)} não revida.` : `Em ilusão, ${nome(alvo)} não revida.`);
+      ev({ t: 'calado', p: 1 - p, slot: alvo.slot, gen: ilude });
+    }
+    if (ctx.escudo) v += 1;
+    const area = kw(att, 'golpe_em_area'), viz = area ? [alvo.slot - 1, alvo.slot + 1].map(s => O.frente[s]).filter(Boolean) : [];
+    const redA = att.leitura ? [2] : [], redV = [];
+    if (alvo.leitura) redV.push(2); if (ctx.escudo) redV.push(2);
+    if (ctx.protegidos.has(att.uid)) redA.push(3); if (ctx.protegidos.has(alvo.uid)) redV.push(3);
+    att.leitura = alvo.leitura = false;
+    const parA = kw(att, 'paralisia'), parV = kw(alvo, 'paralisia'), hpAntes = alvo.hp, sobra = sobrepuja(att, primeiro), nunchakus = primeiro ? tem(att, NUNCHAKU) : 0;
+    const cala = (n, f) => n.id === NEJI && efetivo(n) && f > 0, calaA = cala(att, a), calaV = cala(alvo, ilude || alvo.ilusao ? 0 : forca(alvo));
+    const feito = dano(alvo, a, { por: att, modo: 'combate', red: redV });
+    const volta = dano(att, v, { por: alvo, modo: 'combate', red: redA });
+    if (feito) marDePapel(att); if (volta) marDePapel(alvo);
+    viz.forEach(n => dano(n, area, { por: att, modo: 'area' }));
+    if (sobra && feito > hpAntes) { reg(`Sobrepujar: ${feito - hpAntes} de dano passa para ${quem(1 - p)}.`); danoJogador(1 - p, feito - hpAntes, { p: 1 - p, slot: alvo.slot, por: 'sobrepujar' }); }
+    if (nunchakus && [alvo, ...viz].some(n => n.hp <= 0)) { reg(`Nunchaku: ${quem(1 - p)} perde ${nunchakus} de vida.`); danoJogador(1 - p, nunchakus, { p, slot: att.slot, por: 'nunchaku' }); }
+    if (calaA && feito && alvo.hp > 0) calarPalavras(alvo);
+    if (calaV && volta && att.hp > 0) calarPalavras(att);
+    if (parA && feito && alvo.hp > 0) paralisar(alvo, 1, p);
+    if (parV && volta && att.hp > 0) paralisar(att, 1, 1 - p);
+    if (ilude && alvo.hp > 0) iludir(alvo, p);
+    limparMortos();
+    for (const n of [att, alvo]) if (n.id === LEE && emCampo(n) && efetivo(n) && n.crescimento < 3) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(n)) { n.crescimento++; n.atkB++; reg('Rock Lee sobrevive e ganha +1 ATK.'); } });
+    yield* rodarFila();
+  }
+
+  // ---------- turno ----------
+  function* principal(p, primeira) {
+    G.fase = primeira ? 'principal1' : 'principal2';
+    for (;;) {
+      const op = yield pedir(p, 'acao', opsPrincipal(p, primeira), 'Sua fase principal');
+      if (op.k === 'encerrar') return false;
+      if (op.k === 'batalha') return true;
+      yield* executar(p, op); yield* rodarFila();
+    }
+  }
+  function* batalha(p) {
+    G.fase = 'batalha'; G.batalha2 = false;
+    for (;;) {
+      for (;;) {
+        const op = yield pedir(p, 'acao', opsBatalha(p).concat(opsAtiva(p), opsTirar(p), opMoeda(p), [{ k: 'fimBatalha', txt: 'Terminar Batalha' }]), G.batalha2 ? 'Segunda Batalha' : 'Batalha');
+        if (op.k === 'fimBatalha') break;
+        if (op.k === 'atacar') yield* atacar(p, op); else { yield* executar(p, op); yield* rodarFila(); }
+      }
+      if (!G.mobilizar || G.mobUsado) break;
+      G.mobUsado = true; G.batalha2 = true; ninjas(p).forEach(n => { n.atqs = 0; });
+      reg('Mobilizar: começa a segunda Batalha.'); ev({ t: 'mobilizar', p });
+    }
+    G.batalha2 = false;
+  }
+  function* turno(p) {
+    const P = G.j[p];
+    G.esgotado = false; G.ativo = p; G.turno++; P.turnos++; G.fase = 'inicio';
+    G.atacantes = new Set(); G.mobilizar = G.mobUsado = false;
+    G.j.forEach(x => { x.escudoUsado = x.itachiUsado = x.cloneCaiu = false; x.tecnicas = 0; x.livro = x.destilou = false; });
+    todos().forEach(n => { n.ritual = 0; if (n.dono === p) n.circulo = null; });
+    if (P.turnos > 1) P.maxCh = Math.min(10, P.maxCh + 1);
+    const guarda = Math.min(P.ch, RESERVA - P.reserva); P.reserva += guarda;
+    P.ch = P.maxCh + P.bonusCh; P.bonusCh = 0;
+    reg(`— Turno ${G.turno}: ${quem(p)} —`); ev({ t: 'turno', p });
+    if (guarda) reg(`${quem(p)} guarda ${guarda} de Chakra na reserva.`);
+    for (const n of ninjas(p)) {
+      n.enjoo = false; n.atqs = n.ataques = 0;
+      enfileirar(p, 0, n.ordem, function* () {
+        if (!emCampo(n)) return;
+        const rg = kw(n, 'regeneracao'); if (rg) curar(n, rg);
+        if (n.id === MESTRE && efetivo(n)) esconderSelos(1 - p, 1);
+        if (n.id === NARUTO && n.caudas >= 6 && efetivo(n)) n.barreira = true;
+        if (n.veneno) { reg(`O veneno fere ${nome(n)}.`); dano(n, 1, { modo: 'veneno' }); if (n.hp <= 0) return; }
+        if (n.amaterasu) { reg(`Amaterasu queima ${nome(n)}.`); dano(n, 1, { modo: 'tecnica' }); }
+      });
+    }
+    yield* rodarFila();
+    if (!(P.turnos === 1 && p === G.primeiro)) { comprar(p); verificar(); }
+    if (yield* principal(p, true)) { yield* batalha(p); yield* principal(p, false); }
+
+    G.fase = 'fim';
+    for (const n of ninjas(p)) {
+      if (n.tsuku) enfileirar(p, 0, n.ordem, function* () { const k = n.tsuku; n.tsuku = null; if (emCampo(n)) { reg(`Tsukuyomi fere ${nome(n)}.`); dano(n, 2, { por: k, modo: 'habilidade' }); } });
+      if (n.lotus) enfileirar(p, 0, n.ordem, function* () { n.lotus = false; if (emCampo(n)) { reg('A Lótus Primária cobra seu preço.'); dano(n, 2, { modo: 'efeito' }); } });
+      if (n.id === GAI && n.portoes === 8) enfileirar(p, 0, n.ordem, function* () { if (emCampo(n)) { reg('Noite Gai cobra a vida de Maito Gai.'); n.hp = 0; n.golpe = {}; } });
+      if (n.portoes === 5) enfileirar(p, 0, n.ordem, function* () { if (!emCampo(n)) return; n.atkB -= n.atkPortoes; n.atkPortoes = 0; n.portoes = 0; n.hp = Math.min(n.hp, 1); reg('Os portões de Rock Lee se fecham.'); paralisar(n, 2, p); });
+    }
+    if (P.campo && P.campo.id === VILA_AREIA) enfileirar(p, 2, 0, function* () { ninjas(p).filter(n => kw(n, 'guardiao')).forEach(n => curar(n, 1)); });
+    yield* rodarFila();
+    ninjas(p).forEach(n => {
+      if (n.par) n.par--; if (n.ilusao && !--n.ilusao) n.ilusaoFirme = false; if (n.semPalavras) n.semPalavras--;
+      const fim = n.copias.filter(c => c.ate <= P.turnos); if (fim.some(c => c.id === 'barreira')) n.barreira = false;
+      n.copias = n.copias.filter(c => c.ate > P.turnos);
+    });
+    P.mao = P.mao.filter(c => !c.copia);                 // a cópia dos Mil Jutsus dura até aqui
+    todos().forEach(n => { n.duplo = n.hira = n.leitura = n.casulo = n.furaBarreira = false; n.atkTurno = 0; });
+  }
+
+  function* partida() {
+    try {
+      for (const p of [0, 1]) {
+        const e = cfg.decks[p], d = typeof e === 'string' ? D.decks.find(x => x.id === e) : e, deck = [];   // pronto (id) ou próprio (objeto)
+        d.cartas.forEach(([id, q]) => { for (let i = 0; i < q; i++) deck.push({ uid: ++uid, id }); });
+        G.j.push({ nome: cfg.nomes[p], deckId: d.id, vida: 20, maxCh: 1, ch: 0, bonusCh: 0, reserva: 0, deck: embaralhar(deck), mao: [], frente: [null, null, null, null, null], tras: [null, null, null, null, null], campo: null, cemiterio: [], fadiga: 0, moeda: false, gedo: 0, memNaruto: null, turnos: 0, escudoUsado: false, itachiUsado: false, clones: 0, cloneCaiu: false, livro: false, destilou: false, tecnicas: 0, tempo: TEMPO.max });
+      }
+      G.primeiro = G.ativo = rnd() < 0.5 ? 0 : 1;
+      const seg = 1 - G.primeiro;
+      for (let i = 0; i < 5; i++) comprar(G.primeiro);
+      for (let i = 0; i < 6; i++) comprar(seg);
+      G.j[seg].moeda = true; G.fase = 'mulligan';
+      for (const p of [0, 1]) {
+        const us = yield pedir(p, 'mulligan', [], 'Escolha as cartas que quer trocar'), P = G.j[p];
+        const fora = P.mao.filter(c => us.includes(c.uid));
+        P.mao = P.mao.filter(c => !us.includes(c.uid)); P.deck.push(...fora); embaralhar(P.deck);
+        fora.forEach(() => comprar(p));
+        reg(`${quem(p)} troca ${fora.length} carta${fora.length === 1 ? '' : 's'}.`);
+      }
+      for (let p = G.primeiro; ; p = 1 - p) yield* turno(p);
+    } catch (e) { if (!(e instanceof Fim)) throw e; G.fase = 'acabou'; }
+  }
+
+  const it = partida();
+  // Tempo esgotado: a opção que faz o turno andar. Numa escolha obrigatória, vale a primeira.
+  const SEGUE = ['encerrar', 'fimBatalha', 'passar'];
+  const padrao = q => q.tipo === 'mulligan' ? [] : q.ops.find(o => SEGUE.includes(o.k)) || q.ops[0];
+  function estourar(q) {
+    if (q.tipo === 'mulligan') { reg(`${quem(q.j)} não trocou a mão a tempo.`); ev({ t: 'tempo', p: q.j }); return; }
+    const P = G.j[q.j], era = P.tempo; P.tempo = Math.max(TEMPO.min, P.tempo - TEMPO.passo);
+    if (q.j === G.ativo) G.esgotado = true;             // no próprio turno, o resto dele é pulado
+    reg(`Tempo esgotado: ${quem(q.j)} ${q.j === G.ativo ? 'perde a vez' : 'fica sem responder'}${P.tempo < era ? ` e passa a ter ${P.tempo} segundos por jogada` : ''}.`);
+    ev({ t: 'tempo', p: q.j });
+  }
+  const M = {
+    G, pedido: null, respostas: [],
+    // resposta: índice da opção; no mulligan, lista de uids; com o tempo esgotado, 't'
+    responder(r) {
+      const q = M.pedido;
+      if (!q) throw new Error('A partida acabou');
+      let v;
+      if (r === 't') { v = padrao(q); estourar(q); }
+      else if (q.tipo === 'mulligan') { if (!Array.isArray(r) || r.some(u => !G.j[q.j].mao.some(c => c.uid === u))) throw new Error('Troca inválida'); v = r; }
+      else { v = q.ops[r]; if (!v) throw new Error('Opção inválida: ' + r); }
+      if (r !== 't') G.j[q.j].tempo = Math.min(TEMPO.max, G.j[q.j].tempo + TEMPO.passo);
+      M.respostas.push(r); M.pedido = it.next(v).value || null;
+      while (M.pedido && G.esgotado && M.pedido.j === G.ativo) M.pedido = it.next(padrao(M.pedido)).value || null;
+    },
+    desistir(p) { if (!G.fim) { G.fim = { vencedor: 1 - p, motivo: `${quem(p)} desistiu` }; G.fase = 'acabou'; M.pedido = null; } },
+    // consultas para a tela, o computador e os testes
+    atk, maxHp, kw, face, faltaElemento, podePagar, daReserva, custoAtiva, copiaveis, sobrepuja, podeAtacar, ninjas, achar, def, efetivo, selosNoDeck,
+    teste: { atualizar() { M.pedido.ops = opsPrincipal(M.pedido.j, G.fase === 'principal1'); }, entrar, limparMortos, comprar, dano, paralisar, iludir, esconderSelos },
+  };
+  M.pedido = it.next().value || null;
+  return M;
+}
+
+raiz.MOTOR = { TEMPO, pede, criarPartida, C, D, PALAVRAS, SELOS_PERTO };
+})(typeof window !== 'undefined' ? window : globalThis);

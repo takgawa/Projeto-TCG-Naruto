@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Leia este arquivo primeiro ao continuar o projeto em outro computador ou em outra conversa com o Claude.
 
 - **Jogo no ar:** https://takgawa.github.io/Projeto-TCG-Naruto/
+- **Versão de teste:** https://takgawa.github.io/Projeto-TCG-Naruto/teste/, na pasta `teste/`. Mudança nova entra primeiro lá; só vai para a oficial com o ok do dono. Como fazer e o que está em teste: `MUDANCAS.md`.
 - **O que é:** jogo de cartas do Naruto, no navegador do celular ou do computador, para jogar online contra um amigo ou contra o computador.
 - **Regras completas:** `regras_do_jogo.md`. O texto da carta vence a regra geral.
 
@@ -170,6 +171,8 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |
 | `imagens/` | Artes usadas no jogo, em 120, 240 e 480 pixels |
 | `ferramentas/servidor.pl` | Servidor de testes |
+| `teste/`, `MUDANCAS.md` | Versão de teste do jogo e a lista do que está em teste |
+| `ferramentas/levar.sh` | Leva uma mudança do teste para a oficial, ou da oficial para o teste |
 | `ferramentas/firebase-regras.json` | Cópia das regras de acesso do banco |
 
 ## 7. Cuidados ao mudar o jogo

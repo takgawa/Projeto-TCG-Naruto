@@ -14,7 +14,7 @@ while(my $c=$s->accept){
     my $q=$1; my $b; read $c,$b,$n;
     if($b=~/^(?:RIFF....WEBP|\x89PNG)/s){ open my $f,'>:raw',"$raiz/imagens/$q" or die $!; print $f $b; close $f }
     print $c "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"; close $c; next }
-  my($p)=$l=~m{^GET /([^ ?]*)}; $p='index.html' if !defined $p||$p eq '';
+  my($p)=$l=~m{^GET /([^ ?]*)}; $p='' if !defined $p; $p.='index.html' if $p eq ''||$p=~m{/$};
   if($p!~/\.\./ && $p=~/\.(html|js|css|svg|webp|jpg|png|webmanifest)$/ && open(my $f,'<:raw',"$raiz/$p")){
     local $/; my $b=<$f>; my($e)=$p=~/\.(\w+)$/;
     print $c "HTTP/1.1 200 OK\r\nContent-Type: $t{$e}\r\nCache-Control: no-store\r\nContent-Length: ".length($b)."\r\nConnection: close\r\n\r\n$b" }
