@@ -366,6 +366,8 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .corte .fundo{position:absolute;inset:0;background:#05090cd9;animation:some 1.15s both}
 .tarja{position:relative;height:min(46vh,300px);background:linear-gradient(90deg,var(--cor),#14191b 75%);border-block:4px solid #fff;overflow:hidden;clip-path:polygon(0 9%,100% 0,100% 91%,0 100%);animation:tarja 1.15s cubic-bezier(.2,.9,.3,1) both}
 .tarja .grande{position:absolute;right:4%;top:50%;height:175%;width:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;-webkit-mask:linear-gradient(90deg,#0000,#000 22% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 22% 88%,#0000);animation:arte 1.15s linear both}
+/* arte com o rosto mais no alto: desce para a faixa não cortar a testa */
+.tarja .grande[src*="itachi-uchiha-akatsuki"]{top:73%}
 .dizeres{position:absolute;left:5%;bottom:17%;font-family:var(--estreita);font-stretch:condensed;font-style:italic;line-height:1;text-shadow:0 3px 0 #000,0 0 14px #000;max-width:70%;animation:dizer 1.15s cubic-bezier(.2,.9,.3,1) both}
 .dizeres b{display:block;font-size:clamp(2rem,9vw,4.4rem);text-transform:uppercase}.dizeres span{font-size:clamp(1rem,3.4vw,1.6rem)}
 @keyframes some{0%{opacity:0}14%,82%{opacity:1}100%{opacity:0}}

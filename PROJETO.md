@@ -23,7 +23,7 @@ Atualizado em 25/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Tela de preparação para escolher o deck antes da batalha.
 
 **Visual**
-- Arte em gravura japonesa em todas as cartas, com arte própria para as magias de assinatura.
+- Arte em gravura japonesa em todas as cartas, com arte própria para as magias de assinatura. O Itachi (Akatsuki) usa ilustração enviada pelo usuário, no lugar da gravura.
 - Mesa em 5 colunas, para celular em pé, celular deitado e computador, com o Vale do Fim ao fundo.
 - Carta grande com ícones de estilos, elementos e habilidades.
 - Efeitos de entrada, combate, derrota, estados, campo e troca de turno, com botão "Reduzir efeitos".
