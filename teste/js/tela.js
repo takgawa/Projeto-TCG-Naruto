@@ -688,6 +688,7 @@ function telaCemiterio(p, ban) { const c = ban ? M.G.j[p].banidas || [] : M.G.j[
 // ---------- toques ----------
 document.addEventListener('click', e => {
   if (e.target.id === 'camada' && cartaAberta) { fecharCarta(); return; }
+  if (e.target.id === 'camada' && !M && $('.folhaRegras,.folhaDeck')) { e.target.hidden = true; return; }
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.faz === 'girar') { girar(); return; }
   if (d.faz === 'emPe') { ficarEmPe = true; $('#virar').hidden = true; return; }
@@ -751,9 +752,9 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { e.preventDefault(); op.codigo = e.target.codigo.value.toUpperCase(); procurarSala(); });
 document.addEventListener('input', e => { if (e.target.name === 'codigo') op.codigo = e.target.value.toUpperCase(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !M && cartaAberta) fecharCarta(); else if (e.key === 'Escape' && M && !animando) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !M && cartaAberta) fecharCarta(); else if (e.key === 'Escape' && !M && $('.folhaRegras,.folhaDeck')) $('#camada').hidden = true; else if (e.key === 'Escape' && M && !animando) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
 const PREPARO_ = PREPARO({ C, D, arte, cor, kanji, op, termo, guardado, menu, verCarta: id => telaCarta({ id }), topo: onde => INICIO_.topo(onde), voltarAoInicio(id) { if (id) INICIO_.mostrar(id); menu(); scrollTo(0, 0); } });
-const INICIO_ = INICIO({ C, D, arte, kanji, op, guardado, menu, abrir, niveis: NIVEIS, tipos: TIPO, salva: () => REDE.salvo(), rede: () => ({ ocupado, erro: erroNet }), efeitos: () => FX.ligado, instalado: jaInstalado,
+const INICIO_ = INICIO({ C, D, arte, kanji, op, guardado, menu, abrir, niveis: NIVEIS, tipos: TIPO, salva: () => REDE.salvo(), rede: () => ({ ocupado, erro: erroNet }), efeitos: () => FX.ligado, instalado: jaInstalado, palavras: () => Object.keys(REGRA).filter(k => D.cartas.some(c => (c.palavras_chave || []).some(x => x.id === k) || (c.texto || '').includes(REGRA[k][0]))).map(k => [REGRA[k][0] + (REGRA[k][1].length ? ' X' : ''), REGRA[k][1]('X')]),
   verCarta: (id, volta) => telaCarta({ id }, volta), oficina: () => PREPARO_.oficina(), editar: id => PREPARO_.editar(id), criar: base => PREPARO_.criar(base) });
 const FX = EFEITOS({ C, get M() { return M; }, get eu() { return eu; }, lugar, centro, pausa, arte, cor, cartaHTML });
 window.TELA = { efeitos, cartao, get M() { return M; }, get eu() { return eu; } };

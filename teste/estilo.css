@@ -865,3 +865,33 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 }
 @media(prefers-reduced-motion:reduce){.cartinha{transition:none}}
 .calmo .cartinha{transition:none}
+
+/* popup das regras (js/regras.js): partes à esquerda, texto com rolagem própria, avançar embaixo */
+#camada .folhaRegras{width:min(100%,940px);height:min(720px,100dvh - 28px);padding:0;gap:0;overflow:hidden;border:2px solid var(--moldura);grid-template:"topo topo" auto "abas texto" minmax(0,1fr) "abas pe" auto/210px minmax(0,1fr)}
+.topoR{grid-area:topo;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 20px;background:#12202b;border-bottom:1px solid var(--linha)}
+.topoR h2{font:700 1.35rem/1.2 var(--estreita);text-transform:uppercase;color:var(--ouro)}
+.fecharR{width:44px;height:44px;border-radius:6px;font-size:1.7rem;line-height:1;text-align:center}.fecharR:hover{background:var(--mata2)}
+.abasR{grid-area:abas;display:grid;align-content:start;gap:3px;padding:12px 10px;background:#12202b;border-right:1px solid var(--linha);overflow:auto}
+.abasR button{min-height:44px;padding:6px 12px;border-radius:6px;font:600 1.02rem/1.15 var(--estreita);color:#c9d3d6}.abasR button:hover{background:var(--mata2)}
+.abasR [aria-current]{background:linear-gradient(#f6cf83,#e0a245)!important;color:#2a1a05}
+.textoR{grid-area:texto;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px;display:grid;align-content:start;gap:12px;font-size:1rem;line-height:1.5}.textoR:focus{outline:none}
+.textoR h2{font:700 1.5rem/1.15 var(--estreita)}.textoR h3{margin-top:8px;font:700 1.08rem/1.2 var(--estreita);color:var(--ouro)}
+.textoR p{max-width:68ch}.textoR ul{margin:0;padding-left:20px;display:grid;gap:6px;max-width:68ch}.textoR li::marker{color:var(--ouro)}
+.dicaR{padding:10px 14px;border-radius:7px;background:#22394a;color:#dbe6ea}
+.numerosR{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.numerosR div{display:grid;gap:3px;padding:10px 6px;border-radius:7px;background:#1f3342;text-align:center}.numerosR b{font:800 1.9rem/1 var(--estreita);color:var(--ouro)}.numerosR span{font-size:.84rem;line-height:1.25}
+.passosR{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:p}.passosR li{counter-increment:p;display:grid;grid-template-columns:30px 104px 1fr;gap:10px;align-items:center;padding:8px 12px;border-radius:7px;background:#1f3342;line-height:1.35}
+.passosR li::before{content:counter(p);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--selo);color:#fff;font:700 1rem/1 var(--estreita)}
+.tiposR{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.tiposR>div{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:start}.tiposR h3{margin:0 0 3px}.tiposR p{font-size:.92rem;line-height:1.4}
+.dueloR{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:12px;border-radius:7px;background:#1f3342}.ladoR{display:flex;align-items:center;gap:8px}.ladoR .cartinha{width:88px}.contra-seta{font-size:1.6rem;color:var(--ouro)}
+.textoR dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.textoR dl div{padding:9px 12px;border-radius:7px;background:#1f3342}.textoR dt{font:700 1.02rem/1.3 var(--estreita)}.textoR dd{margin:0;font-size:.92rem;line-height:1.4;color:#d3dde0}
+.peR{grid-area:pe;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:10px 24px;border-top:1px solid var(--linha)}.peR small{color:var(--suave)}.peR>:first-child{justify-self:start}.peR>:last-child{justify-self:end}
+@media(max-width:699px){
+  #camada:has(.folhaRegras){padding:8px}
+  #camada .folhaRegras{height:calc(100dvh - 16px);grid-template:"topo" auto "abas" auto "texto" minmax(0,1fr) "pe" auto/minmax(0,1fr)}
+  .topoR{padding:4px 6px 4px 14px;border:0}
+  .abasR{grid-template-columns:repeat(4,1fr);gap:4px;padding:0 8px 8px;border-right:0;border-bottom:1px solid var(--linha)}.abasR button{padding:4px;text-align:center;font-size:.86rem;background:var(--mata2)}
+  .textoR{padding:16px 14px}.numerosR{grid-template-columns:1fr 1fr}.tiposR,.textoR dl,.dueloR{grid-template-columns:1fr}.ladoR{justify-content:center}
+  .passosR li{grid-template-columns:30px 1fr;gap:2px 10px}.passosR li::before{grid-row:1/3}.passosR span{grid-column:2}
+  .peR{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}.peR .bt{padding:8px 12px;font-size:.92rem}
+}
+@media(max-height:560px) and (min-width:560px){.topoR{padding:0 6px 0 16px}.abasR{padding:6px}.abasR button{min-height:38px}.textoR{padding:12px 18px}.peR{padding:5px 18px}.peR .bt{min-height:40px;padding:5px 12px}}

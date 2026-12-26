@@ -88,7 +88,7 @@ function html() {
   <section class="iDecks"><h2>${ic('decks')}Decks</h2><div class="quadro" id="vitrine">${vitrine()}</div></section>
   <section class="iColecao"><h2>${ic('cartas')}Coleção do jogo</h2><div class="quadro"><button class="enciclopedia" data-ini="ir" data-id="colecao"><span class="capas" aria-hidden="true">${CAPA.map(id => arte(id, 'mini')).join('')}</span><b>Ver todas as cartas</b><small>${CARTAS.length} cartas: ninjas, jutsus, armadilhas, suportes e campos</small></button>
   <div class="composicao"><h3>Campeões em destaque</h3><div class="trio">${destaques.map(id => cartinha(id)).join('')}</div></div></div></section></div>
-  <footer class="iniPe"><button class="bt" data-faz="efeitos">${ic('efeitos')}${T.efeitos() ? 'Reduzir efeitos' : 'Ligar todos os efeitos'}</button>${T.instalado() ? '' : `<button class="bt" data-faz="instalar">${ic('aparelho')}Colocar na tela inicial</button>`}<a class="bt" href="https://github.com/takgawa/Projeto-TCG-Naruto/blob/main/${window.TESTE ? 'teste/' : ''}regras_do_jogo.md" target="_blank" rel="noopener">${ic('regras')}Regras do jogo</a></footer></div>`;
+  <footer class="iniPe"><button class="bt" data-faz="efeitos">${ic('efeitos')}${T.efeitos() ? 'Reduzir efeitos' : 'Ligar todos os efeitos'}</button>${T.instalado() ? '' : `<button class="bt" data-faz="instalar">${ic('aparelho')}Colocar na tela inicial</button>`}<button class="bt" data-ini="regra">${ic('regras')}Regras do jogo</button></footer></div>`;
 }
 
 // ---------- coleção ----------
@@ -112,6 +112,7 @@ function completo() {
   T.abrir(`<h2>${d.meu ? d.nome : `${d.nome}, ${d.titulo}`}</h2><div class="galeria">${ordenar(d.cartas, d.principal).map(([id, q]) => cartinha(id, q, 'completo')).join('') || '<p>Nenhuma carta ainda.</p>'}</div><button class="bt forte" data-faz="fecharInst">Fechar</button>`);
   $('#camada .folha').classList.add('folhaDeck');
 }
+const regras = REGRAS({ C, cartinha, abrir: T.abrir, palavras: T.palavras });
 function toque(d) {
   if (d.rival) { op.rival = d.rival; trocar('#rivais', rivais()); return true; }
   if (d.nivel) { op.nivel = d.nivel; T.guardado('nivel', d.nivel); trocar('#niveis', nivel()); return true; }
@@ -123,7 +124,8 @@ function toque(d) {
     case 'copiar': T.criar(d.id); return true;
     case 'editar': T.editar(d.id); return true;
     case 'completo': completo(); return true;
-    case 'carta': T.verCarta(d.id, d.de === 'completo' ? completo : null); return true;
+    case 'carta': T.verCarta(d.id, d.de === 'completo' ? completo : d.de === 'regras' ? regras.abrir : null); return true;
+    case 'regra': regras.abrir(d.id); return true;
     case 'filtro': { const [k, v] = d.id.split(':'); filtro[k] = v; trocar('#fichas', fichas()); trocar('#achadas', achadas()); return true; }
   }
   return false;
