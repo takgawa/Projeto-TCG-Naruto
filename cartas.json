@@ -1,5 +1,5 @@
 {
- "versao": "2.10",
+ "versao": "2.11",
  "data": "2026-12-26",
  "base": "cartas/*.md e decisões aprovadas até 25/12/2026",
  "regras": "regras_do_jogo.md",
@@ -8978,17 +8978,17 @@
     }
    ],
    "efeitos": [],
-   "texto": "Gedō Mazō. Contínua, Corações Roubados: Entra com 1 Coração e ganha outro ao derrotar um ninja, até 4. Quando seria derrotado, perde 1 Coração e fica com 3 de HP. Ativa, Máscaras Elementais [2], 1 vez por turno: Gaste 1 Coração para causar 3 de dano a um ninja adversário. Se o alvo cair, o Coração volta.",
+   "texto": "Gedō Mazō. Contínua, Corações Roubados: Entra sem Corações Roubados. Ganha 1 ao derrotar um ninja adversário em combate ou quando você sacrifica um aliado, até 4. Quando seria derrotado, perde 1 Coração Roubado e fica com 3 de HP. Sem nenhum, é derrotado. Ativa, Máscaras Elementais [2], 1 vez por turno: Gaste 1 Coração Roubado para causar 3 de dano a um ninja adversário. Se o alvo cair, o Coração Roubado volta.",
    "habilidade_continua": {
     "nome": "Corações Roubados",
-    "texto": "Entra com 1 Coração e ganha outro ao derrotar um ninja, até 4. Quando seria derrotado, perde 1 Coração e fica com 3 de HP."
+    "texto": "Entra sem Corações Roubados. Ganha 1 ao derrotar um ninja adversário em combate ou quando você sacrifica um aliado, até 4. Quando seria derrotado, perde 1 Coração Roubado e fica com 3 de HP. Sem nenhum, é derrotado."
    },
    "habilidade_ativa": {
     "nome": "Máscaras Elementais",
     "custo": 2,
     "limite_por_turno": 1,
     "quando_usar": "proprio_turno",
-    "texto": "Gaste 1 Coração para causar 3 de dano a um ninja adversário. Se o alvo cair, o Coração volta."
+    "texto": "Gaste 1 Coração Roubado para causar 3 de dano a um ninja adversário. Se o alvo cair, o Coração Roubado volta."
    },
    "magia_de_assinatura": {
     "id": "chuva-kakuzu--assinatura",
@@ -8996,7 +8996,7 @@
     "categoria": "tecnica",
     "custo": 5,
     "caracteristicas": [],
-    "texto": "Gaste todos os Corações. Para cada um, cause 3 de dano a um ninja adversário diferente.",
+    "texto": "Gaste todos os Corações Roubados. Para cada um, cause 3 de dano a um ninja adversário diferente.",
     "apos_uso": "volta_embaralhada_ao_deck"
    },
    "arquetipo": "Indestrutível",

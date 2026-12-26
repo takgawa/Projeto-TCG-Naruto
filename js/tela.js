@@ -326,7 +326,7 @@ function cartaHTML(id, o) {
   if (n) {
     if (n.dono === eu && minhasOps().some(o => o.k === 'ativa' && o.uid === n.uid)) marcas.push(['Jutsu', 'jut']);
     if (n.par) marcas.push(['Paralisado', 1]); if (n.ilusao) marcas.push(['Em ilusão', 1]); if (n.amaterasu) marcas.push(['Amaterasu', 1]); if (n.veneno) marcas.push(['Veneno', 1]); if (n.semPalavras) marcas.push(['Sem palavras', 1]);
-    if (n.caudas) marcas.push([n.caudas + '/9 caudas']); if (n.coracoes) marcas.push([n.coracoes + (n.coracoes > 1 ? ' Corações' : ' Coração')]); if (n.circulo) marcas.push(['Círculo']); if (n.portoes) marcas.push([n.portoes + 'º portão']); if (n.hira) marcas.push(['Hiraishin']); if (n.atkTurno) marcas.push([`+${n.atkTurno} ATQ`]);
+    if (n.caudas) marcas.push([n.caudas + '/9 caudas']); if (n.coracoes) marcas.push([n.coracoes + (n.coracoes > 1 ? ' Corações Roubados' : ' Coração Roubado')]); if (n.circulo) marcas.push(['Círculo']); if (n.portoes) marcas.push([n.portoes + 'º portão']); if (n.hira) marcas.push(['Hiraishin']); if (n.atkTurno) marcas.push([`+${n.atkTurno} ATQ`]);
     for (const k of ['guardiao', 'impeto', 'genjutsu', 'golpe_em_area', 'paralisia', 'ataque_duplo']) if (marcas.length < 3 && M.kw(n, k) && (k !== 'impeto' || n.enjoo)) marcas.push([PC[k]]);
     if (marcas.length < 3 && n.enjoo && !M.kw(n, 'impeto')) marcas.push(['Novo']);
   } else if (f && f.copia) marcas.push(['Cópia']);
@@ -448,7 +448,7 @@ const REGRA = {
 const termo = s => s.replace(/\bATK\b/g, 'ATQ').replace(/(\d) HP\b/g, '$1 de vida').replace(/\bHP\b/g, 'vida');
 /* Resumo impresso nos Campeões: [etiqueta, nome, texto, etapas]. A regra completa fica na lista da carta aberta. */
 const RESUMO = {
-  'chuva-kakuzu': [['c', 'Corações Roubados', 'derrotou: +1 Coração (máx. 4). Cairia: gasta 1 e volta com 3.'], ['a', 'Máscaras Elementais', 'gasta 1 Coração: 3 de dano.']],
+  'chuva-kakuzu': [['c', 'Corações Roubados', 'derrotou ou sacrificou: +1 (máx. 4). Cairia: gasta 1 e volta com 3.'], ['a', 'Máscaras Elementais', 'gasta 1 Coração Roubado: 3 de dano.']],
   'chuva-konan': [['c', 'Mar de Papel', 'causou dano em combate: 3 Selos nas próximas 5 cartas do rival.'], ['a', 'Dança do Papel', 'esconde mais 2 Selos.']],
   'chuva-hidan': [['c', 'Ritual de Jashin', 'dano nele também fere o rival (até 3 por turno).'], ['a', 'Autossacrifício', '2 de dano nele mesmo.']],
   'fogo-naruto-uzumaki-jinchuriki-da-kyubi': [['c', 'Fúria da Kyūbi', '+1 cauda por luta.', [[1, 'Regeneração'], [4, 'Golpe em Área'], [6, 'Barreira'], [9, 'Vitória']]], ['a', 'Kage Bunshin', 'cria um Clone 1/1.']],
@@ -525,7 +525,7 @@ document.addEventListener('pointerdown', e => { toque = e.pointerType !== 'mouse
 function miolo(c) {
   const { id, n, f } = c, d = C[id], ac = f && f.assinatura, s = d.magia_de_assinatura, est = estados(n);
   // A carta mostra os valores impressos; aqui entram os de agora.
-  if (n) est.unshift(`Ataque ${M.atk(n)}${M.atk(n) !== d.atk ? ` (na carta, ${d.atk})` : ''} e vida ${n.hp} de ${M.maxHp(n)}`, ...(n.caudas ? [`${n.caudas} de 9 caudas`] : []), ...(n.portoes ? [`${n.portoes}º portão aberto`] : []), ...(n.coracoes ? [`${n.coracoes} de 4 Corações`] : []));
+  if (n) est.unshift(`Ataque ${M.atk(n)}${M.atk(n) !== d.atk ? ` (na carta, ${d.atk})` : ''} e vida ${n.hp} de ${M.maxHp(n)}`, ...(n.caudas ? [`${n.caudas} de 9 caudas`] : []), ...(n.portoes ? [`${n.portoes}º portão aberto`] : []), ...(n.id === 'chuva-kakuzu' ? [`${n.coracoes} de 4 Corações Roubados`] : []));
   // A cópia na mão com o Campeão em campo vale como assinatura: só ela interessa.
   const l = ac ? [{ tipo: 'Efeito', txt: termo(s.texto) }, { tipo: 'Depois de usar', txt: 'Volta embaralhada ao deck.' }] : efeitos(id);
   const ics = ICONES.separar(ac ? d.magia_de_assinatura.caracteristicas : d.caracteristicas).icones;

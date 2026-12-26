@@ -33,8 +33,8 @@ const ass = id => id + '--assinatura';
 
 const KAKUZU = 'chuva-kakuzu', HIDAN = 'chuva-hidan', PACTO = 'chuva-pacto-de-sangue', CAMPO_SELOS = 'chuva-campo-de-selos', LIVRO = 'chuva-livro-de-recompensas', DESTILADOR = 'chuva-destilador-de-venenos',
   KONAN = 'chuva-konan', MESTRE = 'chuva-mestre-dos-selos', DESFAZER = 'chuva-desfazer-em-papel';
-// Corações do Kakuzu (com quantos entra, máximo e HP com que ele volta) e limite do Ritual de Jashin por turno.
-const CORACOES = { inicio: 1, max: 4, volta: 3 }, RITUAL = 3;
+// Corações Roubados do Kakuzu (com quantos entra, máximo e HP com que ele volta) e limite do Ritual de Jashin por turno.
+const CORACOES = { inicio: 0, max: 4, volta: 3 }, RITUAL = 3;
 // Selos Explosivos: cada um cai, ao acaso, em uma das próximas cartas do deck rival (o topo é o fim da lista).
 const SELOS_PERTO = 5;
 class Fim extends Error {}
@@ -168,7 +168,7 @@ function criarPartida(cfg) {
       if (q > 0) { n.ritual += q; enfileirar(n.dono, 0, n.ordem, function* () { reg(`Ritual de Jashin: ${q} de dano ao jogador.`); danoJogador(1 - n.dono, q, { p: n.dono, slot: n.slot, por: 'ritual' }); }); }
       if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'efeito' }); } });
     }
-    if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); reg(`${nome(n)} perde um Coração e continua de pé.`); }
+    if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); reg(`${nome(n)} perde um Coração Roubado e continua de pé.`); }
     if (n.hp <= 0) n.golpe = o;
     else if (n.id === NARUTO && era) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(n)) ganharCauda(n, false); });
     return v;
@@ -214,6 +214,7 @@ function criarPartida(cfg) {
   }
 
   const fortalecer = (n, v) => { n.atkB += v; n.hpB += v; n.hp += v; };
+  function roubarCoracao(k) { if (k.coracoes < CORACOES.max) { k.coracoes++; reg(`Kakuzu ganha um Coração Roubado (${k.coracoes}).`); } }
   function limparMortos() {
     const mortos = todos().filter(n => n.hp <= 0);
     if (!mortos.length) return;
@@ -250,8 +251,8 @@ function criarPartida(cfg) {
       const g = n.golpe || {}, k = g.por;
       if (!k || k.dono === n.dono || !efetivo(k)) continue;
       if (k.id === NARUTO && g.modo === 'combate' && emCampo(k)) enfileirar(k.dono, 0, k.ordem, function* () { if (emCampo(k)) ganharCauda(k, true); });
-      // Corações Roubados: só em combate. Nas Máscaras, o Coração gasto volta, sem somar outro.
-      if (k.id === KAKUZU && g.modo === 'combate' && emCampo(k) && k.coracoes < CORACOES.max) { k.coracoes++; reg(`Kakuzu rouba um Coração (${k.coracoes}).`); }
+      // Corações Roubados: derrota, só em combate. Nas Máscaras, o Coração gasto volta, sem somar outro.
+      if (k.id === KAKUZU && g.modo === 'combate' && emCampo(k)) roubarCoracao(k);
       const gm = kw(k, 'gedo_mazo');
       if (gm && !def(n).ficha && (g.modo === 'combate' || (g.modo === 'habilidade' && emCampo(k)))) {
         const q = (def(n).caracteristicas || []).some(c => c === 'Bijū' || c === 'Jinchūriki') ? 2 : 1;
@@ -363,6 +364,7 @@ function criarPartida(cfg) {
     const l = clones(p).filter(n => n.uid !== fora); let a = l[0];
     if (l.length > 1) a = achar((yield pedir(p, 'escolha', l.map(n => ({ k: 'alvo', alvo: n.uid, txt: `${rotulo(n)}, espaço ${n.slot + 1}` })), 'Escolha o clone que será sacrificado', { prop: 'sacrificio', ctx })).alvo);
     reg(`${quem(p)} sacrifica ${nome(a)}.`); a.hp = 0; a.golpe = {}; limparMortos();
+    const k = temNinja(p, KAKUZU); if (k) roubarCoracao(k);
   }
 
   // Esferas de Vácuo: o jogador distribui os 3 pontos ao jogar, um por vez; cada ninja recebe o total dele de uma vez só.

@@ -281,7 +281,7 @@ Quando há X, o número vem escrito na carta.
 | **Efeito negativo** | O que uma carta adversária colocou no ninja: Paralisia, ilusão, Veneno, redução de ATK ou HP. Não inclui marcadores de Maldição nem custos da própria carta. |
 | **Marcador de Maldição** | Fica no jogador. Ele perde 1 de vida por marcador no início do turno dele. Limite de 3; os marcadores não saem sozinhos. |
 | **Selo Explosivo** | Cada selo é escondido, ao acaso, em uma das próximas 5 cartas do deck adversário (ou nas que restarem, se forem menos). Quem compra a carta sofre 1 de dano por selo. Se o deck for embaralhado, o selo continua na mesma carta. Se a carta sair do deck de outro jeito, o selo se perde sem explodir. |
-| **Cauda, Sintonia, Coração** | Contadores próprios do Naruto Jinchūriki e da Gedō Mazō, do Killer Bee e do Kakuzu. |
+| **Cauda, Sintonia, Coração Roubado** | Contadores próprios do Naruto Jinchūriki e da Gedō Mazō, do Killer Bee e do Kakuzu. |
 | **Ferido** | Ninja que está com menos HP do que o máximo dele. |
 | **Aliado** | Outro ninja seu, nunca o próprio. |
 | **Sacrificar** | Derrotar um ninja seu para pagar um efeito. Conta como ser derrotado. |
@@ -327,7 +327,7 @@ Quando há X, o número vem escrito na carta.
 
 **Olho que Copia (Kakashi, Ninja que Copia):** copia uma palavra-chave que o alvo tem naquele momento e que o Kakashi ainda não tem. Uma Barreira já gasta não pode ser copiada. A Barreira copiada some no fim do prazo, se não for usada antes.
 
-**Corações Roubados (Kakuzu):** ele ganha o Coração quando derrota um ninja em combate, atacando ou revidando. Nas Máscaras Elementais, o Coração gasto volta se o alvo cair, mas não vem outro junto. Ninjas derrotados pelo Jiongu não dão Coração. Quando ele gasta um Coração para não cair, a troca acontece na hora, e quem o atacou não o derrotou.
+**Corações Roubados (Kakuzu):** ele entra em campo sem nenhum, e o máximo é 4. Ganha 1 quando derrota um ninja adversário em combate, atacando ou revidando, inclusive um criado por efeito. Ganha 1 também sempre que o dono dele sacrifica um aliado com o Kakuzu em campo. Aliado que cai em combate ou por dano não é sacrifício. Nas Máscaras Elementais, o Coração Roubado gasto volta se o alvo cair, mas não vem outro junto. Ninjas derrotados pelo Jiongu não dão Coração Roubado. No dano letal, ele gasta 1 na hora e fica com 3 de HP, e quem o atacou não o derrotou. Sem nenhum, é derrotado. Outra cópia que entrar depois começa do zero.
 
 **Mar de Papel (Konan):** vale quando ela ataca, quando revida e quando ataca o jogador diretamente. Se uma Barreira anular o dano, nenhum selo é escondido. O número de selos em cada deck é público; as cartas em que eles estão, não.
 
