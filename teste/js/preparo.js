@@ -31,10 +31,11 @@ function escolha() {
 // ---------- criar e escolher o que editar ----------
 function oficina() {
   const meus = D.meus(), cheio = meus.length >= D.MAX;
-  return `<h1 class="menor">Meus decks</h1><p class="contra">${CONTA.logado() ? 'Ficam salvos na sua conta e aparecem' : 'Ficam salvos neste navegador e aparecem'} na preparação para a batalha.</p>${CONTA.html()}
+  const h = `<h1 class="menor">Meus decks</h1><p class="contra">${CONTA.logado() ? 'Ficam salvos na sua conta e aparecem' : 'Ficam salvos neste navegador e aparecem'} na preparação para a batalha.</p>${CONTA.html()}
   ${meus.length ? `<div class="listaDecks">${meus.map(d => { const p = D.problemas(d.cartas); return `<div class="itemDeck">${retrato(d.principal, 'mini')}<p><b>${d.nome}</b><small class="${p.length ? 'falta' : 'certo'}">${p.length ? p[0] : 'Pronto para jogar'}</small></p><button class="bt" data-prep="editar" data-id="${d.id}">Editar</button><button class="bt" data-prep="apagar" data-id="${d.id}">${v.apagar === d.id ? 'Apagar mesmo?' : 'Apagar'}</button></div>`; }).join('')}</div>` : ''}
   <h2>Criar um deck novo</h2>${cheio ? `<p>Você chegou ao limite de ${D.MAX} decks. Apague um para criar outro.</p>` : `<div class="bases"><button class="bt forte" data-prep="criar">Começar do zero</button>${D.prontos.map(d => `<button class="bt" data-prep="criar" data-id="${d.id}">Copiar ${D.rotulo(d)}</button>`).join('')}</div>`}
   <button class="bt voltar" data-prep="sair">${v.ctx ? 'Voltar à preparação' : 'Voltar ao menu'}</button>`;
+  return v.ctx ? h : `<div class="ini">${T.topo('oficina')}<div class="iniMeio">${h}</div></div>`;
 }
 
 // ---------- editor ----------
@@ -66,10 +67,13 @@ document.addEventListener('input', e => { if (e.target.name === 'nomeDeck' && v 
 addEventListener('decks', () => {
   if (!v) return;
   if (v.tela !== 'editor') { desenhar(); return; }
-  const d = D.achar(v.id), n = $('.nomeDeck'); if (!d) { ir(v.volta || 'oficina'); return; }
+  const d = D.achar(v.id), n = $('.nomeDeck'); if (!d) { voltar(); return; }
   if (n !== document.activeElement) n.value = d.nome; placar();
 });
 
+// Do editor, para de onde a pessoa veio: a tela inicial, a preparação ou a lista de decks.
+const voltar = () => { if (v.volta === 'inicio') T.voltarAoInicio(D.achar(v.id) && v.id); else ir(v.volta || 'oficina'); };
+const doInicio = (id, tipo) => { v = {}; ir('editor', { id, tipo, pais: 'todos', volta: 'inicio' }); };
 /* Devolve true se o toque era daqui. */
 function toque(d, b) {
   if (!v) return false;
@@ -82,7 +86,7 @@ function toque(d, b) {
     case 'editar': ir('editor', { id: d.id, tipo: 'todas', pais: 'todos', volta: v.tela }); return true;
     case 'criar': { const id = D.criar(d.id); if (id) ir('editor', { id, tipo: d.id ? 'deck' : 'todas', pais: 'todos', volta: v.ctx ? 'escolha' : 'oficina' }); return true; }
     case 'apagar': if (v.apagar === d.id) { D.apagar(d.id); if (op.deck === d.id) op.deck = null; v.apagar = null; } else v.apagar = d.id; desenhar(); return true;
-    case 'pronto': if (v.volta === 'escolha' && D.vale(D.achar(v.id))) { op.deck = v.id; T.guardado('deck', v.id); } ir(v.volta || 'oficina'); return true;
+    case 'pronto': if (['escolha', 'inicio'].includes(v.volta) && D.vale(D.achar(v.id))) { op.deck = v.id; T.guardado('deck', v.id); } voltar(); return true;
     case 'sair': if (v.ctx) ir('escolha'); else T.menu(); return true;
     case 'confirmar': { const x = escolhido(); if (!x) return true; if (v.ctx.rede) { v.enviando = true; desenhar(); } v.ctx.confirmar(x.id); return true; }
   }
@@ -92,6 +96,8 @@ return {
   toque,
   abrir(ctx) { v = { ctx }; ir('escolha'); },
   oficina() { v = {}; ir('oficina'); },
+  editar(id) { doInicio(id, 'deck'); },
+  criar(base) { const id = D.criar(base); if (id) doInicio(id, base ? 'deck' : 'todas'); },
   fechar() { v = null; },
   // A sala mudou: redesenha só se for diferente e se a pessoa estiver na escolha.
   estado(e) { if (!v || !v.ctx) return; const c = v.ctx, era = JSON.stringify([c.estado, c.aviso]); Object.assign(c, e); if (c.estado && c.estado.meu) v.enviando = false; if (JSON.stringify([c.estado, c.aviso]) !== era && v.tela === 'escolha') desenhar(); },

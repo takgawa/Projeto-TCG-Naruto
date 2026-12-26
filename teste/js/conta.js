@@ -13,12 +13,15 @@ const nomeSalvo = v => { try { if (v === undefined) return localStorage.getItem(
 const logado = () => ativo && !!DECKS.dono();
 
 // ---------- tela ----------
-function html() {
+// curta: a versão do topo da tela inicial, com menos texto.
+function html(curta) {
   if (!ativo) return '';
+  if (curta) return logado() ? `<div class="conta curta"><p><b>${DECKS.limpo(nomeSalvo()) || 'Conta Google'}</b><small role="status">${erro || aviso || (window.TESTE ? 'Mesmos decks da versão oficial' : 'Decks salvos na conta')}</small></p><button class="bt" data-faz="sairConta">Sair</button></div>`
+    : `<div class="conta curta"><p><b>Visitante</b><small role="status">${erro || 'Entre para ter seus decks em qualquer aparelho'}</small></p><button class="bt" data-faz="entrarConta" ${entrando ? 'disabled' : ''}>${entrando ? 'Entrando…' : 'Entrar com Google'}</button></div>`;
   if (logado()) return `<div class="conta"><p><b>${DECKS.limpo(nomeSalvo()) || 'Conta Google'}</b><small role="status">${erro || aviso || SALVOS}</small></p><button class="bt" data-faz="sairConta">Sair</button></div>`;
   return `<div class="conta"><p><b>Seus decks no celular e no computador</b><small role="status">${erro || (window.TESTE ? 'Entre com a sua conta Google para usar os mesmos decks da versão oficial. Os feitos aqui também vão para ela.' : 'Entre com a sua conta Google para salvá-los. É opcional.')}</small></p><button class="bt" data-faz="entrarConta" ${entrando ? 'disabled' : ''}>${entrando ? 'Entrando…' : 'Entrar com Google'}</button></div>`;
 }
-const pintar = () => document.querySelectorAll('.conta').forEach(e => { const h = html(); if (e.outerHTML !== h) e.outerHTML = h; });
+const pintar = () => document.querySelectorAll('.conta').forEach(e => { const h = html(e.classList.contains('curta')); if (e.outerHTML !== h) e.outerHTML = h; });
 const avisar = () => { pintar(); dispatchEvent(new Event('decks')); };   // a lista de decks mudou por fora da tela
 
 // ---------- login ----------
