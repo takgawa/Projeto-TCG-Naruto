@@ -25,3 +25,26 @@ O commit que criou a pasta `teste/` não vai para a oficial.
 
 | Mudança | Por quê | Commit | Situação |
 |---|---|---|---|
+| **O defensor só revida se sobreviver ao golpe.** Quem cai não causa o dano do próprio ATK. O 1 do Escudo de Areia continua, e o Kakuzu salvo por um Coração Roubado revida. | Pedido do dono do projeto: um 3/2 que ataca um 2/2 vence e sai ileso; contra um 1/4, sai ferido. | `4349b60` | Em teste desde 26/12/2026, sem ok para a oficial |
+
+### Medição da regra do revide
+
+Vitórias de cada deck contra os outros dez, com o computador no nível Normal: 26.400 partidas de cada versão, 4.800 por deck, margem de cerca de 1,5 ponto.
+
+| Deck | Oficial | Teste |
+|---|---|---|
+| Time Gai | 39% | 80% |
+| Minato | 25% | 42% |
+| Gaara | 51% | 61% |
+| Rasa | 53% | 54% |
+| Naruto (Modo Sábio) | 47% | 44% |
+| Naruto (Jinchūriki) | 58% | 54% |
+| Sasuke | 54% | 46% |
+| Kakashi | 60% | 52% |
+| Itachi | 51% | 43% |
+| Konan | 55% | 39% |
+| Kakuzu | 57% | 36% |
+
+Quem começa vence 51% na oficial e 57% no teste. As partidas ficaram mais curtas: de 12,8 para 10,9 rodadas.
+
+Para decidir se a regra for aprovada: o Reflexo Elétrico (Relâmpago, ainda fora do jogo) diz "Seu ninja causa dano primeiro. Se o outro cair, não revida", e passaria a servir só na defesa.
