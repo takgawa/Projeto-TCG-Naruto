@@ -14,6 +14,23 @@
             "t": { ".validate": "newData.isNumber()" },
             "$outro": { ".validate": false }
           }
+        },
+        "historico": {
+          "$versao": {
+            ".read": "auth != null && auth.uid === $uid && ($versao == 'oficial' || $versao == 'teste')",
+            "lista": {
+              "$id": {
+                ".write": "auth != null && auth.uid === $uid && ($versao == 'oficial' || $versao == 'teste') && $id.matches(/^b[a-z0-9]{1,16}$/)",
+                ".validate": "newData.isString() && newData.val().length <= 1000"
+              }
+            },
+            "partidas": {
+              "$id": {
+                ".write": "auth != null && auth.uid === $uid && ($versao == 'oficial' || $versao == 'teste') && $id.matches(/^b[a-z0-9]{1,16}$/)",
+                ".validate": "newData.isString() && newData.val().length <= 60000"
+              }
+            }
+          }
         }
       }
     },

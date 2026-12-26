@@ -21,7 +21,7 @@ O commit que criou a pasta `teste/` não vai para a oficial.
 - **Salas online:** quem está no teste só joga com quem está no teste.
 - **Login na conta Google:** entrar ou sair em uma versão não muda a outra.
 
-**Não é separado:** os decks da conta. Quem entra com o Google no teste usa os mesmos decks da oficial, e mudar ou apagar em uma vale nas duas. Para separá-los é preciso mudar as regras do banco no painel do Firebase.
+**Não é separado:** os decks da conta. Quem entra com o Google no teste usa os mesmos decks da oficial, e mudar ou apagar em uma vale nas duas. Para separá-los é preciso mudar as regras do banco no painel do Firebase. O histórico de batalhas é separado, embora fique na mesma conta.
 
 ## Lista
 
@@ -31,6 +31,7 @@ O commit que criou a pasta `teste/` não vai para a oficial.
 | **Login com o Google ligado no teste,** com os mesmos decks da conta na oficial. | Pedido do dono do projeto: jogar no teste com o deck salvo em qualquer aparelho. | `95aa5a1` | No teste desde 26/12/2026. Só vale para o teste: não há o que levar para a oficial |
 | **Tela inicial nova:** topo com abas, oponentes com retrato, vitrine dos decks com as cartas de cada um e coleção com todas as cartas do jogo. Código em `js/inicio.js`, desenhos em `imagens/inicio/`. Não muda regra nem carta. | Pedido do dono do projeto, a partir de uma imagem de referência. | `c1c462b` | Em teste desde 26/12/2026, com o ok do dono para o teste; sem ok para a oficial |
 | **Regras do jogo em um popup,** no lugar do link para o GitHub: oito partes curtas, com exemplos e cartas do jogo. Texto em `js/regras.js`. Depende da tela inicial nova. | Pedido do dono do projeto: o botão levava para fora do site. | `c9b9878` | Em teste desde 26/12/2026, com o ok do dono para o teste; sem ok para a oficial. Se for para a oficial antes da regra do revide, corrigir a parte Combate |
+| **Histórico de batalhas com replay:** com a conta Google, as últimas 30 partidas ficam na aba Histórico, para rever na mesa jogada por jogada, com velocidade de 1x a 4x, lista de jogadas e a mão do rival. Cada partida pode ser baixada em um arquivo de texto e aberta de novo. Código em `js/historico.js` e `js/replay.js`. Depende da tela inicial nova. Não muda regra nem carta. | Pedido do dono do projeto: rever a batalha turno a turno para verificar bugs. | `9a64085` | Em desenvolvimento, sem ok. Para o histórico aparecer em outros aparelhos, publicar `ferramentas/firebase-regras.json` no painel do Firebase; sem isso, fica só no aparelho |
 
 ### Medição da regra do revide
 
