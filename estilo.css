@@ -553,7 +553,7 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 @keyframes rotulo{0%{transform:scale(.5);opacity:0}18%{transform:scale(1.15);opacity:1}75%{opacity:1}100%{transform:translateY(-16px);opacity:0}}
 .ferida{position:absolute;inset:0;box-shadow:inset 0 0 70px 18px #d02a18c0;animation:susto .6s ease-out both}
 /* celular: placa única, com o Campeão no retrato */
-.mesa-placa{--pw:236px;--pa:.2182;--r0:5.35%;--rw:12.4%;--k0:21.7%;--kw:.728;--s0:23.1%;--sd:3.47%;--sw:2.5%;--g0:60.1%;--gd:4.77%;--gw:4.6%;--fundo:url("mesa/placa-larga.webp");--ph:calc(var(--pw)*var(--pa))}
+.mesa-placa{--pw:min(256px,100vw - 134px);--pa:.1713;--r0:1.3%;--rw:14.6%;--k0:19.3%;--kw:.765;--s0:21.7%;--sd:5.94%;--sw:4.9%;--g0:81.7%;--gd:4.16%;--gw:3.6%;--ph:calc(var(--pw)*var(--pa))}
 .placaC,.chakraC,.reservaC{position:absolute;left:0;bottom:0;width:var(--pw);height:calc(var(--pw)*var(--pa))}
 .placaC{background:url("imagens/mesa/placa-larga.webp") 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #000a)}
 .naVez .placaC{filter:drop-shadow(0 0 1px #ffe9a8) drop-shadow(0 0 7px #ffcf5a)}
@@ -574,8 +574,6 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 #mesa>.barra.mira::after,#mesa>.barra.mirado::after{inset:auto auto -3px -3px;width:calc(var(--pw) + 6px);height:calc(var(--pw)*var(--pa) + 6px)}
 #mesa>.barra.alvo .placaC{filter:drop-shadow(0 0 6px #ff4a35)}
 .mesa-placa .quem{left:calc(var(--pw) + 8px);right:0;top:0;bottom:0;flex-flow:column;justify-content:center;align-items:flex-start;gap:3px}.mesa-placa .quem .nome{max-width:100%}
-@media(orientation:portrait) and (max-width:389px),(orientation:portrait) and (max-height:760px){.mesa-placa{--pw:212px}.placaC .numero{font-size:.7rem}.barra .placaC .vida{font-size:.92rem}.chakraC .qt{font-size:.7rem}.chakraC .qt b{font-size:1rem}.mesa-placa .quem{gap:1px}}
-.mesa-placa.online:not(.com-chat) #mesa>.rival{--pw:min(212px,100vw - 138px);padding:0}
 /* fases do turno */
 .trilha{list-style:none;margin:0;padding:0;display:flex;gap:4px;font:700 .76rem/1 var(--estreita);white-space:nowrap}
 .trilha li{padding:6px 9px;border-radius:5px;background:#101a1acc;color:#9fb0aa;flex:1;text-align:center}
@@ -590,8 +588,7 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 }
 .faixa .acoes{width:100%}
 @media(orientation:landscape) and (min-width:560px){
-  .mesa-placa{--pa:.3016;--r0:7.3%;--rw:16.9%;--k0:29.8%;--kw:.627;--s0:30.75%;--sd:4.305%;--sw:3.3%;--g0:77.2%;--gd:6.35%;--gw:6.2%;--linha:20px;--pw:var(--lat);--ph:calc(var(--linha) + var(--pw)*var(--pa))}
-  .mesa-placa.online:not(.com-chat) #mesa>.rival{--pw:var(--lat)}
+  .mesa-placa{--pa:.2194;--r0:1.5%;--rw:18.7%;--k0:24.6%;--kw:.698;--s0:26.5%;--sd:4.82%;--sw:4.1%;--g0:76.4%;--gd:5.36%;--gw:4.6%;--linha:20px;--pw:var(--lat);--ph:calc(var(--linha) + var(--pw)*var(--pa))}
   .placaC{background-image:url("imagens/mesa/placa.webp")}
   .mesa-placa .quem{left:3px;right:64px;top:0;bottom:auto;height:var(--linha);flex-flow:row;justify-content:flex-start;align-items:center;gap:0 6px;font-size:.74rem}.mesa-placa .quem .nome{font-size:.84rem;max-width:none}
   .chakraC .qt{left:auto;right:3px;top:-10px;transform:translateY(-50%);font-size:.82rem}.chakraC .qt b{font-size:1.15rem}
@@ -664,5 +661,57 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 .btLog{white-space:nowrap}
 @media(max-width:1399px),(max-height:700px){.btLog span{display:none}}
 @media(orientation:landscape) and (max-height:599px){.trilha li:not(.dono){padding:4px 3px;font-size:.62rem;flex:1 1 0;white-space:nowrap}}
-@media(orientation:portrait){.mesa-placa .quem{flex-flow:row wrap;align-content:center;justify-content:flex-start;align-items:center;gap:2px 6px}.mesa-placa .quem .nome{flex:0 0 100%}.mesa-placa .quem .tempo{font-size:.72rem;padding:0 6px}.mesa-placa.online #mesa>.barra:first-child .quem{right:50px}}
-@media(orientation:landscape) and (max-width:740px){.faixa:has(.painel) .acoes{visibility:hidden}}
+
+/* ---------- celular: placa nova, botões, Log e Chat numa fileira só, sem nada por cima da mesa ---------- */
+.mesa-placa .retratoC{top:7.5%;height:85%;border-radius:0;clip-path:polygon(16% 0,84% 0,100% 16%,100% 84%,84% 100%,16% 100%,0 84%,0 16%)}
+.mesa-placa .placaC .calha{top:20.5%;height:23.5%;clip-path:polygon(0 0,100% 0,96.6% 100%,0 100%)}
+.mesa-placa .calha .resta{background-image:url("imagens/mesa/vida-celular.webp")}
+.mesa-placa .placaC .numero{top:32.5%}
+.mesa-placa .chakraC .pastilha{top:71.6%;height:17%}
+.mesa-placa .reservaC .gema{top:71.6%;height:20.5%;background:url("imagens/mesa/gema-celular.webp") 50%/100% 100%}
+.mesa-placa .pastilha.falta{border-radius:99px}
+.mesa-placa.online #abreChat{display:none}
+.btChat.nova{background:var(--selo);border-color:var(--selo);color:#fff}
+.mesa-placa .faixa .acoes .bt{min-width:0;padding:3px 4px;white-space:nowrap}
+.mesa-placa .faixa:has(.resumo) .diz,.mesa-placa .faixa:has(.resumo) .trilha{display:none}
+.mesa-placa .painel.resumo{position:static;transform:none;order:0;margin:auto 0;min-height:0;max-height:100%;padding:5px 8px;gap:4px 8px}
+.mesa-placa .painel.resumo .retrato{display:none}
+.mesa-placa .painel.resumo h3{font-size:.86rem;flex:1 1 0;order:0}.mesa-placa .painel.resumo .x{order:2;width:32px;height:32px}
+.mesa-placa .painel.resumo .ver{order:1;flex:0 0 auto;min-height:32px;padding:3px 9px;font-size:.76rem}
+.mesa-placa .painel.resumo .dica,.mesa-placa .painel.resumo .ops,.mesa-placa .painel.resumo .jutsu{order:3;font-size:.76rem;line-height:1.25}
+.mesa-placa .faixa .acoes{order:4}
+@media(orientation:portrait){
+  .mesa-placa .faixa{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px}
+  .mesa-placa .faixa:has(.resumo){grid-template-rows:minmax(0,1fr) auto}
+  .mesa-placa .faixa .acoes{gap:4px}.mesa-placa .faixa .acoes .bt{flex:1 1 auto;font-size:.76rem}
+  .mesa-placa .quem{left:calc(var(--pw) + 8px);right:0;top:0;bottom:50%;flex-flow:row;justify-content:flex-start;align-items:center;gap:0 6px}
+  .mesa-placa .quem .nome{flex:0 1 auto;max-width:none;font-size:.84rem}.mesa-placa .quem .tempo{font-size:.7rem;padding:0 5px}
+  .mesa-placa .quem .info:last-child{position:absolute;right:2px;top:calc(100% + 3px);font-size:.76rem}
+  .mesa-placa .chakraC .qt{left:calc(100% + 8px);top:73%;transform:translateY(-50%);font-size:.76rem}.mesa-placa .chakraC .qt b{font-size:1.08rem}
+  .mesa-placa .chakraC .moeda,.mesa-placa .chakraC .preco{left:calc(100% + 45px);top:73%;transform:translateY(-50%);font-size:.66rem}
+  .mesa-placa .chakraC .preco{font-size:.76rem}.pagando .moeda,.semChakra .moeda{display:none}
+}
+@media(orientation:portrait) and (max-height:760px){.mesa-placa .faixa{grid-template-rows:minmax(0,1fr) auto}}
+@media(orientation:landscape){
+  .mesa-placa .faixa .acoes{gap:4px}.mesa-placa .faixa .acoes .bt{flex:1 1 29%;font-size:.72rem}
+  .mesa-placa .painel.resumo h3{flex:1 1 0}.mesa-placa .painel.resumo .ver{flex:1 1 100%;order:4}
+}
+/* celular baixo: cartas um pouco menores para o resumo da carta caber na faixa do meio */
+@media(orientation:portrait) and (max-height:760px){
+  :root:has(body.mesa-placa){--c:min(18.2vw,9.9vh);--t:min(calc(var(--h)*.5),6.5vh);--b:min(calc(var(--h)*.42),5.3vh)}
+  .mesa-placa .resumo .jutsu p{display:none}.mesa-placa .painel.resumo .jutsu .bt{min-height:32px;padding:3px 10px;font-size:.8rem}
+  .mesa-placa .painel.resumo{padding:3px 8px;gap:3px 8px}
+}
+@media(orientation:landscape){
+  .mesa-placa .painel.resumo .ver{min-height:28px}.mesa-placa .painel.resumo .jutsu .bt{min-height:34px;padding:3px 8px;font-size:.78rem}
+  .mesa-placa .quem{gap:0 4px}.mesa-placa .quem .tempo{min-width:2.5em;padding:1px 4px;font-size:.66rem}.mesa-placa .quem .info{font-size:.68rem}
+}
+@media(orientation:landscape) and (max-height:379px){.mesa-placa .resumo .jutsu p{display:none}}
+@media(orientation:portrait) and (max-height:700px){:root:has(body.mesa-placa){--c:min(18.2vw,9.2vh)}}
+/* pergunta ao jogador: fica entre a mesa e os botões; só passa disso quando há opções demais */
+.mesa-placa .painel.pergunta .ops .bt{min-height:34px;padding:4px 8px;font-size:.8rem}.mesa-placa .painel.pergunta h3{font-size:.86rem;line-height:1.2}
+@media(orientation:portrait) and (min-height:761px){
+  .mesa-placa .faixa:has(.pergunta){grid-template-rows:minmax(0,1fr) auto}.mesa-placa .faixa:has(.pergunta) .diz,.mesa-placa .faixa:has(.pergunta) .trilha{display:none}
+  .mesa-placa .painel.pergunta{position:relative;inset:auto;transform:none;align-self:center;order:0;padding:7px 10px}
+}
+@media(orientation:landscape){.mesa-placa .painel.pergunta{inset:0 0 37px;max-height:100%;padding:6px 8px;gap:5px}.mesa-placa .faixa:has(.pergunta) .diz,.mesa-placa .faixa:has(.pergunta) .trilha{display:none}.mesa-placa .faixa:has(.pergunta) .acoes{margin-top:auto}}

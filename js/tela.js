@@ -353,7 +353,7 @@ let grande = false;
 const vestirMesa = () => { grande = telaGrande.matches; document.body.classList.toggle('mesa-pergaminho', grande); document.body.classList.toggle('mesa-placa', !grande); };
 vestirMesa();
 telaGrande.addEventListener('change', () => { vestirMesa(); if (M && !animando && !arrasto) desenhar(); });
-const PECAS = ['pergaminho', 'regua', 'reserva', 'vida', 'esfera', 'gema', 'placa', 'placa-larga', 'pastilha', 'pastilha-gasta'].map(n => { const i = new Image(); i.src = `imagens/mesa/${n}.webp`; return i; });   // já carregadas quando a mesa abre
+const PECAS = ['pergaminho', 'regua', 'reserva', 'vida', 'esfera', 'gema', 'placa', 'placa-larga', 'pastilha', 'pastilha-gasta', 'gema-celular', 'vida-celular'].map(n => { const i = new Image(); i.src = `imagens/mesa/${n}.webp`; return i; });   // já carregadas quando a mesa abre
 /* Quanto a carta ou o jutsu escolhido vai custar, para mostrar no chakra antes de pagar. */
 function custoEscolhido() {
   if (sel === null || M.G.ativo !== eu) return [0, 0];
@@ -426,7 +426,7 @@ function faixa() {
     const i = k => q.ops.findIndex(o => o.k === k), bt = (k, t, f) => i(k) >= 0 ? `<button class="bt ${f ? 'forte' : ''}" data-op="${i(k)}">${t}</button>` : '';
     b = bt('moeda', 'Moeda +1') + bt('fimBatalha', G.mobilizar && !G.mobUsado ? 'Segunda Batalha' : 'Fim da batalha', 1) + bt('batalha', 'Batalhar', 1) + bt('encerrar', 'Encerrar', i('batalha') < 0);
   }
-  return `<div class="faixa"><button class="diz" data-faz="registro" aria-label="Abrir registro da partida"><b>${G.ativo === eu ? 'Sua vez' : 'Vez do rival'}: ${FASES[G.fase]}${q && q.j !== eu && rede && G.ativo === eu ? ' (esperando o rival)' : ''}</b>${ult}</button><ol class="trilha ${G.ativo === eu ? 'minha' : ''}" aria-hidden="true"><li class="dono">${G.ativo === eu ? 'Sua vez' : 'Vez do rival'}</li>${PASSOS.map(([k, t]) => `<li class="${G.fase === k ? 'agora' : ''}">${t}</li>`).join('')}</ol><div class="acoes">${b}<button class="bt btLog" data-faz="registro" aria-label="Log de batalha e opções"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h8M2 13.5h5"/></svg>Log<span> e opções</span></button></div>${painel()}</div>`;
+  return `<div class="faixa"><button class="diz" data-faz="registro" aria-label="Abrir registro da partida"><b>${G.ativo === eu ? 'Sua vez' : 'Vez do rival'}: ${FASES[G.fase]}${q && q.j !== eu && rede && G.ativo === eu ? ' (esperando o rival)' : ''}</b>${ult}</button><ol class="trilha ${G.ativo === eu ? 'minha' : ''}" aria-hidden="true"><li class="dono">${G.ativo === eu ? 'Sua vez' : 'Vez do rival'}</li>${PASSOS.map(([k, t]) => `<li class="${G.fase === k ? 'agora' : ''}">${t}</li>`).join('')}</ol><div class="acoes">${b}<button class="bt btLog" data-faz="registro" aria-label="Log de batalha e opções"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h8M2 13.5h5"/></svg>Log<span> e opções</span></button>${!grande && document.body.classList.contains('online') ? `<button class="bt btChat ${$('#abreChat').className}" data-faz="chat">${$('#abreChat').textContent || 'Chat'}</button>` : ''}</div>${painel()}</div>`;
 }
 // ---------- carta por extenso ----------
 const REGRA = {
@@ -670,6 +670,7 @@ document.addEventListener('click', e => {
   if (!M) return;
   if (d.faz === 'efeitos') { FX.trocar(); telaRegistro(); return; }
   if (d.faz === 'registro') return telaRegistro();
+  if (d.faz === 'chat') return CHAT.mostrar();
   if (d.faz === 'voltar') return fecharCamada();
   if (d.faz === 'desistir') return telaDesistir();
   if (d.faz === 'fechar') { sel = vendo = null; desenhar(); return; }

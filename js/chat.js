@@ -42,6 +42,7 @@ function atualizar(rola) {
   if (rola || noFim || novas.length) f.scrollTop = f.scrollHeight;
   const n = l.slice(vistas).filter(m => m.j !== rede.eu).length, b = bt();
   b.textContent = n ? `Chat (${n})` : 'Chat'; b.classList.toggle('nova', n > 0);
+  const c = $('.btChat'); if (c) { c.textContent = b.textContent; c.classList.toggle('nova', n > 0); }   // no celular o botão fica junto dos outros
   if (!aberta && novas.length && pronto) { const e = balao(); e.textContent = 'Rival: ' + novas[novas.length - 1].txt; e.hidden = false; clearTimeout(some); some = setTimeout(() => { e.hidden = true; }, 6000); }
 }
 function linha(t, c) { const p = document.createElement('p'); p.className = c; p.textContent = t; return p; }
@@ -50,5 +51,6 @@ raiz.CHAT = {
   abrir(r) { if (!painel().firstChild) montar(); rede = r; pendentes = []; mostradas = vistas = r.conversa().length; pronto = true; document.body.classList.add('online'); alternar(larga.matches, true); },
   fechar() { rede = null; pronto = false; aberta = false; clearTimeout(some); painel().hidden = bt().hidden = balao().hidden = true; document.body.classList.remove('com-chat', 'online'); },
   atualizar() { atualizar(); },
+  mostrar() { alternar(true); },
 };
 })(window);
