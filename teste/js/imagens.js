@@ -1,6 +1,6 @@
 // Cartas com ilustração: imagens/<carta>-120.webp, -240.webp e -480.webp. As outras aparecem com o kanji.
 // O final --assinatura é a magia de assinatura do personagem.
-// O final --perto é um recorte mais próximo da mesma arte, para os lugares pequenos e a entrada em campo; a carta aberta usa a arte inteira.
+// O final --perto é um recorte mais próximo da mesma arte, para os lugares pequenos e a entrada em campo; a carta aberta usa a arte sem o final, inteira ou mais aberta.
 window.IMAGENS = [
   'ficha-zetsu',
   'chuva-konan',
@@ -65,6 +65,7 @@ window.IMAGENS = [
   'fogo-membro-do-cla-uchiha',
   'fogo-minato-namikaze-quarto-hokage--assinatura',
   'fogo-minato-namikaze-quarto-hokage',
+  'fogo-minato-namikaze-quarto-hokage--perto',
   'fogo-naruto-uzumaki-genin',
   'fogo-naruto-uzumaki-jinchuriki-da-kyubi--assinatura',
   'fogo-naruto-uzumaki-jinchuriki-da-kyubi',
