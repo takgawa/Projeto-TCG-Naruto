@@ -3437,7 +3437,10 @@
    "personagens": [
     "temari"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Ninjutsu",
+    "Fūton"
+   ],
    "palavras_chave": [],
    "efeitos": [],
    "texto": "Contínua, Vento Contrário: Ninjas adversários devolvidos à mão por um efeito seu custam 1 a mais no próximo turno do dono. Ativa, Kamaitachi [3], 1 vez por turno: Devolva um ninja adversário de custo 3 ou menor para a mão.",
@@ -3826,7 +3829,10 @@
    "personagens": [
     "temari"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Ninjutsu",
+    "Fūton"
+   ],
    "palavras_chave": [],
    "efeitos": [
     {
@@ -3914,7 +3920,8 @@
    ],
    "caracteristicas": [
     "Animal",
-    "Invocação"
+    "Invocação",
+    "Fūton"
    ],
    "palavras_chave": [],
    "efeitos": [
@@ -4006,7 +4013,10 @@
    "personagens": [
     "baki"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Ninjutsu",
+    "Fūton"
+   ],
    "palavras_chave": [],
    "efeitos": [
     {
@@ -4213,7 +4223,10 @@
    "personagens": [
     "reto"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Ninjutsu",
+    "Fūton"
+   ],
    "palavras_chave": [],
    "efeitos": [
     {
