@@ -2,7 +2,7 @@
    - Esconder selos: papéis em branco saem de onde veio o efeito, viram selos e entram por baixo das cartas do deck rival.
    - Dança do Papel: antes, asas de papel se montam atrás da Konan, batem uma vez, soltam os selos e se desfazem.
    - 600 Bilhões de Selos: as asas batem, e os selos que já estavam no deck saem dele, se dividem em dois e voltam.
-   - Comprar carta com selos: cada selo salta do deck, voa até a vida de quem comprou e explode; a vida cai a cada explosão.
+   - Comprar carta com selos: cada selo sai da carta comprada, vai direto para a vida e explode; a vida cai a cada explosão.
    Folhas em imagens/efeitos/: papel-selos.webp (48 posições do giro com tinta e 24 em branco), papel-asa.webp (a asa esquerda em 21
    posições, da erguida à recolhida) e papel-explosao.webp (16 quadros). Sem elas, a mesa muda como antes. */
 window.PAPEL = (() => {
@@ -141,17 +141,36 @@ function contar(Q, T, eventos) {
 }
 
 // ---------- a compra ----------
-/* Cada selo salta do deck, voa até a vida, acende e explode. vida(): onde bater; ferir(v): chamada em cada explosão. */
-async function explodir(Q, T, e, vida, ferir) {
+const intervalo = n => n > 4 ? 680 / n : ENTRE;
+/* Quanto a carta comprada precisa segurar, perto de quem comprou, para todos os selos saírem dela. */
+const partida = v => { const n = Math.min(MAX_600, v); return 130 + (n - 1) * intervalo(n) + 150; };
+/* Cada selo sai da carta comprada, vai direto para a vida, acende e explode. vida(): onde bater; ferir(v): chamada em cada explosão;
+   carta: de js/efeitos.js, { onde, mostra, solta, tremer }. Sem ela (mão cheia, ou muitas cartas de uma vez), os selos saem do deck. */
+async function explodir(Q, T, e, vida, ferir, carta) {
   const d = pilha(T, e.p), B0 = vida(); if (!d || !B0) return false; const minha = T.M, x = Q.x, D = T.centro(d), B = beira(T, e.p, D), n = Math.min(MAX_600, e.v), vale = repartir(e.v, n), H = Math.max(D.h * .62, 44), lado = Math.max(120, Math.min(230, D.h * 1.9));
-  const vaga = n > 1 ? Math.min(H * .5, innerWidth * .5 / n) : 0, passo = n > 4 ? 680 / n : ENTRE;
-  const S = vale.map((v, i) => ({ v, de: 120 + i * passo, ex: (i - (n - 1) / 2) * vaga, ey: (i % 2 ? 1 : -1) * (n > 1 ? H * .16 : 0), arco: Q.rnd(.1, .24) * (i % 2 ? -1 : 1), giro: Q.rnd(-.35, .35), g: Q.rnd(0, 6.28), voltas: Q.um([1, 1.5]) }));
+  const vaga = n > 1 ? Math.min(H * .5, innerWidth * .5 / n) : 0, passo = intervalo(n);
+  const S = vale.map((v, i) => ({ v, de: (carta ? carta.solta : 120) + i * passo, naCarta: [((i % 3) - 1) * (n > 1 ? .27 : 0) + (n === 2 ? .135 : 0), n > 3 ? (Math.floor(i / 3) - (Math.ceil(n / 3) - 1) / 2) * .26 : -.06, Q.rnd(-.2, .2)], ex: (i - (n - 1) / 2) * vaga, ey: (i % 2 ? 1 : -1) * (n > 1 ? H * .16 : 0), arco: Q.rnd(.1, .24) * (i % 2 ? -1 : 1), giro: Q.rnd(-.35, .35), g: Q.rnd(0, 6.28), voltas: Q.um([1, 1.5]) }));
   const alvo = (s, V) => ({ x: Math.max(H * .3, Math.min(innerWidth - H * .3, V.x + s.ex)), y: Math.max(H * .4, Math.min(innerHeight - H * .4, V.y + s.ey)) }), dura = S[n - 1].de + SALTA + ACENDE + FOGO;
   let chegou, faltam = n; const livre = new Promise(r => { chegou = r; });
   const tarefa = Q.correr(dura, k => {
     if (T.M !== minha) return; const ms = k * dura, V = vida() || B0;
+    const w = carta && carta.onde();
     for (const s of S) {
-      const t = ms - s.de; if (t <= 0) continue; const P = alvo(s, V);
+      const t = ms - s.de, P = alvo(s, V);
+      if (t <= 0) {                                            // ainda colado na carta: aparece com ela e esquenta antes de sair
+        if (!w) continue; const a = limita((ms - carta.mostra) / 120), quente = limita(1 + t / 220), h = w.h * (n > 3 ? .3 : .42), X = w.x + s.naCarta[0] * w.w, Y = w.y + s.naCarta[1] * w.h; s.x = X; s.y = Y; s.h = h;
+        if (a <= 0) continue; papel(x, X, Y, { h: h * (1 + .16 * quente * quente), eixo: 0, giro: s.naCarta[2] * (1 - quente), alfa: a });
+        if (quente > 0) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = quente * .55 * a; x.drawImage(Q.bola('#ff8a3a'), X - h * .55, Y - h * .65, h * 1.1, h * 1.3); }
+        continue;
+      }
+      if (carta && !s.saiu) { s.saiu = true; carta.tremer(); }
+      if (carta && s.x !== undefined && t < SALTA) {            // da carta, direto para a vida
+        const k = t / SALTA, u = k * k * (1.9 - .9 * k), X = mistura(s.x, P.x, u) + s.arco * .5 * (P.y - s.y) * Math.sin(Math.PI * u), Y = mistura(s.y, P.y, u) - s.arco * .5 * (P.x - s.x) * Math.sin(Math.PI * u), h = mistura(s.h * 1.16, H, limita(k * 2));
+        sombra(Q, X + h * .1, Y + h * .2, h, .3); papel(x, X, Y, { h, eixo: s.voltas * Math.PI * 2 * u, giro: s.giro * u });
+        x.globalCompositeOperation = 'lighter'; x.globalAlpha = .4; x.drawImage(Q.bola('#ff8a3a'), X - h * .5, Y - h * .6, h, h * 1.2);
+        for (let i = 0; i < 2; i++) Q.solta({ x: X + Q.rnd(-.2, .2) * h, y: Y + Q.rnd(-.3, .3) * h, vx: Q.rnd(-20, 20), vy: -30, g: -60, vida: Q.rnd(.2, .45), tam: Q.rnd(2, 6), cor: Q.um(Q.FOGO), luz: 1 });
+        continue;
+      }
       if (t < SALTA) {                                         // sobe do deck e parte para a vida, cada vez mais rápido
         const a = suave(t / 170), u = Math.pow(entre(t, 130, SALTA), 1.7), y0 = mistura(D.y, B.y, a), mx = mistura(B.x, P.x, .5) + s.arco * (P.y - y0), my = mistura(y0, P.y, .5) - s.arco * (P.x - B.x), X = (1 - u) ** 2 * B.x + 2 * u * (1 - u) * mx + u * u * P.x, Y = (1 - u) ** 2 * y0 + 2 * u * (1 - u) * my + u * u * P.y;
         sombra(Q, X + H * .1, Y + H * .2, H, .3); papel(x, X, Y, { h: H, eixo: s.voltas * Math.PI * 2 * u, giro: s.giro * u, alfa: limita(a * 3) });
@@ -169,5 +188,5 @@ async function explodir(Q, T, e, vida, ferir) {
   });
   await Promise.race([livre, tarefa]); return true;            // a partida segue no último golpe; o fogo se apaga por cima
 }
-return { contar, explodir, get pronta() { return !!im; } };
+return { contar, explodir, partida, get pronta() { return !!im; } };
 })();
