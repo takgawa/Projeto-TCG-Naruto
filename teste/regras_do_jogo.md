@@ -218,7 +218,7 @@ São os que ativam sozinhos, como Ao entrar, Ao morrer, Do Além e os de início
 3. Entre os do mesmo jogador, a ordem é: ninjas em campo, Suportes, Campo e, por último, cartas que ativam do cemitério.
 4. Dentro de cada grupo, vem primeiro o da carta que chegou antes.
 5. A ordem é automática. O jogador não escolhe.
-6. **Efeitos que trocam uma derrota por outra coisa agem na hora**, sem esperar a fila. Exemplos: Corações Roubados (Kakuzu), Reencarnação (Orochimaru), Núcleo Vivo (Sasori), o vínculo do Haku com o Zabuza, Clone Falso e Sacrifício Leal.
+6. **Efeitos que trocam uma derrota por outra coisa agem na hora**, sem esperar a fila. Exemplos: Corações Roubados (Kakuzu), Reencarnação (Orochimaru), Núcleo Vivo (Sasori), Imortal (Hidan), o vínculo do Haku com o Zabuza, Clone Falso e Sacrifício Leal.
 
 **Exceções já aprovadas:**
 - **Do Além:** se duas cartas chegarem juntas ao cemitério, o dono escolhe qual ativa, por causa do limite de 1 por turno.
@@ -347,9 +347,13 @@ Quando há X, o número vem escrito na carta.
 
 **Mar de Papel (Konan):** vale quando ela ataca, quando revida e quando ataca o jogador diretamente. Se uma Barreira anular o dano, nenhum selo é escondido. O número de selos em cada deck é público; as cartas em que eles estão, não.
 
-**Ritual de Jashin (Hidan):** o limite de 3 vale por turno, no turno de quem for. O dano que derrota o Hidan também conta.
+**Ritual de Jashin (Hidan):** o limite de 3 vale por turno, no turno de quem for, e conta igual para o jogador e para o ninja que o feriu. O dano que derrota o Hidan também conta. O ninja só sofre o dano se foi ele mesmo que feriu: em combate, com Golpe em Área ou com a habilidade dele. Técnicas, armadilhas, Veneno e o dano que você causa no próprio Hidan atingem só o jogador. Um ninja que sai de campo antes não sofre nada.
+
+**Imortal (Hidan):** vale uma vez para cada vez que ele entra em campo, e só contra dano; sacrifício não é dano. Em ilusão, não vale. Se ele estava defendendo, sobreviveu e revida. Com o Círculo da Maldição ativo, o Círculo o segura primeiro, e o Imortal não é gasto.
 
 **Círculo da Maldição (Hidan):** o dano que passa pelo Círculo não passa por outro. Com dois Hidans, um no Círculo do outro, ele chega ao segundo e para.
+
+**Devoto de Jashin e Sacerdote de Jashin:** causar o dano é opcional. O dano do Sacerdote no fim do turno conta no limite do Ritual daquele turno.
 
 **Recrutador da Akatsuki:** as cartas que não forem para a mão continuam no topo do deck, na mesma ordem.
 
