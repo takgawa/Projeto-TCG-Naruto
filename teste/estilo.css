@@ -55,10 +55,15 @@ h1,h2,h3,p{margin:0}
 @media(max-height:760px){.faixa .diz span:not(:nth-last-child(-n+2)){display:none}}
 .faixa .acoes{display:flex;gap:6px}
 .faixa .bt{padding:6px 12px;font-size:.88rem}
-.mao{display:flex;gap:5px;overflow-x:auto;padding:5px 3px 3px;scrollbar-width:thin;scrollbar-color:var(--linha) transparent;min-height:calc(var(--h) + 12px)}
-.mao .carta{flex:0 0 var(--c)}
-.mao .carta:first-child{margin-left:auto}.mao .carta:last-child{margin-right:auto}
-.mao .cara{opacity:.62}
+/* a mão em leque, sempre inteira na tela: sobrando espaço, 5px entre as cartas; faltando, elas se sobrepõem. --n: quantas são; --v: vãos entre elas; --k: posição a partir do meio (js/tela.js) */
+.mao{display:flex;justify-content:center;padding:5px 3px 3px;min-height:calc(var(--h) + 12px);touch-action:none}
+.mao .carta{flex:0 0 var(--c);--giro:calc(var(--k,0)*min(1.1deg,7deg/var(--v,1)));transform-origin:50% 100%;transition:transform .13s ease-out;transform:translate(var(--x,0px),calc(var(--k,0)*var(--k,0)*min(.3px,6px/var(--v,1)/var(--v,1)*4) + var(--sobe,0px))) rotate(var(--giro)) scale(var(--s,1))}
+.mao .carta+.carta{margin-left:min(5px,(100% - var(--c)*var(--n))/var(--v))}
+.mao .cara{filter:brightness(.6) saturate(.7)}
+.mao .sel{--sobe:-10px}
+.mao .vista{--giro:0deg;z-index:21;filter:none;box-shadow:0 10px 26px #000b}.mao .pronta.vista:not(.sel){box-shadow:0 0 0 2px var(--ok),0 10px 26px #000b}
+.mao .carta:focus-visible{z-index:20}
+.calmo .mao .carta{transition:none}
 .num{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--c)*.42);font-weight:900;color:#fff;-webkit-text-stroke:5px #b3261e;paint-order:stroke fill;pointer-events:none;z-index:3;animation:sobe .9s ease-out forwards}
 .num.cura{-webkit-text-stroke-color:#1d6b3c}
 .num.outro{font-size:calc(var(--c)*.16);-webkit-text-stroke:4px #1b1a17}
@@ -179,7 +184,6 @@ h1,h2,h3,p{margin:0}
 .zona b{position:absolute;right:2px;bottom:2px;min-width:1.7em;padding:2px 3px;border-radius:4px;background:var(--tinta);color:#fff;font-size:.74rem;line-height:1.1;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000}
 
 /* arrastar da mão */
-.mao .pronta{touch-action:pan-x}
 .fantasma{position:absolute;left:0;top:0;opacity:.94;filter:drop-shadow(0 14px 10px #000a)}
 .saiu{opacity:.25}
 .recebe{box-shadow:0 0 0 2px var(--alvo)!important;background-color:#ffcf5a1f}
@@ -737,6 +741,11 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 #espiada .efeitos{grid-column:2;max-height:calc(100dvh - 42px);overflow:hidden;gap:7px}#espiada .efeitos>li{padding:7px 10px}
 #espiada .efeitos p,#espiada .efeitos ul{font-size:.86rem;line-height:1.35}#espiada .efeitos h3{font-size:.92rem}
 #espiada.cheia .porExtenso{--w:220px}#espiada.cheia .efeitos p,#espiada.cheia .efeitos ul{font-size:.76rem;line-height:1.25}#espiada.cheia .efeitos h3{font-size:.8rem}#espiada.cheia .efeitos{gap:4px}#espiada.cheia .efeitos>li{padding:4px 8px;gap:2px}
+/* leitura da carta da mão (LEQUE, em js/tela.js): --alto é o espaço acima dela; --f encolhe o texto até caber */
+#espiada.daMao{animation:none;padding:10px}#espiada.daMao .porExtenso{--w:min(250px,38vw,(var(--alto) - 22px)/1.4)}
+#espiada.daMao .efeitos{max-height:calc(var(--alto) - 22px);gap:calc(7px*var(--f))}#espiada.daMao .efeitos>li{padding:calc(7px*var(--f)) 10px;gap:2px}#espiada.daMao .efeitos>li:has(.legenda){display:none}
+#espiada.daMao .efeitos p,#espiada.daMao .efeitos ul{font-size:calc(.94rem*var(--f));line-height:1.32}#espiada.daMao .efeitos h3{font-size:calc(.96rem*var(--f))}
+#espiada.cortada::after{content:attr(data-dica);position:absolute;right:10px;bottom:10px;left:calc(min(250px,38vw,(var(--alto) - 22px)/1.4) + 22px);padding:22px 10px 5px;border-radius:0 0 8px 8px;background:linear-gradient(#14202000,#142020 55%);color:var(--alvo);font-size:.8rem;font-weight:600;text-align:center}
 @keyframes abreEspiada{from{opacity:0;transform:scale(.9)}}.calmo #espiada{animation:none}
 /* computador: vez, fases, Log e botões à direita, ao lado do deck; vida, chakra e últimas jogadas à esquerda */
 @media(orientation:landscape) and (min-width:560px){

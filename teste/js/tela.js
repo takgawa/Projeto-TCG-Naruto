@@ -25,7 +25,7 @@ const op = { nivel: NIVEIS[guardado('nivel')] ? guardado('nivel') : 'normal', de
 
 // ---------- menu ----------
 function sairDaMesa() {
-  PREPARO_.fechar(); REPLAY_.fechar(); M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; aviso = null; CHAT.fechar(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); fecharCamada(); $('#menu').hidden = false;
+  PREPARO_.fechar(); REPLAY_.fechar(); M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); LEQUE.fechar(); $('#virar').hidden = true; aviso = null; CHAT.fechar(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); fecharCamada(); $('#menu').hidden = false;
 }
 function menu() {
   if (rede) { rede.fechar(); rede = null; } sairDaMesa();
@@ -290,22 +290,23 @@ function moverCarta(e) {
   if (M.pedido !== a.pedido) { arrasto = null; semFantasma(); return; }
   if (!a.on) {
     if (Math.hypot(e.clientX - a.x, e.clientY - a.y) < 10) return;
-    a.on = true; const p = $('.painel'); if (p) p.remove();
-    const r = a.c.getBoundingClientRect(); a.dx = r.width / 2; a.dy = e.pointerType === 'touch' ? r.height * .8 : r.height / 2;
-    fantasma = a.c.cloneNode(true); fantasma.removeAttribute('data-uid'); fantasma.classList.remove('sel', 'pronta'); fantasma.classList.add('fantasma'); fantasma.style.width = r.width + 'px'; $('#efeitos').append(fantasma);
+    a.on = true; const p = $('.painel'); if (p) p.remove(); LEQUE.fechar();
+    const w = a.c.offsetWidth, h = a.c.offsetHeight; a.dx = w / 2; a.dy = e.pointerType === 'touch' ? h * .8 : h / 2;   // o tamanho dela na mão, sem o aumento
+    fantasma = a.c.cloneNode(true); fantasma.removeAttribute('data-uid'); fantasma.classList.remove('sel', 'pronta'); fantasma.classList.add('fantasma'); fantasma.style.width = w + 'px'; $('#efeitos').append(fantasma);
     a.c.classList.add('saiu'); a.zonas = zonasDaCarta(a.ops, a.cat); a.zonas.forEach(z => z.e.classList.add('recebe'));
   }
   fantasma.style.transform = `translate(${e.clientX - a.dx}px,${e.clientY - a.dy}px) rotate(-2deg)`;
   const z = zonaSob(e.clientX, e.clientY); a.zonas.forEach(q => q.e.classList.toggle('cai', !!z && q.i === z.i));
 }
+function pegarDaMao(h, e) {                                    // devolve se a carta pode ser jogada agora
+  const u = +h.dataset.uid, ops = minhasOps().filter(o => o.uid === u), c = M.G.j[eu].mao.find(x => x.uid === u);
+  if (animando || !ops.length || !c) return false;
+  arrasto = { mao: true, ops, cat: M.face(eu, c).categoria, pedido: M.pedido, c: h, x: e.clientX, y: e.clientY, on: false, id: e.pointerId }; return true;
+}
 document.addEventListener('pointerdown', e => {
   arrastou = false; if (!M || animando || arrasto || !e.isPrimary || e.button) return;
   const h = e.target.closest('#mesa .mao .carta[data-uid]');
-  if (h) {
-    const u = +h.dataset.uid, ops = minhasOps().filter(o => o.uid === u), c = M.G.j[eu].mao.find(x => x.uid === u);
-    if (ops.length && c) arrasto = { mao: true, ops, cat: M.face(eu, c).categoria, pedido: M.pedido, c: h, x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
-    return;
-  }
+  if (h) { if (e.pointerType === 'mouse') pegarDaMao(h, e); return; }   // no toque, quem decide entre ler e puxar é o leque
   const c = e.target.closest('#mesa .linha .carta[data-uid]'); if (!c) return;
   const ops = opsArrasto(+c.dataset.uid); if (ops.length) arrasto = { ops, c, x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
 });
@@ -354,7 +355,7 @@ function cartaHTML(id, o) {
   } else if (f && f.copia) marcas.push(['Cópia']);
   const cls = ['carta', tem && 'arte', d.humana && 'humana', camp && 'campeao', n && M.kw(n, 'guardiao') && 'guardiao', n && n.barreira && 'barreira', n && (n.par || n.ilusao) && 'preso', o.cls].filter(Boolean).join(' ');
   const nome = f ? f.nome : d.nome;
-  return `<button class="${cls}" style="--cor:${cor(id)}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}<span class="n ${nome.length > 17 ? 'longo' : ''}">${nome}</span>${tem ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}${st}<span class="custo">${f ? f.custo : d.custo}</span><span class="marcas">${marcas.map(m => `<span class="marca ${m[1] === 1 ? 'ruim' : m[1] || ''}">${m[0]}</span>`).join('')}</span></button>`;
+  return `<button class="${cls}" style="--cor:${cor(id)}${o.estilo ? `;${o.estilo}` : ''}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}<span class="n ${nome.length > 17 ? 'longo' : ''}">${nome}</span>${tem ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}${st}<span class="custo">${f ? f.custo : d.custo}</span><span class="marcas">${marcas.map(m => `<span class="marca ${m[1] === 1 ? 'ruim' : m[1] || ''}">${m[0]}</span>`).join('')}</span></button>`;
 }
 /* No replay e na plateia, ninguém daqui responde. */
 const minhaVez = () => !!M.pedido && !REPLAY_.ligado && !assistindo && M.pedido.j === eu;
@@ -564,7 +565,7 @@ function miolo(c) {
   return `<div class="porExtenso">${cartao(id, f)}<ul class="efeitos">${est.length ? `<li class="agora"><h3>Agora em campo</h3><ul>${est.map(x => `<li>${x}</li>`).join('')}</ul></li>` : ''}${l.length ? l.map(linhaEfeito).join('') : '<li><p>Sem efeito.</p></li>'}${ics.length ? `<li><h3>Ícones</h3><p class="legenda">${ics.map(x => `<span>${ICONES.svg(x)}${x}</span>`).join('')}</p></li>` : ''}</ul></div>`;
 }
 function telaCarta(c, volta, acoes, mesa) {
-  cartaAberta = { volta, mesa, pedido: M && M.pedido }; espiada.fechar();
+  cartaAberta = { volta, mesa, pedido: M && M.pedido }; espiada.fechar(); LEQUE.fechar();
   abrir(`${miolo(c)}<div class="acoesCarta">${acoes || ''}<button class="bt ${/class="bt( forte)?"/.test(acoes || '') ? '' : 'forte'}" data-faz="fecharCarta">Fechar</button></div>`);
   $('#camada .folha').classList.add('larga');
 }
@@ -593,14 +594,101 @@ const espiada = (() => {
     e.style.left = Math.max(8, Math.min(W - L - 8, dir ? r.right + 14 : r.left - L - 14)) + 'px'; e.style.top = Math.max(8, Math.min(H - e.offsetHeight - 8, r.top + r.height / 2 - e.offsetHeight / 2)) + 'px';
   }
   document.addEventListener('pointerover', v => {
-    if (v.pointerType !== 'mouse') return; const k = chaveDe(v.target.closest(CARTA)); if (k === chave) return;
+    if (v.pointerType !== 'mouse' || v.target.closest('#mesa .mao')) return; const k = chaveDe(v.target.closest(CARTA)); if (k === chave) return;   // na mão, quem abre é o leque
     fechar(); chave = k; x = v.clientX; y = v.clientY; if (k && k !== trava && !v.buttons) relogio = setTimeout(mostrar, 500);
   });
   document.addEventListener('pointermove', v => { const andou = v.clientX !== x || v.clientY !== y; x = v.clientX; y = v.clientY; if (trava && andou && chaveDe(v.target.closest(CARTA)) !== trava) trava = null; });
   document.addEventListener('pointerdown', v => { fechar(); trava = chaveDe(v.target.closest(CARTA)); }, true);   // clicou: só abre de novo depois de sair da carta
   document.documentElement.addEventListener('mouseleave', () => { fechar(); chave = null; });
   document.addEventListener('wheel', v => { if (!e.hidden) e.querySelector('.efeitos').scrollTop += v.deltaY; }, { passive: true });
-  return { fechar };
+  /* Carta da mão: a leitura abre acima dela, para não tapar as vizinhas. O texto encolhe até caber. */
+  function daMao(u, meio, teto) {
+    const c = dados({ uid: u }); fechar(); chave = null; if (!c) return;
+    e.innerHTML = miolo(c); e.className = 'daMao'; e.hidden = false;
+    const W = document.documentElement.clientWidth, L = Math.min(620, W - 16), l = e.querySelector('.efeitos');
+    e.style.width = L + 'px'; e.style.setProperty('--alto', Math.min(520, teto - 16) + 'px');
+    for (let f = 1; f > .66; f -= .06) { e.style.setProperty('--f', f); if (l.scrollHeight <= l.clientHeight + 1) break; }
+    if (l.scrollHeight > l.clientHeight + 1) { e.classList.add('cortada'); e.dataset.dica = toque ? 'Solte e toque na carta para ler tudo' : 'Use a roda do mouse para ler tudo'; }   // Campeões de texto longo
+    e.style.left = Math.max(8, Math.min(W - L - 8, meio - L / 2)) + 'px'; e.style.top = Math.max(8, teto - 8 - e.offsetHeight) + 'px';
+  }
+  return { fechar, daMao };
+})();
+/* A mão em leque. A carta sob o mouse, ou sob o dedo, sobe, cresce e afasta as vizinhas; a leitura dela abre logo acima.
+   No toque: deslizar para os lados lê uma por uma, puxar para cima joga, e o toque simples abre a carta como antes. */
+const LEQUE = (() => {
+  const CRESCE = 1.5, DEDO = 1.14, ESPERA = 350;
+  let u = null, x = 0, y = 0, dedo = null, espera = 0, lendo = false, clicada = null;
+  const mao = () => M && $('#mesa .mao'), cartas = m => [...m.querySelectorAll('.carta[data-uid]')];
+  // Vale a posição de repouso, e não a carta já aumentada: assim ela não foge do ponteiro.
+  function sobX(m, px) {
+    const X = px - m.getBoundingClientRect().left, l = cartas(m); if (!l.length) return null;
+    const f = l[l.length - 1]; if (X < l[0].offsetLeft - 6 || X > f.offsetLeft + f.offsetWidth + 6) return null;
+    return l.filter(c => c.offsetLeft <= X).pop() || l[0];
+  }
+  function pintar() {                                          // devolve a carta em destaque
+    const m = mao(); if (!m) return null; const l = cartas(m), i = l.findIndex(c => +c.dataset.uid === u), s = dedo ? DEDO : CRESCE;
+    l.forEach((c, k) => {
+      const d = k - i, e = c.style; c.classList.toggle('vista', i >= 0 && !d);
+      if (i < 0) { ['--x', '--s', '--sobe'].forEach(v => e.removeProperty(v)); return; }
+      if (d) { e.removeProperty('--s'); e.removeProperty('--sobe'); e.setProperty('--x', `${Math.sign(d) * Math.max(0, .2 - .06 * (Math.abs(d) - 1)) * c.offsetWidth}px`); return; }
+      const sobra = c.offsetWidth * (s - 1) / 2, L = c.offsetLeft - sobra, R = L + c.offsetWidth * s;   // não sai da largura da mão
+      e.setProperty('--s', s); e.setProperty('--sobe', dedo ? '-14px' : '0px'); e.setProperty('--x', `${Math.max(0, -L) + Math.min(0, m.clientWidth - R)}px`);
+    });
+    return l[i] || null;
+  }
+  function ler() {
+    const m = mao(), c = m && cartas(m).find(k => +k.dataset.uid === u); if (!c || arrasto || !$('#camada').hidden) return;
+    lendo = true; const r = m.getBoundingClientRect(), s = dedo ? DEDO : CRESCE;
+    espiada.daMao(u, r.left + c.offsetLeft + c.offsetWidth / 2, r.top + c.offsetTop + c.offsetHeight * (1 - s) - (dedo ? 14 : 0));
+  }
+  function ver(novo) {
+    if (novo === u) return; u = novo; clicada = null; clearTimeout(espera); pintar();
+    if (u === null) { if (lendo) espiada.fechar(); lendo = false; return; }
+    if (dedo || lendo) ler(); else espera = setTimeout(ler, ESPERA);   // aberta a primeira, as outras aparecem na hora
+  }
+  function fechar() { clearTimeout(espera); if (dedo) clearTimeout(dedo.espera); dedo = null; ver(null); }
+  function mouse(alvo) {
+    const m = mao(); if (!m || arrasto || !alvo || !alvo.closest || !alvo.closest('#mesa')) return ver(null);
+    const v = m.querySelector('.vista'), t = m.getBoundingClientRect(), dentroDaVista = v && alvo.closest('.vista') === v;
+    if (!dentroDaVista && (y < t.top || y > t.bottom || !alvo.closest('.mao'))) return ver(null);
+    const c = sobX(m, x) || (dentroDaVista ? v : null); ver(c ? +c.dataset.uid : null);
+  }
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') { x = e.clientX; y = e.clientY; if (!e.buttons) mouse(e.target); return; }
+    if (!dedo || e.pointerId !== dedo.id) return; const m = mao(); if (!m) return fechar();
+    const dx = e.clientX - dedo.x, dy = e.clientY - dedo.y, puxou = dy < -8 && -dy > Math.abs(dx);
+    if (!dedo.on && Math.hypot(dx, dy) < 8) return;
+    // Puxar para cima: no primeiro gesto, a carta tocada; depois de deslizar, a que está em destaque ao sair da mão.
+    if (dedo.on ? e.clientY < m.getBoundingClientRect().top - 4 : puxou) {
+      const c = cartas(m).find(k => +k.dataset.uid === (dedo.on ? u : dedo.u));
+      if (c && pegarDaMao(c, e)) { fechar(); arrasto.y += 99; moverCarta(e); return; }   // os 99 passam do limite: já sai arrastando
+    }
+    comecar(e.pointerId); const c = sobX(m, e.clientX); if (c) ver(+c.dataset.uid);
+  });
+  function comecar(id) {                                       // a mesa segura o dedo: as cartas podem ser redesenhadas no meio do gesto
+    if (dedo.on) return; dedo.on = true; clearTimeout(dedo.espera); try { $('#mesa').setPointerCapture(id); } catch (e) { /* o dedo já saiu */ }
+  }
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') { clearTimeout(espera); lendo = false; clicada = u; return; }   // a visão ampliada já se fecha sozinha
+    if (dedo) { if (e.pointerId !== dedo.id) return; } else if (u !== null) fechar();
+    const h = M && !arrasto && e.isPrimary && e.target.closest('#mesa .mao .carta[data-uid]'); if (!h) return;
+    dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, u: +h.dataset.uid, on: false, espera: setTimeout(() => { if (dedo) { comecar(dedo.id); ver(dedo.u); } }, 320) };
+  });
+  function solta(e) {
+    if (!dedo || e.pointerId !== dedo.id) return; const lia = dedo.on; fechar();
+    if (lia) { arrastou = true; setTimeout(() => { arrastou = false; }, 60); }   // estava lendo: não conta como toque
+  }
+  document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', solta);
+  // Sem isto o navegador trata o deslize como rolagem e pode ignorar o toque seguinte.
+  document.addEventListener('touchmove', e => { if (dedo && dedo.on || arrasto && arrasto.mao) e.preventDefault(); }, { passive: false });
+  document.documentElement.addEventListener('mouseleave', () => { if (!dedo) ver(null); });
+  /* A mesa foi redesenhada: a carta em destaque continua, se ainda está na mão. */
+  function refazer() {
+    if (u === null) return; const parada = clicada; if (pintar()) { if (lendo) ler(); return; }
+    const m = mao(); if (dedo) { u = null; espiada.fechar(); lendo = false; return; }
+    ver(null); if (m && !arrasto) mouse(document.elementFromPoint(x, y)); if (parada !== null) { clearTimeout(espera); clicada = u; }
+  }
+  return { fechar, refazer };
 })();
 // Resumo que cabe na faixa do meio: nome, custo e o que dá para fazer.
 function resumo(id, n, f, acoes, naCarta) {
@@ -698,11 +786,11 @@ function desenhar() {
   const G = M.G, q = M.pedido, { m } = opsSel(), alvos = new Set(m.map(o => o.alvo).filter(x => x !== undefined)), slots = new Set(m.map(o => o.slot).filter(x => x !== undefined));
   if (minhaVez() && q.tipo === 'escolha') q.ops.forEach(o => o.alvo && alvos.add(o.alvo));
   const voa = FX.ligado && anim.some(e => e.t === 'dano' && e.slot === 'jogador' && e.de) ? 1400 : 0;
-  const rola = $('.mao') ? $('.mao').scrollLeft : 0, ops = minhasOps(), el = 1 - eu;
-  const mao = assistindo ? G.j[eu].mao.map(() => '<div class="carta virada"></div>').join('') : G.j[eu].mao.map(c => { const f = M.face(eu, c), ok = ops.some(o => o.uid === c.uid); return cartaHTML(c.id, { face: f, cls: (sel === c.uid ? 'sel ' : '') + (ok ? 'pronta' : 'cara'), attr: `data-uid="${c.uid}"` }); }).join('');
-  $('#mesa').innerHTML = barra(el, alvos) + ladoDaMesa(el, alvos, slots) + faixa() + ladoDaMesa(eu, alvos, slots) + barra(eu, alvos) + `<div class="mao" ${assistindo ? `role="img" aria-label="Mão de ${G.j[eu].nome}: ${G.j[eu].mao.length} cartas"` : ''}>${mao}</div><p id="aviso" role="status" ${aviso ? '' : 'hidden'}>${aviso || ''}</p>`;
+  const ops = minhasOps(), naMao = G.j[eu].mao.length, leque = i => `style="--k:${i - (naMao - 1) / 2}"`, el = 1 - eu;
+  const mao = assistindo ? G.j[eu].mao.map((c, i) => `<div class="carta virada" ${leque(i)}></div>`).join('') : G.j[eu].mao.map((c, i) => { const f = M.face(eu, c), ok = ops.some(o => o.uid === c.uid); return cartaHTML(c.id, { face: f, cls: (sel === c.uid ? 'sel ' : '') + (ok ? 'pronta' : 'cara'), estilo: `--k:${i - (naMao - 1) / 2}`, attr: `data-uid="${c.uid}"` }); }).join('');
+  $('#mesa').innerHTML = barra(el, alvos) + ladoDaMesa(el, alvos, slots) + faixa() + ladoDaMesa(eu, alvos, slots) + barra(eu, alvos) + `<div class="mao" style="--n:${naMao};--v:${Math.max(1, naMao - 1)}" ${assistindo ? `role="img" aria-label="Mão de ${G.j[eu].nome}: ${G.j[eu].mao.length} cartas"` : ''}>${mao}</div><p id="aviso" role="status" ${aviso ? '' : 'hidden'}>${aviso || ''}</p>`;
   $('#mesa').style.setProperty('--agora', `-${Math.round(performance.now() % 60000)}ms`);   // as auras seguem de onde estavam
-  $('.mao').scrollLeft = rola; anim = []; setaDoAtaque(); FX.guardar(); pintarTempo();
+  LEQUE.refazer(); anim = []; setaDoAtaque(); FX.guardar(); pintarTempo();
   if (cartaAberta && q !== cartaAberta.pedido && minhaVez() && q.tipo !== 'acao') { cartaAberta = null; fecharCamada(); }   // chegou uma pergunta
   else if (cartaAberta && cartaAberta.mesa && q !== cartaAberta.pedido) { if (sel !== null || vendo && (!vendo.n || M.achar(vendo.n.uid))) abrirDaMesa(); else { cartaAberta = null; fecharCamada(); } }   // as ações mudaram
   if (G.fim && $('.simNao')) fecharCamada();                   // a partida acabou antes da resposta

@@ -156,11 +156,11 @@ function pousar(p, slot, id, ordem) {                          // a carta cai e 
 }
 function comprar(p, c, ordem) {                                // sai do deck, vira no ar e chega à mão
   const d = $(`.terreno.${p === T.eu ? 'meu' : 'dele'} .zdeck`), fim = p === T.eu ? c : T.lugar(p, 'jogador'); if (!d || !fim) return;
-  const A = T.centro(d), B = T.centro(fim), meu = p === T.eu, at = ordem * 140, dur = 480, larg = meu ? B.w : A.w * .8;
+  const A = T.centro(d), B = T.centro(fim), meu = p === T.eu, at = ordem * 140, dur = 480, larg = meu ? c.offsetWidth : A.w * .8, alt = meu ? c.offsetHeight : larg * 1.36;   // sem o giro do leque
   if (meu && (B.x < 0 || B.x > innerWidth)) return;
   const e = folha('voa', `<div class="vira"><div class="costas virada"></div>${meu ? `<div class="frente">${c.outerHTML.replace(/data-uid="\d+"/, '')}</div>` : ''}</div>`), v = e.firstChild;
-  e.style.width = larg + 'px'; e.style.height = (meu ? B.h : larg * 1.36) + 'px';
-  const alt = meu ? B.h : larg * 1.36, t = (P, s) => `translate(${P.x - larg / 2}px,${P.y - alt / 2}px) scale(${s})`, meio = { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) + Math.abs(A.y - B.y) * .35 - 24 }, o = { duration: dur, delay: at, easing: 'ease-in-out', fill: 'both' };
+  e.style.width = larg + 'px'; e.style.height = alt + 'px';
+  const t = (P, s) => `translate(${P.x - larg / 2}px,${P.y - alt / 2}px) scale(${s})`, meio = { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) + Math.abs(A.y - B.y) * .35 - 24 }, o = { duration: dur, delay: at, easing: 'ease-in-out', fill: 'both' };
   if (meu) c.animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur + at });
   e.animate([{ transform: t(A, A.w / larg * .9), opacity: 1 }, { transform: t(meio, 1.18), offset: .5, opacity: 1 }, { transform: t(B, meu ? 1 : .4), opacity: meu ? 1 : 0 }], o);
   if (meu) v.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .25 }, { transform: 'rotateY(0)', offset: .8 }, { transform: 'rotateY(0)' }], o); else v.style.transform = 'rotateY(180deg)';
