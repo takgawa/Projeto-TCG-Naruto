@@ -247,6 +247,10 @@ function explosao(c) {
   d.innerHTML = '<i class="clarao"></i><i class="anel"></i>' + Array.from({ length: 10 }, (_, i) => `<i class="risco" style="--g:${i * 36 + 9}deg"></i>`).join('');
   $('#efeitos').append(d); setTimeout(() => d.remove(), 700);
 }
+function tremer(e, ux, uy) {                                   // a mesa e o alvo sentem o golpe
+  const k = i => ({ transform: `translate(${ux * i}px,${uy * i}px)` }), n = lugar(1 - e.p, e.alvo);
+  $('#mesa').animate([k(0), k(7), k(-5), k(3), k(0)], { duration: 260 }); if (n) n.animate([k(0), k(15), k(-4), k(0)], { duration: 330, easing: 'ease-out' });
+}
 async function investida(e, mostrar) {
   const a = lugar(e.p, e.slot), b = lugar(1 - e.p, e.alvo);
   if (!a || !b || !a.querySelector('.carta')) { mostrar(); return; }
@@ -261,6 +265,15 @@ async function investida(e, mostrar) {
   await animar(a, [{ transform: T(0, 0, 1, 0), filter: 'drop-shadow(0 0 0 #0000)' }, { transform: T(0, -9, 1.13, -1.5), filter: 'drop-shadow(0 18px 9px #000a)', offset: .45 }, { transform: T(0, -4, 1.12, 1.2), filter: 'drop-shadow(0 13px 8px #000a)', offset: .75 }, { transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }], { duration: 560, easing: 'ease-in-out' });
   if (M !== minha) return;                                     // saiu da partida, ou pulou de jogada no replay
   semSeta();
+  const marca = FX.marcado(e);                                 // Hiraishin: não avança pela mesa, surge em cima do rival
+  if (marca) {
+    const fim = !!M.G.fim && M.G.fim.vencedor >= 0, quem = a.querySelector('.carta').dataset.id; let bateu = null, onde = B;
+    const bater = p => { onde = p; explosao(p); FX.impacto(quem, p); bateu = mostrar() || Promise.resolve(); if (!fim) tremer(e, ux, uy); return lugar(e.p, e.slot); };
+    await FX.hiraishin(marca, { a, A, B, animar, bater, fim });
+    if (M !== minha) return; if (!bateu) bater(B);             // o efeito falhou no caminho: o golpe aparece mesmo assim
+    if (fim) { await bateu; await FX.golpeFinal(onde); }
+    return;
+  }
   // recua e dispara, cada vez mais rápido
   await animar(a, [{ transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }, { transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5), filter: 'drop-shadow(0 20px 10px #000a)' }], { duration: 170, easing: 'ease-out' });
   if (M !== minha) return;
@@ -273,10 +286,7 @@ async function investida(e, mostrar) {
   if (!(e.escudo && FX.escudado)) explosao(ponto); FX.impacto(quem, ponto);   // com o escudo de areia, quem mostra o golpe é ele
   const chegou = mostrar();
   if (fim) { await chegou; await FX.golpeFinal(ponto); return; }
-  const mesa = $('#mesa'), k = i => ({ transform: `translate(${ux * i}px,${uy * i}px)` });
-  mesa.animate([k(0), k(7), k(-5), k(3), k(0)], { duration: 260 });
-  const n = lugar(1 - e.p, e.alvo), v = lugar(e.p, e.slot);
-  if (n) n.animate([k(0), k(15), k(-4), k(0)], { duration: 330, easing: 'ease-out' });
+  tremer(e, ux, uy); const v = lugar(e.p, e.slot);
   if (v && v.querySelector('.carta')) { v.style.zIndex = 24; const f = await animar(v, [{ transform: T(X, Y, 1.08, giro) }, { transform: T(X * .93, Y * .93, 1.08, giro), offset: .25 }, { transform: 'none' }], { duration: 380, easing: 'ease-in-out' }); f.cancel(); v.style.zIndex = ''; } else await pausa(380);
 }
 // Arrastar do ninja até o alvo
