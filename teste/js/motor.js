@@ -180,11 +180,11 @@ function criarPartida(cfg) {
     if (kw(n, 'guardiao') && temNinja(n.dono, SHAMON)) red.add(1);
     if (n.casulo) { red.add(3); n.casulo = false; }
     let soma = 0; red.forEach(x => { soma += x; });
-    if (soma) v = Math.max(1, v - soma);
+    const cheio = v; if (soma) v = Math.max(1, v - soma);
     const era = efetivo(n);
     if (n.ilusao && !n.ilusaoFirme) { n.ilusao = 0; reg(`${nome(n)} desperta da ilusão.`); }
     n.hp -= v;
-    ev({ t: 'dano', p: n.dono, slot: n.slot, v, de: o.de });
+    ev({ t: 'dano', p: n.dono, slot: n.slot, v, de: o.de, poupou: cheio - v });   // poupou: só para a animação
     if (n.hp <= 0 && n.circulo) n.hp = 1;                // Círculo da Maldição: Hidan não cai
     if (n.id === HIDAN && era) {
       const q = Math.min(v, RITUAL - n.ritual), c = o.modo === 'circulo' ? null : n.circulo;   // dois Hidans, um no Círculo do outro: o dano não volta
