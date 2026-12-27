@@ -48,6 +48,8 @@ const SASORI = 'vento-sasori-areia-vermelha', HIRUKO = 'vento-hiruko-marionete-a
 const KANKURO = 'vento-kankuro-marionetista', KARASU = 'ficha-karasu', KUROARI = 'ficha-kuroari', SANSHOUO = 'ficha-sanshouo', TRIO = [KARASU, KUROARI, SANSHOUO];
 const CHIYO = 'vento-chiyo-ancia-de-suna', EBIZO = 'vento-ebizo-anciao-de-suna', YUKATA = 'vento-yukata-aluna-de-gaara', TROCA_VIDA = 'vento-troca-de-vida', PERGAMINHO_MARIO = 'vento-pergaminho-de-marionetes';
 const HANZO = 'chuva-hanzo', FILHOTE = 'chuva-salamandra-filhote', IBUSE = 'ficha-ibuse', CAO = 'chuva-cao-de-varias-cabecas';
+const PAIN = 'chuva-pain', YAHIKO = 'chuva-yahiko-lider-da-akatsuki', REI = 'chuva-rei-do-inferno', CHAMADO = 'chuva-chamado-dos-caminhos',
+  CAMINHOS = ['animal', 'asura', 'preta', 'humano', 'naraka'].map(x => 'ficha-caminho-' + x);
 class Fim extends Error {}
 
 function sorteador(a) {
@@ -82,6 +84,8 @@ function criarPartida(cfg) {
   const clones = p => ninjas(p).filter(ehClone);
   const ehMarionete = n => (def(n).caracteristicas || []).includes('Marionete');
   const marionetes = p => ninjas(p).filter(n => n.hp > 0 && ehMarionete(n));
+  const ehCaminho = n => CAMINHOS.includes(n.id);
+  const caminhos = p => ninjas(p).filter(ehCaminho);
   const ehNaruto = n => def(n).personagens.includes('naruto-uzumaki');
   const quem = p => G.j[p].nome;
 
@@ -113,6 +117,7 @@ function criarPartida(cfg) {
     if (d.personagens.some(q => /^(shikamaru|ino|choji)-/.test(q))) v += outros.filter(x => x.id === ASUMA && efetivo(x)).length;
     if (n.id === CLONE) v += outros.filter(x => x.id === FUKASAKU && efetivo(x)).length;
     if (ehMarionete(n)) v += outros.filter(x => x.id === MESTRE_MARIO && efetivo(x)).length;
+    if (ehCaminho(n)) v += outros.filter(x => x.id === YAHIKO && efetivo(x)).length;
     if (efetivo(n)) {
       if (n.id === 'fogo-choji-akimichi-genin' && outros.some(x => def(x).personagens.some(q => /shikamaru|^ino-/.test(q)))) v += 1;
       if (n.id === 'fogo-kiba-inuzuka-genin' && outros.some(x => def(x).personagens.includes('akamaru'))) v += 1;
@@ -274,6 +279,7 @@ function criarPartida(cfg) {
       ev({ t: 'morte', p: n.dono, slot: n.slot }); reg(`${nome(n)} é derrotado.`);
       soltarEquipes(n);
       if (!def(n).ficha) P.cemiterio.push(n.id);
+      if (ehCaminho(n)) P.caminhosCaidos.push(n.id);
       if (n.id === NARUTO) P.memNaruto = { caudas: n.caudas, atk: n.atkCaudas };
       if (!efetivo(n)) continue;
       if (n.id === 'chuva-zetsu-branco') enfileirar(n.dono, 0, n.ordem, function* () { criar(n.dono, 'ficha-zetsu', 1); });
@@ -389,6 +395,23 @@ function criarPartida(cfg) {
     embaralhar(P.deck); reg(`${quem(p)} busca ${C[id].nome}.`);
   }
 
+  // Seis Caminhos: cria um Caminho que ainda não surgiu na partida, à escolha do dono. Sem espaço, nada surge e ele continua disponível.
+  function* novoCaminho(p) {
+    const P = G.j[p], ids = CAMINHOS.filter(i => !P.caminhos.includes(i)); if (!ids.length || !livres(p).length) return;
+    const id = yield* escolherCaminho(p, ids, 'Seis Caminhos: qual Caminho surge?');
+    P.caminhos.push(id); criar(p, id, 1);
+  }
+  // Rei do Inferno e Chamado: criam de novo um Caminho já derrotado, que volta inteiro.
+  function* refazerCaminho(p, txt) {
+    const P = G.j[p], ids = CAMINHOS.filter(i => P.caminhosCaidos.includes(i)); if (!ids.length || !livres(p).length) return;
+    const id = yield* escolherCaminho(p, ids, txt);
+    P.caminhosCaidos.splice(P.caminhosCaidos.indexOf(id), 1); criar(p, id, 1);
+  }
+  function* escolherCaminho(p, ids, txt) {
+    if (ids.length === 1) return ids[0];
+    return (yield pedir(p, 'escolha', ids.map(i => ({ k: 'busca', id: i, txt: `${C[i].nome} (${C[i].atk}/${C[i].hp})` })), txt, { prop: 'caminho' })).id;
+  }
+
   // Devoto (ao entrar) e Sacerdote (no fim do turno): 1 de dano a outro ninja do próprio lado. É opcional; quase sempre o alvo é o Hidan.
   function* dorAliada(p, n) {
     const l = ninjas(p).filter(x => x !== n); if (!l.length) return;
@@ -439,6 +462,7 @@ function criarPartida(cfg) {
       if (q) { if (q.q === 'par') a.par = 0; else if (q.q === 'ilusao') despertar(a); else a[q.q] = false; }
       reg(`Sakura cuida de ${nome(a)}.`);
     },
+    [REI]: function* (p) { for (let i = 0; i < 2; i++) yield* refazerCaminho(p, `Rei do Inferno: qual Caminho volta? (${i + 1} de 2)`); },
     [EBIZO]: function* (p) { const id = yield* escolherDoCemiterio(p, reviviveis(p, 2), 'Ebizō: reviva um ninja de custo 2 ou menor'); if (id) reviver(p, id); },
     [YAMATO]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.barreira), 'buff', 'Yamato: um aliado ganha Barreira'); if (a) { a.barreira = true; reg(`${nome(a)} ganha Barreira.`); } },
     'vento-temari-genin': devolveAoEntrar(1, 'Temari'),
@@ -535,6 +559,9 @@ function criarPartida(cfg) {
     [ass(CHIYO)]: { pode: p => livres(p).length > 0, fx: function* (p) { criar(p, MARIONETE, livres(p).length); } },
     [ass(SASORI)]: { pode: p => livres(p).length > 0, fx: function* (p) { criar(p, KAZEKAGE3, 1); } },
     [ass(KANKURO)]: { alvos: qualquer, prop: 'dano', valor: p => kuroHigi(p), fx: function* (p, a) { dano(a, kuroHigi(p), { modo: 'tecnica' }); } },
+    [CHAMADO]: { pode: p => livres(p).length > 0 && G.j[p].caminhosCaidos.length > 0, fx: function* (p) { yield* refazerCaminho(p, 'Chamado dos Caminhos: qual Caminho volta?'); } },
+    // Shinra Tensei: o descanso vale para o Pain que estava em campo ao resolver.
+    [ass(PAIN)]: { fx: function* (p) { ninjas(1 - p).forEach(n => dano(n, 4, { modo: 'tecnica' })); const n = ninjas(p).find(x => x.id === PAIN); if (n) n.descansa = G.j[p].turnos + 1; } },
     [ass(MINATO)]: danoTec(4),
     [ass(SASUKE)]: danoTec(4),
     [ass(COPIA)]: danoTec(5),
@@ -588,6 +615,12 @@ function criarPartida(cfg) {
       entrar(n.dono, humana(op.carta), l[0]); reg(`${d.nome} volta como marionete de ${quem(n.dono)}.`);
     } },
     [KAKUZU]: { alvos: n => n.coracoes > 0 ? ninjas(1 - n.dono) : [], fx: function* (n, a) { if (!n.coracoes) return; n.coracoes--; dano(a, 3, { por: n, modo: 'habilidade' }); if (a.hp <= 0) n.coracoes++; } },
+    // Banshō Ten'in: o Caminho é escolhido quando a habilidade resolve. É um combate, não um ataque: nada responde a ele, Guardião não o desvia e o Caminho bate primeiro.
+    [PAIN]: { pode: n => caminhos(n.dono).length > 0, alvos: n => ninjas(1 - n.dono), fx: function* (n, a) {
+      const c = yield* escolher(n.dono, caminhos(n.dono), 'puxar', `Banshō Ten'in: qual Caminho combate ${nome(a)}?`, a.uid); if (!c) { reg('Nenhum Caminho para combater.'); return; }
+      reg(`${nome(a)} é puxado contra ${nome(c)}.`); ev({ t: 'ataque', p: c.dono, slot: c.slot, alvo: a.slot });
+      yield* golpear(c, a, { bonus: new Map(), protegidos: new Set(), puxado: true });
+    } },
     [HANZO]: { alvos: n => ninjas(1 - n.dono).filter(a => !a.veneno), fx: function* (n, a) { envenenar(a); } },
     [KONAN]: { pode: n => G.j[1 - n.dono].deck.length > 0, fx: function* (n) { esconderSelos(1 - n.dono, 2); } },
     [HIDAN]: { fx: function* (n) { if (emCampo(n)) dano(n, 2, { por: n, modo: 'habilidade' }); } },
@@ -681,6 +714,7 @@ function criarPartida(cfg) {
   const presa = (att, alvo) => att.id === FILHOTE && efetivo(att) && alvo.veneno ? 2 : 0;
   function podeAtacar(n) {
     const max = G.batalha2 ? 1 : kw(n, 'ataque_duplo') ? 2 : 1;
+    if (n.descansa === G.j[n.dono].turnos) return false;                   // Shinra Tensei
     if (TRIO.includes(n.id) && !temNinja(n.dono, KANKURO)) return false;   // sem o Kankurō, ninguém puxa os fios
     return !n.par && !n.ilusao && (!n.enjoo || kw(n, 'impeto') > 0) && n.atqs < max && !(n.id === NARUTO && n.caudas >= 4 && G.j[n.dono].vida <= 1);
   }
@@ -844,6 +878,11 @@ function criarPartida(cfg) {
     const perdeu = () => { reg('O ataque se perde.'); ev({ t: 'perdido', p, slot: att.slot }); };
     if (!vale()) { perdeu(); return; }
     if (ctx.antes.length) { while (ctx.antes.length) ctx.antes.pop()(); yield* rodarFila(); if (!vale()) { perdeu(); return; } }
+    yield* golpear(att, alvo, ctx, primeiro);
+  }
+  // O combate em si, depois das respostas. puxado: Banshō Ten'in, que não conta como ataque (sem Golpe em Área, Genjutsu nem Sobrepujar).
+  function* golpear(att, alvo, ctx, primeiro) {
+    const p = att.dono, O = G.j[1 - p];
     ev({ t: 'impacto', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador', escudo: ctx.escudo });   // escudo: só para a animação
     const forca = n => atk(n) + (ctx.bonus.get(n.uid) || 0);
     if (!alvo) { danoJogador(1 - p, forca(att)); if (forca(att) > 0) marDePapel(att); yield* rodarFila(); return; }
@@ -851,18 +890,18 @@ function criarPartida(cfg) {
     let a = forca(att);
     if (att.id === KAKASHI && alvo.hp < maxHp(alvo)) a++;
     a += presa(att, alvo);
-    const gen = kw(att, 'genjutsu'), ilude = gen > 0 && def(alvo).custo <= gen;
+    const gen = ctx.puxado ? 0 : kw(att, 'genjutsu'), ilude = gen > 0 && def(alvo).custo <= gen;
     let v = ilude || alvo.ilusao ? 0 : forca(alvo);
     if ((ilude || alvo.ilusao) && forca(alvo) > 0) {        // só o aviso: a regra está na linha de cima
       reg(ilude ? `Genjutsu: ${nome(alvo)} não revida.` : `Em ilusão, ${nome(alvo)} não revida.`);
       ev({ t: 'calado', p: 1 - p, slot: alvo.slot, gen: ilude });
     }
-    const area = kw(att, 'golpe_em_area'), viz = area ? [alvo.slot - 1, alvo.slot + 1].map(s => O.frente[s]).filter(Boolean) : [];
+    const area = ctx.puxado ? 0 : kw(att, 'golpe_em_area'), viz = area ? [alvo.slot - 1, alvo.slot + 1].map(s => O.frente[s]).filter(Boolean) : [];
     const redA = att.leitura ? [2] : [], redV = [];
     if (alvo.leitura) redV.push(2); if (ctx.escudo) redV.push(2);
     if (ctx.protegidos.has(att.uid)) redA.push(3); if (ctx.protegidos.has(alvo.uid)) redV.push(3);
     att.leitura = alvo.leitura = false;
-    const parA = kw(att, 'paralisia'), parV = kw(alvo, 'paralisia'), hpAntes = alvo.hp, sobra = sobrepuja(att, primeiro), nunchakus = primeiro ? tem(att, NUNCHAKU) : 0;
+    const parA = kw(att, 'paralisia'), parV = kw(alvo, 'paralisia'), hpAntes = alvo.hp, sobra = !ctx.puxado && sobrepuja(att, primeiro), nunchakus = primeiro ? tem(att, NUNCHAKU) : 0;
     const cala = (n, f) => n.id === NEJI && efetivo(n) && f > 0, calaA = cala(att, a), calaV = cala(alvo, v);
     const feito = dano(alvo, a, { por: att, modo: 'combate', red: redV });
     // O defensor só revida se sobreviver ao golpe. O 1 do Escudo de Areia é efeito: fere o atacante mesmo assim, e aí ninguém o derrotou.
@@ -933,6 +972,7 @@ function criarPartida(cfg) {
         if (n.amaterasu) { reg(`Amaterasu queima ${nome(n)}.`); dano(n, 1, { modo: 'tecnica' }); }
       });
     }
+    ninjas(p).filter(n => n.id === PAIN).forEach(n => enfileirar(p, 0, n.ordem, function* () { if (emCampo(n) && efetivo(n)) yield* novoCaminho(p); }));
     P.tras.forEach(s => { if (s && s.id === PERGAMINHO_MARIO) enfileirar(p, 1, s.uid, function* () { if (!marionetes(p).length) criar(p, MARIONETE, 1); }); });
     yield* rodarFila();
     if (!(P.turnos === 1 && p === G.primeiro)) { comprar(p); verificar(); }
@@ -962,7 +1002,7 @@ function criarPartida(cfg) {
       for (const p of [0, 1]) {
         const e = cfg.decks[p], d = typeof e === 'string' ? D.decks.find(x => x.id === e) : e, deck = [];   // pronto (id) ou próprio (objeto)
         d.cartas.forEach(([id, q]) => { for (let i = 0; i < q; i++) deck.push({ uid: ++uid, id }); });
-        G.j.push({ nome: cfg.nomes[p], deckId: d.id, vida: 20, maxCh: 1, ch: 0, bonusCh: 0, reserva: 0, deck: embaralhar(deck), mao: [], frente: [null, null, null, null, null], tras: [null, null, null, null, null], campo: null, cemiterio: [], fadiga: 0, moeda: false, gedo: 0, memNaruto: null, turnos: 0, escudoUsado: false, itachiUsado: false, clones: 0, cloneCaiu: false, nadaSePerde: false, livro: false, destilou: false, tecnicas: 0, tempo: TEMPO.max });
+        G.j.push({ nome: cfg.nomes[p], deckId: d.id, vida: 20, maxCh: 1, ch: 0, bonusCh: 0, reserva: 0, deck: embaralhar(deck), mao: [], frente: [null, null, null, null, null], tras: [null, null, null, null, null], campo: null, cemiterio: [], fadiga: 0, moeda: false, gedo: 0, memNaruto: null, caminhos: [], caminhosCaidos: [], turnos: 0, escudoUsado: false, itachiUsado: false, clones: 0, cloneCaiu: false, nadaSePerde: false, livro: false, destilou: false, tecnicas: 0, tempo: TEMPO.max });
       }
       G.primeiro = G.ativo = rnd() < 0.5 ? 0 : 1;
       const seg = 1 - G.primeiro;

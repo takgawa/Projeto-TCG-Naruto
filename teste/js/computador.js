@@ -3,7 +3,7 @@
    difícil: ensaia as melhores opções até o próximo turno dele e fica com a que termina melhor. */
 (function (raiz) {
 'use strict';
-const KANKURO = 'vento-kankuro-marionetista', CHIYO = 'vento-chiyo-ancia-de-suna', HANZO = 'chuva-hanzo', HIDAN = 'chuva-hidan';
+const KANKURO = 'vento-kankuro-marionetista', CHIYO = 'vento-chiyo-ancia-de-suna', HANZO = 'chuva-hanzo', HIDAN = 'chuva-hidan', PAIN = 'chuva-pain';
 function avaliar(M) {
   const q = M.pedido, G = M.G, p = q.j, P = G.j[p], O = G.j[1 - p], C = raiz.MOTOR.C;
   const val = n => n ? M.atk(n) * 1.5 + Math.min(n.hp, 8) + (M.def(n).campeao ? 4 : 0) + n.caudas + n.coracoes * 2.5 : 0;
@@ -111,6 +111,14 @@ function avaliar(M) {
     return s;
   };
 
+  // Banshō Ten'in: o melhor Caminho para combater o ninja puxado. Ele não gasta o ataque, então só importa a troca.
+  const puxar = a => Math.max(-9, ...M.ninjas(p).filter(x => x.id.startsWith('ficha-caminho-')).map(c => trocar(c, a).saldo));
+  // Que Caminho criar: Asura para bater, Preta para segurar, Animal para agir já. Depende da mesa.
+  const caminho = id => {
+    const ini = M.ninjas(1 - p), meus = M.ninjas(p), forca = l => l.reduce((t, x) => t + M.atk(x), 0), aperto = forca(ini) > forca(meus) || P.vida <= 10;
+    return id.endsWith('asura') ? 4 + (ini.length > 1 ? 1 : 0) : id.endsWith('preta') ? (aperto && !meus.some(x => M.kw(x, 'guardiao')) ? 6 : 3) : id.endsWith('animal') ? (!ini.length ? 5 : 3.5) + (O.vida <= 3 && !ini.length ? 50 : 0) : id.endsWith('humano') ? 3 : 2;
+  };
+
   function nota(o) {
     const n = o.uid && achar(o.uid), a = o.alvo && o.alvo !== 'jogador' ? achar(o.alvo) : null;
     switch (o.k) {
@@ -156,6 +164,8 @@ function avaliar(M) {
         if (o.prop === 'devolver') { const s = devolvido(a); return s > 4 ? s : -2; }
         if (f.id === 'vento-temari-jonin--assinatura') { const s = ini.filter(x => M.def(x).custo <= 5).map(devolvido).sort((x, y) => y - x).slice(0, 2).reduce((t, v) => t + Math.max(0, v), 0); return s > 8 ? s : -2; }
         if (f.id === HANZO + '--assinatura') return (P.frente.some(x => !x) ? 12 : 0) + ini.reduce((s, x) => s + veneno(x), 0) - 3;
+        if (f.id === PAIN + '--assinatura') { const s = ini.reduce((t, x) => t + (x.hp <= 4 ? danoEm(x, 4) : 3), 0) - 5; return s > 3 ? s + 3 : -2; }
+        if (f.id === 'chuva-chamado-dos-caminhos') return 9;
         if (f.id === 'chuva-chuva-de-agulhas') { const s = ini.map(veneno).sort((x, y) => y - x).slice(0, 2).reduce((t, v) => t + v, 0); return s > 4 ? s : -2; }
         if (f.id === 'chuva-konan--assinatura') { const s = M.selosNoDeck(1 - p); return s >= 6 ? Math.min(s, 30) : -2; }
         if (f.id === 'chuva-shuriken-de-papel') return 3.5 + (a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') && a.hp > 1 && !a.barreira ? -3 : danoEm(a, 1));
@@ -175,6 +185,7 @@ function avaliar(M) {
         const id = n.id;
         if (id === 'chuva-kakuzu') return danoEm(a, 3) - (a.hp <= 3 && !a.barreira && !a.coracoes ? 0 : 5);
         if (id === 'chuva-konan') return 5;
+        if (id === PAIN) { const s = q.tipo === 'resposta' ? -3 : puxar(a); return s > 1 ? 6 + s : -3; }
         if (id === HANZO) return q.tipo === 'resposta' ? -3 : veneno(a) + 1;
         if (id === KANKURO) {                          // Karasu para bater já, Sanshōuo para segurar, Kuroari para fechar o Kuro Higi
           if (q.tipo === 'resposta') return -3;
@@ -245,12 +256,13 @@ function avaliar(M) {
         }
         return -1;
       }
-      case 'alvo': return q.prop === 'dor' ? dor(a, q.valor) : q.prop === 'devolver' ? devolvido(a) : q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
+      case 'alvo': return q.prop === 'puxar' ? trocar(a, achar(q.valor)).saldo : q.prop === 'dor' ? dor(a, q.valor) : q.prop === 'devolver' ? devolvido(a) : q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
       case 'palavra': return palavra(achar(q.de), o.id);
       case 'busca': if (q.prop === 'reviver') return volta(o.id);
+        if (q.prop === 'caminho') return caminho(o.id);
         if (q.prop === 'buscar' && o.id.startsWith('chuva-')) {   // Akatsuki: primeiro o Campeão que ainda falta
           const d = M.def({ id: o.id }), tenho = P.mao.some(c => c.id === o.id) || M.ninjas(p).some(x => x.id === o.id);
-          return o.id === 'chuva-konan' ? (tenho ? 4 : 9) : o.id === 'chuva-kakuzu' ? (tenho ? 3 : 8) : o.id === 'chuva-hidan' ? (tenho ? 1 : 5) : d.custo <= P.maxCh + 1 ? 2 + d.custo * .4 : 1;
+          return o.id === PAIN ? (tenho ? 3 : P.maxCh >= 4 ? 9 : 4) : o.id === 'chuva-konan' ? (tenho ? 4 : 9) : o.id === 'chuva-kakuzu' ? (tenho ? 3 : 8) : o.id === 'chuva-hidan' ? (tenho ? 1 : 5) : d.custo <= P.maxCh + 1 ? 2 + d.custo * .4 : 1;
         }
         if (M.def({ id: o.id }).subtipo === 'equipamento') return (P.mao.some(c => c.id === o.id) ? 0 : 2) + (o.id === 'vento-mecanismo-oculto' ? 1 : 0) + (o.id === 'neutra-bandagens-da-lotus' ? .5 : 0) - (o.id === 'neutra-pesos-de-treino' ? 1 : 0);
         return o.id === 'fogo-dragao-de-fogo' && P.maxCh >= 4 ? 2 : 1;

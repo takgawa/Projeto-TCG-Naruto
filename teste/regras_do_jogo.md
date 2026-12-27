@@ -357,6 +357,14 @@ Quando há X, o número vem escrito na carta.
 
 **Recrutador da Akatsuki:** as cartas que não forem para a mão continuam no topo do deck, na mesma ordem.
 
+**Seis Caminhos (Pain):** o Caminho surge no início do turno do dono, com o Pain em campo e sem estar em ilusão. Cada um surge uma vez por partida, mesmo que outra cópia do Pain entre depois. Sem espaço livre, nada surge, e ele continua disponível. Ele entra com enjoo de invocação, e só o Animal, com Ímpeto, ataca no mesmo turno.
+
+**Banshō Ten'in (Pain):** o dono escolhe o Caminho quando a habilidade resolve. É um combate, mas não um ataque: o Guardião não o desvia, armadilhas e respostas a ataques não valem, e o Caminho não usa Golpe em Área. O Caminho bate primeiro, e o ninja puxado só revida se sobreviver. Funciona com um Caminho que acabou de surgir ou que já atacou, e não gasta o ataque dele.
+
+**Shinra Tensei (Pain):** só o Pain que está em campo quando a magia resolve fica sem atacar no turno seguinte do dono. Ele ainda pode atacar no turno em que a usou, revidar e usar a habilidade ativa.
+
+**Rei do Inferno e Chamado dos Caminhos:** criam de novo só Caminhos que foram derrotados. O Caminho volta inteiro, sem os bônus que tinha, e pode ser recriado outra vez se cair de novo. Um Caminho devolvido à mão some e não foi derrotado, então não volta.
+
 **Oito Portões (Maito Gai):** são três usos: portões 1 a 6, depois o 7º e depois o 8º. No turno do 8º, os dois ataques têm Sobrepujar, e ele é sempre derrotado no fim do turno, mesmo que um ataque seja cancelado. A Barreira não o salva, porque ser derrotado não é sofrer dano. Outra cópia que entrar depois começa com os portões fechados.
 
 **Nunchaku:** o adversário perde a vida se o primeiro ataque do ninja no turno derrotar pelo menos um ninja, inclusive por Golpe em Área. Dois Nunchakus no mesmo ninja somam.
