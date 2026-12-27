@@ -107,6 +107,7 @@ window.IMAGENS = [
   'vento-kankuro-marionetista--perto',
   'vento-kankuro-marionetista--assinatura',
   'vento-chiyo-ancia-de-suna',
+  'vento-chiyo-ancia-de-suna--perto',
   'vento-chiyo-ancia-de-suna--assinatura',
   'vento-yukata-aluna-de-gaara',
   'vento-ebizo-anciao-de-suna',

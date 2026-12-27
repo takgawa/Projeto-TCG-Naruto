@@ -288,7 +288,7 @@
       "montagem": "igual_a_testada",
       "ajuste": "Versão só com a Chiyo de Campeã. A montagem original, com o Gaara, vencia 26%, e sem ele, 6%. Saíram Gaara, Marionete de Treino, Matsuri, Casulo de Areia, 1 Marionetista de Suna e 1 Pergaminho; entraram 2 Shukaku, 3 Reto e mais 1 Sentinela, 1 Hiruko, 1 Pakura e 1 Troca de Vida.",
       "mudancas_depois_do_teste": [],
-      "teste": {"contra": "os outros quinze decks", "partidas": 15000, "vitorias_pct": 56.4, "regras_do_teste": "motor do teste com a regra do revide, computador no nível normal"},
+      "teste": {"contra": "os outros quatorze decks", "partidas": 14000, "vitorias_pct": 56.1, "regras_do_teste": "motor do teste com a regra do revide, computador no nível normal"},
       "cartas": [
         {"id": "vento-chiyo-ancia-de-suna", "copias": 3, "nome": "Chiyo (Anciã de Suna)"},
         {"id": "vento-yukata-aluna-de-gaara", "copias": 3, "nome": "Yukata (Aluna de Gaara)"},
