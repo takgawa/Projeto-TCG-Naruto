@@ -7,11 +7,13 @@ function avaliar(M) {
   const q = M.pedido, G = M.G, p = q.j, P = G.j[p], O = G.j[1 - p], C = raiz.MOTOR.C;
   const val = n => n ? M.atk(n) * 1.5 + Math.min(n.hp, 8) + (M.def(n).campeao ? 4 : 0) + n.caudas + n.coracoes * 2.5 : 0;
   const achar = M.achar;
+  // Núcleo Vivo do Sasori: a marionete que cairia no lugar dele, se houver.
+  const nucleo = n => n.id === 'vento-sasori-areia-vermelha' && !n.nucleo && M.efetivo(n) && M.marionetes(n.dono)[0];
 
   const danoEm = (n, v) => {                      // valor de causar v de dano em n
     if (!n) return -9;
     let s;
-    if (n.barreira) s = 1; else if (n.coracoes && n.hp <= v) s = 5; else if (n.hp <= v) s = 4 + val(n) - (v - n.hp) * 0.7; else s = v >= 3 ? 2 + v * 0.4 : 0.5;
+    if (n.barreira) s = 1; else if ((n.coracoes || nucleo(n)) && n.hp <= v) s = 5; else if (n.hp <= v) s = 4 + val(n) - (v - n.hp) * 0.7; else s = v >= 3 ? 2 + v * 0.4 : 0.5;
     if (n.dono !== p) return s;
     return n.id.includes('jinchuriki') && !n.barreira && n.hp > v && v === 1 ? 5 : -9;
   };
@@ -51,9 +53,9 @@ function avaliar(M) {
     const gen = M.kw(att, 'genjutsu');
     const cai = (n, f) => !n.barreira && n.hp <= f;
     // quem cai não revida
-    const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) || (cai(alvo, a) && !alvo.coracoes && !alvo.circulo) ? 0 : M.atk(alvo) + (bV || 0);
-    const mata = cai(alvo, a) && !alvo.coracoes, morre = cai(att, v) && !att.coracoes;
-    const extra = (cai(alvo, a) && alvo.coracoes ? 3 : 0) - (cai(att, v) && att.coracoes ? 3 : 0) + (mata && att.id === 'chuva-kakuzu' && att.coracoes < 4 ? 2 : 0)
+    const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) || (cai(alvo, a) && !alvo.coracoes && !alvo.circulo && !nucleo(alvo)) ? 0 : M.atk(alvo) + (bV || 0);
+    const mata = cai(alvo, a) && !alvo.coracoes && !nucleo(alvo), morre = cai(att, v) && !att.coracoes && !nucleo(att);
+    const extra = (cai(alvo, a) && (alvo.coracoes || nucleo(alvo)) ? 3 : 0) - (cai(att, v) && (att.coracoes || nucleo(att)) ? (att.coracoes ? 3 : 6) : 0) + (mata && att.id === 'chuva-kakuzu' && att.coracoes < 4 ? 2 : 0)
       + (att.id === 'chuva-konan' && !alvo.barreira ? 1.8 : 0) - (alvo.id === 'chuva-konan' && v && !att.barreira ? 1.5 : 0)
       + (att.id === 'chuva-hidan' ? Math.min(v, 3) * .6 : 0) - (alvo.id === 'chuva-hidan' ? Math.min(a, 3) * .6 : 0);
     return { mata, morre, saldo: (mata ? val(alvo) + 2 : alvo.barreira ? 1.5 : a * 0.8) - (morre ? val(att) : v * 0.4) + extra };
@@ -101,6 +103,7 @@ function avaliar(M) {
           const s = danoEm(a, 2) + [a.slot - 1, a.slot + 1].map(i => G.j[a.dono].frente[i]).filter(Boolean).reduce((v, x) => v + danoEm(x, 1), 0);
           return s > 3 ? s : -2;
         }
+        if (f.id === 'vento-sasori-areia-vermelha--assinatura') return 20;   // corpo 5/5 por 5
         if (f.id === 'vento-po-de-ouro') return P.maxCh < 8 ? 11 : -2;
         if (f.id === 'chuva-kakuzu--assinatura') {   // Jiongu: os melhores alvos, menos os Corações gastos
           const k = M.ninjas(p).find(x => x.id === 'chuva-kakuzu'), s = ini.map(x => danoEm(x, 3)).sort((x, y) => y - x).slice(0, k.coracoes).reduce((t, v) => t + v, 0) - k.coracoes * 3;
@@ -125,6 +128,7 @@ function avaliar(M) {
         const id = n.id;
         if (id === 'chuva-kakuzu') return danoEm(a, 3) - (a.hp <= 3 && !a.barreira && !a.coracoes ? 0 : 5);
         if (id === 'chuva-konan') return 5;
+        if (id.includes('sasori')) { const d = C[o.carta]; return q.tipo === 'resposta' ? -3 : 6 + d.atk * 1.5 + Math.min(d.hp, 8) + d.palavras_chave.length * 1.5; }
         if (id.includes('temari')) {                   // a lufada fere todos os outros ninjas, os dois lados
           const meu = x => x.barreira ? 1 : x.hp <= 1 ? val(x) : .6;
           const s = devolvido(a) + M.ninjas(1 - p).filter(x => x !== a).reduce((t, x) => t + (x.id.includes('jinchuriki') && x.hp > 1 && !x.barreira ? -3 : danoEm(x, 1)), 0) - M.ninjas(p).filter(x => x !== n).reduce((t, x) => t + meu(x), 0);
@@ -164,6 +168,7 @@ function avaliar(M) {
         }
         if (o.id === 'vento-redemoinho-cortante') return devolvido(a) > 5 || (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
         if (o.id === 'fogo-visao-do-inferno') return M.atk(x.att) >= 2 || (x.alvo && trocar(x.att, x.alvo).mata) ? 6 : -1;
+        if (o.id === 'vento-marionete-escudo') return (x.alvo ? trocar(x.att, x.alvo).saldo : M.atk(x.att) * 1.5) - trocar(x.att, a).saldo > 3 ? 6 - val(a) * .05 : -1;
         if (o.id === 'vento-lamina-de-vento') return danoEm(a, 2) > 3 ? 6 : -1;
         if (o.id === 'fogo-jutsu-da-sombra') return (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
         if (o.id === 'chuva-desfazer-em-papel') return trocar(x.att, x.alvo).mata || M.atk(x.att) >= 4 ? 6 : -1;
