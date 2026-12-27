@@ -11,6 +11,7 @@ const DES = {
   jogar: '<path d="M4 3l9 8-2 2zM20 3l-9 8 2 2z"/><path d="M9 14l-4 4M15 14l4 4" stroke-width="2.6"/><circle cx="4" cy="19.5" r="1.7"/><circle cx="20" cy="19.5" r="1.7"/>',
   cartas: '<rect x="3" y="5" width="10" height="14" rx="1.6" transform="rotate(-9 8 12)"/><rect x="11" y="5" width="10" height="14" rx="1.6" transform="rotate(9 16 12)" fill="var(--fundoIcone,#16242f)"/>',
   decks: '<path d="M4 9.5V7a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 7v2.5z"/><path d="M4 12h16v7.5H4z"/><path d="M10.5 10.5h3v4h-3z"/>',
+  amigo: '<circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.6-4.6 3.8-7 8-7s7.4 2.4 8 7z"/>',
   pc: '<rect x="3.5" y="4" width="17" height="11.5" rx="1.5"/><path d="M8 20h8M12 16v4" stroke-width="2.4"/>',
   dados: '<rect x="3" y="9" width="11" height="11" rx="2.2" transform="rotate(-10 8.5 14.5)"/><rect x="11.5" y="3.5" width="9.5" height="9.5" rx="2" transform="rotate(14 16 8)" fill="var(--fundoIcone,#16242f)"/><path d="M6.5 12.5h.01M10.5 16.5h.01M8.5 14.5h.01M14.6 6.8h.01M17.8 9.6h.01" stroke-width="2.4"/>',
   mais: '<path d="M12 4.5v15M4.5 12h15" stroke-width="2.4"/>',
@@ -163,5 +164,5 @@ function toque(d) {
 document.addEventListener('input', e => { if (e.target.name === 'buscaCarta') { filtro.busca = e.target.value; trocar('#achadas', achadas()); } });
 // Entrou ou saiu da conta, ou chegou deck de outro aparelho.
 addEventListener('decks', () => { if ($('#vitrine')) { acertar(); trocar('#vitrine', vitrine()); trocar('#rivais', rivais()); } });
-return { html, topo, toque, mostrar(id) { ver = id; aba = null; } };
+return { html, topo, toque, vitrine() { acertar(); return vitrine(); }, trocar, ic, rosto, curto, pais, NINJA, mostrar(id) { ver = id; aba = null; } };
 };
