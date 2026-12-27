@@ -561,6 +561,13 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .abrindoCirculo:not(.flutua){z-index:4}
 .riscando>.carta{filter:brightness(.62)}.lugar>.carta{transition:filter .4s}
 body:not(.calmo) .dorDividida .num{animation-delay:.2s;animation-fill-mode:both}
+/* Caixão de Areia do Gaara (js/caixao-de-areia.js): o casulo por cima da carta; a areia que fica, atrás dela, no lugar dos raios */
+.caixaoFrente,.caixaoResto{position:absolute;pointer-events:none;max-width:none}
+.caixaoFrente{z-index:3}
+.caixaoResto{z-index:-1;transform-origin:50% 85%;animation:areiaPresa 2.4s ease-in-out var(--agora,0s) infinite alternate}
+@keyframes areiaPresa{from{transform:none}to{transform:scale(1.035,.975)}}
+.calmo .caixaoResto{animation:none}
+.naAreia .estado.par{display:none}
 /* Shinra Tensei do Pain (js/shinra-tensei.js): o número espera a borda da onda; a carta derrotada fica até ser empurrada */
 .esperaOnda .num{display:none}
 .copiaOnda{position:absolute;border-radius:6px}
