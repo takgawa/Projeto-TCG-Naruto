@@ -7,17 +7,19 @@ function avaliar(M) {
   const q = M.pedido, G = M.G, p = q.j, P = G.j[p], O = G.j[1 - p], C = raiz.MOTOR.C;
   const val = n => n ? M.atk(n) * 1.5 + Math.min(n.hp, 8) + (M.def(n).campeao ? 4 : 0) + n.caudas + n.coracoes * 2.5 : 0;
   const achar = M.achar;
+  // Núcleo Vivo do Sasori: a marionete que cairia no lugar dele, se houver.
+  const nucleo = n => n.id === 'vento-sasori-areia-vermelha' && !n.nucleo && M.efetivo(n) && M.marionetes(n.dono)[0];
 
   const danoEm = (n, v) => {                      // valor de causar v de dano em n
     if (!n) return -9;
     let s;
-    if (n.barreira) s = 1; else if (n.coracoes && n.hp <= v) s = 5; else if (n.hp <= v) s = 4 + val(n) - (v - n.hp) * 0.7; else s = v >= 3 ? 2 + v * 0.4 : 0.5;
+    if (n.barreira) s = 1; else if ((n.coracoes || nucleo(n)) && n.hp <= v) s = 5; else if (n.hp <= v) s = 4 + val(n) - (v - n.hp) * 0.7; else s = v >= 3 ? 2 + v * 0.4 : 0.5;
     if (n.dono !== p) return s;
-    return n.id.includes('jinchuriki') && !n.barreira && n.hp > v && v === 1 ? 5 : -9;
+    return n.id.startsWith('fogo-naruto-uzumaki-jinchuriki') && !n.barreira && n.hp > v && v === 1 ? 5 : -9;
   };
   // Esferas de Vácuo: a melhor divisão dos pontos que faltam, dado o que já foi escolhido.
   const esferas = ja => {
-    const l = M.ninjas(1 - p).concat(M.ninjas(p).filter(n => n.id.includes('jinchuriki')));
+    const l = M.ninjas(1 - p).concat(M.ninjas(p).filter(n => n.id.startsWith('fogo-naruto-uzumaki-jinchuriki')));
     const soma = us => [...new Set(us)].reduce((s, u) => s + danoEm(achar(u), us.filter(x => x === u).length), 0);
     const ir = (us, i) => us.length >= 3 ? soma(us) : l.slice(i).reduce((m, n, k) => Math.max(m, ir(us.concat(n.uid), i + k)), -99);
     return ir(ja, 0);
@@ -51,9 +53,9 @@ function avaliar(M) {
     const gen = M.kw(att, 'genjutsu');
     const cai = (n, f) => !n.barreira && n.hp <= f;
     // quem cai não revida
-    const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) || (cai(alvo, a) && !alvo.coracoes && !alvo.circulo) ? 0 : M.atk(alvo) + (bV || 0);
-    const mata = cai(alvo, a) && !alvo.coracoes, morre = cai(att, v) && !att.coracoes;
-    const extra = (cai(alvo, a) && alvo.coracoes ? 3 : 0) - (cai(att, v) && att.coracoes ? 3 : 0) + (mata && att.id === 'chuva-kakuzu' && att.coracoes < 4 ? 2 : 0)
+    const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) || (cai(alvo, a) && !alvo.coracoes && !alvo.circulo && !nucleo(alvo)) ? 0 : M.atk(alvo) + (bV || 0);
+    const mata = cai(alvo, a) && !alvo.coracoes && !nucleo(alvo), morre = cai(att, v) && !att.coracoes && !nucleo(att);
+    const extra = (cai(alvo, a) && (alvo.coracoes || nucleo(alvo)) ? 3 : 0) - (cai(att, v) && (att.coracoes || nucleo(att)) ? (att.coracoes ? 3 : 6) : 0) + (mata && att.id === 'chuva-kakuzu' && att.coracoes < 4 ? 2 : 0)
       + (att.id === 'chuva-konan' && !alvo.barreira ? 1.8 : 0) - (alvo.id === 'chuva-konan' && v && !att.barreira ? 1.5 : 0)
       + (att.id === 'chuva-hidan' ? Math.min(v, 3) * .6 : 0) - (alvo.id === 'chuva-hidan' ? Math.min(a, 3) * .6 : 0);
     return { mata, morre, saldo: (mata ? val(alvo) + 2 : alvo.barreira ? 1.5 : a * 0.8) - (morre ? val(att) : v * 0.4) + extra };
@@ -101,6 +103,7 @@ function avaliar(M) {
           const s = danoEm(a, 2) + [a.slot - 1, a.slot + 1].map(i => G.j[a.dono].frente[i]).filter(Boolean).reduce((v, x) => v + danoEm(x, 1), 0);
           return s > 3 ? s : -2;
         }
+        if (f.id === 'vento-sasori-areia-vermelha--assinatura') return 20;   // corpo 5/5 por 5
         if (f.id === 'vento-po-de-ouro') return P.maxCh < 8 ? 11 : -2;
         if (f.id === 'chuva-kakuzu--assinatura') {   // Jiongu: os melhores alvos, menos os Corações gastos
           const k = M.ninjas(p).find(x => x.id === 'chuva-kakuzu'), s = ini.map(x => danoEm(x, 3)).sort((x, y) => y - x).slice(0, k.coracoes).reduce((t, v) => t + v, 0) - k.coracoes * 3;
@@ -109,7 +112,7 @@ function avaliar(M) {
         if (o.prop === 'devolver') { const s = devolvido(a); return s > 4 ? s : -2; }
         if (f.id === 'vento-temari-jonin--assinatura') { const s = ini.filter(x => M.def(x).custo <= 5).map(devolvido).sort((x, y) => y - x).slice(0, 2).reduce((t, v) => t + Math.max(0, v), 0); return s > 8 ? s : -2; }
         if (f.id === 'chuva-konan--assinatura') { const s = M.selosNoDeck(1 - p); return s >= 6 ? Math.min(s, 30) : -2; }
-        if (f.id === 'chuva-shuriken-de-papel') return 3.5 + (a.id.includes('jinchuriki') && a.hp > 1 && !a.barreira ? -3 : danoEm(a, 1));
+        if (f.id === 'chuva-shuriken-de-papel') return 3.5 + (a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') && a.hp > 1 && !a.barreira ? -3 : danoEm(a, 1));
         if (o.prop === 'circulo') { const h = M.ninjas(p).find(x => x.id === 'chuva-hidan'); return h && !h.circulo && G.fase === 'principal1' && M.podeAtacar(h) && ini.length ? 3 + val(a) * .4 : -2; }
         if (o.prop === 'esfera') { const s = esferas([a.uid]); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
         if (f.id === 'fogo-ondas-de-vacuo-em-serie') return ini.reduce((s, x) => s + (x.hp <= (x.barreira ? 1 : 2) ? val(x) : 1.5), 0) - 4 + quei * 2;
@@ -125,9 +128,10 @@ function avaliar(M) {
         const id = n.id;
         if (id === 'chuva-kakuzu') return danoEm(a, 3) - (a.hp <= 3 && !a.barreira && !a.coracoes ? 0 : 5);
         if (id === 'chuva-konan') return 5;
+        if (id.includes('sasori')) { const d = C[o.carta]; return q.tipo === 'resposta' ? -3 : 6 + d.atk * 1.5 + Math.min(d.hp, 8) + d.palavras_chave.length * 1.5; }
         if (id.includes('temari')) {                   // a lufada fere todos os outros ninjas, os dois lados
           const meu = x => x.barreira ? 1 : x.hp <= 1 ? val(x) : .6;
-          const s = devolvido(a) + M.ninjas(1 - p).filter(x => x !== a).reduce((t, x) => t + (x.id.includes('jinchuriki') && x.hp > 1 && !x.barreira ? -3 : danoEm(x, 1)), 0) - M.ninjas(p).filter(x => x !== n).reduce((t, x) => t + meu(x), 0);
+          const s = devolvido(a) + M.ninjas(1 - p).filter(x => x !== a).reduce((t, x) => t + (x.id.startsWith('fogo-naruto-uzumaki-jinchuriki') && x.hp > 1 && !x.barreira ? -3 : danoEm(x, 1)), 0) - M.ninjas(p).filter(x => x !== n).reduce((t, x) => t + meu(x), 0);
           return s > 3 ? s : -3;
         }
         if (id === 'chuva-hidan') return O.vida <= 2 && n.ritual < 2 ? 100 : n.barreira || n.ritual > 1 ? -3 : n.circulo ? 6 : n.hp > 2 ? 2 : -3;
@@ -164,6 +168,7 @@ function avaliar(M) {
         }
         if (o.id === 'vento-redemoinho-cortante') return devolvido(a) > 5 || (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
         if (o.id === 'fogo-visao-do-inferno') return M.atk(x.att) >= 2 || (x.alvo && trocar(x.att, x.alvo).mata) ? 6 : -1;
+        if (o.id === 'vento-marionete-escudo') return (x.alvo ? trocar(x.att, x.alvo).saldo : M.atk(x.att) * 1.5) - trocar(x.att, a).saldo > 3 ? 6 - val(a) * .05 : -1;
         if (o.id === 'vento-lamina-de-vento') return danoEm(a, 2) > 3 ? 6 : -1;
         if (o.id === 'fogo-jutsu-da-sombra') return (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
         if (o.id === 'chuva-desfazer-em-papel') return trocar(x.att, x.alvo).mata || M.atk(x.att) >= 4 ? 6 : -1;
@@ -182,7 +187,7 @@ function avaliar(M) {
         }
         return -1;
       }
-      case 'alvo': return q.prop === 'devolver' ? devolvido(a) : q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.includes('jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
+      case 'alvo': return q.prop === 'devolver' ? devolvido(a) : q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
       case 'palavra': return palavra(achar(q.de), o.id);
       case 'busca': if (q.prop === 'buscar' && o.id.startsWith('chuva-')) {   // Akatsuki: primeiro o Campeão que ainda falta
           const d = M.def({ id: o.id }), tenho = P.mao.some(c => c.id === o.id) || M.ninjas(p).some(x => x.id === o.id);
