@@ -311,6 +311,12 @@ Quando há X, o número vem escrito na carta.
 
 **Kuro Higi (Kankurō):** olha se Karasu e Kuroari estão em campo quando a magia resolve.
 
+**Kishō Tensei (Chiyo):** o sacrifício é parte do custo: acontece ao usar, antes das respostas, e a escolha de quem volta também. O ninja sacrificado já está no cemitério nessa hora, então pode ser ele mesmo quem volta. O ninja revivido entra quando a habilidade resolve, antes do Ao morrer do sacrificado. Um criado por efeito conta com o custo escrito nele. Um Campeão que já está em campo não pode ser revivido.
+
+**Nada se Perde (Chiyo):** vale para qualquer sacrifício do dono no turno dele, inclusive o da própria Chiyo, com ela em campo na hora. O Chakra recuperado não passa do máximo.
+
+**Troca de Vida:** o sacrifício é parte do custo e acontece ao jogar a carta. Se ela for anulada, o ninja não volta.
+
 **Formas do Killer Bee:** ao mudar de forma, ele mantém o dano sofrido e os bônus. Só soma a diferença de ATK e HP entre as formas. Exemplo: um 4/6 com 3 de HP que vira 5/7 fica com 4 de HP.
 
 **Portões do Rock Lee:** quando se fecham, ele perde o +3 de ATK dos portões e pode abri-los de novo, desde o início. O bônus da contínua por sobreviver a combates fica. Com o 5º portão aberto, os dois ataques têm Sobrepujar.
