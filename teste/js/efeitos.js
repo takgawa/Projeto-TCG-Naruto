@@ -157,17 +157,31 @@ function pousar(p, slot, id, ordem) {                          // a carta cai e 
     if (camp) { vibrar(45); $('#mesa').animate([{ transform: 'none' }, { transform: 'translateY(7px)' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 240 }); solta({ x: b.x, y: b.y, forma: 'anel', tam: 70, cor: '#ffe3a1', vida: .5 }); }
   }, at + dur * .92);
 }
-function comprar(p, c, ordem) {                                // sai do deck, vira no ar e chega à mão
-  const d = $(`.terreno.${p === T.eu ? 'meu' : 'dele'} .zdeck`), fim = p === T.eu ? c : T.lugar(p, 'jogador'); if (!d || !fim) return;
-  const A = T.centro(d), B = T.centro(fim), meu = p === T.eu, at = ordem * 140, dur = 480, larg = meu ? c.offsetWidth : A.w * .8, alt = meu ? c.offsetHeight : larg * 1.36;   // sem o giro do leque
-  if (meu && (B.x < 0 || B.x > innerWidth)) return;
-  const e = folha('voa', `<div class="vira"><div class="costas virada"></div>${meu ? `<div class="frente">${c.outerHTML.replace(/data-uid="\d+"/, '')}</div>` : ''}</div>`), v = e.firstChild;
+/* Compra: a carta desliza para fora do deck, vem para perto, vira com um brilho e pousa na mão. A do rival, ou a de quem só assiste, fica de
+   costas. Tempos em ms: SAI do deck, CHEGA perto, MOSTRA (segura) e POUSA. Com selos, segura até o último sair: js/papel.js os tira da carta. */
+const SAI = 170, CHEGA = 330, MOSTRA = 170, POUSA = 300, compras = new Map();   // compras: carta que está voando -> onde ela está
+function comprar(p, c, ordem, quantas, uid, selado) {
+  const d = $(`.terreno.${p === T.eu ? 'meu' : 'dele'} .zdeck`), fim = c || T.lugar(p, 'jogador'); if (!d || !fim) return;
+  const lado = p === T.eu ? -1 : 1, A = T.centro(d), B = T.centro(fim), larg = c ? c.offsetWidth : A.w * .95, alt = c ? c.offsetHeight : larg * 1.36, meia = larg * .5 + 4;
+  B.x = Math.max(meia, Math.min(innerWidth - meia, B.x));       // mão comprida pode ter a carta fora da tela
+  const parte = window.PAPEL && PAPEL.pronta && selado ? PAPEL.partida(selado) : 0, at = ordem * (parte ? 260 : 150), segura = Math.max(MOSTRA, parte), dur = SAI + CHEGA + segura + POUSA, q = c ? 1.5 : 1.25, vel = T.vel || 1;
+  const abre = (ordem - (quantas - 1) / 2) * larg * q * 1.06, limite = larg * q * .5 + 6, perto = { x: c ? (A.x + B.x) / 2 : A.x + (innerWidth / 2 - A.x) * .3, y: c ? B.y - alt * 1.42 : A.y + lado * alt * 1.25 };
+  perto.x = Math.max(limite, Math.min(innerWidth - limite, perto.x + abre)); perto.y = Math.max(alt * q * .5 + 6, Math.min(innerHeight - alt * q * .5 - 6, perto.y));
+  const e = folha('voa', `<div class="vira"><div class="costas virada"></div>${c ? `<div class="frente">${c.outerHTML.replace(/data-uid="\d+"/, '')}<i class="lustre"></i></div>` : ''}</div>`), v = e.firstChild, o = { duration: dur / vel, delay: at / vel, fill: 'both' };
   e.style.width = larg + 'px'; e.style.height = alt + 'px';
-  const t = (P, s) => `translate(${P.x - larg / 2}px,${P.y - alt / 2}px) scale(${s})`, meio = { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) + Math.abs(A.y - B.y) * .35 - 24 }, o = { duration: dur, delay: at, easing: 'ease-in-out', fill: 'both' };
-  if (meu) c.animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur + at });
-  e.animate([{ transform: t(A, A.w / larg * .9), opacity: 1 }, { transform: t(meio, 1.18), offset: .5, opacity: 1 }, { transform: t(B, meu ? 1 : .4), opacity: meu ? 1 : 0 }], o);
-  if (meu) v.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .25 }, { transform: 'rotateY(0)', offset: .8 }, { transform: 'rotateY(0)' }], o); else v.style.transform = 'rotateY(180deg)';
-  setTimeout(() => e.remove(), at + dur + 20);
+  const t = (P, s, g) => `translate(${P.x - larg / 2}px,${P.y - alt / 2}px) scale(${s}) rotate(${g || 0}deg)`, m = c && new DOMMatrix(getComputedStyle(c).transform), giro = m ? Math.atan2(m.b, m.a) * 180 / Math.PI : 0, k = ms => ms / dur, no = A.w / larg * .92;
+  const fora = { x: A.x + (perto.x - A.x) * .06, y: A.y + lado * A.h * .55 };
+  if (c) c.animate([{ opacity: 0 }, { opacity: 0 }], { duration: (dur + at) / vel });
+  e.animate([{ transform: t(A, no), opacity: 0, easing: 'ease-out' }, { transform: t(A, no), opacity: 1, offset: k(25), easing: 'cubic-bezier(.3,0,.5,1)' }, { transform: t(fora, no * 1.04, lado * 2), offset: k(SAI), easing: 'cubic-bezier(.45,0,.2,1)' },
+    { transform: t(perto, q, 0), offset: k(SAI + CHEGA), easing: 'linear' }, { transform: t({ x: perto.x, y: perto.y - 5 }, q * 1.02, 0), opacity: 1, offset: k(SAI + CHEGA + segura), easing: 'cubic-bezier(.5,0,.3,1)' }, { transform: t(B, c ? 1 : .35, giro), opacity: c ? 1 : 0 }], o);
+  if (c) {
+    v.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: k(SAI + 20), easing: 'cubic-bezier(.4,0,.2,1)' }, { transform: 'rotateY(0)', offset: k(SAI + CHEGA) }, { transform: 'rotateY(0)' }], o);
+    v.querySelector('.lustre').animate([{ transform: 'translateX(-130%) skewX(-18deg)' }, { transform: 'translateX(230%) skewX(-18deg)' }], { duration: 420 / vel, delay: (at + SAI + CHEGA * .6) / vel, fill: 'both', easing: 'ease-in-out' });
+  } else v.style.transform = 'rotateY(180deg)';
+  const onde = () => { if (!e.isConnected) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+  if (parte) compras.set(uid, { onde, mostra: at + SAI + CHEGA * .55, solta: at + SAI + CHEGA + 130, tremer: () => v.animate([{ translate: '0' }, { translate: '3px -2px' }, { translate: '-2px 2px' }, { translate: '0' }], { duration: 130 / vel }) });
+  correr(at + SAI + CHEGA, (() => { let feito = false; return z => { if (feito || z < 1) return; feito = true; const w = onde(); if (w) for (let i = 0; i < 9; i++) { const a = rnd(0, 6.28); solta({ x: w.x + Math.cos(a) * w.w * .5, y: w.y + Math.sin(a) * w.h * .5, vx: Math.cos(a) * rnd(30, 120), vy: Math.sin(a) * rnd(30, 120), freio: 2.5, vida: rnd(.25, .5), tam: rnd(2, 4.5), cor: um(OURO), luz: 1 }); } }; })());
+  setTimeout(() => { e.remove(); compras.delete(uid); }, (at + dur + 20) / vel);
 }
 function faixa(texto, meu) { const e = folha('anuncio ' + (meu ? 'meu' : ''), `<b>${texto}</b>`); setTimeout(() => e.remove(), 1050); }
 async function golpeFinal(p) {                                 // clarão e câmera lenta
@@ -322,11 +336,12 @@ async function ferirJogadores(novos, V) {
   const longe = l.filter(e => e.de && QUEIMA[e.de.por]);
   longe.forEach(e => { voando[e.p] += e.v; });
   [0, 1].forEach(p => { mostrarVida(p); const perto = l.filter(e => e.p === p && !longe.includes(e)).reduce((s, e) => s + e.v, 0), q = selo(p), velho = q && q.querySelector('.num'); if (velho && longe.some(e => e.p === p)) velho.remove(); if (perto) { acertarVida(p, perto); descer(p, V.j[p].vida, G.j[p].vida + voando[p]); } });
-  const espera = novos.some(e => e.t === 'usa') ? DEPOIS_DO_JUTSU : 0;
+  const espera = novos.some(e => e.t === 'usa') ? DEPOIS_DO_JUTSU : 0, somaSelo = [0, 0];
   await Promise.all(longe.map(async (e, i) => {
     if (e.de.por === 'selo' && window.PAPEL && PAPEL.pronta) {   // js/papel.js: cada selo explode na vida e tira a parte dele
-      let resta = e.v, soma = 0; const tirar = v => { if (T.M !== minha || !v) return; const era = G.j[e.p].vida + voando[e.p]; voando[e.p] -= v; resta -= v; soma += v; mostrarVida(e.p); acertarVida(e.p, soma, 'katon'); const s = selo(e.p), q = s && s.querySelector('.num'); if (q) q.textContent = '-' + soma; descer(e.p, era, era - v); };
-      try { if (i || espera) await pausa(espera + i * 200); if (T.M === minha) await PAPEL.explodir(PINCEL, T, e, () => pontoVida(e.p), tirar); } finally { tirar(resta); }
+      const carta = compras.get(e.de.uid); let resta = e.v;    // sem a carta na tela, os selos saem do deck
+      const tirar = v => { if (T.M !== minha || !v) return; const era = G.j[e.p].vida + voando[e.p]; voando[e.p] -= v; resta -= v; somaSelo[e.p] += v; mostrarVida(e.p); acertarVida(e.p, somaSelo[e.p], 'katon'); const s = selo(e.p), q = s && s.querySelector('.num'); if (q) q.textContent = '-' + somaSelo[e.p]; descer(e.p, era, era - v); };
+      try { if (!carta && (i || espera)) await pausa(espera + i * 200); if (T.M === minha) await PAPEL.explodir(PINCEL, T, e, () => pontoVida(e.p), tirar, carta); } finally { tirar(resta); }
       return;
     }
     try { if (i || espera) await pausa(espera + i * 200); if (T.M === minha) await queimar(e); }
@@ -371,7 +386,7 @@ function depois(r, novos) {                                    // a mesa já mos
   G.j.forEach((P, p) => {
     P.frente.forEach((n, s) => { const v = n && V.j[p].frente.find(a => a && a.uid === n.uid); if (v && n.portoes > v.portoes && !(window.PORTOES && PORTOES.pronta)) { const l = T.lugar(p, s); if (l) estouro('verde', T.centro(l), 30, 220); } });
     const novas = P.mao.filter(c => !V.j[p].mao.includes(c.uid));
-    if (V.fase !== 'mulligan' && novas.length && novas.length < 4) novas.forEach((c, i) => comprar(p, p === T.eu ? $(`.mao .carta[data-uid="${c.uid}"]`) : null, i));
+    if (V.fase !== 'mulligan' && novas.length && novas.length < 4) novas.forEach((c, i) => { const s = novos.find(e => e.t === 'dano' && e.de && e.de.por === 'selo' && e.de.uid === c.uid); comprar(p, p === T.eu ? $(`.mao .carta[data-uid="${c.uid}"]`) : null, i, novas.length, c.uid, s && s.v); });
     if (P.campo && P.campo.uid !== V.j[p].campo) { const f = C[P.campo.id].pais === 'vento', h = innerHeight / 2, y = p === T.eu ? h : 0; for (let i = 0; i < 60; i++) solta(f ? { x: -10, y: y + rnd(0, h), vx: rnd(500, 1000), vy: rnd(-40, 40), vida: rnd(.6, 1.1), atraso: rnd(0, .4), tam: rnd(2, 5), cor: um(AREIA), forma: 'grao', firme: true } : { x: -10, y: y + rnd(0, h), vx: rnd(350, 800), vy: rnd(-90, 90), vida: rnd(.8, 1.4), atraso: rnd(0, .5), tam: rnd(5, 9), cor: um(['#5f9e45', '#8cbf52', '#d08a35']), forma: 'folha', vg: rnd(-7, 7), firme: true }); }
   });
   const t = novos.filter(e => e.t === 'turno').pop(), seg = novos.some(e => e.t === 'mobilizar');
@@ -400,7 +415,7 @@ function clima() {
   const oito = !!G && !G.fim && G.j.some(P => P.frente.some(n => n && n.caudas === 8)), pouca = !!G && !G.fim && !T.assistindo && G.j[T.eu].vida <= 5;
   bordas.className = oito ? 'oito' : pouca ? 'pouca' : '';
 }
-function limpar() { foto = null; voando[0] = voando[1] = 0; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.CIRCULO_DA_MALDICAO) CIRCULO_DA_MALDICAO.limpar(); if (window.AMATERASU) AMATERASU.limpar(); if (window.CAIXAO_DE_AREIA) CAIXAO_DE_AREIA.limpar(); if (window.HIRAISHIN) HIRAISHIN.limpar(); clima(); }
+function limpar() { foto = null; compras.clear(); voando[0] = voando[1] = 0; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.CIRCULO_DA_MALDICAO) CIRCULO_DA_MALDICAO.limpar(); if (window.AMATERASU) AMATERASU.limpar(); if (window.CAIXAO_DE_AREIA) CAIXAO_DE_AREIA.limpar(); if (window.HIRAISHIN) HIRAISHIN.limpar(); clima(); }
 const seguro = f => async (...a) => { try { return await f(...a); } catch (e) { console.warn('efeito', e); } };   // um efeito com defeito não pode parar o duelo
 const seguroJa = f => (...a) => { try { return f(...a); } catch (e) { console.warn('efeito', e); return null; } };
 return { get ligado() { return ligado; }, trocar, limpar, acompanhar: seguroJa(() => { if (window.CAUDAS) window.CAUDAS.acompanhar(); if (window.PORTOES) window.PORTOES.acompanhar(); }), guardar: seguroJa(guardar), preludio: seguro(preludio), antes: seguroJa(antesDeMudar), depois: seguroJa(depois), rastro: seguroJa(rastro), escudo: seguroJa(escudo), marcado: seguroJa(e => ligado && !document.hidden && e.alvo === 'jogador' && window.HIRAISHIN ? HIRAISHIN.marcado(e.p, e.slot) : null), hiraishin: seguro((marca, o) => HIRAISHIN.atacar(PINCEL, T, marca, o)), get escudado() { return !!window.ESCUDO_DE_AREIA && ESCUDO_DE_AREIA.ativo; }, impacto: seguroJa(impacto), golpeFinal: seguro(p => ligado && !document.hidden ? golpeFinal(p) : null) };

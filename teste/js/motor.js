@@ -328,7 +328,7 @@ function criarPartida(cfg) {
     if (!P.deck.length) { P.fadiga++; reg(`${quem(p)} está sem deck e sofre ${P.fadiga} de fadiga.`); danoJogador(p, P.fadiga, { p, slot: 'deck', por: 'fadiga' }); return; }
     const c = P.deck.pop();
     if (P.mao.length >= 10) { P.cemiterio.push(c.id); reg(`Mão cheia: ${quem(p)} descarta ${C[c.id].nome}.`); } else P.mao.push(c);
-    if (c.selo) { const v = c.selo; delete c.selo; reg(`Selo Explosivo: ${quem(p)} sofre ${v}.`); danoJogador(p, v, { p, slot: 'deck', por: 'selo' }); }
+    if (c.selo) { const v = c.selo; delete c.selo; reg(`Selo Explosivo: ${quem(p)} sofre ${v}.`); danoJogador(p, v, { p, slot: 'deck', por: 'selo', uid: c.uid }); }
   }
   /* de: de onde os papéis saem na animação, { p, slot }; por: nome da habilidade, quando ela tem animação própria. */
   function esconderSelos(p, q, de, por) {
