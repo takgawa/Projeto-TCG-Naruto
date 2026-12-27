@@ -561,6 +561,9 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .abrindoCirculo:not(.flutua){z-index:4}
 .riscando>.carta{filter:brightness(.62)}.lugar>.carta{transition:filter .4s}
 body:not(.calmo) .dorDividida .num{animation-delay:.2s;animation-fill-mode:both}
+/* Shinra Tensei do Pain (js/shinra-tensei.js): o número espera a borda da onda; a carta derrotada fica até ser empurrada */
+.esperaOnda .num{display:none}
+.copiaOnda{position:absolute;border-radius:6px}
 /* impacto do genjutsu comum (js/genjutsu.js) */
 .onda{position:absolute;left:0;top:0;width:100%;height:calc(var(--h) - var(--c)*.32);z-index:3;pointer-events:none;border-radius:6px 6px 0 0}
 .susto{position:absolute;inset:0;box-shadow:inset 0 0 90px 26px #5a178ad9;animation:susto .72s ease-out both}
