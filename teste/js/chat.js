@@ -7,7 +7,7 @@ let rede = null, aberta = false, vistas = 0, mostradas = 0, some = null, pronto 
 const painel = () => $('#chat'), bt = () => $('#abreChat'), balao = () => $('#balao');
 
 function montar() {
-  painel().innerHTML = '<header><h2>Conversa</h2><button type="button" class="x" aria-label="Fechar conversa">×</button></header><div class="falas" role="log" aria-live="polite"></div><form><input name="fala" maxlength="200" autocomplete="off" placeholder="Escreva para o rival" aria-label="Mensagem"><button class="bt forte">Enviar</button></form>';
+  painel().innerHTML = '<header><h2>Conversa</h2><small class="plateia"></small><button type="button" class="x" aria-label="Fechar conversa">×</button></header><div class="falas" role="log" aria-live="polite"></div><form><input name="fala" maxlength="200" autocomplete="off" placeholder="Escreva para a sala" aria-label="Mensagem"><button class="bt forte">Enviar</button></form>';
   // Os toques daqui não podem chegar ao jogo.
   ['click', 'pointerdown', 'submit', 'input'].forEach(t => [painel(), bt()].forEach(e => e.addEventListener(t, x => x.stopPropagation())));
   painel().querySelector('.x').onclick = () => alternar(false);
@@ -34,18 +34,19 @@ function atualizar(rola) {
   if (!rede) return;
   const l = rede.conversa(), f = painel().querySelector('.falas'), noFim = f.scrollHeight - f.scrollTop - f.clientHeight < 60;
   // Some a cópia provisória quando a mensagem gravada aparece na lista.
-  pendentes = pendentes.filter(p => !(p.ok && l.some(m => m.j === rede.eu && m.txt === p.txt)));
-  const novas = l.slice(mostradas).filter(m => m.j !== rede.eu); mostradas = l.length;
+  pendentes = pendentes.filter(p => !(p.ok && l.some(m => m.meu && m.txt === p.txt)));
+  const novas = l.slice(mostradas).filter(m => !m.meu); mostradas = l.length;
   f.replaceChildren(...(l.length || pendentes.length ? [] : [linha('Nenhuma mensagem ainda.', 'vazio')]),
-    ...l.map(m => linha(m.txt, m.j === rede.eu ? 'minha' : 'dele')), ...pendentes.map(p => linha(p.txt + (p.falhou ? ' (não enviada)' : ''), 'minha indo')));
+    ...l.map(m => linha(m.txt, m.meu ? 'minha' : 'dele', m.meu ? '' : m.nome)), ...pendentes.map(p => linha(p.txt + (p.falhou ? ' (não enviada)' : ''), 'minha indo')));
+  const pl = rede.plateia(); painel().querySelector('.plateia').textContent = pl ? `${pl} assistindo` : '';
   if (aberta) vistas = l.length;
   if (rola || noFim || novas.length) f.scrollTop = f.scrollHeight;
-  const n = l.slice(vistas).filter(m => m.j !== rede.eu).length, b = bt();
+  const n = l.slice(vistas).filter(m => !m.meu).length, b = bt();
   b.textContent = n ? `Chat (${n})` : 'Chat'; b.classList.toggle('nova', n > 0);
   const c = $('.btChat'); if (c) { c.textContent = b.textContent; c.classList.toggle('nova', n > 0); }   // no celular o botão fica junto dos outros
-  if (!aberta && novas.length && pronto) { const e = balao(); e.textContent = 'Rival: ' + novas[novas.length - 1].txt; e.hidden = false; clearTimeout(some); some = setTimeout(() => { e.hidden = true; }, 6000); }
+  if (!aberta && novas.length && pronto) { const e = balao(); const u = novas[novas.length - 1]; e.textContent = `${u.nome}: ${u.txt}`; e.hidden = false; clearTimeout(some); some = setTimeout(() => { e.hidden = true; }, 6000); }
 }
-function linha(t, c) { const p = document.createElement('p'); p.className = c; p.textContent = t; return p; }
+function linha(t, c, nome) { const p = document.createElement('p'); p.className = c; p.textContent = t; if (nome) { const b = document.createElement('b'); b.textContent = nome; p.prepend(b); } return p; }
 
 raiz.CHAT = {
   abrir(r) { if (!painel().firstChild) montar(); rede = r; pendentes = []; mostradas = vistas = r.conversa().length; pronto = true; document.body.classList.add('online'); alternar(larga.matches, true); },
