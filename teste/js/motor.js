@@ -47,6 +47,7 @@ const SASORI = 'vento-sasori-areia-vermelha', HIRUKO = 'vento-hiruko-marionete-a
   ESCUDO_MARIO = 'vento-marionete-escudo', MARIONETE = 'ficha-marionete', KAZEKAGE3 = 'ficha-terceiro-kazekage';
 const KANKURO = 'vento-kankuro-marionetista', KARASU = 'ficha-karasu', KUROARI = 'ficha-kuroari', SANSHOUO = 'ficha-sanshouo', TRIO = [KARASU, KUROARI, SANSHOUO];
 const CHIYO = 'vento-chiyo-ancia-de-suna', EBIZO = 'vento-ebizo-anciao-de-suna', YUKATA = 'vento-yukata-aluna-de-gaara', TROCA_VIDA = 'vento-troca-de-vida', PERGAMINHO_MARIO = 'vento-pergaminho-de-marionetes';
+const NAGATO = 'chuva-nagato', MEDICA = 'chuva-medica-de-ame', VINCULO = 'chuva-vinculo-da-vida', RINNE = 5;   // RINNE: custo máximo do Rinne Tensei
 const HANZO = 'chuva-hanzo', FILHOTE = 'chuva-salamandra-filhote', IBUSE = 'ficha-ibuse', CAO = 'chuva-cao-de-varias-cabecas';
 const PAIN = 'chuva-pain', YAHIKO = 'chuva-yahiko-lider-da-akatsuki', REI = 'chuva-rei-do-inferno', CHAMADO = 'chuva-chamado-dos-caminhos',
   CAMINHOS = ['animal', 'asura', 'preta', 'humano', 'naraka'].map(x => 'ficha-caminho-' + x);
@@ -278,7 +279,7 @@ function criarPartida(cfg) {
       P.frente[n.slot] = null;
       ev({ t: 'morte', p: n.dono, slot: n.slot }); reg(`${nome(n)} é derrotado.`);
       soltarEquipes(n);
-      if (!def(n).ficha) P.cemiterio.push(n.id);
+      if (!def(n).ficha) { P.cemiterio.push(n.id); P.caidos.push(n.id); }
       if (ehCaminho(n)) P.caminhosCaidos.push(n.id);
       if (n.id === NARUTO) P.memNaruto = { caudas: n.caudas, atk: n.atkCaudas };
       if (!efetivo(n)) continue;
@@ -432,6 +433,8 @@ function criarPartida(cfg) {
     'chuva-envenenador-de-ame': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2 && !x.veneno), 'veneno', 'Envenenador: envenene um ninja de custo 2 ou menor'); envenenar(a); },
     [DEVOTO]: dorAliada,
     [TESOUREIRO]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.amaterasu && x.hp < maxHp(x)), 'cura', 'Kakuzu: um aliado recupera todo o HP'); if (a) { curar(a, maxHp(a)); reg(`${nome(a)} recupera todo o HP.`); } },
+    [MEDICA]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.amaterasu && x.hp < maxHp(x)), 'cura', 'Médica de Ame: cure 3 de HP de um aliado'); if (a) { curar(a, 3); reg(`Médica de Ame cuida de ${nome(a)}.`); } },
+    [NAGATO]: function* (p) { if (!livres(p).length) return; const id = yield* escolherDoCemiterio(p, reviviveis(p, RINNE), 'Rinne Tensei: quem volta com o HP cheio?'); if (id) reviver(p, id); },
     [HANZO]: function* (p) { ninjas(1 - p).forEach(envenenar); },
     'chuva-salamandra-ancia': function* (p) { ninjas(1 - p).filter(x => x.veneno).forEach(x => dano(x, 2, { modo: 'efeito' })); },
     'chuva-cacador-de-recompensas': function* (p) {
@@ -493,14 +496,21 @@ function criarPartida(cfg) {
 
   // Ninjas do cemitério de p que podem voltar, do mais caro ao mais barato. Um Campeão que já está em campo não volta.
   const reviviveis = (p, max) => [...new Set(G.j[p].cemiterio)].filter(i => C[i].categoria === 'personagem' && C[i].custo <= max && !(C[i].campeao && ninjas(p).some(n => n.id === i))).sort((a, b) => C[b].custo - C[a].custo || (a < b ? -1 : 1));
-  function* escolherDoCemiterio(p, ids, txt) {
+  function* escolherDoCemiterio(p, ids, txt, hp) {
     if (ids.length < 2) return ids[0] || null;
-    return (yield pedir(p, 'escolha', ids.map(i => ({ k: 'busca', id: i, txt: `${C[i].nome} [${C[i].custo}]` })), txt, { prop: 'reviver' })).id;
+    return (yield pedir(p, 'escolha', ids.map(i => ({ k: 'busca', id: i, txt: `${C[i].nome} [${C[i].custo}]` })), txt, { prop: 'reviver', hp })).id;
   }
-  function reviver(p, id) {
+  // hp: com quanto ele volta, se não for com o HP cheio. O Vínculo da Vida soma 2, sem passar do HP original.
+  function reviver(p, id, hp) {
     const P = G.j[p], i = P.cemiterio.lastIndexOf(id), l = livres(p);
     if (i < 0 || !l.length || (C[id].campeao && ninjas(p).some(n => n.id === id))) { reg(`${C[id].nome} não consegue voltar.`); return; }
-    P.cemiterio.splice(i, 1); reg(`${C[id].nome} volta do cemitério de ${quem(p)}.`); entrar(p, id, l[0]);
+    P.cemiterio.splice(i, 1); reg(`${C[id].nome} volta do cemitério de ${quem(p)}.`);
+    const n = entrar(p, id, l[0]); if (hp) n.hp = Math.min(def(n).hp, hp + (P.tras.some(s => s && s.id === VINCULO) ? 2 : 0));
+  }
+  // Rinne Tensei, no início do turno: um dos que caíram desde o começo do turno anterior do dono. Quem já saiu do cemitério não conta.
+  function* rinneTensei(p, caidos) {
+    const ids = livres(p).length ? reviviveis(p, RINNE).filter(i => caidos.includes(i)) : [], id = yield* escolherDoCemiterio(p, ids, 'Rinne Tensei: quem volta com 1 de HP?', 1);
+    if (id) reviver(p, id, 1);
   }
 
   // Esferas de Vácuo: o jogador distribui os 3 pontos ao jogar, um por vez; cada ninja recebe o total dele de uma vez só.
@@ -547,6 +557,12 @@ function criarPartida(cfg) {
     'chuva-chuva-de-agulhas': { pode: p => ninjas(1 - p).some(x => !x.veneno), fx: function* (p) {
       const l = () => ninjas(1 - p).filter(x => !x.veneno);
       for (let i = 0; i < 2 && l().length; i++) envenenar(yield* escolher(p, l(), 'veneno', `Chuva de Agulhas: envenene um ninja (${i + 1} de 2)`));
+    } },
+    // Sacrifício Final: o Nagato sai primeiro, então o espaço dele já serve para um dos revividos.
+    [ass(NAGATO)]: { pode: p => reviviveis(p, 99).length > 0, fx: function* (p) {
+      const n = ninjas(p).find(x => x.id === NAGATO), P = G.j[p]; if (!n) { reg('Sem o Nagato em campo, o Sacrifício Final falha.'); return; }
+      P.frente[n.slot] = null; ev({ t: 'morte', p, slot: n.slot }); soltarEquipes(n); P.banidas = (P.banidas || []).concat(NAGATO); auras(); reg('Nagato dá a própria vida e é banido.');
+      for (let i = 1; i <= 3 && livres(p).length; i++) { const id = yield* escolherDoCemiterio(p, reviviveis(p, 99), `Sacrifício Final: quem volta à vida? (${i} de 3)`); if (!id) break; reviver(p, id); }
     } },
     [ass(HANZO)]: { fx: function* (p) { criar(p, IBUSE, 1); ninjas(1 - p).forEach(envenenar); } },
     [RAJADA]: { alvos: p => ateCusto(p, 2), prop: 'devolver', fx: function* (p, a) { devolver(a, p); } },
@@ -620,6 +636,11 @@ function criarPartida(cfg) {
       const c = yield* escolher(n.dono, caminhos(n.dono), 'puxar', `Banshō Ten'in: qual Caminho combate ${nome(a)}?`, a.uid); if (!c) { reg('Nenhum Caminho para combater.'); return; }
       reg(`${nome(a)} é puxado contra ${nome(c)}.`); ev({ t: 'ataque', p: c.dono, slot: c.slot, alvo: a.slot });
       yield* golpear(c, a, { bonus: new Map(), protegidos: new Set(), puxado: true });
+    } },
+    // Força Vital: o Nagato perde HP, não sofre dano: nada reduz nem anula.
+    [NAGATO]: { alvos: n => ninjas(n.dono).filter(a => a !== n && !a.amaterasu && a.hp < maxHp(a)), fx: function* (n, a) {
+      if (!emCampo(n)) return;
+      n.hp -= 2; if (n.hp <= 0) n.golpe = {}; ev({ t: 'dano', p: n.dono, slot: n.slot, v: 2 }); curar(a, maxHp(a)); reg(`${nome(a)} recupera todo o HP.`);
     } },
     [HANZO]: { alvos: n => ninjas(1 - n.dono).filter(a => !a.veneno), fx: function* (n, a) { envenenar(a); } },
     [KONAN]: { pode: n => G.j[1 - n.dono].deck.length > 0, fx: function* (n) { esconderSelos(1 - n.dono, 2); } },
@@ -972,6 +993,8 @@ function criarPartida(cfg) {
         if (n.amaterasu) { reg(`Amaterasu queima ${nome(n)}.`); dano(n, 1, { modo: 'tecnica' }); }
       });
     }
+    const caidos = P.caidos, nagato = ninjas(p).find(n => n.id === NAGATO); P.caidos = [];
+    if (nagato) enfileirar(p, 0, nagato.ordem, function* () { if (emCampo(nagato) && efetivo(nagato)) yield* rinneTensei(p, caidos); });
     ninjas(p).filter(n => n.id === PAIN).forEach(n => enfileirar(p, 0, n.ordem, function* () { if (emCampo(n) && efetivo(n)) yield* novoCaminho(p); }));
     P.tras.forEach(s => { if (s && s.id === PERGAMINHO_MARIO) enfileirar(p, 1, s.uid, function* () { if (!marionetes(p).length) criar(p, MARIONETE, 1); }); });
     yield* rodarFila();
@@ -1002,7 +1025,7 @@ function criarPartida(cfg) {
       for (const p of [0, 1]) {
         const e = cfg.decks[p], d = typeof e === 'string' ? D.decks.find(x => x.id === e) : e, deck = [];   // pronto (id) ou próprio (objeto)
         d.cartas.forEach(([id, q]) => { for (let i = 0; i < q; i++) deck.push({ uid: ++uid, id }); });
-        G.j.push({ nome: cfg.nomes[p], deckId: d.id, vida: 20, maxCh: 1, ch: 0, bonusCh: 0, reserva: 0, deck: embaralhar(deck), mao: [], frente: [null, null, null, null, null], tras: [null, null, null, null, null], campo: null, cemiterio: [], fadiga: 0, moeda: false, gedo: 0, memNaruto: null, caminhos: [], caminhosCaidos: [], turnos: 0, escudoUsado: false, itachiUsado: false, clones: 0, cloneCaiu: false, nadaSePerde: false, livro: false, destilou: false, tecnicas: 0, tempo: TEMPO.max });
+        G.j.push({ nome: cfg.nomes[p], deckId: d.id, vida: 20, maxCh: 1, ch: 0, bonusCh: 0, reserva: 0, deck: embaralhar(deck), mao: [], frente: [null, null, null, null, null], tras: [null, null, null, null, null], campo: null, cemiterio: [], caidos: [], fadiga: 0, moeda: false, gedo: 0, memNaruto: null, caminhos: [], caminhosCaidos: [], turnos: 0, escudoUsado: false, itachiUsado: false, clones: 0, cloneCaiu: false, nadaSePerde: false, livro: false, destilou: false, tecnicas: 0, tempo: TEMPO.max });
       }
       G.primeiro = G.ativo = rnd() < 0.5 ? 0 : 1;
       const seg = 1 - G.primeiro;
