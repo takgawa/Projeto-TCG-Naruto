@@ -80,6 +80,7 @@ const PINCEL = { x, bola, solta, correr, estouro, rnd, um, FOGO, CHAKRA };   // 
 async function golpe(el, A, B) {                               // técnica indo de A até B
   if (el === 'bolaDeFogo') { if (window.BOLA_DE_FOGO && BOLA_DE_FOGO.pronta) return BOLA_DE_FOGO.lancar(PINCEL, A, B); el = 'katon'; }
   if (el === 'rasengan' || el === 'bijudama') { if (window.RASENGAN && RASENGAN.pronta) return RASENGAN.lancar(PINCEL, A, B, el === 'bijudama'); el = 'chakra'; }
+  if (el === 'chidori') { if (proprio(el)) return CHIDORI.lancar(PINCEL, A, B, pausa); el = 'raiton'; }   // js/chidori.js
   if (el === 'shinra') el = 'chakra';
   if (el === 'amaterasu') el = 'negro';
   if (el === 'dragaoDeFogo') el = 'katon';                     // sem a folha de desenhos, fica o efeito comum
@@ -99,7 +100,7 @@ DE.verde = { c: VERDE, luz: 1, g: -40, forma: 'bola', tam: [5, 10] };
 const elemento = id => { const r = LUTA.find(l => l[0].test(id)); return r ? r[1] : null; };
 function rastro(id, a, ms) {                                   // segue a carta durante a investida
   const el = ligado && elemento(id), e = el && DE[el]; if (!e) return; let u = null;
-  correr(ms, () => { const c = T.centro(a); if (u && (el === 'raiton' || el === 'relampago')) raio(u, c, e.c[1], 2); if (!u || Math.hypot(u.x - c.x, u.y - c.y) > 30) u = c; for (let i = 0; i < 4; i++) solta({ x: c.x + rnd(-c.w * .4, c.w * .4), y: c.y + rnd(-c.h * .4, c.h * .4), vx: rnd(-20, 20), vy: rnd(-20, 20), g: e.g * .4, vida: rnd(.25, .5), tam: rnd(...e.tam), cor: um(e.c), luz: e.luz, forma: e.forma }); });
+  correr(ms, () => { if (!a.isConnected) return; const c = T.centro(a); if (u && (el === 'raiton' || el === 'relampago')) raio(u, c, e.c[1], 2); if (!u || Math.hypot(u.x - c.x, u.y - c.y) > 30) u = c; for (let i = 0; i < 4; i++) solta({ x: c.x + rnd(-c.w * .4, c.w * .4), y: c.y + rnd(-c.h * .4, c.h * .4), vx: rnd(-20, 20), vy: rnd(-20, 20), g: e.g * .4, vida: rnd(.25, .5), tam: rnd(...e.tam), cor: um(e.c), luz: e.luz, forma: e.forma }); });
 }
 /* Escudo de Areia do Gaara (js/escudo-de-areia.js): sobe enquanto o atacante flutua e recebe o golpe quando a mesa muda. */
 function escudo(p, slot) { if (ligado && !document.hidden && window.ESCUDO_DE_AREIA && ESCUDO_DE_AREIA.pronta) ESCUDO_DE_AREIA.erguer(() => T.lugar(p, slot)); }
@@ -182,7 +183,7 @@ async function golpeFinal(p) {                                 // clarão e câm
 let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
   const G = T.G;
-  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva })), fase: G.fase };
+  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes, leitura: n.leitura }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva })), fase: G.fase };
   clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
 }
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
@@ -195,7 +196,7 @@ const boa = () => ligado && !document.hidden && foto && foto.M === T.M;
 const POR_NOME = { 'Grande Rajada': ['vento'], 'Redemoinho Cortante': ['vento'], 'Kamaitachi': ['vento', 1, 'hab'], 'Grande Bola de Fogo': ['bolaDeFogo'], 'Dragão de Fogo': ['dragaoDeFogo', 9], 'Shuriken': ['metal'], 'Fio com Kunais': ['metal'], 'Lâmina de Vento': ['vento'], 'Esferas de Vácuo': ['vento', 3], 'Ondas de Vácuo em Série': ['vento', 9], 'Clone Explosivo': ['katon'], 'Caixão de Areia': ['areia', 1, 'hab'], 'Máscaras Elementais': ['raiton', 1, 'hab'], 'Campo de Selos': ['katon'], 'Shuriken de Papel': ['metal'] };
 const POR_CAMPEAO = [[/sasuke|ninja-que-copia/, 'raiton'], [/modo-sabio/, 'vento'], [/minato|naruto/, 'chakra'], [/itachi/, 'negro'], [/temari-jonin/, 'vento', 2], [/rasa/, 'ouro', 9], [/maito-gai/, 'katon', 3], [/chuva-kakuzu/, 'raiton', 4], [/chuva-pain/, 'shinra', 9]];
 Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CAMPEAO.find(q => q[0].test(d.id)); if (r) POR_NOME[s.nome] = [r[1], r[2] || 1, 'ass', d.id]; else if (s && !POR_NOME[s.nome]) POR_NOME[s.nome] = null; });
-POR_NOME.Rasengan = ['rasengan']; if (POR_NOME.Amaterasu) POR_NOME.Amaterasu[0] = 'amaterasu';
+POR_NOME.Rasengan = ['rasengan']; if (POR_NOME.Amaterasu) POR_NOME.Amaterasu[0] = 'amaterasu'; if (POR_NOME.Chidori) POR_NOME.Chidori[0] = 'chidori';
 const DONO_HAB = { 'Caixão de Areia': /gaara-kazekage/, 'Máscaras Elementais': /chuva-kakuzu/, 'Kamaitachi': /temari-jonin/ };
 /* Naruto e Minato têm um Rasengan cada: o dono é o Campeão cuja carta acabou de sair da mão. */
 const donoDoRasengan = p => { const P = T.G.j[p], V = foto.j[p], dele = id => C[id].magia_de_assinatura && C[id].magia_de_assinatura.nome === 'Rasengan'; return V.cartas.find((id, i) => dele(id) && !P.mao.some(c => c.uid === V.mao[i])) || (P.frente.find(n => n && dele(n.id)) || {}).id; };
@@ -220,7 +221,7 @@ function origem(f) {
 // ---------- selos de mão ----------
 const FOTO_SELO = {}; Object.keys(SELOS.SINAIS).forEach(k => { const i = new Image(); i.src = `imagens/selos/${k}.webp?v=1`; i.alt = ''; FOTO_SELO[k] = i; });
 const PASSO = 150, SEGURA = 330, PASSO_JUNTO = 110, ENTRA_JUNTO = 80, SAI_JUNTO = 200;
-const PROPRIO = { bolaDeFogo: 'BOLA_DE_FOGO', dragaoDeFogo: 'DRAGAO_DE_FOGO', rasengan: 'RASENGAN', bijudama: 'RASENGAN', amaterasu: 'AMATERASU' };   // golpes com animação própria
+const PROPRIO = { bolaDeFogo: 'BOLA_DE_FOGO', dragaoDeFogo: 'DRAGAO_DE_FOGO', rasengan: 'RASENGAN', bijudama: 'RASENGAN', amaterasu: 'AMATERASU', chidori: 'CHIDORI' };   // golpes com animação própria
 const proprio = el => !!(window[PROPRIO[el]] || {}).pronta;
 /* As mãos trocam de selo e o último segura um instante. Se o jutsu tem animação própria, a troca é mais rápida. Com "junto", a promessa
    termina logo que o último selo aparece, e a faixa se fecha sozinha enquanto o golpe já se forma por cima dela. */
@@ -291,6 +292,7 @@ async function queimar(e) {
   const [el, nome] = QUEIMA[e.de.por], E = DE[el], o = e.de.slot === 'deck' ? $(`.terreno.${e.de.p === T.eu ? 'meu' : 'dele'} .zdeck`) : T.lugar(e.de.p, e.de.slot), s = selo(e.p); if (!o || !s) return;
   const A = T.centro(o), n = Math.min(7, 2 + e.v), L = A.w * .5;
   rotular(nome, A);
+  if (e.de.por === 'hosenka' && window.HOSENKA && HOSENKA.pronta) return HOSENKA.lancar(PINCEL, A, () => pontoVida(e.p), e.v);   // js/hosenka.js: uma bola por ponto de dano
   solta({ x: A.x, y: A.y, forma: 'anel', tam: 40, cor: E.c[1], vida: .35 });
   const B0 = pontoVida(e.p), dx = B0.x - A.x, dy = B0.y - A.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
   await correr(VOO, (k, dt) => {
@@ -381,8 +383,9 @@ function depois(r, novos) {                                    // a mesa já mos
   const areia = window.CAIXAO_DE_AREIA ? CAIXAO_DE_AREIA.contar(PINCEL, T) : null;
   const empurrao = window.SHINRA_TENSEI ? SHINRA_TENSEI.chegar(PINCEL, T, r.saem.filter(s => s.cair)) : null;
   const kunai = window.HIRAISHIN && HIRAISHIN.pronta ? HIRAISHIN.contar(PINCEL, T) : null;
+  const iris = window.SHARINGAN && SHARINGAN.pronta ? SHARINGAN.contar(PINCEL, T, V, novos) : null;   // js/sharingan.js
   const papeis = window.PAPEL ? PAPEL.contar(PINCEL, T, novos) : null;   // js/papel.js: selos escondidos no deck
-  return Promise.all([ferirJogadores(novos, V), dor, areia, empurrao, kunai, papeis]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
+  return Promise.all([ferirJogadores(novos, V), dor, areia, empurrao, kunai, iris, papeis]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
 
 // ---------- mesa ----------
