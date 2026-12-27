@@ -97,6 +97,7 @@ window.IMAGENS = [
   'vento-pakura-heroina-do-calor',
   'vento-rasa-quarto-kazekage--assinatura',
   'vento-rasa-quarto-kazekage',
+  'vento-rasa-quarto-kazekage--perto',
   'vento-sentinela-do-deserto',
   'vento-shamon-segundo-kazekage',
   'vento-shukaku-biju-de-uma-cauda',
