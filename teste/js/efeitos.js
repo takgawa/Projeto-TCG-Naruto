@@ -346,6 +346,11 @@ async function ferirJogadores(novos, V) {
   [0, 1].forEach(p => { mostrarVida(p); const perto = l.filter(e => e.p === p && !longe.includes(e)).reduce((s, e) => s + e.v, 0), q = selo(p), velho = q && q.querySelector('.num'); if (velho && longe.some(e => e.p === p)) velho.remove(); if (perto) { acertarVida(p, perto); descer(p, V.j[p].vida, G.j[p].vida + voando[p]); } });
   const espera = novos.some(e => e.t === 'usa') ? DEPOIS_DO_JUTSU : 0;
   await Promise.all(longe.map(async (e, i) => {
+    if (e.de.por === 'selo' && window.PAPEL && PAPEL.pronta) {   // js/papel.js: cada selo explode na vida e tira a parte dele
+      let resta = e.v, soma = 0; const tirar = v => { if (T.M !== minha || !v) return; const era = G.j[e.p].vida + voando[e.p]; voando[e.p] -= v; resta -= v; soma += v; mostrarVida(e.p); acertarVida(e.p, soma, 'katon'); const s = selo(e.p), q = s && s.querySelector('.num'); if (q) q.textContent = '-' + soma; descer(e.p, era, era - v); };
+      try { if (i || espera) await pausa(espera + i * 200); if (T.M === minha) await PAPEL.explodir(PINCEL, T, e, () => pontoVida(e.p), tirar); } finally { tirar(resta); }
+      return;
+    }
     try { if (i || espera) await pausa(espera + i * 200); if (T.M === minha) await queimar(e); }
     finally { if (T.M === minha) { const era = G.j[e.p].vida + voando[e.p]; voando[e.p] -= e.v; mostrarVida(e.p); acertarVida(e.p, e.v, QUEIMA[e.de.por][0]); descer(e.p, era, era - e.v); } }
   }));
@@ -402,7 +407,8 @@ function depois(r, novos) {                                    // a mesa já mos
   const empurrao = window.SHINRA_TENSEI ? SHINRA_TENSEI.chegar(PINCEL, T, r.saem.filter(s => s.cair)) : null;
   const kunai = window.HIRAISHIN && HIRAISHIN.pronta ? HIRAISHIN.contar(PINCEL, T) : null;
   const iris = window.SHARINGAN && SHARINGAN.pronta ? SHARINGAN.contar(PINCEL, T, V, novos) : null;   // js/sharingan.js
-  return Promise.all([ferirJogadores(novos, V), dor, areia, empurrao, kunai, iris, nevoa]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
+  const papeis = window.PAPEL ? PAPEL.contar(PINCEL, T, novos) : null;   // js/papel.js: selos escondidos no deck
+  return Promise.all([ferirJogadores(novos, V), dor, areia, empurrao, kunai, iris, nevoa, papeis]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
 
 // ---------- mesa ----------

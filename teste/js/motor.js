@@ -330,14 +330,15 @@ function criarPartida(cfg) {
     if (P.mao.length >= 10) { P.cemiterio.push(c.id); reg(`Mão cheia: ${quem(p)} descarta ${C[c.id].nome}.`); } else P.mao.push(c);
     if (c.selo) { const v = c.selo; delete c.selo; reg(`Selo Explosivo: ${quem(p)} sofre ${v}.`); danoJogador(p, v, { p, slot: 'deck', por: 'selo' }); }
   }
-  function esconderSelos(p, q) {
+  /* de: de onde os papéis saem na animação, { p, slot }; por: nome da habilidade, quando ela tem animação própria. */
+  function esconderSelos(p, q, de, por) {
     const d = G.j[p].deck, n = Math.min(SELOS_PERTO, d.length); if (!n) return;
     for (let i = 0; i < q; i++) { const c = d[d.length - 1 - Math.floor(rnd() * n)]; c.selo = (c.selo || 0) + 1; }
-    reg(`${q} Selo${q > 1 ? 's Explosivos entram' : ' Explosivo entra'} no deck de ${quem(p)}.`);
+    reg(`${q} Selo${q > 1 ? 's Explosivos entram' : ' Explosivo entra'} no deck de ${quem(p)}.`); ev({ t: 'selos', p, v: q, de: de || { p: 1 - p, slot: 'jogador' }, por });
   }
   const selosNoDeck = p => G.j[p].deck.reduce((t, c) => t + (c.selo || 0), 0);
   // Mar de Papel: cada vez que a Konan causa dano em combate, atacando ou revidando.
-  const marDePapel = n => { if (n.id === KONAN) enfileirar(n.dono, 0, n.ordem, function* () { esconderSelos(1 - n.dono, 3); }); };
+  const marDePapel = n => { if (n.id === KONAN) enfileirar(n.dono, 0, n.ordem, function* () { esconderSelos(1 - n.dono, 3, { p: n.dono, slot: n.slot }); }); };
   function entrar(p, id, slot) {
     const d = C[id], n = { uid: ++uid, id, nucleo: false, dono: p, slot, ordem: ++ordem, hp: d.hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, fios: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], luas: 0, coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, imortal: false, circulo: null, veneno: false };
     n.barreira = d.palavras_chave.some(k => k.id === 'barreira');
@@ -429,7 +430,7 @@ function criarPartida(cfg) {
       const ini = Math.max(0, P.deck.length - 3), c = P.deck.splice(ini + P.deck.slice(ini).findIndex(x => x.id === r.id), 1)[0]; delete c.selo; P.mao.push(c); reg(`Recrutador traz ${C[c.id].nome}.`);
     },
     'chuva-protetor-da-chuva': function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.barreira), 'buff', 'Protetor da Chuva: um aliado ganha Barreira'); if (a) { a.barreira = true; reg(`${nome(a)} ganha Barreira.`); } },
-    'chuva-konan-jovem': function* (p) { esconderSelos(1 - p, 2); },
+    'chuva-konan-jovem': function* (p, n) { esconderSelos(1 - p, 2, n && { p, slot: n.slot }); },
     'chuva-envenenador-de-ame': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2 && !x.veneno), 'veneno', 'Envenenador: envenene um ninja de custo 2 ou menor'); envenenar(a); },
     [DEVOTO]: dorAliada,
     [TESOUREIRO]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.amaterasu && x.hp < maxHp(x)), 'cura', 'Kakuzu: um aliado recupera todo o HP'); if (a) { curar(a, maxHp(a)); reg(`${nome(a)} recupera todo o HP.`); } },
@@ -551,8 +552,8 @@ function criarPartida(cfg) {
       us.forEach(a => dano(a, 3, { modo: 'tecnica' }));
     } },
     [ass(HIDAN)]: { alvos: p => ninjas(1 - p), prop: 'circulo', fx: function* (p, a) { const h = ninjas(p).find(n => n.id === HIDAN); if (h) h.circulo = a; } },
-    'chuva-shuriken-de-papel': { alvos: p => ninjas(1 - p), prop: 'dano', valor: () => 1, fx: function* (p, a) { dano(a, 1, { modo: 'tecnica' }); esconderSelos(1 - p, 2); } },
-    [ass(KONAN)]: { pode: p => selosNoDeck(1 - p) > 0, fx: function* (p) { G.j[1 - p].deck.forEach(c => { if (c.selo) c.selo *= 2; }); reg(`600 Bilhões de Selos: agora são ${selosNoDeck(1 - p)} no deck de ${quem(1 - p)}.`); } },
+    'chuva-shuriken-de-papel': { alvos: p => ninjas(1 - p), prop: 'dano', valor: () => 1, fx: function* (p, a) { dano(a, 1, { modo: 'tecnica' }); esconderSelos(1 - p, 2, { p: a.dono, slot: a.slot }); } },
+    [ass(KONAN)]: { pode: p => selosNoDeck(1 - p) > 0, fx: function* (p) { const k = temNinja(p, KONAN), v = selosNoDeck(1 - p); G.j[1 - p].deck.forEach(c => { if (c.selo) c.selo *= 2; }); if (v) ev({ t: 'selos', p: 1 - p, v, de: { p, slot: k ? k.slot : 'jogador' }, por: '600 Bilhões de Selos' }); reg(`600 Bilhões de Selos: agora são ${selosNoDeck(1 - p)} no deck de ${quem(1 - p)}.`); } },
     [ORACAO]: { alvos: p => ninjas(p), prop: 'dor', valor: () => 2, fx: function* (p, a) { dano(a, 2, { modo: 'tecnica' }); comprar(p); comprar(p); } },
     'chuva-chuva-de-agulhas': { pode: p => ninjas(1 - p).some(x => !x.veneno), fx: function* (p) {
       const l = () => ninjas(1 - p).filter(x => !x.veneno);
@@ -643,7 +644,7 @@ function criarPartida(cfg) {
       n.hp -= 2; if (n.hp <= 0) n.golpe = {}; ev({ t: 'dano', p: n.dono, slot: n.slot, v: 2 }); curar(a, maxHp(a)); reg(`${nome(a)} recupera todo o HP.`);
     } },
     [HANZO]: { alvos: n => ninjas(1 - n.dono).filter(a => !a.veneno), fx: function* (n, a) { envenenar(a); } },
-    [KONAN]: { pode: n => G.j[1 - n.dono].deck.length > 0, fx: function* (n) { esconderSelos(1 - n.dono, 2); } },
+    [KONAN]: { pode: n => G.j[1 - n.dono].deck.length > 0, fx: function* (n) { esconderSelos(1 - n.dono, 2, { p: n.dono, slot: n.slot }, 'Dança do Papel'); } },
     [HIDAN]: { fx: function* (n) { if (emCampo(n)) dano(n, 2, { por: n, modo: 'habilidade' }); } },
     [NARUTO]: { pode: n => livres(n.dono).length > 0, fx: function* (n) { criar(n.dono, CLONE, 1); } },
     // Kamaitachi: o limite olha as luas ao usar. A lufada vem depois e poupa só a própria Temari.
@@ -781,7 +782,7 @@ function criarPartida(cfg) {
   function fxResposta(p, op, ctx) {
     return function* () {
       const a = achar(op.alvo);
-      if (op.id === CAMPO_SELOS || op.id === DESFAZER) esconderSelos(1 - p, 2);
+      if (op.id === CAMPO_SELOS || op.id === DESFAZER) esconderSelos(1 - p, 2, a && { p: a.dono, slot: a.slot });
       if (!a) { reg(`${op.nome} perde o alvo.`); return; }
       if (op.id === CAMPO_SELOS) dano(a, 2, { modo: 'efeito' });
       else if (op.id === PACTO) [ctx.att, ctx.alvo].forEach(n => dano(n, 2, { modo: 'efeito' }));
@@ -988,7 +989,7 @@ function criarPartida(cfg) {
       enfileirar(p, 0, n.ordem, function* () {
         if (!emCampo(n)) return;
         const rg = kw(n, 'regeneracao'); if (rg) curar(n, rg);
-        if (n.id === MESTRE && efetivo(n)) esconderSelos(1 - p, 1);
+        if (n.id === MESTRE && efetivo(n)) esconderSelos(1 - p, 1, { p, slot: n.slot });
         if (n.id === NARUTO && n.caudas >= 6 && efetivo(n)) n.barreira = true;
         if (n.veneno) { reg(`O veneno fere ${nome(n)}.`); dano(n, 1, { modo: 'veneno' }); if (n.hp <= 0) return; }
         if (n.amaterasu) { reg(`Amaterasu queima ${nome(n)}.`); dano(n, 1, { modo: 'tecnica' }); }
