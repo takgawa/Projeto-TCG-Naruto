@@ -12,7 +12,7 @@
     "teste.vitorias_pct é a porcentagem de vitórias do próprio deck. Quase todos foram medidos só contra o Minato, então o número não é a força geral do deck.",
     "ajuste, montagem, mudancas_depois_do_teste e teste são anotações de design e não aparecem no jogo."
   ],
-  "total": 44,
+  "total": 43,
   "decks": [
     {
       "id": "deck-naruto-jinchuriki",
