@@ -3391,7 +3391,7 @@
    "caracteristicas": [],
    "palavras_chave": [],
    "efeitos": [],
-   "texto": "Contínua, Fios de Chakra: Suas marionetes ganham +1/+1 para cada equipamento nelas. Quando uma marionete sair de campo (derrotada, devolvida ou removida), os equipamentos dela voltam para a sua mão. Sem o Kankurō em campo, Karasu, Kuroari e Sanshōuo não podem atacar. Ativa, Invocar Marionete [2], 1 vez por turno: Crie uma marionete num espaço vazio, à sua escolha: Karasu 2/1, Ímpeto; Kuroari 1/2, Paralisia; Sanshōuo 0/4, Guardião. Só pode haver uma de cada em campo.",
+   "texto": "Contínua, Fios de Chakra: Suas marionetes ganham +1/+1 para cada equipamento nelas. Quando uma marionete sair de campo (derrotada, devolvida ou removida), os equipamentos dela voltam para a sua mão. Sem o Kankurō em campo, Karasu, Kuroari e Sanshōuo não podem atacar. Ativa, Invocar Marionete [2], 1 vez por turno: Crie uma marionete num espaço vazio, à sua escolha: Karasu 2/1, Ímpeto; Kuroari 1/2, Paralisia; Sanshōuo 0/4, Guardião. Só pode haver uma de cada em campo. Depois, ligue a ela um equipamento do seu deck, sem pagar.",
    "habilidade_continua": {
     "nome": "Fios de Chakra",
     "texto": "Suas marionetes ganham +1/+1 para cada equipamento nelas. Quando uma marionete sair de campo (derrotada, devolvida ou removida), os equipamentos dela voltam para a sua mão. Sem o Kankurō em campo, Karasu, Kuroari e Sanshōuo não podem atacar."
@@ -3401,7 +3401,7 @@
     "custo": 2,
     "limite_por_turno": 1,
     "quando_usar": "proprio_turno",
-    "texto": "Crie uma marionete num espaço vazio, à sua escolha: Karasu 2/1, Ímpeto; Kuroari 1/2, Paralisia; Sanshōuo 0/4, Guardião. Só pode haver uma de cada em campo."
+    "texto": "Crie uma marionete num espaço vazio, à sua escolha: Karasu 2/1, Ímpeto; Kuroari 1/2, Paralisia; Sanshōuo 0/4, Guardião. Só pode haver uma de cada em campo. Depois, ligue a ela um equipamento do seu deck, sem pagar."
    },
    "magia_de_assinatura": {
     "id": "vento-kankuro-marionetista--assinatura",
