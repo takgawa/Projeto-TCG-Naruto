@@ -9042,14 +9042,20 @@
     "nagato"
    ],
    "caracteristicas": [
-    "Akatsuki"
+    "Akatsuki",
+    "Ninjutsu",
+    "Katon",
+    "Fūton",
+    "Raiton",
+    "Doton",
+    "Suiton"
    ],
    "palavras_chave": [],
    "efeitos": [],
-   "texto": "Contínua, Rinne Tensei: No início de cada turno seu, reviva com 1 de HP um ninja seu de custo 4 ou menor que foi derrotado desde o seu último turno. Ativa, Força Vital [2], 1 vez por turno: Nagato perde 2 de HP, e outro ninja seu recupera todo o HP.",
+   "texto": "Contínua, Rinne Tensei: Ao entrar, reviva com o HP cheio um ninja seu de custo 5 ou menor. No início de cada turno seu, reviva com 1 de HP um ninja seu de custo 5 ou menor que foi derrotado desde o seu último turno. Ativa, Força Vital [2], 1 vez por turno: Nagato perde 2 de HP, e outro ninja seu recupera todo o HP.",
    "habilidade_continua": {
     "nome": "Rinne Tensei",
-    "texto": "No início de cada turno seu, reviva com 1 de HP um ninja seu de custo 4 ou menor que foi derrotado desde o seu último turno."
+    "texto": "Ao entrar, reviva com o HP cheio um ninja seu de custo 5 ou menor. No início de cada turno seu, reviva com 1 de HP um ninja seu de custo 5 ou menor que foi derrotado desde o seu último turno."
    },
    "habilidade_ativa": {
     "nome": "Força Vital",
