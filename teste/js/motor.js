@@ -54,11 +54,28 @@ const PAIN = 'chuva-pain', YAHIKO = 'chuva-yahiko-lider-da-akatsuki', REI = 'chu
 class Fim extends Error {}
 
 function sorteador(a) {
-  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const f = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  f.estado = () => a;
+  return f;
+}
+/* Cópia da mesa, para o computador ensaiar sem refazer a partida desde o começo. Os ninjas citados por outros (Círculo da Maldição, Tsukuyomi)
+   continuam sendo o mesmo ninja dentro da cópia. O registro e os eventos ficam de fora. */
+function copiarMesa(G) {
+  const feitos = new Map(), solta = l => l.map(x => x && Object.assign({}, x));
+  const ninja = n => {
+    if (!n) return n;
+    let c = feitos.get(n); if (c) return c;
+    c = Object.assign({}, n); feitos.set(n, c);
+    c.copias = solta(n.copias); c.circulo = ninja(n.circulo); c.tsuku = ninja(n.tsuku); c.golpe = undefined; return c;
+  };
+  return Object.assign({}, G, { registro: [], eventos: [], fila: [], ctx: null, atacantes: new Set(G.atacantes), j: G.j.map(P => Object.assign({}, P, {
+    deck: solta(P.deck), mao: solta(P.mao), frente: P.frente.map(ninja), tras: solta(P.tras), cemiterio: P.cemiterio.slice(), caidos: P.caidos.slice(),
+    caminhos: P.caminhos.slice(), caminhosCaidos: P.caminhosCaidos.slice(), banidas: P.banidas && P.banidas.slice() })) });
 }
 
-function criarPartida(cfg) {
-  const rnd = sorteador(cfg.semente);
+// de: só para M.copiar(), a mesa de onde a partida continua.
+function criarPartida(cfg, de) {
+  let rnd = sorteador(cfg.semente);
   let uid = 0, ordem = 0, seq = 0;
   const G = { j: [], ativo: 0, turno: 0, fase: 'inicio', registro: [], eventos: [], fila: [], fim: null, atacantes: new Set(), mobilizar: false, mobUsado: false, batalha2: false, ctx: null, esgotado: false };
 
@@ -958,8 +975,8 @@ function criarPartida(cfg) {
       yield* executar(p, op); yield* rodarFila();
     }
   }
-  function* batalha(p) {
-    G.fase = 'batalha'; G.batalha2 = false;
+  function* batalha(p, volta) {
+    G.fase = 'batalha'; if (!volta) G.batalha2 = false;
     for (;;) {
       for (;;) {
         const op = yield pedir(p, 'acao', opsBatalha(p).concat(opsAtiva(p), opsTirar(p), opMoeda(p), [{ k: 'fimBatalha', txt: 'Terminar Batalha' }]), G.batalha2 ? 'Segunda Batalha' : 'Batalha');
@@ -1000,7 +1017,12 @@ function criarPartida(cfg) {
     P.tras.forEach(s => { if (s && s.id === PERGAMINHO_MARIO) enfileirar(p, 1, s.uid, function* () { if (!marionetes(p).length) criar(p, MARIONETE, 1); }); });
     yield* rodarFila();
     if (!(P.turnos === 1 && p === G.primeiro)) { comprar(p); verificar(); }
-    if (yield* principal(p, true)) { yield* batalha(p); yield* principal(p, false); }
+    yield* agir(p, 'principal1');
+  }
+  // Da fase principal ao fim do turno. Uma cópia da partida entra aqui direto, na fase em que a mesa estava.
+  function* agir(p, fase) {
+    const P = G.j[p];
+    if (fase !== 'principal1' || (yield* principal(p, true))) { if (fase !== 'principal2') yield* batalha(p, fase === 'batalha'); yield* principal(p, false); }
 
     G.fase = 'fim';
     for (const n of ninjas(p)) {
@@ -1023,6 +1045,7 @@ function criarPartida(cfg) {
 
   function* partida() {
     try {
+      if (de) { ({ uid, ordem, seq } = de); Object.assign(G, copiarMesa(de.G)); yield* agir(G.ativo, G.fase); for (let p = 1 - G.ativo; ; p = 1 - p) yield* turno(p); }
       for (const p of [0, 1]) {
         const e = cfg.decks[p], d = typeof e === 'string' ? D.decks.find(x => x.id === e) : e, deck = [];   // pronto (id) ou próprio (objeto)
         d.cartas.forEach(([id, q]) => { for (let i = 0; i < q; i++) deck.push({ uid: ++uid, id }); });
@@ -1070,6 +1093,9 @@ function criarPartida(cfg) {
       while (M.pedido && G.esgotado && M.pedido.j === G.ativo) M.pedido = it.next(padrao(M.pedido)).value || null;
     },
     desistir(p) { if (!G.fim) { G.fim = { vencedor: 1 - p, motivo: `${quem(p)} desistiu` }; G.fase = 'acabou'; M.pedido = null; } },
+    // Outra partida igual a esta, para ensaiar. Só quando se espera uma ação do turno: no meio de uma resposta ou escolha não há como copiar.
+    copiar() { if (!M.pedido || M.pedido.tipo !== 'acao') throw new Error('Só dá para copiar entre uma ação e outra'); return criarPartida(Object.assign({}, cfg, { semente: rnd.estado() }), { G, uid, ordem, seq }); },
+    semear(s) { rnd = sorteador(s); },                   // troca a sorte daqui em diante, também só para ensaio
     // consultas para a tela, o computador e os testes
     atk, maxHp, kw, face, faltaElemento, podePagar, daReserva, custoAtiva, marionetes, copiaveis, sobrepuja, podeAtacar, podeVoltar, presa, ninjas, achar, def, efetivo, selosNoDeck,
     teste: { atualizar() { M.pedido.ops = opsPrincipal(M.pedido.j, G.fase === 'principal1'); }, entrar, limparMortos, comprar, dano, paralisar, iludir, esconderSelos, devolver },

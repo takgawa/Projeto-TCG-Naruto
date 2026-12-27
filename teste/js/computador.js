@@ -324,32 +324,66 @@ function esconder(M, p, sorte) {
   }
 }
 const dado = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-function dificil(M, cfg, limite) {
-  const q = M.pedido; if (q.tipo === 'mulligan') return troca(M);
-  const l = avaliar(M); if (!cfg || q.ops.length < 2) return maior(l);
-  const p = q.j, vez = M.G.turno, cand = l.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]).slice(0, 7).map(x => x[1]);
-  const fim = q.ops.findIndex(o => o.k === 'encerrar' || o.k === 'passar' || o.k === 'fimBatalha'); if (fim >= 0 && !cand.includes(fim)) cand.push(fim);
-  const soma = cand.map(() => 0), t0 = Date.now(); let voltas = 0;
-  while (voltas < 12) {
-    const parcial = [], semente = M.respostas.length * 977 + voltas * 7919 + vez;
-    for (const i of cand) {
-      if (voltas && Date.now() - t0 > (limite || 160)) break;
-      const E = raiz.MOTOR.criarPartida(cfg); for (const r of M.respostas) E.responder(r);
-      esconder(E, p, dado(semente)); E.responder(i);
-      for (let k = 0; E.pedido && k < 160 && !(E.G.turno > vez && E.G.ativo === p); k++) E.responder(normal(E));
-      parcial.push(situacao(E, p));
+/* Planejador do Difícil: uma árvore de jogadas (busca Monte Carlo). Cada ensaio parte de uma cópia da mesa com as cartas escondidas embaralhadas,
+   desce pelas jogadas mais promissoras, experimenta uma continuação nova e termina o resto como o Normal, até o horizonte. Como a árvore guarda
+   sequências, e não jogadas soltas, uma carta que só compensa três jogadas depois também é encontrada. Nada aqui depende de um deck. */
+const AJ = Object.assign({ horizonte: 2, explora: 1.2, morno: 4, plano: .35, escala: 14, voltas: 1e9, fundo: 40 }, raiz.AJUSTES);
+// Mesma jogada em ensaios diferentes: cartas iguais da mão contam como uma, e o espaço só importa se tiver vizinhos.
+function nomeDe(M, o) {
+  if (o.k === 'jogar' || o.k === 'colocar' || o.k === 'resposta') { const c = M.G.j[M.pedido.j].mao.find(x => x.uid === o.uid); return `${o.k}:${c.id}${c.copia ? '*' : ''}:${o.alvo || ''}:${o.slot === undefined ? '' : o.slot}`; }
+  return `${o.k}:${o.uid || ''}:${o.alvo || ''}:${o.carta || o.id || ''}`;
+}
+function opcoes(M) {
+  const q = M.pedido, F = M.G.j[q.j].frente, livres = F.map((x, i) => i).filter(i => !F[i]);
+  // Dois espaços bastam: o primeiro e o que tem menos vizinhos.
+  const viz = i => (F[i - 1] ? 1 : 0) + (F[i + 1] ? 1 : 0), so = livres.slice().sort((a, b) => viz(a) - viz(b) || a - b)[0], servem = [livres[0], viz(so) < viz(livres[0]) ? so : livres[0]];
+  const l = [], visto = new Set();
+  q.ops.forEach((o, i) => { if (o.slot !== undefined && !servem.includes(o.slot)) return; const n = nomeDe(M, o); if (!visto.has(n)) { visto.add(n); l.push({ n, i }); } });
+  return l;
+}
+const folha = () => ({ v: 0, s: 0, filhos: new Map() });
+const chance = (M, p) => { const s = situacao(M, p); return M.G.fim ? (M.G.fim.vencedor === p ? 1 : M.G.fim.vencedor < 0 ? .5 : 0) : .04 + .92 / (1 + Math.exp(-s / AJ.escala)); };
+// De onde os ensaios partem: a última ação do turno e as respostas dadas depois dela.
+function partidaBase(M, cfg) {
+  if (M.pedido.tipo === 'acao') return { E: M, passos: [] };
+  const E = raiz.MOTOR.criarPartida(cfg); let c = null, k = 0;
+  M.respostas.forEach((r, i) => { if (i >= M.respostas.length - 40 && E.pedido.tipo === 'acao') { c = E.copiar(); k = i; } E.responder(r); });
+  return c && { E: c, passos: M.respostas.slice(k) };
+}
+function planejar(M, cfg, limite) {
+  const p = M.pedido.j, vez = M.G.turno, t0 = agora(), base = partidaBase(M, cfg), raizA = folha(), acaso = dado(M.respostas.length * 977 + vez);
+  const parar = vez + AJ.horizonte; let voltas = 0;
+  while (voltas < AJ.voltas && (voltas % 4 || agora() - t0 < limite)) {
+    let E; if (base) { E = base.E.copiar(); base.passos.forEach(r => E.responder(r)); } else { E = raiz.MOTOR.criarPartida(cfg); M.respostas.forEach(r => E.responder(r)); }
+    esconder(E, p, acaso); E.semear(Math.floor(acaso() * 2 ** 31));
+    const via = [raizA]; let no = raizA, k = 0;
+    while (E.pedido && E.G.turno === vez && via.length < AJ.fundo) {
+      const q = E.pedido;
+      if (q.j !== p || q.ops.length === 1) { E.responder(q.ops.length === 1 ? 0 : normal(E)); if (++k > 300) break; continue; }
+      const l = opcoes(E); let notas = null;
+      for (const o of l) { let f = no.filhos.get(o.n); if (!f) { notas = notas || avaliar(E); f = folha(); f.nota = Math.max(-6, Math.min(30, notas[o.i])); f.vezes = 0; no.filhos.set(o.n, f); } f.vezes++; o.f = f; }
+      const alto = Math.max(...l.map(o => o.f.nota)); let soma = 0; l.forEach(o => { o.p = Math.exp((o.f.nota - alto) / AJ.morno); soma += o.p; });
+      const media = no.v ? no.s / no.v : .5; let m = null, mv = -1;
+      for (const o of l) { const pr = (1 - AJ.plano) * o.p / soma + AJ.plano / l.length, v = (o.f.v ? o.f.s / o.f.v : media - .06) + AJ.explora * pr * Math.sqrt(o.f.vezes) / (1 + o.f.v); if (v > mv) { mv = v; m = o; } }
+      const nova = !m.f.v; E.responder(m.i); no = m.f; via.push(no); if (nova) break;
     }
-    if (parcial.length < cand.length) break;       // volta incompleta não conta
-    parcial.forEach((s, k) => { soma[k] += s; }); voltas++;
-    if (Date.now() - t0 > (limite || 160)) break;
+    for (let i = 0; E.pedido && i < 400 && !(E.G.turno >= parar && E.G.turno > vez); i++) E.responder(E.pedido.ops.length === 1 ? 0 : normal(E));
+    const c = chance(E, p); via.forEach(n => { n.v++; n.s += c; }); voltas++;
   }
-  if (!voltas) return maior(l);
-  return cand[maior(soma.map((s, k) => s / voltas + Math.max(-3, Math.min(10, l[cand[k]])) * .05))];
+  planejar.voltas = voltas;
+  let m = null; for (const o of opcoes(M)) { const f = raizA.filhos.get(o.n); if (f && f.v && (!m || f.v > m.f.v || (f.v === m.f.v && f.s > m.f.s))) m = { i: o.i, f }; }
+  return m ? m.i : maior(avaliar(M));
+}
+const agora = () => typeof performance === 'undefined' ? Date.now() : performance.now();
+function dificil(M, cfg, limite) {
+  if (M.pedido.tipo === 'mulligan') return troca(M);
+  if (M.pedido.ops.length < 2) return 0;
+  return cfg ? planejar(M, cfg, limite || 160) : maior(avaliar(M));
 }
 function pensar(M, nivel, cfg, limite) {
   if (nivel === 'facil') return facil(M);
   if (nivel === 'dificil') try { return dificil(M, cfg, limite); } catch (e) { console.warn('computador', e); }
   return normal(M);
 }
-raiz.COMPUTADOR = { pensar };
+raiz.COMPUTADOR = { pensar, planejar };
 })(typeof window !== 'undefined' ? window : globalThis);
