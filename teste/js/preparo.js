@@ -2,7 +2,7 @@
 window.PREPARO = function (T) {
 'use strict';
 const { C, arte, cor, kanji, op } = T, D = DECKS, $ = s => document.querySelector(s);
-let v = null;                                                  // { tela, ctx, id, tipo, pais, apagar }
+let v = null;                                                  // { tela, ctx, id, apagar } e, no editor, os filtros de LIMPO
 const nomeDe = d => d.meu ? d.nome : `${d.nome}, ${d.titulo}`;
 const retrato = (id, cl) => id ? arte(id, cl) || `<span class="kanji">${kanji(id)}</span>` : '<span class="kanji">忍</span>';
 const ir = (tela, mais) => { v = Object.assign({}, v, { apagar: null }, mais, { tela }); desenhar(); scrollTo(0, 0); };
@@ -55,14 +55,47 @@ function oficina() {
 // ---------- editor ----------
 const TIPOS = { todas: ['Todas', () => true], deck: ['No deck', (c, q) => q > 0], camp: ['Campeões', c => c.campeao], ninja: ['Ninjas', c => c.categoria === 'personagem' && !c.campeao], outras: ['Magias e armadilhas', c => c.categoria !== 'personagem'] };
 const PAISES = { todos: 'Todos', fogo: 'Fogo', vento: 'Vento', chuva: 'Chuva', neutra: 'Neutras' }, NOMES = { tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' };
+const CUSTOS = ['1', '2', '3', '4', '5', '6', '7'], ELEMENTOS = ['Katon', 'Raiton', 'Suiton', 'Fūton', 'Doton'];   // custo 7 vale 7 ou mais
+const LIMPO = { tipo: 'todas', pais: 'todos', custo: [], elem: [], busca: '' };
 const lista = () => T.D.cartas.slice().sort((a, b) => (b.campeao ? 1 : 0) - (a.campeao ? 1 : 0) || a.custo - b.custo || a.nome.localeCompare(b.nome, 'pt'));
+const plano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // sem acento: "futon" acha "Fūton"
+const nomeTodo = c => plano(`${c.nome} ${c.titulo || ''}`);
+/* Tudo o que está escrito na carta. O texto entra como está nos dados (ATK, HP) e como aparece na tela (ATQ, vida). */
+const escrito = c => { const m = c.magia_de_assinatura, t = [c.texto || '', m ? `${m.nome} ${m.texto}` : ''].join(' '); return plano([c.nome, c.titulo || '', (c.caracteristicas || []).join(' '), t, T.termo(t)].join(' ')); };
+const ligado = (k, x) => Array.isArray(v[k]) ? v[k].includes(x) : v[k] === x;
+const filtrando = () => v.tipo !== 'todas' || v.pais !== 'todos' || v.custo.length > 0 || v.elem.length > 0 || v.busca.trim() !== '';
+/* As cartas que passam nos filtros: as achadas pelo nome e, separadas, as que só têm as palavras no resto da carta. */
+function achadas(tipo) {
+  const q = Object.fromEntries(D.achar(v.id).cartas), f = TIPOS[tipo][1], ps = plano(v.busca).split(/\s+/).filter(Boolean);
+  const l = lista().filter(c => f(c, q[c.id] || 0) && (v.pais === 'todos' || c.pais === v.pais) && (!v.custo.length || v.custo.includes(String(Math.min(c.custo, 7))))
+    && (!v.elem.length || v.elem.some(e => (c.caracteristicas || []).includes(e))) && ps.every(p => escrito(c).includes(p)));
+  const noNome = l.filter(c => ps.every(p => nomeTodo(c).includes(p)));
+  return { noNome, noTexto: l.filter(c => !noNome.includes(c)) };
+}
+const itemCarta = (c, q) => `<div class="itemCarta" data-carta-ed="${c.id}" style="--cor:${cor(c.id)}"><button class="olhar" data-olha="${c.id}" aria-label="Ver ${c.nome}">${retrato(c.id, 'mini')}<span class="ced">${c.custo}</span><span class="txt"><b>${c.nome}</b><small>${c.campeao ? 'Campeão' : c.categoria === 'personagem' ? 'Ninja' : NOMES[c.categoria] || ''}${c.titulo ? ' · ' + c.titulo : ''}${c.categoria === 'personagem' ? ` · ${c.atk}/${c.hp}` : ''}</small><small class="efe">${T.termo(c.texto || 'Sem efeito.')}</small></span></button><div class="qtd"><button class="bt" data-menos="${c.id}" aria-label="Tirar ${c.nome}">−</button><b>${q}</b><button class="bt" data-mais="${c.id}" aria-label="Pôr ${c.nome}">+</button></div></div>`;
+function achadasHTML() {
+  const { noNome, noTexto } = achadas(v.tipo), n = noNome.length + noTexto.length, q = Object.fromEntries(D.achar(v.id).cartas), quais = l => l.map(c => itemCarta(c, q[c.id] || 0)).join('');
+  const x = !n && v.tipo !== 'todas' ? achadas('todas') : null, fora = x ? x.noNome.length + x.noTexto.length : 0;
+  return `<div class="contaEd"><p class="contra" role="status">${n ? `${n} carta${n > 1 ? 's' : ''}` : 'Nenhuma carta com esses filtros.'}</p>${filtrando() ? '<button class="bt" data-prep="limpar">Limpar filtros</button>' : ''}</div>
+  ${fora ? `<button class="bt forte" data-filtro="tipo:todas">Procurar em todas as cartas (${fora})</button>` : ''}
+  <div class="listaCartas">${quais(noNome)}${noTexto.length && v.busca.trim() ? '<h3>Só no texto da carta</h3>' : ''}${quais(noTexto)}</div>`;
+}
 function editor() {
-  const d = D.achar(v.id), q = Object.fromEntries(d.cartas), f = TIPOS[v.tipo || 'todas'][1], chip = (a, k, t, on) => `<button class="bt" data-${a}="${k}" aria-pressed="${on}">${t}</button>`;
-  const cs = lista().filter(c => f(c, q[c.id] || 0) && (!v.pais || v.pais === 'todos' || c.pais === v.pais));
-  return `<div class="topoEd"><input class="nomeDeck" name="nomeDeck" maxlength="24" autocomplete="off" aria-label="Nome do deck" value="${d.nome}"><button class="bt forte" data-prep="pronto">Pronto</button><p id="placar" role="status"></p></div>
-  <div class="rivais filtros">${Object.entries(TIPOS).map(([k, [t]]) => chip('tipo', k, t, (v.tipo || 'todas') === k)).join('')}</div>
-  <div class="rivais filtros">${Object.entries(PAISES).map(([k, t]) => chip('pais', k, t, (v.pais || 'todos') === k)).join('')}</div>
-  <div class="listaCartas">${cs.map(c => `<div class="itemCarta" data-carta-ed="${c.id}" style="--cor:${cor(c.id)}"><button class="olhar" data-olha="${c.id}" aria-label="Ver ${c.nome}">${retrato(c.id, 'mini')}<span class="ced">${c.custo}</span><span class="txt"><b>${c.nome}</b><small>${c.campeao ? 'Campeão' : c.categoria === 'personagem' ? 'Ninja' : NOMES[c.categoria] || ''}${c.titulo ? ' · ' + c.titulo : ''}${c.categoria === 'personagem' ? ` · ${c.atk}/${c.hp}` : ''}</small><small class="efe">${T.termo(c.texto || 'Sem efeito.')}</small></span></button><div class="qtd"><button class="bt" data-menos="${c.id}" aria-label="Tirar ${c.nome}">−</button><b>${q[c.id] || 0}</b><button class="bt" data-mais="${c.id}" aria-label="Pôr ${c.nome}">+</button></div></div>`).join('') || '<p>Nenhuma carta com esses filtros.</p>'}</div>`;
+  const d = D.achar(v.id), chip = (k, x, t, diz) => `<button class="bt" data-filtro="${k}:${x}" aria-pressed="${ligado(k, x)}"${diz ? ` aria-label="${diz}"` : ''}>${t}</button>`;
+  const grupo = (cl, nome, h) => `<div class="rivais filtros ${cl}" role="group" aria-label="${nome}">${cl === 'fTipo' ? '' : `<span aria-hidden="true">${nome}</span>`}${h}</div>`;
+  return `<div class="topoEd"><input class="nomeDeck" name="nomeDeck" maxlength="24" autocomplete="off" aria-label="Nome do deck" value="${d.nome}"><button class="bt forte" data-prep="pronto">Pronto</button>
+  <input class="busca" type="search" name="buscaDeck" autocomplete="off" enterkeyhint="search" placeholder="Buscar por nome ou texto" aria-label="Buscar carta por nome ou texto"><button class="bt maisF" data-prep="filtros" aria-expanded="false" aria-controls="filtrosEd">Filtros</button><p id="placar" role="status"></p></div>
+  <div id="filtrosEd">${grupo('fTipo', 'Tipo', Object.entries(TIPOS).map(([k, [t]]) => chip('tipo', k, t)).join(''))}
+  ${grupo('fCusto', 'Chakra', CUSTOS.map(n => chip('custo', n, n === '7' ? '7+' : n, n === '7' ? 'Custo 7 ou mais' : `Custo ${n}`)).join(''))}
+  ${grupo('fPais extra', 'País', Object.entries(PAISES).map(([k, t]) => chip('pais', k, t)).join(''))}
+  ${grupo('fElem extra', 'Elemento', ELEMENTOS.map(e => chip('elem', e, ICONES.svg(e) + e)).join(''))}</div>
+  <div id="achadasEd">${achadasHTML()}</div>`;
+}
+/* Mudou um filtro ou a busca: troca só a lista e as marcas, para o campo de busca não perder o foco. */
+function filtrar() {
+  document.querySelectorAll('#filtrosEd [data-filtro]').forEach(b => b.setAttribute('aria-pressed', ligado(...b.dataset.filtro.split(':'))));
+  const n = (v.pais !== 'todos' ? 1 : 0) + v.elem.length; $('.maisF').textContent = n ? `Filtros (${n})` : 'Filtros';
+  $('#achadasEd').innerHTML = achadasHTML(); placar(); if (scrollY > $('#filtrosEd').offsetTop) scrollTo(0, 0);
 }
 function placar() {                                            // só o que muda: a lista não pisca nem perde a rolagem
   const d = D.achar(v.id), p = D.problemas(d.cartas), n = D.total(d.cartas), q = Object.fromEntries(d.cartas);
@@ -75,7 +108,8 @@ function mexer(id, s) {
   if (i < 0) d.cartas.push([id, q]); else if (q) d.cartas[i][1] = q; else d.cartas.splice(i, 1);
   D.salvar(d); placar();
 }
-document.addEventListener('input', e => { if (e.target.name === 'nomeDeck' && v && v.tela === 'editor') { const d = D.achar(v.id); d.nome = e.target.value; D.salvar(d); } });
+document.addEventListener('input', e => { if (e.target.name === 'nomeDeck' && v && v.tela === 'editor') { const d = D.achar(v.id); d.nome = e.target.value; D.salvar(d); } if (e.target.name === 'buscaDeck' && v && v.tela === 'editor') { v.busca = e.target.value; filtrar(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.name === 'buscaDeck') e.target.blur(); });   // fecha o teclado do celular
 
 // Os decks mudaram por fora da tela: entrou ou saiu da conta, ou chegou mudança de outro aparelho.
 addEventListener('decks', () => {
@@ -87,23 +121,25 @@ addEventListener('decks', () => {
 
 // Do editor, para de onde a pessoa veio: a tela inicial, a preparação ou a lista de decks.
 const voltar = () => { if (v.volta === 'inicio') T.voltarAoInicio(D.achar(v.id) && v.id); else if (v.volta === 'escolha') paraEscolha(); else ir(v.volta || 'oficina'); };
-const doInicio = (id, tipo) => { v = {}; ir('editor', { id, tipo, pais: 'todos', volta: 'inicio' }); };
+const doInicio = (id, tipo) => { v = {}; ir('editor', { ...LIMPO, id, tipo, volta: 'inicio' }); };
 /* Devolve true se o toque era daqui. */
 function toque(d, b) {
   if (!v) return false;
   if (d.ini && v.tela === 'escolha') {                          // a vitrine, dentro da preparação: editar volta para cá, não para o menu
     const novo = d.ini === 'novo' || d.ini === 'copiar';
-    if (novo || d.ini === 'editar') { const id = novo ? D.criar(d.id) : d.id; if (id) ir('editor', { id, tipo: d.ini === 'novo' ? 'todas' : 'deck', pais: 'todos', volta: 'escolha' }); return true; }
+    if (novo || d.ini === 'editar') { const id = novo ? D.criar(d.id) : d.id; if (id) ir('editor', { ...LIMPO, id, tipo: d.ini === 'novo' ? 'todas' : 'deck', volta: 'escolha' }); return true; }
     const r = T.inicio().toque(d); if (d.ini === 'deck') pintarDuelo(); return r;
   }
   if (d.mais) { mexer(d.mais, 1); return true; } if (d.menos) { mexer(d.menos, -1); return true; }
   if (d.olha) { T.verCarta(d.olha); return true; }
-  if (d.tipo) { v.tipo = d.tipo; desenhar(); return true; } if (d.pais) { v.pais = d.pais; desenhar(); return true; }
+  if (d.filtro) { const [k, x] = d.filtro.split(':'); v[k] = !Array.isArray(v[k]) ? x : ligado(k, x) ? v[k].filter(y => y !== x) : v[k].concat(x); filtrar(); return true; }
   switch (d.prep) {
     case 'oficina': ir('oficina'); return true;
-    case 'editar': ir('editor', { id: d.id, tipo: 'todas', pais: 'todos', volta: v.tela }); return true;
-    case 'criar': { const id = D.criar(d.id); if (id) ir('editor', { id, tipo: d.id ? 'deck' : 'todas', pais: 'todos', volta: v.ctx ? 'escolha' : 'oficina' }); return true; }
+    case 'editar': ir('editor', { ...LIMPO, id: d.id, volta: v.tela }); return true;
+    case 'criar': { const id = D.criar(d.id); if (id) ir('editor', { ...LIMPO, id, tipo: d.id ? 'deck' : 'todas', volta: v.ctx ? 'escolha' : 'oficina' }); return true; }
     case 'apagar': if (v.apagar === d.id) { D.apagar(d.id); if (op.deck === d.id) op.deck = null; v.apagar = null; } else v.apagar = d.id; desenhar(); return true;
+    case 'limpar': Object.assign(v, LIMPO); $('.topoEd .busca').value = ''; filtrar(); return true;
+    case 'filtros': b.setAttribute('aria-expanded', $('#filtrosEd').classList.toggle('abertos')); scrollTo(0, 0); return true;
     case 'pronto': if (['escolha', 'inicio'].includes(v.volta) && D.vale(D.achar(v.id))) { op.deck = v.id; T.guardado('deck', v.id); } voltar(); return true;
     case 'sair': if (v.ctx) paraEscolha(); else T.menu(); return true;
     case 'confirmar': { const x = escolhido(); if (!x) return true; if (v.ctx.rede) { v.enviando = true; pintarDuelo(); } v.ctx.confirmar(x.id); return true; }
