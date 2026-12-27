@@ -353,6 +353,12 @@ Quando há X, o número vem escrito na carta.
 
 **Círculo da Maldição (Hidan):** o dano que passa pelo Círculo não passa por outro. Com dois Hidans, um no Círculo do outro, ele chega ao segundo e para.
 
+**Rinne Tensei (Nagato):** ao entrar, ele revive qualquer ninja seu de custo 5 ou menor do cemitério, com o HP cheio. No início do turno, só vale quem foi derrotado desde o começo do seu turno anterior, mesmo que o Nagato ainda não estivesse em campo, e o ninja volta com 1 de HP. Quem volta ativa o Ao entrar e tem enjoo de invocação. Criados por efeito não voltam. Em ilusão, o Nagato não revive ninguém. Sem espaço livre no campo, ninguém volta.
+
+**Força Vital e Sacrifício Final (Nagato):** os 2 de HP da Força Vital são perdidos, não são dano: Barreira e reduções não valem. Com 2 de HP ou menos, o Nagato cai, e o aliado é curado mesmo assim. No Sacrifício Final, o Nagato é banido primeiro, e o espaço dele já serve para um dos revividos. Banido não é derrotado.
+
+**Vínculo da Vida:** os 2 de HP a mais só mudam algo para quem voltaria sem o HP cheio, como no Rinne Tensei do início do turno. Duas cópias não se somam.
+
 **Devoto de Jashin e Sacerdote de Jashin:** causar o dano é opcional. O dano do Sacerdote no fim do turno conta no limite do Ritual daquele turno.
 
 **Recrutador da Akatsuki:** as cartas que não forem para a mão continuam no topo do deck, na mesma ordem.
