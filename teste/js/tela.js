@@ -24,8 +24,11 @@ const NIVEIS = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' }, guard
 const op = { nivel: NIVEIS[guardado('nivel')] ? guardado('nivel') : 'normal', deck: guardado('deck'), rival: 'sorte', codigo: (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 6) };
 
 // ---------- menu ----------
+function sairDaMesa() {
+  PREPARO_.fechar(); REPLAY_.fechar(); M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; aviso = null; CHAT.fechar(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); fecharCamada(); $('#menu').hidden = false;
+}
 function menu() {
-  PREPARO_.fechar(); REPLAY_.fechar(); M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); $('#virar').hidden = true; if (rede) { rede.fechar(); rede = null; } aviso = null; CHAT.fechar(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); $('#camada').hidden = true; $('#menu').hidden = false;
+  if (rede) { rede.fechar(); rede = null; } sairDaMesa();
   $('#menu').innerHTML = INICIO_.html();
 }
 // ---------- tela inicial do aparelho ----------
@@ -43,13 +46,13 @@ async function instalar() {
 }
 const botaoEfeitos = () => `<button class="bt" data-faz="efeitos">${FX.ligado ? 'Reduzir efeitos' : 'Ligar todos os efeitos'}</button>`;
 // Contra o computador também se escolhe o deck na preparação, logo antes da batalha.
-function preparoPC() {
-  menu(); const r = op.rival !== 'sorte' && DECKS.achar(op.rival);
-  PREPARO_.abrir({ rival: DECKS.vale(r) ? r : null, nivel: NIVEIS[op.nivel].toLowerCase(), confirmar() { vendo = null; comecar(); } });
+function preparoPC(mesmo) {                                    // mesmo: na revanche, o deck que o computador acabou de usar
+  menu(); const r = mesmo ? DECKS.achar(mesmo) : op.rival !== 'sorte' && DECKS.achar(op.rival);
+  PREPARO_.abrir({ rival: DECKS.vale(r) ? r : null, nivel: NIVEIS[op.nivel].toLowerCase(), revanche: !!mesmo, confirmar() { vendo = null; comecar(mesmo); } });
 }
-function comecar() {
+function comecar(mesmo) {
   const nDe = id => { const d = DECKS.achar(id); return d.meu ? d : d.id; };
-  const r = op.rival === 'sorte' || !DECKS.vale(DECKS.achar(op.rival)) ? D.decks[Math.floor(Math.random() * D.decks.length)].id : nDe(op.rival);
+  const r = mesmo ? mesmo : op.rival === 'sorte' || !DECKS.vale(DECKS.achar(op.rival)) ? D.decks[Math.floor(Math.random() * D.decks.length)].id : nDe(op.rival);
   const a = new Uint32Array(1); crypto.getRandomValues(a);
   const cfg = { semente: a[0], decks: [nDe(op.deck), r] }; abrirMesa(cfg, 0); HISTORICO.acompanhar(M, cfg, 0, op.nivel); seguir();
 }
@@ -83,17 +86,19 @@ function entrarSala(s) {
   if (rede) { rede.fechar(); rede = null; }
   primeiraCarga = true; M = null; history.replaceState(null, '', `?sala=${s.codigo}`);
   $('#camada').hidden = true;
-  PREPARO_.abrir({ rede: s.codigo, link: `${location.origin}${location.pathname}?sala=${s.codigo}`, confirmar: id => rede.escolher(id) });
+  const prepararSala = () => PREPARO_.abrir({ rede: s.codigo, link: `${location.origin}${location.pathname}?sala=${s.codigo}`, confirmar: id => rede.escolher(id) });
+  prepararSala();
   rede = REDE.conectar(s, {
     preparo(e) { PREPARO_.estado({ estado: e }); },
     invalido() { REDE.esquecer(); erroNet = 'Um dos decks da sala não é válido. Criem uma sala nova.'; menu(); },
+    revanche() { REDE.acabou(false); primeiraCarga = true; sairDaMesa(); prepararSala(); scrollTo(0, 0); },
     pronta(cfg) { abrirMesa(cfg, s.eu); HISTORICO.acompanhar(M, cfg, s.eu, 'online', s.codigo); CHAT.abrir(rede); },
-    mudou() { receber(); },
+    mudou() { receber(); pintarRevanche(); },
     chat() { CHAT.atualizar(); },
     sumiu() { REDE.esquecer(); erroNet = 'Essa sala não existe mais. Crie uma nova.'; menu(); },
     conflito() { entrarSala(s); },
     versao() { REDE.esquecer(); menu(); erroNet = 'Essa sala é de outra versão do jogo. Atualizem a página e criem uma sala nova.'; menu(); },
-    conexao(t) { if (t !== aviso) { aviso = t; PREPARO_.estado({ aviso: t }); const e = $('#aviso'); if (e) { e.textContent = t || ''; e.hidden = !t; } } },
+    conexao(t) { if (t !== aviso) { aviso = t; PREPARO_.estado({ aviso: t }); const e = $('#aviso'); if (e) { e.textContent = t || ''; e.hidden = !t; } pintarRevanche(); } },
   });
 }
 // ---------- relógio da jogada ----------
@@ -167,7 +172,7 @@ function responder(i) {
 async function seguir() {
   const minha = M, novos = M.G.eventos.slice(lido); lido = M.G.eventos.length;
   clearTimeout(relogio);
-  if (M.G.fim && rede) REDE.esquecer();
+  if (M.G.fim && rede) REDE.acabou(true);
   let chegou = null;                                           // o dano à vida ainda voando
   const mostrar = () => { if (M === minha) { anim = novos; const era = FX.antes(); desenhar(); chegou = FX.depois(era, novos); } return chegou; }, imp = novos.find(e => e.t === 'impacto');
   if (novos.length && !document.hidden) {
@@ -697,8 +702,19 @@ function telaTroca() {
   abrir(`<h2>Troca inicial</h2><p>${G.primeiro === eu ? 'Você começa.' : 'O rival começa. Você tem 1 carta a mais e a moeda de Chakra.'} ${toque ? 'Toque numa carta para ver e escolher se quer trocar.' : 'Clique nas cartas que quer trocar.'}</p><div class="troca">${G.j[eu].mao.map(c => cartaHTML(c.id, { face: M.face(eu, c), attr: `data-troca="${c.uid}" aria-pressed="${trocas.includes(c.uid)}"` })).join('')}</div><button class="bt forte" data-faz="trocar">${trocas.length ? `Trocar ${trocas.length} e começar` : 'Ficar com a mão'}</button>`);
 }
 function telaFim() {
-  if (!M || !M.G.fim) return; const f = M.G.fim;
-  abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '<button class="bt forte" data-faz="menu">Voltar ao menu</button>' : '<button class="bt forte" data-faz="denovo">Jogar de novo</button><button class="bt" data-faz="jogar">Trocar de deck</button><button class="bt" data-faz="menu">Voltar ao menu</button>'}<button class="bt" data-faz="rever">Rever partida</button></div>`);
+  if (!M || !M.G.fim) return; const f = M.G.fim; $('#virar').hidden = true;                // esta tela cabe em pé: o aviso de virar não pode cobrir a revanche
+  abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '' : '<button class="bt forte" data-faz="denovo">Revanche</button><button class="bt" data-faz="revancheDeck">Revanche com outro deck</button>'}<button class="bt" data-faz="menu">Voltar ao menu</button><button class="bt" data-faz="rever">Rever partida</button></div>`);
+  if (rede) { $('#camada .lado').insertAdjacentHTML('beforebegin', '<div class="revanche"></div>'); pintarRevanche(); }
+}
+/* Online, a revanche vale quando os dois querem. Só este pedaço da tela de fim muda enquanto um espera o outro. */
+function pintarRevanche() {
+  const e = $('#camada .revanche'); if (!e || !rede || $('#camada').hidden) return;
+  const r = rede.revanche(), bt = t => `<button class="bt forte" data-faz="revanche">${t}</button>`;
+  const h = r.saiu ? '<p role="status">Seu amigo saiu da sala.</p>'
+    : r.minha ? `<p role="status"><b>Revanche pedida.</b> ${aviso || 'Esperando seu amigo aceitar…'}</p>`
+      : r.dele ? `<p role="status"><b>Seu amigo quer revanche!</b> Vocês podem manter ou trocar o deck.</p>${bt('Aceitar revanche')}`
+        : `<p role="status">${aviso || 'Na revanche, vocês continuam nesta sala e podem manter ou trocar o deck.'}</p>${bt('Pedir revanche')}`;
+  if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; }
 }
 function telaRegistro() {
   abrir(`<h2>Log de batalha</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao ${REPLAY_.ligado ? 'replay' : 'jogo'}</button>${M.G.fim || REPLAY_.ligado ? '' : (rede ? '<button class="bt" data-faz="menu">Sair sem desistir</button>' : '') + '<button class="bt" data-faz="desistir">Desistir da partida</button>'}${botaoEfeitos()}</div>`);
@@ -714,7 +730,7 @@ function desistir() {
   fecharCamada(); if (M.G.fim) return;
   if (animando) { desistindo = M; return; }
   desistindo = null;
-  if (rede) { rede.enviar('desiste' + eu, 1); REDE.esquecer(); }
+  if (rede) { rede.enviar('desiste' + eu, 1); REDE.acabou(true); }
   M.desistir(eu); clearTimeout(relogio); desenhar();
 }
 function telaCemiterio(p, ban) { const c = ban ? M.G.j[p].banidas || [] : M.G.j[p].cemiterio; abrir(`<h2>${ban ? 'Banidas' : 'Cemitério'}: ${M.G.j[p].nome}</h2>${c.length ? `<div class="troca">${c.map(id => cartaHTML(id, { face: { nome: C[id].nome, custo: C[id].custo, categoria: C[id].categoria }, attr: `data-carta="${id}" data-lista="${p}-${ban ? 1 : 0}"` })).join('')}</div>` : '<p>Nenhuma carta ainda.</p>'}<button class="bt forte" data-faz="voltar">Voltar ao jogo</button>`); }
@@ -738,10 +754,12 @@ document.addEventListener('click', e => {
   if (PREPARO_.toque(d, b)) return;
   if (!M && INICIO_.toque(d)) return;
   if (d.faz === 'jogar') { preparoPC(); return; }
-  if (d.faz === 'denovo') { if (DECKS.vale(DECKS.achar(op.deck))) { vendo = null; comecar(); } else preparoPC(); return; }
+  if (d.faz === 'denovo') { if (DECKS.vale(DECKS.achar(op.deck))) { vendo = null; comecar(config.decks[1]); } else preparoPC(config.decks[1]); return; }
+  if (M && d.faz === 'revancheDeck') { preparoPC(config.decks[1]); return; }
+  if (rede && d.faz === 'revanche') { b.disabled = true; rede.responderRevanche(true); return; }
   if (d.faz === 'oficina') { PREPARO_.oficina(); return; }
   if (d.faz === 'fecharCarta' && !M) { fecharCarta(); return; }
-  if (d.faz === 'menu') { menu(); return; }
+  if (d.faz === 'menu') { if (rede && M && M.G.fim) { rede.responderRevanche(false); REDE.esquecer(); } menu(); return; }   // foi embora no fim: o amigo fica sabendo
   if (d.faz === 'entrarConta') { CONTA.entrar(); return; }
   if (d.faz === 'sairConta') { CONTA.sair(); return; }
   if (d.faz === 'instalar') { instalar(); return; }
@@ -800,7 +818,7 @@ const PREPARO_ = PREPARO({ C, D, arte, cor, kanji, op, termo, guardado, menu, ve
 const INICIO_ = INICIO({ C, D, arte, kanji, op, guardado, menu, abrir, niveis: NIVEIS, tipos: TIPO, salva: () => REDE.salvo(), rever, baixar: p => VIDEO_.baixar(p), rede: () => ({ ocupado, erro: erroNet }), efeitos: () => FX.ligado, instalado: jaInstalado, palavras: () => Object.keys(REGRA).filter(k => D.cartas.some(c => (c.palavras_chave || []).some(x => x.id === k) || (c.texto || '').includes(REGRA[k][0]))).map(k => [REGRA[k][0] + (REGRA[k][1].length ? ' X' : ''), REGRA[k][1]('X')]),
   verCarta: (id, volta) => telaCarta({ id }, volta), oficina: () => PREPARO_.oficina(), editar: id => PREPARO_.editar(id), criar: base => PREPARO_.criar(base) });
 /* Replay: a mesma mesa, comandada por js/replay.js. A cada pulo a partida é refeita do começo, sem animação. */
-let voltaAoHistorico = false;
+let voltaAoHistorico = false, voltaASala = false;             // da tela de fim online, o replay volta para a sala, onde ainda cabe a revanche
 const voce = () => REPLAY_.ligado ? REPLAY_.meu : eu;          // no replay dá para olhar do lado do rival
 const jogar = x => { if (x.desiste !== undefined) M.desistir(x.desiste); else M.responder(x.r); };
 const REPLAY_ = REPLAY({ pausa, animando: () => animando,
@@ -808,15 +826,15 @@ const REPLAY_ = REPLAY({ pausa, animando: () => animando,
   mesa(cfg, lado, passos) { fecharCamada(); novaMesa(cfg, lado); passos.forEach(jogar); lido = M.G.eventos.length; desenhar(); },
   andar(x) { sel = modo = vendo = null; if (cartaAberta) fecharCamada(); jogar(x); return seguir(); },
   baixar: p => VIDEO_.baixar(p), desenhar: () => desenhar(),
-  sair() { menu(); if (voltaAoHistorico) INICIO_.toque({ ini: 'ir', id: 'historico' }); },
+  sair() { const s = voltaASala && REDE.salvo(); menu(); if (s) entrarSala(s); else if (voltaAoHistorico) INICIO_.toque({ ini: 'ir', id: 'historico' }); },
 });
-function rever(p, parado) { voltaAoHistorico = !M || REPLAY_.ligado && voltaAoHistorico; menu(); REPLAY_.abrir(p, parado === true); }
+function rever(p, parado) { voltaASala = REPLAY_.ligado ? voltaASala : !!(rede && M && M.G.fim); voltaAoHistorico = !M || REPLAY_.ligado && voltaAoHistorico; menu(); REPLAY_.abrir(p, parado === true); }
 const VIDEO_ = VIDEO({ C, kanji, abrir, fechar: fecharCamada, rever, replay: REPLAY_, efeitos: { get ligado() { return FX.ligado; }, trocar: () => FX.trocar() } });
 const FX = EFEITOS({ C, get M() { return M; }, get eu() { return eu; }, get voce() { return voce(); }, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
 window.TELA = { video: VIDEO_, efeitos, cartao, get M() { return M; }, get eu() { return eu; } };
 menu();
 { // recarregou a página no meio de um duelo recente: volta sozinho
   const s = REDE.salvo();
-  if (s && Date.now() - (s.quando || 0) < 30 * 60000 && (!op.codigo || op.codigo === s.codigo)) { erroNet = 'Voltando à sala…'; menu(); erroNet = ''; entrarSala(s); }
+  if (s && Date.now() - (s.quando || 0) < (s.fim ? 3 : 30) * 60000 && (!op.codigo || op.codigo === s.codigo)) { erroNet = 'Voltando à sala…'; menu(); erroNet = ''; entrarSala(s); }
 }
 })();

@@ -12,6 +12,7 @@ const desenhar = () => { if (!v) return; $('#menu').innerHTML = { escolha, ofici
 /* A vitrine dos decks é a mesma da tela inicial (js/inicio.js). Aqui ficam o confronto e o botão de começar. */
 const escolhido = () => { const d = op.deck && D.achar(op.deck); return D.vale(d) ? d : null; };
 const rede = () => v.ctx.rede, estadoSala = () => v.ctx.estado || {};
+const revanche = () => !!(v.ctx.revanche || estadoSala().revanche);
 const meuDeck = () => rede() && estadoSala().meu || escolhido();
 const topoPrep = titulo => { const conta = CONTA.html(true); return `<header class="iniTopo prepTopo ${conta ? '' : 'semConta'}"><div class="logo"><img src="imagens/inicio/logo.svg?v=1" alt="Duelo de Vilas" width="680" height="222"></div><h1 class="menor">${titulo}</h1>${conta ? `<div class="perfil">${T.inicio().NINJA}${conta}</div>` : ''}</header>`; };
 function lado(quem, d, nome, nota, sem) {
@@ -23,7 +24,7 @@ function confronto() {
   const eu = lado('Você', d, d ? i.curto(d) : 'Sem deck', e.meu ? 'Deck confirmado' : d ? d.titulo : 'Escolha um deck', 'decks');
   const el = r ? lado('Seu amigo', null, e.rival ? 'Deck confirmado' : e.entrou ? 'Na sala' : 'Ainda não entrou', e.rival ? 'Você vê qual é na batalha' : e.entrou ? 'Escolhendo o deck' : 'Mande o convite', 'amigo')
     : lado('Computador', c.rival, c.rival ? i.curto(c.rival) : 'Sorteado', `Nível ${c.nivel}`, 'dados');
-  const aviso = c.aviso || (!e.pronta ? 'Conectando…' : e.meu ? (e.entrou ? 'A batalha começa assim que seu amigo confirmar o deck dele.' : 'A batalha começa quando seu amigo entrar e confirmar o deck dele.') : !e.entrou ? 'Mande o link ou o código para seu amigo. Você já pode escolher o deck.' : e.rival ? 'Seu amigo já confirmou o deck dele.' : 'Seu amigo está na sala, escolhendo o deck.');
+  const aviso = e.saiu ? 'Seu amigo saiu da sala.' : c.aviso || (!e.pronta ? 'Conectando…' : e.meu ? (e.entrou ? 'A batalha começa assim que seu amigo confirmar o deck dele.' : 'A batalha começa quando seu amigo entrar e confirmar o deck dele.') : !e.entrou ? 'Mande o link ou o código para seu amigo. Você já pode escolher o deck.' : e.rival ? 'Seu amigo já confirmou o deck dele.' : 'Seu amigo está na sala, escolhendo o deck.');
   const sala = !r ? '' : `<div class="salaPrep"><p><span>Código da sala</span><b class="codigo">${r}</b></p>${e.entrou ? '' : `<button class="bt" data-faz="copiar" data-link="${c.link}">Copiar link do convite</button>`}<p role="status">${aviso}</p></div>`;
   return `<div class="versus">${eu}<span class="xis" aria-hidden="true">VS</span>${el}</div>${sala}`;
 }
@@ -33,10 +34,10 @@ function vai() {
 }
 const pe = lista => `<footer class="iniPe"><button class="bt" data-faz="menu">Voltar ao menu</button>${lista ? '<button class="bt" data-prep="oficina">Meus decks</button>' : ''}</footer>`;
 function escolha() {
-  const i = T.inicio(), feito = rede() && estadoSala().meu, topo = topoPrep('Preparação para a batalha');
+  const i = T.inicio(), feito = rede() && estadoSala().meu, topo = topoPrep(revanche() ? 'Revanche' : 'Preparação para a batalha');
   const duelo = `<section class="pDuelo"><h2>${i.ic('jogar')}${rede() ? 'Contra um amigo' : 'Contra o computador'}</h2><div class="quadro" id="confronto">${confronto()}</div></section>`;
   if (feito) return `<div class="ini">${topo}<div class="prepFeito">${duelo}${pe()}</div></div>`;
-  return `<div class="ini">${topo}<div class="prepGrade">${duelo}<section class="iDecks"><h2>${i.ic('decks')}Escolha seu deck</h2><div class="quadro" id="vitrine">${i.vitrine()}</div></section><div class="barraPrep" id="vaiPrep">${vai()}</div></div>${pe(true)}</div>`;
+  return `<div class="ini">${topo}<div class="prepGrade">${duelo}<section class="iDecks"><h2>${i.ic('decks')}${revanche() ? 'Mantenha ou troque o deck' : 'Escolha seu deck'}</h2><div class="quadro" id="vitrine">${i.vitrine()}</div></section><div class="barraPrep" id="vaiPrep">${vai()}</div></div>${pe(true)}</div>`;
 }
 // Só o confronto e o botão: a vitrine fica como está, com a rolagem das cartas.
 function pintarDuelo() { const { trocar } = T.inicio(); trocar('#confronto', confronto()); trocar('#vaiPrep', vai()); }
@@ -156,10 +157,10 @@ return {
   // A sala mudou: redesenha só se for diferente e se a pessoa estiver na escolha.
   estado(e) {
     if (!v || !v.ctx) return;
-    const c = v.ctx, foto = () => JSON.stringify([c.estado, c.aviso]), feito = () => !!(c.estado && c.estado.meu), era = foto(), antes = feito();
+    const c = v.ctx, foto = () => JSON.stringify([c.estado, c.aviso]), feito = () => !!(c.estado && c.estado.meu), era = foto(), antes = feito(), rev = revanche();
     Object.assign(c, e); if (feito()) v.enviando = false;
     if (foto() === era || v.tela !== 'escolha') return;
-    if (feito() !== antes) desenhar(); else pintarDuelo();
+    if (feito() !== antes || revanche() !== rev) desenhar(); else pintarDuelo();
   },
   nomeDe,
 };

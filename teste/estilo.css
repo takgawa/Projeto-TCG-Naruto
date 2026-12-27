@@ -82,6 +82,7 @@ h1,h2,h3,p{margin:0}
 .registro{font-size:.88rem;display:grid;gap:3px;max-height:50vh;overflow:auto}
 .registro .t{color:var(--alvo);margin-top:6px}
 .lado{display:flex;gap:8px;flex-wrap:wrap}
+.revanche{display:grid;gap:10px;justify-items:start;padding:12px;border:1px solid var(--linha);border-radius:8px;background:#0003}.revanche .bt{justify-self:stretch}
 .folha:has(.simNao){width:min(100%,360px);text-align:center}.simNao .bt{flex:1}
 @media(max-height:700px){:root{--c:min(17vw,11.4vh)}.barra{min-height:32px}}
 @media(prefers-reduced-motion:reduce){.num{animation:none}}

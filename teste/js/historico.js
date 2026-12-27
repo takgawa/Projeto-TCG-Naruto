@@ -141,7 +141,7 @@ let fila = Promise.resolve(), relogio = null, situacao = '';
 const agendar = () => { if (CONTA.logado()) { clearTimeout(relogio); relogio = setTimeout(sincronizar, 1500); } };
 const base = () => 'historico/' + ONDE;
 async function pedido(caminho, o) { const r = await CONTA.banco(caminho, o); if (!r) return undefined; if (!r.ok) { const e = new Error('banco ' + r.status); e.status = r.status; throw e; } return r.json(); }
-const emJogo = r => { const s = REDE.salvo(); return !!(r.sala && s && s.codigo === r.sala); };   // duelo online ainda valendo: o replay mostraria a mão do rival
+const emJogo = r => { const s = REDE.salvo(); return !!(r.f === null && r.sala && s && s.codigo === r.sala); };   // duelo online ainda valendo: o replay mostraria a mão do rival
 async function trocar(uid) {
   const n = await pedido(base() + '/lista'); if (n === undefined) return false;
   const nuvem = {}; Object.entries(n || {}).forEach(([id, v]) => { let r = null; try { r = limparResumo(JSON.parse(v)); } catch (e) { /* ignora */ } if (r && r.id === id) nuvem[id] = r; });

@@ -4,7 +4,7 @@
  */
 (function (raiz) {
 'use strict';
-const BANCO = FIREBASE.databaseURL, VERSAO = 21, GUARDA = 'duelo-online';
+const BANCO = FIREBASE.databaseURL, VERSAO = 23, GUARDA = 'duelo-online';
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const url = (c, p) => `${BANCO}/salas/${c}${p ? '/' + p : ''}.json`;
 const sorte = n => { const a = new Uint32Array(n); crypto.getRandomValues(a); return a; };
@@ -23,6 +23,13 @@ async function buscar(c) { const r = await fetch(url(c)); if (!r.ok) throw new E
 const salvo = () => ler(localStorage.getItem(GUARDA));
 const guardar = s => { s.quando = Date.now(); localStorage.setItem(GUARDA, JSON.stringify(s)); };
 const esquecer = () => localStorage.removeItem(GUARDA);
+/* O duelo acabou, mas o lugar na sala continua guardado: ainda pode haver revanche. */
+const acabou = sim => { const s = salvo(); if (s && !!s.fim !== sim) { s.fim = sim; guardar(s); } };
+
+/* Revanche: a mesma sala guarda vários duelos. O primeiro usa jogadas/0, jogadas/deck0…; a revanche número k, jogadas/r<k>-0, jogadas/r<k>-deck0…
+   Ela existe quando os dois pediram: r<k>-quer0 e r<k>-quer1. Quem vai embora no fim do duelo deixa r<k>-nao<lado>. */
+const antes = k => k ? `r${k}-` : '';
+const rodadaDe = js => { let k = 0; while (js[antes(k + 1) + 'quer0'] && js[antes(k + 1) + 'quer1']) k++; return k; };
 
 const SALA = window.TESTE ? 'teste-' + VERSAO : VERSAO;   // sala de teste e sala da oficial não se misturam
 
@@ -43,7 +50,7 @@ async function espiar(codigo) {
   if (!d) throw new Error('Não achei essa sala. Confira o código.');
   if (d.v !== SALA) throw new Error('Vocês estão com versões diferentes do jogo. Atualizem a página.');
   const on = j => Math.abs(Date.now() - ((sala.presenca || {})[j] || 0)) < 40000;
-  const deck = j => DECKS.daRede(ler((sala.jogadas || {})['deck' + j] || null));
+  const js = sala.jogadas || {}, r = antes(rodadaDe(js)), deck = j => DECKS.daRede(ler(js[r + 'deck' + j] || null));
   return { codigo, cheia: !!v, decks: [deck(0), deck(1)], online: [on(0), on(1)] };
 }
 /* Retoma um lugar que já é da pessoa, vindo de outro navegador ou aparelho. */
@@ -53,9 +60,10 @@ async function entrar(codigo) {
   const s = { codigo, eu: 1 }; guardar(s); return s;
 }
 
-/* av: { preparo({entrou, meu, rival}), pronta({decks, semente}), invalido(), mudou(), conexao(texto|null) } */
+/* av: { preparo({entrou, meu, rival, revanche}), revanche(), pronta({decks, semente}), invalido(), mudou(), conexao(texto|null) } */
 function conectar(s, av) {
-  let sala = {}, fonte = null, viva = true, iniciada = false, visto = Date.now(), ultima = null, fila = Promise.resolve(), filaChat = Promise.resolve(), falhou = false, caiu = false, parou = false, sinal = Date.now();
+  let sala = {}, fonte = null, viva = true, iniciada = false, visto = Date.now(), ultima = null, fila = Promise.resolve(), filaChat = Promise.resolve(), falhou = false, caiu = false, parou = false, sinal = Date.now(), rodada = 0;
+  const jogadas = () => sala.jogadas || {}, daqui = chave => antes(rodada) + chave;
   const por = (caminho, v) => {
     const ks = caminho.split('/').filter(Boolean); v = obj(v);
     if (!ks.length) { sala = v || {}; return; }
@@ -68,15 +76,17 @@ function conectar(s, av) {
     const a = ler(sala.dados), b = ler(sala.visitante);
     if (a && a.v !== SALA) { av.versao(); return; }
     if (!a) { av.sumiu(); return; }
+    const r = rodadaDe(jogadas());
+    if (r !== rodada) { rodada = r; if (iniciada) { iniciada = parou = false; av.revanche(); } }
     if (!iniciada) {
-      const m = [0, 1].map(j => ler((sala.jogadas || {})['deck' + j] || null)), ds = m.map(DECKS.daRede);
+      const m = [0, 1].map(j => ler(jogadas()[daqui('deck' + j)] || null)), ds = m.map(DECKS.daRede);
       if (m.some((x, j) => x && !ds[j])) { av.invalido(); return; }
-      if (!b || !ds[0] || !ds[1]) { av.preparo({ pronta: true, entrou: !!b, meu: ds[s.eu], rival: !!ds[1 - s.eu] }); return; }
+      if (!b || !ds[0] || !ds[1]) { av.preparo({ pronta: true, entrou: !!b, meu: ds[s.eu], rival: !!ds[1 - s.eu], revanche: rodada > 0, saiu: rodada > 0 && !!jogadas()[daqui('nao' + (1 - s.eu))] }); return; }
       iniciada = true; av.pronta({ decks: ds.map(d => d.meu ? d : d.id), semente: (a.semente ^ b.semente ^ m[0].s ^ m[1].s) >>> 0 });
     }
     av.mudou(); av.chat();
   }
-  function situacao() { av.conexao(caiu || falhou ? 'Sem conexão. Tentando de novo…' : iniciada && Date.now() - visto > 45000 ? 'O rival parece desconectado' : null); }
+  function situacao() { av.conexao(caiu || falhou ? 'Sem conexão. Tentando de novo…' : (iniciada || rodada) && Date.now() - visto > 45000 ? 'O rival parece desconectado' : null); }
   function abrir() {
     if (fonte) fonte.close();
     sinal = Date.now(); fonte = new EventSource(url(s.codigo));
@@ -102,13 +112,14 @@ function conectar(s, av) {
   const naSala = async p => { const r = await fetch(url(s.codigo, p)); if (!r.ok) throw new Error('rede ' + r.status); return ler(await r.json()); };
   /* Em ordem, repetindo até chegar. O banco só aceita a primeira gravação de cada número: é isso que decide
      entre a jogada e o fim do tempo. Com disputa, perder não é conflito: a resposta que valeu chega pela sala. */
-  function enviar(chave, v, disputa) {
+  function enviar(chave, v, disputa, r = rodada) {
+    const onde = 'jogadas/' + antes(r) + chave;                   // o duelo de agora, mesmo que a gravação só aconteça depois
     fila = fila.then(async () => {
       if (parou && typeof chave === 'number') return;          // uma jogada anterior foi recusada: as seguintes não valem mais
       for (let t = 0; viva || t < 30; t++) { try {
-        const ok = await gravar(s.codigo, 'jogadas/' + chave, JSON.stringify(v)); falhou = false;
+        const ok = await gravar(s.codigo, onde, JSON.stringify(v)); falhou = false;
         // Já havia outra jogada nesse número: a pessoa também está jogando em outro aparelho.
-        if (!ok && !disputa && JSON.stringify(await naSala('jogadas/' + chave)) !== JSON.stringify(v)) { parou = true; if (viva) av.conflito(); }
+        if (!ok && !disputa && JSON.stringify(await naSala(onde)) !== JSON.stringify(v)) { parou = true; if (viva) av.conflito(); }
         break;
       } catch (e) { falhou = true; situacao(); await espera(2000); } }
       if (viva) situacao();
@@ -133,16 +144,19 @@ function conectar(s, av) {
   return {
     conversa, falar,
     eu: s.eu, codigo: s.codigo,
-    jogada: n => { const v = (sala.jogadas || {})[n]; return v === undefined ? null : ler(v); },
-    desistiu: j => !!(sala.jogadas || {})['desiste' + j],
+    jogada: n => { const v = jogadas()[daqui(n)]; return v === undefined ? null : ler(v); },
+    desistiu: j => !!jogadas()[daqui('desiste' + j)],
+    /* O pedido de revanche do duelo que acabou. */
+    revanche() { const tem = (q, j) => !!jogadas()[antes(rodada + 1) + q + j]; return { minha: tem('quer', s.eu), dele: tem('quer', 1 - s.eu), saiu: tem('nao', 1 - s.eu) }; },
+    responderRevanche: sim => enviar((sim ? 'quer' : 'nao') + s.eu, 1, false, rodada + 1),
     enviar,
     /* Relógio: quem joga avisa quando a vez dele começou a contar neste aparelho, para o rival contar junto. */
-    marcar(n) { gravar(s.codigo, 'jogadas/i' + n, JSON.stringify(Date.now())).catch(() => {}); },
-    marca: n => ler((sala.jogadas || {})['i' + n] || null),
+    marcar(n) { gravar(s.codigo, 'jogadas/' + daqui('i' + n), JSON.stringify(Date.now())).catch(() => {}); },
+    marca: n => ler(jogadas()[daqui('i' + n)] || null),
     esgotar: (n, j) => enviar(n, [j, 't'], true),
     escolher: id => enviar('deck' + s.eu, Object.assign({ s: sorte(1)[0] }, DECKS.paraRede(id))),
     fechar() { viva = false; clearInterval(relogio); if (fonte) fonte.close(); document.removeEventListener('visibilitychange', voltou); removeEventListener('online', voltou); removeEventListener('pageshow', reviver); },
   };
 }
-raiz.REDE = { VERSAO, criar, espiar, assumir, entrar, conectar, salvo, esquecer };
+raiz.REDE = { VERSAO, criar, espiar, assumir, entrar, conectar, salvo, esquecer, acabou };
 })(window);
