@@ -297,7 +297,7 @@ function acertarVida(p, v, el) {                               // o número cai 
   if (el) estouro(el, c, 26, 260); else solta({ x: c.x, y: c.y, forma: 'anel', tam: 46, cor: '#ff6a55', vida: .4 });
   if (!s.querySelector('.num')) { const q = document.createElement('span'); q.className = 'num'; q.textContent = '-' + v; s.append(q); }
   (G ? s : b).animate([[0, 0, 0], [7, -4, -1.6], [-6, 3, 1.3], [4, -2, -.8], [-2, 1, .4], [0, 0, 0]].map(q => ({ transform: `translate(${q[0]}px,${q[1]}px) rotate(${q[2]}deg)` })), { duration: 420 });
-  if (p === T.eu) { vibrar(60); const m = folha('ferida'); setTimeout(() => m.remove(), 620); }
+  if (p === T.eu && !T.assistindo) { vibrar(60); const m = folha('ferida'); setTimeout(() => m.remove(), 620); }
 }
 function descer(p, de, ate) {                                  // a parte perdida fica clara um instante e depois some
   const b = placa(p); if (b) b.querySelector('.perdeu').animate([[de, 0], [de, .4], [ate, 1]].map(([v, offset]) => ({ width: Math.max(0, Math.min(100, v * 5)) + '%', offset })), { duration: 900, easing: 'ease-out' });
@@ -345,7 +345,7 @@ function depois(r, novos) {                                    // a mesa já mos
     if (e.t === 'entra' && n && !caiu.has(n.uid)) { caiu.add(n.uid); pousar(e.p, e.slot, n.id, k++); }
     if (e.t === 'barreira') { for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), v = rnd(60, 260); solta({ x: c.x + Math.cos(a) * c.w * .4, y: c.y + Math.sin(a) * c.h * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, g: 520, vida: rnd(.45, .8), tam: rnd(4, 11), cor: um(['#8fdcffaa', '#c8f0ffaa', '#5fb8e8aa']), forma: 'caco', giro: rnd(0, 6), vg: rnd(-9, 9), firme: true }); } solta({ x: c.x, y: c.y, forma: 'anel', tam: 46, cor: '#bfeaff', vida: .35 }); }
     if (e.t === 'cura') for (let i = 0; i < 14; i++) solta({ x: c.x + rnd(-c.w * .45, c.w * .45), y: c.y + rnd(0, c.h * .5), vy: rnd(-90, -35), vida: rnd(.5, 1), tam: i % 3 ? rnd(3, 7) : rnd(8, 13), cor: um(VERDE), luz: i % 3 ? 1 : 0, forma: i % 3 ? 'bola' : 'mais', atraso: rnd(0, .25) });
-    if (e.t === 'preso' && n && n.ilusao && window.GENJUTSU && GENJUTSU.pronta) { GENJUTSU.atingir(PINCEL, l, c, copiar(l.querySelector('.carta'))); if (e.p === T.eu) { GENJUTSU.susto($('#efeitos')); vibrar(40); } }   // js/genjutsu.js
+    if (e.t === 'preso' && n && n.ilusao && window.GENJUTSU && GENJUTSU.pronta) { GENJUTSU.atingir(PINCEL, l, c, copiar(l.querySelector('.carta'))); if (e.p === T.eu && !T.assistindo) { GENJUTSU.susto($('#efeitos')); vibrar(40); } }   // js/genjutsu.js
     if (e.t === 'cauda') { estouro('kyubi', c, 24, 200); }
   });
   G.j.forEach((P, p) => {
@@ -356,7 +356,7 @@ function depois(r, novos) {                                    // a mesa já mos
   });
   const t = novos.filter(e => e.t === 'turno').pop(), seg = novos.some(e => e.t === 'mobilizar');
   const tarde = novos.some(e => e.t === 'tempo');
-  if (!G.fim && G.turno && (t || seg || tarde)) faixa(tarde ? 'Tempo esgotado' : seg ? 'Segunda Batalha' : t.p === T.voce ? 'Sua vez' : 'Vez do rival', G.ativo === T.voce);
+  if (!G.fim && G.turno && (t || seg || tarde)) faixa(tarde ? 'Tempo esgotado' : seg ? 'Segunda Batalha' : T.vezDe(t.p), G.ativo === T.voce);
   mexerChakra(V);
   return ferirJogadores(novos, V).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
@@ -370,7 +370,7 @@ function clima() {
     const c = G && ligado && G.j[i ? T.eu : 1 - T.eu].campo, q = c ? (C[c.id].pais === 'vento' ? 'areia' : 'folhas') : ''; if ((d.dataset.q || '') === q) return; d.dataset.q = q;
     d.innerHTML = q ? Array.from({ length: q === 'areia' ? 14 : 9 }, () => `<i style="top:${rnd(2, 96).toFixed(0)}%;--d:${rnd(q === 'areia' ? 1.6 : 6, q === 'areia' ? 3.6 : 12).toFixed(1)}s;--a:-${rnd(0, 12).toFixed(1)}s;--t:${rnd(.6, 1.3).toFixed(2)}"></i>`).join('') : '';
   });
-  const oito = !!G && !G.fim && G.j.some(P => P.frente.some(n => n && n.caudas === 8)), pouca = !!G && !G.fim && G.j[T.eu].vida <= 5;
+  const oito = !!G && !G.fim && G.j.some(P => P.frente.some(n => n && n.caudas === 8)), pouca = !!G && !G.fim && !T.assistindo && G.j[T.eu].vida <= 5;
   bordas.className = oito ? 'oito' : pouca ? 'pouca' : '';
 }
 function limpar() { foto = null; voando[0] = voando[1] = 0; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); clima(); }

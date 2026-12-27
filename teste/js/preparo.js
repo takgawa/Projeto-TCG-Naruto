@@ -11,32 +11,50 @@ const desenhar = () => { if (!v) return; $('#menu').innerHTML = { escolha, ofici
 // ---------- escolher ----------
 /* A vitrine dos decks é a mesma da tela inicial (js/inicio.js). Aqui ficam o confronto e o botão de começar. */
 const escolhido = () => { const d = op.deck && D.achar(op.deck); return D.vale(d) ? d : null; };
-const rede = () => v.ctx.rede, estadoSala = () => v.ctx.estado || {};
-const meuDeck = () => rede() && estadoSala().meu || escolhido();
+const rede = () => v.ctx.rede, SALA0 = { lugares: [], plateia: [], eu: null }, estadoSala = () => v.ctx.estado || SALA0;
+const sentado = () => !rede() || estadoSala().eu !== null;     // na sala, só escolhe deck quem assumiu um lugar
+const meuDeck = () => rede() && estadoSala().meu || sentado() && escolhido() || null;
 const topoPrep = titulo => { const conta = CONTA.html(true); return `<header class="iniTopo prepTopo ${conta ? '' : 'semConta'}"><div class="logo"><img src="imagens/inicio/logo.svg?v=1" alt="Duelo de Vilas" width="680" height="222"></div><h1 class="menor">${titulo}</h1>${conta ? `<div class="perfil">${T.inicio().NINJA}${conta}</div>` : ''}</header>`; };
 function lado(quem, d, nome, nota, sem) {
   const i = T.inicio();
   return `<div class="duelista"><h3>${quem}</h3><div class="rosto p-${i.pais(d && d.principal)}">${d ? i.rosto(d.principal) : i.ic(sem)}</div><p><b>${nome}</b><small>${nota}</small></p></div>`;
 }
+const VS = '<span class="xis" aria-hidden="true">VS</span>';
 function confronto() {
-  const c = v.ctx, r = rede(), e = estadoSala(), d = meuDeck(), i = T.inicio();
-  const eu = lado('Você', d, d ? i.curto(d) : 'Sem deck', e.meu ? 'Deck confirmado' : d ? d.titulo : 'Escolha um deck', 'decks');
-  const el = r ? lado('Seu amigo', null, e.rival ? 'Deck confirmado' : e.entrou ? 'Na sala' : 'Ainda não entrou', e.rival ? 'Você vê qual é na batalha' : e.entrou ? 'Escolhendo o deck' : 'Mande o convite', 'amigo')
-    : lado('Computador', c.rival, c.rival ? i.curto(c.rival) : 'Sorteado', `Nível ${c.nivel}`, 'dados');
-  const aviso = c.aviso || (!e.pronta ? 'Conectando…' : e.meu ? (e.entrou ? 'A batalha começa assim que seu amigo confirmar o deck dele.' : 'A batalha começa quando seu amigo entrar e confirmar o deck dele.') : !e.entrou ? 'Mande o link ou o código para seu amigo. Você já pode escolher o deck.' : e.rival ? 'Seu amigo já confirmou o deck dele.' : 'Seu amigo está na sala, escolhendo o deck.');
-  const sala = !r ? '' : `<div class="salaPrep"><p><span>Código da sala</span><b class="codigo">${r}</b></p>${e.entrou ? '' : `<button class="bt" data-faz="copiar" data-link="${c.link}">Copiar link do convite</button>`}<p role="status">${aviso}</p></div>`;
-  return `<div class="versus">${eu}<span class="xis" aria-hidden="true">VS</span>${el}</div>${sala}`;
+  if (rede()) return confrontoSala();
+  const c = v.ctx, d = meuDeck(), i = T.inicio();
+  return `<div class="versus">${lado('Você', d, d ? i.curto(d) : 'Sem deck', d ? d.titulo : 'Escolha um deck', 'decks')}${VS}${lado('Computador', c.rival, c.rival ? i.curto(c.rival) : 'Sorteado', `Nível ${c.nivel}`, 'dados')}</div>`;
+}
+/* A sala: os dois lugares, o convite e quem está assistindo. Um lugar abandonado pode ser assumido por outra pessoa. */
+function lugarSala(l, j) {
+  const e = estadoSala(), i = T.inicio(), bt = (f, t, forte) => `<button class="bt ${forte ? 'forte' : ''}" data-prep="${f}" data-id="${j}">${t}</button>`, assume = e.eu === null;
+  if (l.livre) return `<div class="lugarSala livre">${lado(`Lugar ${j + 1}`, null, 'Livre', assume ? 'Quem assume luta' : 'Esperando alguém', 'mais')}${assume ? bt('sentar', 'Assumir lugar', true) : ''}</div>`;
+  if (l.eu) { const d = meuDeck(); return `<div class="lugarSala">${lado('Você', d, l.nome, l.feito ? 'Deck confirmado' : d ? i.curto(d) : 'Escolha um deck', 'decks')}${bt('levantar', 'Deixar lugar')}</div>`; }
+  return `<div class="lugarSala">${lado(`Lugar ${j + 1}`, null, l.nome, l.ausente ? 'Parece desconectado' : l.feito ? 'Deck confirmado' : 'Escolhendo o deck', 'amigo')}${l.vago && assume ? bt('sentar', 'Ficar com o lugar') : ''}</div>`;
+}
+function avisoSala(e) {
+  if (v.ctx.aviso) return v.ctx.aviso; if (!e.pronta) return 'Conectando…';
+  const outro = e.eu === null ? null : e.lugares[1 - e.eu], livres = e.lugares.filter(l => l.livre).length;
+  if (!outro) return livres ? 'Quem vai lutar assume um lugar. Os outros assistem ao duelo, sem ver as cartas da mão de ninguém.' : 'Você vai assistir. A mesa abre aqui assim que os dois confirmarem o deck.';
+  if (e.meu) return outro.livre ? 'A batalha começa quando alguém assumir o outro lugar e confirmar o deck.' : `A batalha começa assim que ${outro.nome} confirmar o deck.`;
+  return outro.livre ? 'Mande o link para seus amigos. Você já pode escolher o deck.' : outro.feito ? `${outro.nome} já confirmou o deck.` : `${outro.nome} está escolhendo o deck.`;
+}
+function confrontoSala() {
+  const e = estadoSala(), c = v.ctx, p = e.plateia, nomes = p.slice(0, 12).map(x => `<li>${x.nome}${x.eu ? ' (você)' : ''}</li>`).join('') + (p.length > 12 ? `<li>e mais ${p.length - 12}</li>` : '');
+  return `${e.lugares.length ? `<div class="versus">${lugarSala(e.lugares[0], 0)}${VS}${lugarSala(e.lugares[1], 1)}</div>` : ''}<p class="avisoSala" role="status">${avisoSala(e)}</p>
+  <div class="salaPrep convite"><p><span>Código da sala</span><b class="codigo">${c.rede}</b></p><button class="bt" data-faz="copiar" data-link="${c.link}">Copiar link</button></div>
+  <div class="plateiaSala"><h3>Assistindo (${p.length})</h3>${p.length ? `<ul>${nomes}</ul>` : '<p>Ninguém por enquanto.</p>'}</div>`;
 }
 function vai() {
   const d = escolhido(), r = rede(), i = T.inicio();
   return `<div class="vai">${d ? `${retrato(d.principal, 'mini')}<p>Você vai jogar com<b>${nomeDe(d)}</b></p>` : '<p>Nenhum deck escolhido<b>Toque em um deck</b></p>'}</div><button class="bt golpe" data-prep="confirmar" ${d && (!r || estadoSala().pronta) && !v.enviando ? '' : 'disabled'}>${v.enviando ? 'Enviando…' : r ? 'Confirmar deck' : 'Começar'}${i.ic('espada')}</button>`;
 }
-const pe = lista => `<footer class="iniPe"><button class="bt" data-faz="menu">Voltar ao menu</button>${lista ? '<button class="bt" data-prep="oficina">Meus decks</button>' : ''}</footer>`;
+const pe = lista => `<footer class="iniPe"><button class="bt" data-faz="menu">${rede() ? 'Sair da sala' : 'Voltar ao menu'}</button>${lista ? '<button class="bt" data-prep="oficina">Meus decks</button>' : ''}</footer>`;
 function escolha() {
-  const i = T.inicio(), feito = rede() && estadoSala().meu, topo = topoPrep('Preparação para a batalha');
-  const duelo = `<section class="pDuelo"><h2>${i.ic('jogar')}${rede() ? 'Contra um amigo' : 'Contra o computador'}</h2><div class="quadro" id="confronto">${confronto()}</div></section>`;
+  const i = T.inicio(), feito = rede() && (!sentado() || estadoSala().meu), rev = !!v.ctx.revanche, topo = topoPrep(rede() ? 'Sala do duelo' : rev ? 'Revanche' : 'Preparação para a batalha');
+  const duelo = `<section class="pDuelo"><h2>${i.ic('jogar')}${rede() ? 'Quem vai lutar' : 'Contra o computador'}</h2><div class="quadro"><div id="confronto">${confronto()}</div>${rede() ? `<label class="nomeSala">Seu nome na sala<input name="nomeSala" maxlength="16" autocomplete="off" value="${v.ctx.nome()}"></label>` : ''}</div></section>`;
   if (feito) return `<div class="ini">${topo}<div class="prepFeito">${duelo}${pe()}</div></div>`;
-  return `<div class="ini">${topo}<div class="prepGrade">${duelo}<section class="iDecks"><h2>${i.ic('decks')}Escolha seu deck</h2><div class="quadro" id="vitrine">${i.vitrine()}</div></section><div class="barraPrep" id="vaiPrep">${vai()}</div></div>${pe(true)}</div>`;
+  return `<div class="ini">${topo}<div class="prepGrade">${duelo}<section class="iDecks"><h2>${i.ic('decks')}${rev ? 'Mantenha ou troque o deck' : 'Escolha seu deck'}</h2><div class="quadro" id="vitrine">${i.vitrine()}</div></section><div class="barraPrep" id="vaiPrep">${vai()}</div></div>${pe(true)}</div>`;
 }
 // Só o confronto e o botão: a vitrine fica como está, com a rolagem das cartas.
 function pintarDuelo() { const { trocar } = T.inicio(); trocar('#confronto', confronto()); trocar('#vaiPrep', vai()); }
@@ -109,7 +127,8 @@ function mexer(id, s) {
   D.salvar(d); placar();
 }
 document.addEventListener('input', e => { if (e.target.name === 'nomeDeck' && v && v.tela === 'editor') { const d = D.achar(v.id); d.nome = e.target.value; D.salvar(d); } if (e.target.name === 'buscaDeck' && v && v.tela === 'editor') { v.busca = e.target.value; filtrar(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.name === 'buscaDeck') e.target.blur(); });   // fecha o teclado do celular
+document.addEventListener('change', e => { if (e.target.name === 'nomeSala' && v && v.ctx && v.ctx.chamar) { v.ctx.chamar(e.target.value); e.target.value = v.ctx.nome(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && ['buscaDeck', 'nomeSala'].includes(e.target.name)) e.target.blur(); });   // fecha o teclado do celular
 
 // Os decks mudaram por fora da tela: entrou ou saiu da conta, ou chegou mudança de outro aparelho.
 addEventListener('decks', () => {
@@ -142,6 +161,8 @@ function toque(d, b) {
     case 'filtros': b.setAttribute('aria-expanded', $('#filtrosEd').classList.toggle('abertos')); scrollTo(0, 0); return true;
     case 'pronto': if (['escolha', 'inicio'].includes(v.volta) && D.vale(D.achar(v.id))) { op.deck = v.id; T.guardado('deck', v.id); } voltar(); return true;
     case 'sair': if (v.ctx) paraEscolha(); else T.menu(); return true;
+    case 'sentar': v.ctx.sentar(+d.id); return true;
+    case 'levantar': v.ctx.levantar(); return true;
     case 'confirmar': { const x = escolhido(); if (!x) return true; if (v.ctx.rede) { v.enviando = true; pintarDuelo(); } v.ctx.confirmar(x.id); return true; }
   }
   return false;
@@ -156,10 +177,10 @@ return {
   // A sala mudou: redesenha só se for diferente e se a pessoa estiver na escolha.
   estado(e) {
     if (!v || !v.ctx) return;
-    const c = v.ctx, foto = () => JSON.stringify([c.estado, c.aviso]), feito = () => !!(c.estado && c.estado.meu), era = foto(), antes = feito();
-    Object.assign(c, e); if (feito()) v.enviando = false;
+    const c = v.ctx, foto = () => JSON.stringify([c.estado, c.aviso]), parte = () => `${estadoSala().eu}/${!!estadoSala().meu}`, era = foto(), antes = parte();
+    Object.assign(c, e); if (parte() !== antes) v.enviando = false;
     if (foto() === era || v.tela !== 'escolha') return;
-    if (feito() !== antes) desenhar(); else pintarDuelo();
+    if (parte() !== antes) desenhar(); else pintarDuelo();
   },
   nomeDe,
 };
