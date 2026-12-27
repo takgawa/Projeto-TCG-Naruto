@@ -471,7 +471,7 @@ const REGRA = {
   gedo_mazo: ['Gedō Mazō', () => 'Ao derrotar um ninja adversário, sela 1 cauda, ou 2 se ele for Bijū ou Jinchūriki. Com 9 caudas seladas, você vence. Ninjas criados por efeito não contam.'],
 };
 // Na tela, as cartas dizem ATQ e vida.
-const termo = s => s.replace(/\bATK\b/g, 'ATQ').replace(/(\d) HP\b/g, '$1 de vida').replace(/\bHP\b/g, 'vida');
+const termo = s => s.replace(/\bo HP cheio\b/g, 'a vida cheia').replace(/\btodo o HP\b/g, 'toda a vida').replace(/\bdo HP\b/g, 'da vida').replace(/\bATK\b/g, 'ATQ').replace(/(\d) HP\b/g, '$1 de vida').replace(/\bHP\b/g, 'vida');
 /* Resumo impresso nos Campeões: [etiqueta, nome, texto, etapas]. A regra completa fica na lista da carta aberta. */
 const RESUMO = {
   'chuva-kakuzu': [['c', 'Corações Roubados', 'derrotou ou sacrificou: +1 (máx. 4). Cairia: gasta 1 e volta com 3.'], ['a', 'Máscaras Elementais', 'gasta 1 Coração Roubado: 3 de dano.']],
