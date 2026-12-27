@@ -12,6 +12,7 @@ window.IMAGENS = [
   'chuva-kakuzu',
   'chuva-kakuzu--assinatura',
   'chuva-hidan',
+  'chuva-hidan--perto',
   'chuva-hidan--assinatura',
   'chuva-hidan-imortal',
   'chuva-ninja-de-amegakure',
