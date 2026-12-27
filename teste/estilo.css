@@ -371,6 +371,7 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .tarja .grande[src*="temari-jonin--perto"]{top:72%}
 .tarja .grande[src*="rasa-quarto-kazekage--perto"]{top:67%}
 .tarja .grande[src*="sasori-areia-vermelha--perto"]{top:71%}
+.tarja .grande[src*="kankuro-marionetista--perto"]{top:68%}
 .dizeres{position:absolute;left:5%;bottom:17%;font-family:var(--estreita);font-stretch:condensed;font-style:italic;line-height:1;text-shadow:0 3px 0 #000,0 0 14px #000;max-width:70%;animation:dizer 1.15s cubic-bezier(.2,.9,.3,1) both}
 .dizeres b{display:block;font-size:clamp(2rem,9vw,4.4rem);text-transform:uppercase}.dizeres span{font-size:clamp(1rem,3.4vw,1.6rem)}
 @keyframes some{0%{opacity:0}14%,82%{opacity:1}100%{opacity:0}}
