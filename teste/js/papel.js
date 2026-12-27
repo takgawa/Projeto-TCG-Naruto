@@ -3,16 +3,18 @@
    - Dança do Papel: antes, asas de papel se montam atrás da Konan, batem uma vez, soltam os selos e se desfazem.
    - 600 Bilhões de Selos: as asas batem, e os selos que já estavam no deck saem dele, se dividem em dois e voltam.
    - Comprar carta com selos: cada selo salta do deck, voa até a vida de quem comprou e explode; a vida cai a cada explosão.
-   Folhas em imagens/efeitos/: papel-selos.webp (48 posições do giro com tinta e 24 em branco), papel-asa.webp (a asa esquerda em 14
+   Folhas em imagens/efeitos/: papel-selos.webp (48 posições do giro com tinta e 24 em branco), papel-asa.webp (a asa esquerda em 21
    posições, da erguida à recolhida) e papel-explosao.webp (16 quadros). Sem elas, a mesa muda como antes. */
 window.PAPEL = (() => {
 'use strict';
 const LS = 112, AS = 176, ALTO = 156, LA = 340, AA = 540, OX = 330, OY = 262, ABERTA = 236, LE = 320;   // células das folhas; altura do papel; ombro da asa e o quanto ela abre
 const NOME_DANCA = 'Dança do Papel', NOME_600 = '600 Bilhões de Selos', MAX = 12, MAX_600 = 8;   // com muitos selos, cada papel vale mais de um
 const VOO = 620, ENTRA = 170, PASSO = 110;                     // um selo: voo até o deck, entrada nele e intervalo para o próximo
-const MONTA = 520, BATE = 430, DESFAZ = 480, ASAS = MONTA + BATE + DESFAZ, SOLTA = MONTA + 190;   // SOLTA: na descida da batida
+const MONTA = 900, ABERTAS = 180, BATE = 1000, DESFAZ = 850, BATIDA = MONTA + ABERTAS, ASAS = BATIDA + BATE + DESFAZ, SOLTA = BATIDA + 330;
+// ABERTAS: as asas param um instante, erguidas, antes de bater; SOLTA: os selos saem na descida da batida
 const SALTA = 560, ACENDE = 130, FOGO = 760, ENTRE = 170;      // na compra: do deck à vida, o pavio, a explosão e o intervalo
 const limita = v => Math.max(0, Math.min(1, v)), suave = v => { const k = limita(v); return k * k * (3 - 2 * k); }, entre = (t, a, b) => limita((t - a) / (b - a)), mistura = (a, b, k) => a + (b - a) * k;
+const batida = b => b < .42 ? suave(b / .42) : 1 - suave((b - .42) / .58);   // desce mais firme do que sobe, sem tranco no começo nem no fim
 let im = null;
 addEventListener('load', () => setTimeout(() => {
   const abrir = n => { const i = new Image(); i.src = `imagens/efeitos/papel-${n}.webp?v=1`; return i.decode().then(() => i); };
@@ -31,13 +33,13 @@ function sombra(Q, px, py, h, alfa) { if (alfa <= .01) return; Q.x.globalComposi
 /* As duas asas, por trás da carta. pose: 0 erguida, 1 recolhida; feito: de 0 a 1, quanto já se montou, do ombro para a ponta. */
 const quadroAsa = document.createElement('canvas'); quadroAsa.width = LA; quadroAsa.height = AA; const xa = quadroAsa.getContext('2d');
 function asas(x, c, tam, pose, feito, alfa) {
-  if (feito <= 0 || alfa <= .01) return; const p = limita(pose) * 13, i = Math.min(12, Math.floor(p)), f = p - i, e = tam / ABERTA;
+  if (feito <= 0 || alfa <= .01) return; const p = limita(pose) * 20, i = Math.round(p), e = tam / ABERTA, falta = (p - i) * 4.6 * Math.PI / 180 * .7;   // falta: o pouco de giro entre uma posição e outra
   const q = (n, a) => { xa.globalAlpha = a; xa.drawImage(im.asa, n % 7 * LA, Math.floor(n / 7) * AA, LA, AA, 0, 0, LA, AA); };
-  xa.globalCompositeOperation = 'source-over'; xa.clearRect(0, 0, LA, AA); q(f < .5 ? i : i + 1, 1);
+  xa.globalCompositeOperation = 'source-over'; xa.clearRect(0, 0, LA, AA); q(i, 1);
   if (feito < 1) { const r = feito * 360, g = xa.createRadialGradient(OX, OY, Math.max(0, r - 70), OX, OY, r); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); xa.globalAlpha = 1; xa.globalCompositeOperation = 'destination-in'; xa.fillStyle = g; xa.fillRect(0, 0, LA, AA); }
   x.save(); x.beginPath(); x.rect(0, 0, innerWidth, innerHeight); x.rect(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h); x.clip('evenodd');
   x.globalAlpha = alfa; x.globalCompositeOperation = 'source-over';
-  for (const l of [1, -1]) { x.save(); x.translate(c.x - l * c.w * .3, c.y - c.h * .06); x.scale(l * e, e); x.drawImage(quadroAsa, -OX, -OY); x.restore(); }
+  for (const l of [1, -1]) { x.save(); x.translate(c.x - l * c.w * .3, c.y - c.h * .06); x.scale(l * e, e); x.rotate(-falta); x.drawImage(quadroAsa, -OX, -OY); x.restore(); }
   x.restore();
 }
 /* A ponta de uma pena, para os papéis soltos saberem de onde sair ou aonde ir. d: 0 no ombro, 1 na ponta. */
@@ -96,7 +98,7 @@ async function esconder(Q, T, e) {
   const inicio = asa ? SOLTA : 60, chuva = (c, de, q, r) => { for (let i = 0; i < q; i++) enfeite.push(solto(Q, c.x + Q.rnd(-.3, .3) * c.w, c.y + Q.rnd(-.35, .35) * c.h, alt, de + Q.rnd(0, 160), r * alt)); };
   if (asa) for (let i = 0; i < 26; i++) { const l = i % 2 ? 1 : -1, dd = Q.rnd(.25, 1), a = Q.rnd(0, 6.28); lista.push({ l, d: dd, desvio: Q.rnd(-.5, .5), a, r: Q.rnd(.9, 1.7) * alt, h: alt * Q.rnd(.12, .22), eixo: Q.rnd(0, 6), giro: Q.rnd(-1.5, 1.5) }); }
   // 600 Bilhões: os selos se abrem em roda, perto do deck, do lado do meio da mesa
-  const R = Math.min(alt * .95, innerWidth * .27), rx = Math.max(R + alt * .25, Math.min(innerWidth - R - alt * .25, D.x + (D.x > innerWidth / 2 ? -1 : 1) * R * .9)), ry = D.y + B.lado * (D.h * .5 + R * .62), T_SAI = 300, T_DIVIDE = SOLTA + 40, T_VOLTA = T_DIVIDE + 460;
+  const R = Math.min(alt * .95, innerWidth * .27), rx = Math.max(R + alt * .25, Math.min(innerWidth - R - alt * .25, D.x + (D.x > innerWidth / 2 ? -1 : 1) * R * .9)), ry = D.y + B.lado * (D.h * .5 + R * .62), T_SAI = MONTA - 100, T_DIVIDE = SOLTA + 60, T_VOLTA = T_DIVIDE + 800;
   const selos = dobra ? Array.from({ length: n * 2 }, (_, i) => { const par = i >> 1, meia = Math.PI / n / 2, base = par / n * Math.PI * 2 - Math.PI / 2; return { par, base, abre: (i % 2 ? 1 : -1) * meia, copia: i % 2 === 1, vale: i % 2 ? vale[par] : 0, de: T_VOLTA + i * 620 / (n * 2), arco: Q.rnd(-.12, .12) }; })
     : Array.from({ length: n }, (_, i) => Object.assign(novoSelo(Q, i, n, alt), { de: inicio + i * passo, vale: vale[i] }));
   if (!asa && ninja) chuva(A, 0, 12, 1.1);
@@ -106,7 +108,7 @@ async function esconder(Q, T, e) {
     if (T.M !== minha) return; const ms = k * dura; if (ninja && ms < inicio + 200) A = onde();
     if (dobra) { const a = .42 * suave(ms / 300) * (1 - suave((ms - T_VOLTA) / 500)); x.globalAlpha = 1; x.fillStyle = `rgba(8,8,16,${a})`; x.fillRect(0, 0, innerWidth, innerHeight); }
     if (asa) {
-      const m = ms / MONTA, b = entre(ms, MONTA, MONTA + BATE), f = entre(ms, MONTA + BATE, ASAS), pose = ms < MONTA ? mistura(.85, .1, suave((m - .25) / .75)) : b < 1 ? .1 + .62 * Math.sin(Math.PI * Math.pow(b, .8)) : .1 - .06 * f, fora = suave(f);
+      const m = ms / MONTA, b = entre(ms, BATIDA, BATIDA + BATE), f = entre(ms, BATIDA + BATE, ASAS), pose = ms < MONTA ? mistura(.85, .1, suave((m - .25) / .75)) : b < 1 ? .1 + .62 * batida(b) : .1 - .06 * f, fora = suave(f);
       const c = { x: A.x, y: A.y, w: A.w, h: A.h };
       asas(x, c, tam, pose, ms < MONTA ? suave((m - .15) / .85) * 1.05 : 1.05 * (1 - fora), 1);
       for (const q of lista) {                                 // as folhas chegam à asa, viram pena e, no fim, se soltam
@@ -120,7 +122,7 @@ async function esconder(Q, T, e) {
     selos.forEach((s, i) => {
       let t = ms - s.de;
       if (dobra) {
-        if (s.copia && ms < T_DIVIDE) return; const sai = suave(entre(ms, T_SAI + s.par * 26, T_SAI + s.par * 26 + 400)), div = suave(entre(ms, T_DIVIDE, T_DIVIDE + 300)); if (sai <= 0) return;
+        if (s.copia && ms < T_DIVIDE) return; const sai = suave(entre(ms, T_SAI + s.par * 26, T_SAI + s.par * 26 + 400)), div = suave(entre(ms, T_DIVIDE, T_DIVIDE + 420)); if (sai <= 0) return;
         const a = s.base + s.abre * div + ms * .00035, X = mistura(D.x, rx + Math.cos(a) * R * .8, sai), Y = mistura(D.y, ry + Math.sin(a) * R * .62, sai), h = hr * (.4 + .6 * sai) * (1 + .22 * Math.sin(Math.PI * div));
         if (t < 330) { const u = suave(t / 330), PX = mistura(X, B.x, u), PY = mistura(Y, B.y, u); sombra(Q, PX + h * .1, PY + h * .2, h, .3 * sai); papel(x, PX, PY, { h: mistura(h, B.h, u), eixo: (1 - sai) * 6.28 + (s.copia ? 1 : -1) * div * (1 - div) * 5, giro: Math.sin(a) * .16 * (1 - u), alfa: limita(sai * 4) }); return; }
         t -= 330;
