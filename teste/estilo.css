@@ -568,6 +568,9 @@ body:not(.calmo) .dorDividida .num{animation-delay:.2s;animation-fill-mode:both}
 @keyframes areiaPresa{from{transform:none}to{transform:scale(1.035,.975)}}
 .calmo .caixaoResto{animation:none}
 .naAreia .estado.par{display:none}
+/* Shinra Tensei do Pain (js/shinra-tensei.js): o número espera a borda da onda; a carta derrotada fica até ser empurrada */
+.esperaOnda .num{display:none}
+.copiaOnda{position:absolute;border-radius:6px}
 /* Hiraishin do Minato (js/hiraishin.js): o selo no chão, atrás da carta de quem está marcado */
 .hiraChao{position:absolute;z-index:1;pointer-events:none;opacity:.8}.hiraChao canvas{display:block;width:100%;height:100%}
 /* impacto do genjutsu comum (js/genjutsu.js) */
