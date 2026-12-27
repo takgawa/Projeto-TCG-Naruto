@@ -42,7 +42,7 @@ const ROSTO = {
   'vento-gaara-kazekage': [44, 17, 2], 'fogo-sasuke-uchiha-genin': [42, 25, 1.9], 'fogo-naruto-uzumaki-jinchuriki-da-kyubi': [49, 17, 2],
   'fogo-rock-lee-genin': [46, 24, 1.8], 'fogo-itachi-uchiha-akatsuki': [44, 26, 1.8], 'fogo-maito-gai-jonin': [50, 20, 1.6], 'fogo-kakashi-hatake-ninja-que-copia': [57, 28, 1.8], 'fogo-naruto-uzumaki-modo-sabio': [49, 22, 1.9], 'fogo-minato-namikaze-quarto-hokage': [48, 62, 1.6], 'vento-temari-jonin': [52, 34, 1.7], 'vento-rasa-quarto-kazekage': [49, 38, 1.6], 'vento-sasori-areia-vermelha': [43, 29, 1.7], 'vento-kankuro-marionetista': [50, 32, 1.7], 'vento-chiyo-ancia-de-suna': [48, 40, 1.8],
 };
-const CURTO = { 'deck-naruto-jinchuriki': 'Naruto Kyūbi', 'deck-naruto-sabio': 'Naruto Sábio', 'deck-rock-lee': 'Time Gai', 'deck-kankuro-gaara': 'Kankurō e Gaara' };
+const CURTO = { 'deck-naruto-jinchuriki': 'Naruto Kyūbi', 'deck-naruto-sabio': 'Naruto Sábio', 'deck-rock-lee': 'Time Gai' };
 const curto = d => d.meu ? d.nome : CURTO[d.id] || d.nome.split(' ')[0];
 const pais = id => id ? C[id].pais : 'neutra';
 function rosto(id) {
