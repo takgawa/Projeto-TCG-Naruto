@@ -113,6 +113,7 @@ window.IMAGENS = [
   'chuva-chuva-de-agulhas',
   'chuva-cao-de-varias-cabecas',
   'ficha-ibuse',
+  'ficha-ibuse--perto',
   'ficha-cao',
   'vento-kankuro-marionetista',
   'vento-kankuro-marionetista--perto',
