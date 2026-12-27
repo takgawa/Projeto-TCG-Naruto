@@ -144,7 +144,7 @@ function criar() {
 const ativas = new Map(); let ultima = null;
 /* Chamada por js/efeitos.js a cada redesenho. T: as ferramentas da tela; calmo: "Reduzir efeitos". */
 function mesa(T, calmo) {
-  ultima = [T, calmo]; const G = T.M && T.M.G; if (!arte || !G) return; const vistos = new Set();
+  ultima = [T, calmo]; const G = T.G; if (!arte || !G) return; const vistos = new Set();
   G.j.forEach((P, p) => P.frente.forEach((n, s) => {
     if (!n || n.id !== NARUTO || !n.caudas) return; const c = T.lugar(p, s), l = c && c.closest('.linha'); if (!l) return;
     vistos.add(n.uid); let a = ativas.get(n.uid); if (!a) ativas.set(n.uid, a = { tela: criar(), caudas: 0 });

@@ -823,7 +823,7 @@ function criarPartida(cfg) {
       if (r.k === 'ativa') pilha.push(yield* pagarAtiva(q, r));
       else {
         const P = G.j[q], fx = fxResposta(q, r, ctx); if (r.custo) pagar(q, C[r.id]);   // a armadilha já foi paga ao ser colocada
-        if (r.k === 'resposta') P.mao.splice(P.mao.findIndex(c => c.uid === r.uid), 1); else P.tras[P.tras.findIndex(s => s && s.uid === r.uid)] = null;
+        if (r.k === 'resposta') P.mao.splice(P.mao.findIndex(c => c.uid === r.uid), 1); else { P.tras[P.tras.findIndex(s => s && s.uid === r.uid)] = null; ctx.armou = true; }
         reg(`${quem(q)} responde com ${r.nome}.`); ev({ t: 'usa', p: q, nome: r.nome });
         if (r.id === CLONE_FRENTE) yield* sacrificarClone(q, null, ctx);
         pilha.push(function* () { yield* fx(); P.cemiterio.push(r.id); });
@@ -899,6 +899,7 @@ function criarPartida(cfg) {
     const perdeu = () => { reg('O ataque se perde.'); ev({ t: 'perdido', p, slot: att.slot }); };
     if (!vale()) { perdeu(); return; }
     if (ctx.antes.length) { while (ctx.antes.length) ctx.antes.pop()(); yield* rodarFila(); if (!vale()) { perdeu(); return; } }
+    if (ctx.armou && M.antesDoGolpe) M.antesDoGolpe();       // a armadilha já resolveu e o golpe vem agora: a tela guarda este momento
     yield* golpear(att, alvo, ctx, primeiro);
   }
   // O combate em si, depois das respostas. puxado: Banshō Ten'in, que não conta como ataque (sem Golpe em Área, Genjutsu nem Sobrepujar).
@@ -1055,7 +1056,7 @@ function criarPartida(cfg) {
     ev({ t: 'tempo', p: q.j });
   }
   const M = {
-    G, pedido: null, respostas: [],
+    G, pedido: null, respostas: [], antesDoGolpe: null,
     // resposta: índice da opção; no mulligan, lista de uids; com o tempo esgotado, 't'
     responder(r) {
       const q = M.pedido;

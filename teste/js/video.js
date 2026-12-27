@@ -26,8 +26,10 @@ function cenas(p, vel) {
   const R = HISTORICO.roteiro(p), M = MOTOR.criarPartida(R.cfg), l = [], calmas = new Set(R.itens.filter(i => i.calmo).map(i => i.k)); let a = foto(M), lidos = 0;
   l.push({ titulo: 1, a, d: a, evs: [], k: 0, dura: 2.2 });
   R.passos.forEach((x, i) => {
+    const passou = () => { const l = M.G.eventos.slice(lidos).filter(e => e.t !== 'usa' || !NINJAS.has(e.nome)); lidos = M.G.eventos.length; return l; };
+    M.antesDoGolpe = () => { const d = foto(M), evs = passou(); l.push({ a, d, evs, k: i + 1, dura: (evs.some(e => e.t === 'usa') ? 1.6 : 1.15) / vel, vel }); a = d; };   // a armadilha tem a cena dela, antes do golpe
     if (x.desiste !== undefined) M.desistir(x.desiste); else M.responder(x.r);
-    const evs = M.G.eventos.slice(lidos).filter(e => e.t !== 'usa' || !NINJAS.has(e.nome)), d = foto(M); lidos = M.G.eventos.length;
+    const evs = passou(), d = foto(M);
     const turno = evs.some(e => e.t === 'turno'), usa = evs.some(e => e.t === 'usa'), imp = evs.some(e => e.t === 'impacto');
     l.push({ a, d, evs, k: i + 1, dura: (imp ? 1.7 : usa ? 1.6 : turno ? 1.5 : calmas.has(i + 1) ? .45 : 1.15) / vel, vel }); a = d;
   });

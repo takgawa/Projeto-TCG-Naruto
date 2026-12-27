@@ -137,6 +137,7 @@ Cada jogador tem:
 4. Ativa sempre como elo de uma cadeia, resolve e vai para o cemitério.
 5. O dono não pode descartá-la por vontade própria. Ela ocupa o espaço até ser ativada ou destruída.
 6. Destruída virada para baixo, não faz efeito.
+7. Ativada por um ataque, ela resolve por inteiro antes do combate: o dano e os efeitos dela vêm antes de o atacante avançar. Se o atacante for derrotado, sair de campo ou tiver o ataque cancelado, não há combate, e o ataque se perde (seção 9.3).
 
 ### 7.5 Suporte
 1. Fica virado para cima na fileira de trás. Paga o custo ao ser colocado e abre resposta.

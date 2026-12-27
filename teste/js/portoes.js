@@ -136,7 +136,7 @@ function criar(id) {
 const ativas = new Map();
 /* Chamada por js/efeitos.js a cada redesenho. T: as ferramentas da tela; calmo: "Reduzir efeitos". */
 function mesa(T, calmo) {
-  ultima = [T, calmo]; const G = T.M && T.M.G; if (!pronta || !G) return; const vistos = new Set();
+  ultima = [T, calmo]; const G = T.G; if (!pronta || !G) return; const vistos = new Set();
   G.j.forEach((P, p) => P.frente.forEach((n, s) => {
     if (!n || !ESTAGIOS[n.id]) return; const l = T.lugar(p, s); if (!l) return;
     vistos.add(n.uid); let a = ativas.get(n.uid); if (!a) { ativas.set(n.uid, a = criar(n.id)); preparar(n.id); }
