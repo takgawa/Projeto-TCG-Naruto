@@ -311,6 +311,10 @@ Quando há X, o número vem escrito na carta.
 
 **Kuro Higi (Kankurō):** olha se Karasu e Kuroari estão em campo quando a magia resolve.
 
+**Névoa Venenosa (Hanzō):** o veneno ao entrar pega quem está em campo naquela hora, com ou sem Barreira. Em combate, vale para qualquer ninja do dono do Hanzō, atacando ou revidando, com ele em campo, e só se o golpe causar dano e o alvo sobreviver. O -1 de ATK some se o Hanzō sair de campo ou cair em ilusão; o Veneno fica. O Veneno não se acumula, e um ninja devolvido à mão volta sem ele.
+
+**Salamandra Filhote:** o +2 vale só ao atacar, não ao revidar.
+
 **Kishō Tensei (Chiyo):** o sacrifício é parte do custo: acontece ao usar, antes das respostas, e a escolha de quem volta também. O ninja sacrificado já está no cemitério nessa hora, então pode ser ele mesmo quem volta. O ninja revivido entra quando a habilidade resolve, antes do Ao morrer do sacrificado. Um criado por efeito conta com o custo escrito nele. Um Campeão que já está em campo não pode ser revivido.
 
 **Nada se Perde (Chiyo):** vale para qualquer sacrifício do dono no turno dele, inclusive o da própria Chiyo, com ela em campo na hora. O Chakra recuperado não passa do máximo.

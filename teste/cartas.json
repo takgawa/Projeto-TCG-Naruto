@@ -8933,13 +8933,17 @@
    "personagens": [
     "hanzo"
    ],
-   "caracteristicas": [],
+   "caracteristicas": [
+    "Ninjutsu",
+    "Katon",
+    "Suiton"
+   ],
    "palavras_chave": [],
    "efeitos": [],
-   "texto": "Contínua, Névoa Venenosa: Ninjas adversários que sofrem dano em combate contra os seus ficam envenenados e sofrem 1 de dano no início de cada turno do dono. Ativa, Sopro de Ibuse [3], 1 vez por turno: Envenene um ninja adversário, sem precisar de combate. O Veneno não se acumula no mesmo ninja.",
+   "texto": "Contínua, Névoa Venenosa: Ao entrar, envenene todos os ninjas adversários. Ninjas adversários que sofrem dano em combate contra os seus ficam envenenados: sofrem 1 de dano no início de cada turno do dono. Com Hanzō em campo, ninjas adversários envenenados têm -1 ATK. Ativa, Sopro de Ibuse [3], 1 vez por turno: Envenene um ninja adversário, sem precisar de combate. O Veneno não se acumula no mesmo ninja.",
    "habilidade_continua": {
     "nome": "Névoa Venenosa",
-    "texto": "Ninjas adversários que sofrem dano em combate contra os seus ficam envenenados e sofrem 1 de dano no início de cada turno do dono."
+    "texto": "Ao entrar, envenene todos os ninjas adversários. Ninjas adversários que sofrem dano em combate contra os seus ficam envenenados: sofrem 1 de dano no início de cada turno do dono. Com Hanzō em campo, ninjas adversários envenenados têm -1 ATK."
    },
    "habilidade_ativa": {
     "nome": "Sopro de Ibuse",
