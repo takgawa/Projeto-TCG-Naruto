@@ -343,38 +343,6 @@
       ]
     },
     {
-      "id": "deck-kankuro-gaara",
-      "nome": "Kankurō e Gaara",
-      "titulo": "Irmãos da Areia",
-      "arquetipo": "Voltron (equipamentos)",
-      "paises": ["vento"],
-      "campeao_principal": "vento-kankuro-marionetista",
-      "campeoes": ["vento-kankuro-marionetista", "vento-gaara-kazekage"],
-      "aprovacao": "a_aprovar",
-      "montagem": "igual_a_testada",
-      "ajuste": "Em relação à montagem original: saíram 1 Marionete de Treino e 2 Matsuri; entraram 1 Hiruko e 2 Pakura.",
-      "mudancas_depois_do_teste": [],
-      "teste": {"contra": "os outros treze decks", "partidas": 15600, "vitorias_pct": 59.5, "regras_do_teste": "motor do teste com a regra do revide, computador no nível normal"},
-      "cartas": [
-        {"id": "vento-kankuro-marionetista", "copias": 3, "nome": "Kankurō (Marionetista)"},
-        {"id": "vento-gaara-kazekage", "copias": 3, "nome": "Gaara (Kazekage)"},
-        {"id": "vento-marionete-de-treino", "copias": 2, "nome": "Marionete de Treino"},
-        {"id": "vento-kankuro-genin", "copias": 2, "nome": "Kankurō (Genin)"},
-        {"id": "vento-maki-jonin", "copias": 3, "nome": "Maki (Jōnin)"},
-        {"id": "vento-marionetista-de-suna", "copias": 2, "nome": "Marionetista de Suna"},
-        {"id": "vento-guarda-do-kazekage", "copias": 3, "nome": "Guarda do Kazekage"},
-        {"id": "vento-pai-e-mae-primeiras-marionetes", "copias": 3, "nome": "Pai e Mãe (Primeiras Marionetes)"},
-        {"id": "vento-yashamaru-cuidador", "copias": 2, "nome": "Yashamaru (Cuidador)"},
-        {"id": "vento-mestre-marionetista", "copias": 2, "nome": "Mestre Marionetista"},
-        {"id": "vento-sentinela-do-deserto", "copias": 3, "nome": "Sentinela do Deserto"},
-        {"id": "vento-hiruko-marionete-armadura", "copias": 3, "nome": "Hiruko (Marionete-Armadura)"},
-        {"id": "vento-pakura-heroina-do-calor", "copias": 2, "nome": "Pakura (Heroína do Calor)"},
-        {"id": "neutra-fio-com-kunais", "copias": 2, "nome": "Fio com Kunais"},
-        {"id": "neutra-kunai", "copias": 2, "nome": "Kunai"},
-        {"id": "vento-mecanismo-oculto", "copias": 3, "nome": "Mecanismo Oculto"}
-      ]
-    },
-    {
       "id": "deck-temari",
       "nome": "Temari",
       "titulo": "Jōnin",
