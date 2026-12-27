@@ -612,7 +612,48 @@ const espiada = (() => {
     if (l.scrollHeight > l.clientHeight + 1) { e.classList.add('cortada'); e.dataset.dica = toque ? 'Solte e toque na carta para ler tudo' : 'Use a roda do mouse para ler tudo'; }   // Campeões de texto longo
     e.style.left = Math.max(8, Math.min(W - L - 8, meio - L / 2)) + 'px'; e.style.top = Math.max(8, teto - 8 - e.offsetHeight) + 'px';
   }
-  return { fechar, daMao };
+  /* Troca inicial, com o dedo parado na carta: a leitura abre do lado oposto ao dedo e cresce até o texto caber. */
+  function soba(u, px, py) {
+    const c = dados({ uid: u }); fechar(); chave = null; if (!c) return;
+    e.innerHTML = miolo(c); e.className = 'daMao soba'; e.hidden = false;
+    const W = document.documentElement.clientWidth, H = innerHeight, L = Math.min(760, W - 16), l = e.querySelector('.efeitos'), emCima = py > H / 2, FOLGA_DEDO = 64;
+    const cabe = () => l.scrollHeight <= l.clientHeight + 1 && l.scrollWidth <= l.clientWidth + 1, lado = Math.min(H - 16, (emCima ? py : H - py) - FOLGA_DEDO);
+    e.style.width = L + 'px';
+    // Primeiro sem encostar no dedo; depois a altura toda; por fim, com a arte menor (Rock Lee, o texto mais longo).
+    busca: for (const [alto, justa] of [...(H > W ? [[lado, false]] : []), [H - 16, false], [H - 16, true]]) {
+      e.classList.toggle('justa', justa); e.style.setProperty('--alto', alto + 'px');
+      for (let f = 1; f > .66; f -= .06) { e.style.setProperty('--f', f); if (cabe()) break busca; }
+    }
+    const h = e.offsetHeight, topo = H > W ? (emCima ? py - FOLGA_DEDO - h : py + FOLGA_DEDO) : (H - h) / 2;
+    e.style.left = (H > W ? (W - L) / 2 : px > W / 2 ? 8 : W - L - 8) + 'px'; e.style.top = Math.max(8, Math.min(H - h - 8, topo)) + 'px';
+  }
+  return { fechar, daMao, soba };
+})();
+/* Troca inicial no toque: o toque simples marca a carta; segurar lê, deslizar lê as outras, e soltar fecha sem marcar. */
+const SEGURAR = (() => {
+  const ESPERA = 300, FOLGA_TOQUE = 10;
+  let d = null;                                                // o dedo na carta: { id, x, y, u, lendo, espera }
+  const carta = e => e && e.closest && e.closest('#camada [data-troca]');
+  function fechar() { if (!d) return; clearTimeout(d.espera); if (d.lendo) espiada.fechar(); d = null; }
+  function ler() { d.lendo = true; espiada.soba(d.u, d.x, d.y); }
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' || d && e.pointerId !== d.id) return; fechar(); const c = e.isPrimary && carta(e.target); if (!c) return;
+    d = { id: e.pointerId, x: e.clientX, y: e.clientY, u: +c.dataset.troca, lendo: false, espera: setTimeout(ler, ESPERA) };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.lendo) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > FOLGA_TOQUE) fechar(); return; }   // está rolando a janela
+    const c = carta(document.elementFromPoint(e.clientX, e.clientY)); if (!c || +c.dataset.troca === d.u) return;
+    d.u = +c.dataset.troca; espiada.soba(d.u, e.clientX, e.clientY);
+  });
+  function solta(e) {
+    if (!d || e.pointerId !== d.id) return; const lia = d.lendo; fechar();
+    if (lia) { arrastou = true; setTimeout(() => { arrastou = false; }, 60); }   // estava lendo: não conta como toque
+  }
+  document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', solta);
+  document.addEventListener('touchmove', e => { if (d && d.lendo) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', e => { if (toque && carta(e.target)) e.preventDefault(); });   // no Android, segurar abriria o menu do navegador
+  return { fechar };
 })();
 /* A mão em leque. A carta sob o mouse, ou sob o dedo, sobe, cresce e afasta as vizinhas; a leitura dela abre logo acima.
    No toque: deslizar para os lados lê uma por uma, puxar para cima joga, e o toque simples abre a carta como antes. */
@@ -800,10 +841,18 @@ function desenhar() {
   else if (G.fim) setTimeout(telaFim, (FX.ligado && G.fim.vencedor >= 0 ? 1500 : 700) + voa);
 }
 const abrir = h => { $('#camada').innerHTML = `<div class="folha" role="dialog">${M && M.pedido ? tempoHTML(eu) : ''}${h}</div>`; $('#camada').hidden = false; pintarTempo(); };
-const fecharCamada = () => { cartaAberta = null; $('#camada').hidden = true; };
+const fecharCamada = () => { cartaAberta = null; SEGURAR.fechar(); $('#camada').hidden = true; };
+const botaoTroca = () => trocas.length ? `Trocar ${trocas.length} carta${trocas.length > 1 ? 's' : ''}` : 'Manter a mão';
 function telaTroca() {
   const G = M.G;
-  abrir(`<h2>Troca inicial</h2><p>${G.primeiro === eu ? 'Você começa.' : 'O rival começa. Você tem 1 carta a mais e a moeda de Chakra.'} ${toque ? 'Toque numa carta para ver e escolher se quer trocar.' : 'Clique nas cartas que quer trocar.'}</p><div class="troca">${G.j[eu].mao.map(c => cartaHTML(c.id, { face: M.face(eu, c), attr: `data-troca="${c.uid}" aria-pressed="${trocas.includes(c.uid)}"` })).join('')}</div><button class="bt forte" data-faz="trocar">${trocas.length ? `Trocar ${trocas.length} e começar` : 'Ficar com a mão'}</button>`);
+  abrir(`<h2>Troca inicial</h2><p>${G.primeiro === eu ? 'Você começa.' : 'O rival começa. Você tem 1 carta a mais e a moeda de Chakra.'}</p><p class="comoTroca">${toque ? 'Toque para trocar, segure para ler.' : 'Clique para trocar, pare o mouse na carta para ler.'}</p><div class="troca trocaInicial">${G.j[eu].mao.map(c => cartaHTML(c.id, { face: M.face(eu, c), attr: `data-troca="${c.uid}" aria-pressed="${trocas.includes(c.uid)}"` })).join('')}</div><button class="bt forte" data-faz="trocar" aria-live="polite">${botaoTroca()}</button>`);
+  $('#camada .folha').classList.add('folhaTroca');
+}
+// Muda só a carta e o botão: refazer a tela no meio de um gesto perderia o dedo.
+function marcarTroca(b) {
+  const u = +b.dataset.troca, sim = !trocas.includes(u);
+  trocas = sim ? trocas.concat(u) : trocas.filter(x => x !== u);
+  b.setAttribute('aria-pressed', sim); $('#camada [data-faz=trocar]').textContent = botaoTroca();
 }
 function telaFim() {
   if (!M || !M.G.fim) return; const f = M.G.fim;
@@ -893,11 +942,7 @@ document.addEventListener('click', e => {
   if (d.faz === 'desistir') return telaDesistir();
   if (d.faz === 'fechar') { sel = vendo = null; desenhar(); return; }
   if (d.faz === 'trocar') { const t = trocas; trocas = []; vendo = null; fecharCamada(); responder(t); return; }
-  if (d.troca) {
-    const u = +d.troca, c = M.G.j[eu].mao.find(x => x.uid === u), sim = trocas.includes(u);
-    if (toque && !d.ja) { telaCarta({ id: c.id, f: M.face(eu, c) }, telaTroca, `<div class="ops"><button class="bt forte" data-troca="${u}" data-ja="1">${sim ? 'Ficar com esta carta' : 'Trocar esta carta'}</button></div>`); return; }
-    trocas = sim ? trocas.filter(x => x !== u) : trocas.concat(u); cartaAberta = null; telaTroca(); return;
-  }
+  if (d.troca) { marcarTroca(b); return; }
   if (d.faz === 'mirar') { cartaAberta = null; fecharCamada(); return; }
   if (d.faz === 'fecharCarta') { fecharCarta(); return; }
   if (d.lista) { const [p, ban] = d.lista.split('-'); telaCarta({ id: d.carta }, () => telaCemiterio(+p, ban === '1')); return; }

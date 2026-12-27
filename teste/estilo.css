@@ -83,7 +83,16 @@ h1,h2,h3,p{margin:0}
 .folha{background:var(--mata);border:1px solid var(--linha);border-radius:10px;padding:18px;width:min(100%,620px);display:grid;gap:14px;max-height:calc(100dvh - 28px);overflow:auto}
 .folha h2{font-size:1.4rem}
 .troca{display:grid;grid-template-columns:repeat(auto-fill,var(--c));gap:8px;justify-content:center}
-.troca .carta[aria-pressed=true]{opacity:.45;box-shadow:0 0 0 3px var(--selo)}
+/* troca inicial: 3 por linha em pé, a mão toda numa linha deitado e no computador */
+.folhaTroca{width:min(100%,800px);-webkit-user-select:none;user-select:none}
+.comoTroca{color:var(--alvo);font-weight:600}
+.trocaInicial{--c:min(112px,(100vw - 110px)/6,30dvh);--h:calc(var(--c)*1.36);display:flex;flex-wrap:wrap;gap:10px;padding:4px 0}
+.trocaInicial .carta{flex:0 0 var(--c);width:var(--c);touch-action:manipulation;-webkit-touch-callout:none;transition:transform .13s ease-out}
+.trocaInicial .carta[aria-pressed=true]{box-shadow:0 0 0 3px var(--selo),0 0 14px var(--selo);transform:scale(.95)}
+.trocaInicial .carta[aria-pressed=true] .ilus,.trocaInicial .carta[aria-pressed=true] .kanji{filter:grayscale(.8) brightness(.5)}
+.trocaInicial .carta[aria-pressed=true]::after{content:"Trocar";position:absolute;left:0;right:0;top:36%;padding:.3em 0;background:var(--selo);color:#fff;font:800 calc(var(--c)*.17)/1.1 var(--estreita);letter-spacing:.03em;text-align:center}
+.calmo .trocaInicial .carta{transition:none}
+@media(orientation:portrait){.trocaInicial{--c:min(150px,(100vw - 90px)/3,20dvh);max-width:calc(var(--c)*3 + 20px);margin:0 auto}}
 .registro{font-size:.88rem;display:grid;gap:3px;max-height:50vh;overflow:auto}
 .registro .t{color:var(--alvo);margin-top:6px}
 .lado{display:flex;gap:8px;flex-wrap:wrap}
@@ -745,6 +754,9 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 #espiada.cheia .porExtenso{--w:220px}#espiada.cheia .efeitos p,#espiada.cheia .efeitos ul{font-size:.76rem;line-height:1.25}#espiada.cheia .efeitos h3{font-size:.8rem}#espiada.cheia .efeitos{gap:4px}#espiada.cheia .efeitos>li{padding:4px 8px;gap:2px}
 /* leitura da carta da mão (LEQUE, em js/tela.js): --alto é o espaço acima dela; --f encolhe o texto até caber */
 #espiada.daMao{animation:none;padding:10px}#espiada.daMao .porExtenso{--w:min(250px,38vw,(var(--alto) - 22px)/1.4)}
+@media(orientation:landscape){#espiada.soba .porExtenso{--w:min(210px,28vw,(var(--alto) - 22px)/1.4)}}
+#espiada.soba.justa .porExtenso{--w:min(130px,24vw)}
+@media(orientation:landscape){#espiada.soba.justa .efeitos{display:block;columns:2;column-gap:6px}#espiada.soba.justa .efeitos>li{break-inside:avoid;margin-bottom:5px}#espiada.soba.justa .efeitos>li>ul{padding-left:14px}}
 #espiada.daMao .efeitos{max-height:calc(var(--alto) - 22px);gap:calc(7px*var(--f))}#espiada.daMao .efeitos>li{padding:calc(7px*var(--f)) 10px;gap:2px}#espiada.daMao .efeitos>li:has(.legenda){display:none}
 #espiada.daMao .efeitos p,#espiada.daMao .efeitos ul{font-size:calc(.94rem*var(--f));line-height:1.32}#espiada.daMao .efeitos h3{font-size:calc(.96rem*var(--f))}
 #espiada.cortada::after{content:attr(data-dica);position:absolute;right:10px;bottom:10px;left:calc(min(250px,38vw,(var(--alto) - 22px)/1.4) + 22px);padding:22px 10px 5px;border-radius:0 0 8px 8px;background:linear-gradient(#14202000,#142020 55%);color:var(--alvo);font-size:.8rem;font-weight:600;text-align:center}
