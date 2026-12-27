@@ -35,6 +35,7 @@ const TEMPO = { max: 20, min: 10, passo: 5 };
 const ass = id => id + '--assinatura';
 
 const KAKUZU = 'chuva-kakuzu', HIDAN = 'chuva-hidan', PACTO = 'chuva-pacto-de-sangue', CAMPO_SELOS = 'chuva-campo-de-selos', LIVRO = 'chuva-livro-de-recompensas', DESTILADOR = 'chuva-destilador-de-venenos',
+  DEVOTO = 'chuva-devoto-de-jashin', SACERDOTE = 'chuva-sacerdote-de-jashin', ORACAO = 'chuva-oracao-a-jashin', TESOUREIRO = 'chuva-kakuzu-tesoureiro',
   KONAN = 'chuva-konan', MESTRE = 'chuva-mestre-dos-selos', DESFAZER = 'chuva-desfazer-em-papel';
 // Corações Roubados do Kakuzu (com quantos entra, máximo e HP com que ele volta) e limite do Ritual de Jashin por turno.
 const CORACOES = { inicio: 0, max: 4, volta: 3 }, RITUAL = 3;
@@ -180,10 +181,12 @@ function criarPartida(cfg) {
     ev({ t: 'dano', p: n.dono, slot: n.slot, v });
     if (n.hp <= 0 && n.circulo) n.hp = 1;                // Círculo da Maldição: Hidan não cai
     if (n.id === HIDAN && era) {
-      const q = Math.min(v, RITUAL - n.ritual), c = n.circulo;
-      if (q > 0) { n.ritual += q; enfileirar(n.dono, 0, n.ordem, function* () { reg(`Ritual de Jashin: ${q} de dano ao jogador.`); danoJogador(1 - n.dono, q, { p: n.dono, slot: n.slot, por: 'ritual' }); }); }
-      if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'efeito' }); } });
+      const q = Math.min(v, RITUAL - n.ritual), c = o.modo === 'circulo' ? null : n.circulo;   // dois Hidans, um no Círculo do outro: o dano não volta
+      if (q > 0) { n.ritual += q; enfileirar(n.dono, 0, n.ordem, function* () { reg(`Ritual de Jashin: ${q} de dano ao jogador.`); danoJogador(1 - n.dono, q, { p: n.dono, slot: n.slot, por: 'ritual' });
+        const f = o.por; if (f && f.dono !== n.dono && emCampo(f)) { reg(`${nome(f)} sente a mesma dor: ${q} de dano.`); dano(f, q, { por: n, modo: 'habilidade' }); } }); }
+      if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'circulo' }); } });
     }
+    if (n.hp <= 0 && n.id === HIDAN && !n.imortal && efetivo(n)) { n.imortal = true; n.hp = 1; reg('Hidan é imortal: continua de pé com 1 de vida.'); }
     if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); reg(`${nome(n)} perde um Coração Roubado e continua de pé.`); }
     // Núcleo Vivo: salva na hora, uma vez por entrada em campo. A marionete que cai no lugar dele é escolhida logo depois do golpe, em limpar().
     if (n.hp <= 0 && n.id === SASORI && !n.nucleo && efetivo(n)) {
@@ -329,7 +332,7 @@ function criarPartida(cfg) {
   // Mar de Papel: cada vez que a Konan causa dano em combate, atacando ou revidando.
   const marDePapel = n => { if (n.id === KONAN) enfileirar(n.dono, 0, n.ordem, function* () { esconderSelos(1 - n.dono, 3); }); };
   function entrar(p, id, slot) {
-    const d = C[id], n = { uid: ++uid, id, nucleo: false, dono: p, slot, ordem: ++ordem, hp: d.hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, fios: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], luas: 0, coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, circulo: null, veneno: false };
+    const d = C[id], n = { uid: ++uid, id, nucleo: false, dono: p, slot, ordem: ++ordem, hp: d.hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, fios: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], luas: 0, coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, imortal: false, circulo: null, veneno: false };
     n.barreira = d.palavras_chave.some(k => k.id === 'barreira');
     const m = G.j[p].memNaruto;
     if (id === NARUTO && m) { n.caudas = m.caudas; n.atkCaudas = n.atkB = m.atk; }
@@ -386,6 +389,12 @@ function criarPartida(cfg) {
     embaralhar(P.deck); reg(`${quem(p)} busca ${C[id].nome}.`);
   }
 
+  // Devoto (ao entrar) e Sacerdote (no fim do turno): 1 de dano a outro ninja do próprio lado. É opcional; quase sempre o alvo é o Hidan.
+  function* dorAliada(p, n) {
+    const l = ninjas(p).filter(x => x !== n); if (!l.length) return;
+    const r = yield pedir(p, 'escolha', l.map(x => ({ k: 'alvo', alvo: x.uid, txt: rotulo(x) })).concat({ k: 'passar', txt: 'Não causar dano' }), `${nome(n)}: cause 1 de dano a outro ninja seu?`, { prop: 'dor', valor: 1 });
+    const a = r.k === 'alvo' && achar(r.alvo); if (a) { reg(`${nome(n)} causa 1 de dano a ${nome(a)}.`); dano(a, 1, { modo: 'efeito' }); }
+  }
   const akatsuki = c => c.categoria === 'personagem' && (c.caracteristicas || []).includes('Akatsuki');
   const AO_ENTRAR = {
     'chuva-zetsu-espiao': p => buscar(p, akatsuki, 'Zetsu: escolha um ninja da Akatsuki do deck'),
@@ -398,6 +407,8 @@ function criarPartida(cfg) {
     'chuva-protetor-da-chuva': function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.barreira), 'buff', 'Protetor da Chuva: um aliado ganha Barreira'); if (a) { a.barreira = true; reg(`${nome(a)} ganha Barreira.`); } },
     'chuva-konan-jovem': function* (p) { esconderSelos(1 - p, 2); },
     'chuva-envenenador-de-ame': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2 && !x.veneno), 'veneno', 'Envenenador: envenene um ninja de custo 2 ou menor'); envenenar(a); },
+    [DEVOTO]: dorAliada,
+    [TESOUREIRO]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.amaterasu && x.hp < maxHp(x)), 'cura', 'Kakuzu: um aliado recupera todo o HP'); if (a) { curar(a, maxHp(a)); reg(`${nome(a)} recupera todo o HP.`); } },
     [HANZO]: function* (p) { ninjas(1 - p).forEach(envenenar); },
     'chuva-salamandra-ancia': function* (p) { ninjas(1 - p).filter(x => x.veneno).forEach(x => dano(x, 2, { modo: 'efeito' })); },
     'chuva-cacador-de-recompensas': function* (p) {
@@ -508,6 +519,7 @@ function criarPartida(cfg) {
     [ass(HIDAN)]: { alvos: p => ninjas(1 - p), prop: 'circulo', fx: function* (p, a) { const h = ninjas(p).find(n => n.id === HIDAN); if (h) h.circulo = a; } },
     'chuva-shuriken-de-papel': { alvos: p => ninjas(1 - p), prop: 'dano', valor: () => 1, fx: function* (p, a) { dano(a, 1, { modo: 'tecnica' }); esconderSelos(1 - p, 2); } },
     [ass(KONAN)]: { pode: p => selosNoDeck(1 - p) > 0, fx: function* (p) { G.j[1 - p].deck.forEach(c => { if (c.selo) c.selo *= 2; }); reg(`600 Bilhões de Selos: agora são ${selosNoDeck(1 - p)} no deck de ${quem(1 - p)}.`); } },
+    [ORACAO]: { alvos: p => ninjas(p), prop: 'dor', valor: () => 2, fx: function* (p, a) { dano(a, 2, { modo: 'tecnica' }); comprar(p); comprar(p); } },
     'chuva-chuva-de-agulhas': { pode: p => ninjas(1 - p).some(x => !x.veneno), fx: function* (p) {
       const l = () => ninjas(1 - p).filter(x => !x.veneno);
       for (let i = 0; i < 2 && l().length; i++) envenenar(yield* escolher(p, l(), 'veneno', `Chuva de Agulhas: envenene um ninja (${i + 1} de 2)`));
@@ -929,6 +941,7 @@ function criarPartida(cfg) {
     G.fase = 'fim';
     for (const n of ninjas(p)) {
       if (n.tsuku) enfileirar(p, 0, n.ordem, function* () { const k = n.tsuku; n.tsuku = null; if (emCampo(n)) { reg(`Tsukuyomi fere ${nome(n)}.`); dano(n, 2, { por: k, modo: 'habilidade' }); } });
+      if (n.id === SACERDOTE) enfileirar(p, 0, n.ordem, function* () { if (emCampo(n) && efetivo(n)) yield* dorAliada(p, n); });
       if (n.lotus) enfileirar(p, 0, n.ordem, function* () { n.lotus = false; if (emCampo(n)) { reg('A Lótus Primária cobra seu preço.'); dano(n, 2, { modo: 'efeito' }); } });
       if (n.id === GAI && n.portoes === 8) enfileirar(p, 0, n.ordem, function* () { if (emCampo(n)) { reg('Noite Gai cobra a vida de Maito Gai.'); n.hp = 0; n.golpe = {}; } });
       if (n.portoes === 5) enfileirar(p, 0, n.ordem, function* () { if (!emCampo(n)) return; n.atkB -= n.atkPortoes; n.atkPortoes = 0; n.portoes = 0; n.hp = Math.min(n.hp, 1); reg('Os portões de Rock Lee se fecham.'); paralisar(n, 2, p); });

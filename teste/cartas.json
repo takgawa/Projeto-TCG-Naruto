@@ -8839,10 +8839,10 @@
     }
    ],
    "efeitos": [],
-   "texto": "Regeneração 1, Gedō Mazō. Contínua, Ritual de Jashin: Quando Hidan sofre dano, o jogador adversário sofre o mesmo dano, até 3 por turno. Ativa, Autossacrifício [2], 1 vez por turno: Cause 2 de dano ao próprio Hidan.",
+   "texto": "Regeneração 1, Gedō Mazō. Contínua, Ritual de Jashin: Quando Hidan sofre dano, o jogador adversário e o ninja adversário que o feriu sofrem o mesmo dano, até 3 por turno. Imortal: na primeira vez que Hidan seria derrotado por dano, ele fica com 1 de HP. Ativa, Autossacrifício [2], 1 vez por turno: Cause 2 de dano ao próprio Hidan.",
    "habilidade_continua": {
     "nome": "Ritual de Jashin",
-    "texto": "Quando Hidan sofre dano, o jogador adversário sofre o mesmo dano, até 3 por turno."
+    "texto": "Quando Hidan sofre dano, o jogador adversário e o ninja adversário que o feriu sofrem o mesmo dano, até 3 por turno. Imortal: na primeira vez que Hidan seria derrotado por dano, ele fica com 1 de HP."
    },
    "habilidade_ativa": {
     "nome": "Autossacrifício",

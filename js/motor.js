@@ -164,9 +164,9 @@ function criarPartida(cfg) {
     ev({ t: 'dano', p: n.dono, slot: n.slot, v });
     if (n.hp <= 0 && n.circulo) n.hp = 1;                // Círculo da Maldição: Hidan não cai
     if (n.id === HIDAN && era) {
-      const q = Math.min(v, RITUAL - n.ritual), c = n.circulo;
+      const q = Math.min(v, RITUAL - n.ritual), c = o.modo === 'circulo' ? null : n.circulo;   // dois Hidans, um no Círculo do outro: o dano não volta
       if (q > 0) { n.ritual += q; enfileirar(n.dono, 0, n.ordem, function* () { reg(`Ritual de Jashin: ${q} de dano ao jogador.`); danoJogador(1 - n.dono, q, { p: n.dono, slot: n.slot, por: 'ritual' }); }); }
-      if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'efeito' }); } });
+      if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'circulo' }); } });
     }
     if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); reg(`${nome(n)} perde um Coração Roubado e continua de pé.`); }
     if (n.hp <= 0) n.golpe = o;

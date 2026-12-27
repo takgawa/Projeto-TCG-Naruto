@@ -3,7 +3,7 @@
    difícil: ensaia as melhores opções até o próximo turno dele e fica com a que termina melhor. */
 (function (raiz) {
 'use strict';
-const KANKURO = 'vento-kankuro-marionetista', CHIYO = 'vento-chiyo-ancia-de-suna', HANZO = 'chuva-hanzo';
+const KANKURO = 'vento-kankuro-marionetista', CHIYO = 'vento-chiyo-ancia-de-suna', HANZO = 'chuva-hanzo', HIDAN = 'chuva-hidan';
 function avaliar(M) {
   const q = M.pedido, G = M.G, p = q.j, P = G.j[p], O = G.j[1 - p], C = raiz.MOTOR.C;
   const val = n => n ? M.atk(n) * 1.5 + Math.min(n.hp, 8) + (M.def(n).campeao ? 4 : 0) + n.caudas + n.coracoes * 2.5 : 0;
@@ -11,10 +11,13 @@ function avaliar(M) {
   // Núcleo Vivo do Sasori: a marionete que cairia no lugar dele, se houver.
   const nucleo = n => n.id === 'vento-sasori-areia-vermelha' && !n.nucleo && M.efetivo(n) && M.marionetes(n.dono)[0];
 
+  // Hidan: a primeira queda não vale, e quem o fere sofre o mesmo dano, dentro do limite do turno.
+  const imortal = n => n.id === HIDAN && !n.imortal && M.efetivo(n);
+  const devolve = (n, v) => n.id === HIDAN && M.efetivo(n) && !n.barreira ? Math.max(0, Math.min(v, 3 - n.ritual)) : 0;
   const danoEm = (n, v) => {                      // valor de causar v de dano em n
     if (!n) return -9;
     let s;
-    if (n.barreira) s = 1; else if ((n.coracoes || nucleo(n)) && n.hp <= v) s = 5; else if (n.hp <= v) s = 4 + val(n) - (v - n.hp) * 0.7; else s = v >= 3 ? 2 + v * 0.4 : 0.5;
+    if (n.barreira) s = 1; else if ((n.coracoes || nucleo(n) || imortal(n)) && n.hp <= v) s = 5; else if (n.hp <= v) s = 4 + val(n) - (v - n.hp) * 0.7; else s = v >= 3 ? 2 + v * 0.4 : 0.5;
     if (n.dono !== p) return s;
     return n.id.startsWith('fogo-naruto-uzumaki-jinchuriki') && !n.barreira && n.hp > v && v === 1 ? 5 : -9;
   };
@@ -29,6 +32,16 @@ function avaliar(M) {
   const palavra = (n, id) => {
     const bate = G.fase === 'principal1' && !n.par && M.ninjas(1 - p).length;
     return { ataque_duplo: bate && M.podeAtacar(n) ? 7 : 1, impeto: n.enjoo && G.fase === 'principal1' ? 7 : 0, barreira: 6, gedo_mazo: 4, paralisia: bate ? 4 : 2, golpe_em_area: bate ? 3 : 1, guardiao: 2, regeneracao: 2, genjutsu: 1, sobrepujar: bate ? 3 : 1 }[id] || 0;
+  };
+  // Dor em um ninja do próprio lado: com o Hidan, vira dano no jogador rival.
+  const dor = (n, v) => {
+    if (!n || n.dono !== p) return -9;
+    const q = devolve(n, v);
+    if (q >= O.vida) return 100;
+    if (n.id.startsWith('fogo-naruto-uzumaki-jinchuriki') && !n.barreira && n.hp > v) return 5;
+    if (n.barreira) return -2;
+    const cai = n.hp <= v && !n.circulo;
+    return q * 2 + (n.circulo ? 2 + v : 0) - (cai ? n.coracoes || imortal(n) ? 5 : val(n) : v * .6);
   };
   const buff = n => n && n.dono === p ? 3 + M.atk(n) * 0.5 : -9;
 
@@ -57,9 +70,11 @@ function avaliar(M) {
     const gen = M.kw(att, 'genjutsu');
     const cai = (n, f) => !n.barreira && n.hp <= f;
     // quem cai não revida
-    const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) || (cai(alvo, a) && !alvo.coracoes && !alvo.circulo && !nucleo(alvo)) ? 0 : M.atk(alvo) + (bV || 0);
-    const mata = cai(alvo, a) && !alvo.coracoes && !nucleo(alvo), morre = cai(att, v) && !att.coracoes && !nucleo(att);
+    const v = alvo.ilusao || (gen && M.def(alvo).custo <= gen) || (cai(alvo, a) && !alvo.coracoes && !alvo.circulo && !nucleo(alvo) && !imortal(alvo)) ? 0 : M.atk(alvo) + (bV || 0);
+    // o que o Hidan sofre volta para quem o feriu
+    const mata = cai(alvo, a + devolve(att, v)) && !alvo.coracoes && !nucleo(alvo) && !imortal(alvo), morre = cai(att, v + devolve(alvo, a)) && !att.coracoes && !nucleo(att) && !imortal(att);
     const extra = (cai(alvo, a) && (alvo.coracoes || nucleo(alvo)) ? 3 : 0) - (cai(att, v) && (att.coracoes || nucleo(att)) ? (att.coracoes ? 3 : 6) : 0) + (mata && att.id === 'chuva-kakuzu' && att.coracoes < 4 ? 2 : 0)
+      + (cai(alvo, a) && imortal(alvo) ? 3 : 0) - (cai(att, v) && imortal(att) ? 4 : 0)
       + (att.id === 'chuva-konan' && !alvo.barreira ? 1.8 : 0) - (alvo.id === 'chuva-konan' && v && !att.barreira ? 1.5 : 0)
       + (!mata && a && nevoa(att) && !alvo.barreira ? veneno(alvo) * .4 : 0) - (!morre && v && nevoa(alvo) && !att.barreira ? veneno(att) * .3 : 0)
       + (att.id === 'chuva-hidan' ? Math.min(v, 3) * .6 : 0) - (alvo.id === 'chuva-hidan' ? Math.min(a, 3) * .6 : 0);
@@ -144,6 +159,7 @@ function avaliar(M) {
         if (f.id === 'chuva-chuva-de-agulhas') { const s = ini.map(veneno).sort((x, y) => y - x).slice(0, 2).reduce((t, v) => t + v, 0); return s > 4 ? s : -2; }
         if (f.id === 'chuva-konan--assinatura') { const s = M.selosNoDeck(1 - p); return s >= 6 ? Math.min(s, 30) : -2; }
         if (f.id === 'chuva-shuriken-de-papel') return 3.5 + (a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') && a.hp > 1 && !a.barreira ? -3 : danoEm(a, 1));
+        if (f.id === 'chuva-oracao-a-jashin') { const s = dor(a, 2); return s >= 100 ? s : P.mao.length < 9 && P.deck.length > 4 ? 6 + s : -2; }
         if (o.prop === 'circulo') { const h = M.ninjas(p).find(x => x.id === 'chuva-hidan'); return h && !h.circulo && G.fase === 'principal1' && M.podeAtacar(h) && ini.length ? 3 + val(a) * .4 : -2; }
         if (o.prop === 'esfera') { const s = esferas([a.uid]); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
         if (f.id === 'fogo-ondas-de-vacuo-em-serie') return ini.reduce((s, x) => s + (x.hp <= (x.barreira ? 1 : 2) ? val(x) : 1.5), 0) - 4 + quei * 2;
@@ -229,7 +245,7 @@ function avaliar(M) {
         }
         return -1;
       }
-      case 'alvo': return q.prop === 'devolver' ? devolvido(a) : q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
+      case 'alvo': return q.prop === 'dor' ? dor(a, q.valor) : q.prop === 'devolver' ? devolvido(a) : q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
       case 'palavra': return palavra(achar(q.de), o.id);
       case 'busca': if (q.prop === 'reviver') return volta(o.id);
         if (q.prop === 'buscar' && o.id.startsWith('chuva-')) {   // Akatsuki: primeiro o Campeão que ainda falta

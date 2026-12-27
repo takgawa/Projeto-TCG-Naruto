@@ -333,6 +333,8 @@ Quando há X, o número vem escrito na carta.
 
 **Ritual de Jashin (Hidan):** o limite de 3 vale por turno, no turno de quem for. O dano que derrota o Hidan também conta.
 
+**Círculo da Maldição (Hidan):** o dano que passa pelo Círculo não passa por outro. Com dois Hidans, um no Círculo do outro, ele chega ao segundo e para.
+
 **Recrutador da Akatsuki:** as cartas que não forem para a mão continuam no topo do deck, na mesma ordem.
 
 **Oito Portões (Maito Gai):** são três usos: portões 1 a 6, depois o 7º e depois o 8º. No turno do 8º, os dois ataques têm Sobrepujar, e ele é sempre derrotado no fim do turno, mesmo que um ataque seja cancelado. A Barreira não o salva, porque ser derrotado não é sofrer dano. Outra cópia que entrar depois começa com os portões fechados.
