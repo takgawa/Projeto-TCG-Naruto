@@ -184,13 +184,13 @@ function criarPartida(cfg) {
     const era = efetivo(n);
     if (n.ilusao && !n.ilusaoFirme) { n.ilusao = 0; reg(`${nome(n)} desperta da ilusão.`); }
     n.hp -= v;
-    ev({ t: 'dano', p: n.dono, slot: n.slot, v });
+    ev({ t: 'dano', p: n.dono, slot: n.slot, v, de: o.de });
     if (n.hp <= 0 && n.circulo) n.hp = 1;                // Círculo da Maldição: Hidan não cai
     if (n.id === HIDAN && era) {
       const q = Math.min(v, RITUAL - n.ritual), c = o.modo === 'circulo' ? null : n.circulo;   // dois Hidans, um no Círculo do outro: o dano não volta
       if (q > 0) { n.ritual += q; enfileirar(n.dono, 0, n.ordem, function* () { reg(`Ritual de Jashin: ${q} de dano ao jogador.`); danoJogador(1 - n.dono, q, { p: n.dono, slot: n.slot, por: 'ritual' });
         const f = o.por; if (f && f.dono !== n.dono && emCampo(f)) { reg(`${nome(f)} sente a mesma dor: ${q} de dano.`); dano(f, q, { por: n, modo: 'habilidade' }); } }); }
-      if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'circulo' }); } });
+      if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'circulo', de: { p: n.dono, slot: n.slot, por: 'circulo' } }); } });   // de: só para a animação
     }
     if (n.hp <= 0 && n.id === HIDAN && !n.imortal && efetivo(n)) { n.imortal = true; n.hp = 1; reg('Hidan é imortal: continua de pé com 1 de vida.'); }
     if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); reg(`${nome(n)} perde um Coração Roubado e continua de pé.`); }
