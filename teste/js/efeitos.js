@@ -249,6 +249,8 @@ async function preludio(novos) {                               // o que acontece
   const ligados = ligar(novos), comSelos = novos.filter(e => e.t === 'usa' && SELOS.JUTSUS[e.nome]), ultimo = comSelos[comSelos.length - 1];
   const junto = ultimo && ligados.some(t => t.f.nome === ultimo.nome && t.f.p === ultimo.p && proprio(t.f.el));
   for (const e of comSelos) { await selos(e, junto && e === ultimo); if (T.M !== minha) return; }
+  const olhar = window.OLHOS_DO_ITACHI && OLHOS_DO_ITACHI.pronta && novos.find(e => e.t === 'usa' && OLHOS_DO_ITACHI.serve(e.nome));   // js/olhos-do-itachi.js
+  if (olhar) { await OLHOS_DO_ITACHI.mostrar(T, olhar.nome); if (T.M !== minha) return; }
   const tiros = ligados.map(t => ({ p: t.p, slot: t.slot, el: t.f.el, a: origem(t.f), b: T.lugar(t.p, t.slot) })).filter(t => t.a && t.b);
   const dragao = window.DRAGAO_DE_FOGO && DRAGAO_DE_FOGO.pronta ? tiros.filter(t => t.el === 'dragaoDeFogo') : [], avulsos = tiros.filter(t => !dragao.includes(t));
   const golpes = avulsos.map(t => t.el === 'amaterasu' && proprio(t.el) ? AMATERASU.lancar(PINCEL, T, t.p, t.slot) : golpe(t.el, T.centro(t.a), T.centro(t.b)));
