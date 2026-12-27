@@ -103,6 +103,7 @@ window.IMAGENS = [
   'vento-vila-da-areia',
   'vento-yashamaru-cuidador',
   'vento-temari-jonin',
+  'vento-temari-jonin--perto',
   'vento-temari-jonin--assinatura',
   'vento-temari-genin',
   'vento-kamatari-doninha-da-temari',
