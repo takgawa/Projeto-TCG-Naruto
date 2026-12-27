@@ -9,6 +9,9 @@ const D = raiz.DADOS, C = {};
 D.cartas.forEach(c => { C[c.id] = c; });
 // Decisão do projeto: Guardas e Clones contam como ninjas do Fogo.
 D.fichas.forEach(c => { C[c.id] = Object.assign({ ficha: true, pais: 'fogo', categoria: 'personagem', campeao: false, personagens: [], titulo: null, texto: 'Criado por efeito. Some ao sair de campo.' }, c); });
+// Marionete Humana (Sasori): cada ninja tem a sua versão marionete, com o mesmo custo, ATK, HP e palavras-chave. "de" guarda o original, para a arte.
+const humana = id => 'marionete:' + id;
+D.cartas.filter(c => c.categoria === 'personagem').forEach(c => { C[humana(c.id)] = { ficha: true, humana: true, de: c.id, id: humana(c.id), nome: c.nome, titulo: 'Marionete Humana', pais: 'vento', categoria: 'personagem', campeao: false, custo: c.custo, atk: c.atk, hp: c.hp, personagens: [], caracteristicas: ['Marionete'], palavras_chave: c.palavras_chave, texto: 'Ninja transformado em marionete pelo Sasori: mantém custo, ATQ, vida e palavras-chave, sem os outros efeitos.' }; });
 
 const MINATO = 'fogo-minato-namikaze-quarto-hokage', LEE = 'fogo-rock-lee-genin', NARUTO = 'fogo-naruto-uzumaki-jinchuriki-da-kyubi',
   SASUKE = 'fogo-sasuke-uchiha-genin', ITACHI = 'fogo-itachi-uchiha-akatsuki', GAARA = 'vento-gaara-kazekage', RASA = 'vento-rasa-quarto-kazekage',
@@ -40,7 +43,7 @@ const SELOS_PERTO = 5;
 const LUAS = 3;                                          // luas do leque da Temari
 const TEMARI = 'vento-temari-jonin', KAMATARI = 'vento-kamatari-doninha-da-temari', RAJADA = 'vento-grande-rajada', REDEMOINHO = 'vento-redemoinho-cortante';
 const SASORI = 'vento-sasori-areia-vermelha', HIRUKO = 'vento-hiruko-marionete-armadura', PAI_MAE = 'vento-pai-e-mae-primeiras-marionetes', MESTRE_MARIO = 'vento-mestre-marionetista',
-  ESCUDO_MARIO = 'vento-marionete-escudo', PERG_MARIO = 'vento-pergaminho-de-marionetes', MARIONETE = 'ficha-marionete', HUMANA = 'ficha-marionete-humana', KAZEKAGE3 = 'ficha-terceiro-kazekage';
+  ESCUDO_MARIO = 'vento-marionete-escudo', MARIONETE = 'ficha-marionete', KAZEKAGE3 = 'ficha-terceiro-kazekage';
 class Fim extends Error {}
 
 function sorteador(a) {
@@ -56,7 +59,7 @@ function criarPartida(cfg) {
   const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
   const reg = t => G.registro.push(t);
   const ev = e => G.eventos.push(e);
-  const def = n => n.molde || C[n.id];                  // molde: o que a Marionete Humana copiou do ninja original
+  const def = n => C[n.id];
   const ninjas = p => G.j[p].frente.filter(Boolean);
   const todos = () => ninjas(G.ativo).concat(ninjas(1 - G.ativo));
   const emCampo = n => G.j[n.dono].frente[n.slot] === n;
@@ -293,11 +296,12 @@ function criarPartida(cfg) {
   const selosNoDeck = p => G.j[p].deck.reduce((t, c) => t + (c.selo || 0), 0);
   // Mar de Papel: cada vez que a Konan causa dano em combate, atacando ou revidando.
   const marDePapel = n => { if (n.id === KONAN) enfileirar(n.dono, 0, n.ordem, function* () { esconderSelos(1 - n.dono, 3); }); };
-  function entrar(p, id, slot, molde) {
-    const d = molde || C[id], n = { uid: ++uid, id, molde: molde || null, nucleo: false, dono: p, slot, ordem: ++ordem, hp: d.hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], luas: 0, coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, circulo: null, veneno: false };
+  function entrar(p, id, slot) {
+    const d = C[id], n = { uid: ++uid, id, nucleo: false, dono: p, slot, ordem: ++ordem, hp: d.hp, atkB: 0, atkTurno: 0, furaBarreira: false, hpB: 0, vila: 0, areaB: 0, genjutsuB: 0, par: 0, parPropria: false, ilusao: 0, ilusaoFirme: false, barreira: false, enjoo: true, atqs: 0, ataques: 0, semPalavras: 0, duplo: false, casulo: false, leitura: false, hira: false, caudas: 0, atkCaudas: 0, crescimento: 0, portoes: 0, atkPortoes: 0, ativaTurno: 0, amaterasu: false, tsuku: null, lotus: false, copias: [], luas: 0, coracoes: id === KAKUZU ? CORACOES.inicio : 0, ritual: 0, circulo: null, veneno: false };
     n.barreira = d.palavras_chave.some(k => k.id === 'barreira');
     const m = G.j[p].memNaruto;
     if (id === NARUTO && m) { n.caudas = m.caudas; n.atkCaudas = n.atkB = m.atk; }
+    if (ehMarionete(n) && ninjas(p).some(x => x.id === SASORI && efetivo(x))) fortalecer(n, 1);   // Cem Marionetes
     if (ehClone(n)) fortalecer(n, G.j[p].clones);
     G.j[p].frente[slot] = n; auras(); ev({ t: 'entra', p, slot });
     const fx = AO_ENTRAR[id];
@@ -394,7 +398,6 @@ function criarPartida(cfg) {
     'vento-baki-jonin': devolveAoEntrar(2, 'Baki'),
     'vento-reto-primeiro-kazekage': devolveAoEntrar(4, 'Reto'),
     'vento-marionetista-de-suna': function* (p) { criar(p, MARIONETE, 1); },
-    'vento-yura-espiao-de-sasori': function* (p) { const O = G.j[1 - p]; for (let i = 0; i < 2 && O.deck.length; i++) { const c = O.deck.pop(); O.cemiterio.push(c.id); reg(`${quem(1 - p)} descarta ${C[c.id].nome} do topo do deck.`); } },
     'vento-garimpeiro-de-ouro': function* (p) { G.j[p].bonusCh++; reg(`${quem(p)} terá 1 de Chakra a mais no próximo turno.`); },
     'vento-maki-jonin': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2), 'par', 'Maki: paralise um ninja de custo 2 ou menor'); if (a) paralisar(a, 1, p); },
     'fogo-ino-yamanaka-aluna': function* (p) { const a = yield* escolher(p, ninjas(1 - p).filter(x => def(x).custo <= 2), 'par', 'Ino: paralise um ninja de custo 1 ou 2'); if (a) paralisar(a, 1, p); },
@@ -473,12 +476,12 @@ function criarPartida(cfg) {
   const bijudama = p => ninjas(p).some(n => n.id === NARUTO && n.caudas >= 4);
 
   // Marionete Humana: mesmo custo, ATK, HP e palavras-chave do original, que é banido.
-  const humanas = p => [...new Set(G.j[1 - p].cemiterio)].filter(i => C[i].categoria === 'personagem' && C[i].custo <= 5).sort();
+  const humanas = p => [...new Set(G.j[1 - p].cemiterio)].filter(i => C[i].categoria === 'personagem').sort((a, b) => C[b].custo - C[a].custo || (a < b ? -1 : 1));
   const ATIVA = {
     [SASORI]: { cartas: n => livres(n.dono).length ? humanas(n.dono) : [], fx: function* (n, a, op) {
       const O = G.j[1 - n.dono], i = O.cemiterio.indexOf(op.carta), l = livres(n.dono); if (i < 0 || !l.length) return;
       O.cemiterio.splice(i, 1); O.banidas = (O.banidas || []).concat(op.carta); const d = C[op.carta];
-      entrar(n.dono, HUMANA, l[0], Object.assign({}, C[HUMANA], { nome: d.nome, custo: d.custo, atk: d.atk, hp: d.hp, palavras_chave: d.palavras_chave })); reg(`${d.nome} volta como marionete de ${quem(n.dono)}.`);
+      entrar(n.dono, humana(op.carta), l[0]); reg(`${d.nome} volta como marionete de ${quem(n.dono)}.`);
     } },
     [KAKUZU]: { alvos: n => n.coracoes > 0 ? ninjas(1 - n.dono) : [], fx: function* (n, a) { if (!n.coracoes) return; n.coracoes--; dano(a, 3, { por: n, modo: 'habilidade' }); if (a.hp <= 0) n.coracoes++; } },
     [KONAN]: { pode: n => G.j[1 - n.dono].deck.length > 0, fx: function* (n) { esconderSelos(1 - n.dono, 2); } },
@@ -815,7 +818,6 @@ function criarPartida(cfg) {
         if (n.amaterasu) { reg(`Amaterasu queima ${nome(n)}.`); dano(n, 1, { modo: 'tecnica' }); }
       });
     }
-    P.tras.filter(s => s && s.id === PERG_MARIO).forEach(s => enfileirar(p, 1, s.uid, function* () { if (!marionetes(p).length) criar(p, MARIONETE, 1); }));
     yield* rodarFila();
     if (!(P.turnos === 1 && p === G.primeiro)) { comprar(p); verificar(); }
     if (yield* principal(p, true)) { yield* batalha(p); yield* principal(p, false); }

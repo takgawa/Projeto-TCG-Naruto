@@ -58,7 +58,7 @@ function pintor(p, lado, mostrarMao, R, artes) {
     const k = [id, w, h, o.nome, o.custo].join('|'); if (feitas[k]) return feitas[k];
     const e = 1.5, c = document.createElement('canvas'); c.width = w * e; c.height = h * e; const g = c.getContext('2d'); g.scale(e, e);
     g.fillStyle = cor(id); caixa(g, 0, 0, w, h, 7); g.fill(); g.save(); caixa(g, 3, 3, w - 6, h - 6, 5); g.clip(); g.fillStyle = '#efe6d0'; g.fillRect(0, 0, w, h);
-    const i = artes[o.ass && artes[id + '--assinatura'] ? id + '--assinatura' : id], s = 26 * Math.min(1, h / 130), alto = h - s;
+    const i = artes[o.ass && artes[id + '--assinatura'] ? id + '--assinatura' : C[id].de || id], s = 26 * Math.min(1, h / 130), alto = h - s;
     if (i) { const z = Math.max(w / i.width, alto / i.height); g.drawImage(i, (w - i.width * z) / 2, (alto - i.height * z) * .2, i.width * z, i.height * z); } else { g.fillStyle = cor(id); g.font = `700 ${alto * .5}px "Noto Serif CJK JP","Yu Mincho",serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.kanji(id), w / 2, alto / 2); }
     g.fillStyle = '#f3ead2'; g.fillRect(0, alto, w, s); g.fillStyle = '#231a10'; g.textAlign = 'center'; g.textBaseline = 'middle'; let t = s * .58; do g.font = `700 ${t}px ${FONTE}`; while (g.measureText(o.nome).width > w - 12 && (t -= .5) > 8); g.fillText(o.nome, w / 2, alto + s / 2, w - 10); g.restore();
     const r = Math.max(10, h * .1); g.beginPath(); g.arc(r + 1, r + 1, r, 0, 7); g.fillStyle = '#1b5f9e'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#e8f5ff'; g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${r * 1.35}px ${FONTE}`; g.fillText(o.custo, r + 1, r + 2);

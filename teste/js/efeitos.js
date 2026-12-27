@@ -92,7 +92,7 @@ async function golpe(el, A, B) {                               // técnica indo 
   estouro(el, B, 22);
 }
 // Elemento do ataque físico de cada ninja
-const LUTA = [[/minato/, 'relampago'], [/gaara|shukaku|sentinela|shamon|yashamaru|matsuri/, 'areia'], [/rasa|garimpeiro/, 'ouro'], [/sasuke|kakashi/, 'raiton'], [/pakura|uchiha/, 'katon'], [/jinchuriki/, 'kyubi'], [/naruto|clone|konohamaru/, 'chakra'], [/rock-lee|maito-gai|neji|hashirama/, 'verde'], [/fukasaku|temari|kamatari|baki|reto-/, 'vento'], [/kurama/, 'kyubi'], [/kurenai/, 'genjutsu'], [/hayate|genma|raido|maki|tenten/, 'metal']];
+const LUTA = [[/minato/, 'relampago'], [/gaara|shukaku|sentinela|shamon|yashamaru|matsuri/, 'areia'], [/rasa|garimpeiro/, 'ouro'], [/sasuke|kakashi/, 'raiton'], [/pakura|uchiha/, 'katon'], [/jinchuriki/, 'kyubi'], [/naruto|clone|konohamaru/, 'chakra'], [/rock-lee|maito-gai|neji|hashirama/, 'verde'], [/sasori|marionet|hiruko|pai-e-mae|terceiro-kazekage/, 'metal'], [/fukasaku|temari|kamatari|baki|reto-/, 'vento'], [/kurama/, 'kyubi'], [/kurenai/, 'genjutsu'], [/hayate|genma|raido|maki|tenten/, 'metal']];
 DE.verde = { c: VERDE, luz: 1, g: -40, forma: 'bola', tam: [5, 10] };
 const elemento = id => { const r = LUTA.find(l => l[0].test(id)); return r ? r[1] : null; };
 function rastro(id, a, ms) {                                   // segue a carta durante a investida

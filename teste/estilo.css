@@ -476,6 +476,8 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 @keyframes avisa{0%{opacity:0;transform:scale(.7)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
 /* jutsu do ninja escolhido: botão, efeito e motivo quando não dá */
 .marca.jut{background:#1c5f9e}
+/* Marionete Humana: a arte do ninja original, em tom de madeira. */
+.carta.humana .ilus{filter:sepia(.7) saturate(.75) brightness(.92)}
 .jutsu{order:2;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}
 .jutsu .bt{flex:0 0 auto;min-height:42px;padding:6px 12px;font-size:.88rem;background:#1c5f9e;border-color:#6db3ee;color:#fff}
 .jutsu .bt small{display:inline-block;margin-left:8px;color:#d5eaff;font-weight:600}

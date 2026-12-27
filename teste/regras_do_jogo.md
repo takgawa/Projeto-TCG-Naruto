@@ -347,6 +347,14 @@ Quando há X, o número vem escrito na carta.
 
 **Kamaitachi (Temari, Jōnin):** o limite de custo conta as luas abertas ao usar. O ninja volta para a mão primeiro; depois, a lufada causa 1 de dano a todos os outros ninjas em campo, dos dois lados, menos à própria Temari. Se o alvo sumir antes, não há lufada.
 
+**Cem Marionetes (Sasori):** vale para qualquer marionete que entra no campo do dono com o Sasori já presente, seja carta ou criada por efeito. O +1/+1 fica mesmo se ele sair depois. As que já estavam em campo não ganham.
+
+**Núcleo Vivo (Sasori):** vale uma vez para cada vez que ele entra em campo. Cai a marionete mais fraca, pela soma de ATK e HP. Ela conta como derrotada, então o Ao morrer dela ativa. Se ele estava defendendo, sobreviveu e revida.
+
+**Marionete Humana (Sasori):** a escolha é feita ao usar a habilidade. A marionete tem o custo do ninja original, entra com enjoo de invocação e não ativa o Ao entrar dele. Só a característica Marionete vale nela. Ao sair de campo, ela some, e a carta original continua banida.
+
+**Marionete Escudo:** responde a um ataque do adversário, contra um ninja ou direto ao jogador. O combate acontece com a marionete escolhida, mesmo que haja um Guardião em campo.
+
 **Kirikiri Mai (Temari, Jōnin):** os ninjas são escolhidos quando a magia resolve. O segundo é opcional.
 
 **Naruto (Jinchūriki) devolvido:** ele não foi derrotado, então as caudas se perdem e a próxima cópia não as recebe.
