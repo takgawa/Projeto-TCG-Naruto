@@ -5,7 +5,7 @@
   "cartas": "cartas.json",
   "versao_das_cartas": "2.11",
   "leia_me": [
-    "44 decks de 40 cartas: um para cada Campeão, e mais um do Kankurō em dupla com o Gaara. Maito Gai, o 44º, divide o deck Time Gai com o Rock Lee. A carta é identificada pelo id de cartas.json; o nome aparece só para facilitar a leitura.",
+    "43 decks de 40 cartas, um para cada Campeão. Maito Gai, o 44º, divide o deck Time Gai com o Rock Lee. A carta é identificada pelo id de cartas.json; o nome aparece só para facilitar a leitura.",
     "Montagens baseadas nos testes de 23/12. Onde houve mais de uma versão testada, ficou a que mais venceu o deck do Minato.",
     "aprovacao: todas as montagens estão a_aprovar, menos os decks Time Gai (25/12/2026), Kakuzu e Konan (26/12/2026).",
     "montagem: igual_a_testada ou ajustada_sem_teste. mudancas_depois_do_teste lista as regras que mudaram depois do teste e afetam o deck.",
