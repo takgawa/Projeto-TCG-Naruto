@@ -104,6 +104,7 @@ window.IMAGENS = [
   'vento-vila-da-areia',
   'vento-yashamaru-cuidador',
   'vento-kankuro-marionetista',
+  'vento-kankuro-marionetista--perto',
   'vento-kankuro-marionetista--assinatura',
   'vento-chiyo-ancia-de-suna',
   'vento-chiyo-ancia-de-suna--assinatura',
