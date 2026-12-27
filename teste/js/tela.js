@@ -61,7 +61,7 @@ function abrirMesa(cfg, lado, olha) {
   $('#menu').hidden = true; $('#mesa').hidden = false; $('#camada').hidden = true; pedirParaVirar();
 }
 function novaMesa(cfg, lado) {
-  config = cfg; M = criarPartida(cfg); assistindo = false; clearTimeout(relogio);
+  config = cfg; M = criarPartida(cfg); M.antesDoGolpe = guardarMomento; momento = cena = null; assistindo = false; clearTimeout(relogio);
   animando = false; arrasto = null; semSeta(); semFantasma(); eu = lado; vendo = null; sel = modo = fechado = null; lido = 0; trocas = []; anim = []; FX.limpar();
 }
 // O CSS só mostra este aviso em celular na vertical; ao virar, ele some sozinho.
@@ -181,8 +181,26 @@ function responder(i) {
   if (!minhaVez() || esgotou()) return;     // toque repetido ou tarde demais: a vez já passou
   const n = M.respostas.length; M.responder(i); if (rede) rede.enviar(n, [eu, i]);
   sel = modo = fechado = null; seguir(); }
+/* Armadilha: tudo o que ela faz aparece antes de o atacante avançar. O motor resolve a armadilha e o golpe de uma vez, então avisa entre
+   os dois, e a mesa daquele instante fica guardada: momento, até a hora de mostrar; cena, enquanto está na tela. */
+let momento = null, cena = null;
+function guardarMomento() {
+  const G = M.G, n = G.eventos.length; anim = G.eventos.slice(lido); parada = true;
+  try { momento = { n, html: mesaHTML(), G: { ativo: G.ativo, turno: G.turno, fase: G.fase, fim: null, j: G.j.map(P => Object.assign({}, P, { mao: P.mao.slice(), tras: P.tras.slice(), frente: P.frente.map(x => x && Object.assign({}, x)) })) } }; }
+  finally { parada = false; anim = []; }
+}
+async function mostrarArmadilha(q, novos, imp) {
+  const minha = M; cena = q;
+  try {
+    await FX.preludio(novos); if (M !== minha) return;
+    const era = FX.antes(); porNaMesa(q.html); semSeta(); FX.guardar();   // sem a seta, que cobriria o número; ela volta na investida
+    const l = lugar(imp.p, imp.slot); if (l) l.classList.add('flutua');
+    await FX.depois(era, novos);
+    if (M === minha) await pausa(750);                         // tempo de ler o dano antes do golpe
+  } finally { if (cena === q) cena = null; }
+}
 async function seguir() {
-  const minha = M, novos = M.G.eventos.slice(lido); lido = M.G.eventos.length;
+  const minha = M, desde = lido, q0 = momento; let novos = M.G.eventos.slice(lido); lido = M.G.eventos.length; momento = null;
   clearTimeout(relogio);
   if (M.G.fim && rede) REDE.acabou(true);
   let chegou = null;                                           // o dano à vida ainda voando
@@ -190,6 +208,7 @@ async function seguir() {
   if (novos.length && !document.hidden) {
     animando = true;
     try {
+      if (q0 && imp && novos[q0.n - desde] === imp) { await mostrarArmadilha(q0, novos.slice(0, q0.n - desde), imp); if (M !== minha) return; novos = novos.slice(q0.n - desde); }
       await FX.preludio(novos); if (M !== minha) return;
       if (imp) await investida(imp, mostrar); else mostrar();
       await chegou;
@@ -358,7 +377,8 @@ function cartaHTML(id, o) {
   return `<button class="${cls}" style="--cor:${cor(id)}${o.estilo ? `;${o.estilo}` : ''}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}<span class="n ${nome.length > 17 ? 'longo' : ''}">${nome}</span>${tem ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}${st}<span class="custo">${f ? f.custo : d.custo}</span><span class="marcas">${marcas.map(m => `<span class="marca ${m[1] === 1 ? 'ruim' : m[1] || ''}">${m[0]}</span>`).join('')}</span></button>`;
 }
 /* No replay e na plateia, ninguém daqui responde. */
-const minhaVez = () => !!M.pedido && !REPLAY_.ligado && !assistindo && M.pedido.j === eu;
+let parada = false;                                            // desenhando um instante que já passou: nada aceita toque
+const minhaVez = () => !parada && !!M.pedido && !REPLAY_.ligado && !assistindo && M.pedido.j === eu;
 const minhasOps = () => minhaVez() && M.pedido.tipo === 'acao' ? M.pedido.ops.map((o, i) => Object.assign({ i }, o)) : [];
 function opsSel() {
   const t = minhasOps().filter(o => o.uid === sel && o.k !== 'tirar');   // tirar os Pesos tem botão próprio if (!t.length) return { t, m: [] };
@@ -825,15 +845,21 @@ function painel() {
   const retrato = arte(daFace(id, f), 'retrato');
   return `<section class="painel resumo">${retrato}<button class="x" data-faz="fechar" aria-label="Fechar">×</button>${resumo(id, n, f, a, naCarta)}</section>`;
 }
-function desenhar() {
+function mesaHTML() {
   const G = M.G, q = M.pedido, { m } = opsSel(), alvos = new Set(m.map(o => o.alvo).filter(x => x !== undefined)), slots = new Set(m.map(o => o.slot).filter(x => x !== undefined));
   if (minhaVez() && q.tipo === 'escolha') q.ops.forEach(o => o.alvo && alvos.add(o.alvo));
-  const voa = FX.ligado && anim.some(e => e.t === 'dano' && e.slot === 'jogador' && e.de) ? 1400 : 0;
   const ops = minhasOps(), naMao = G.j[eu].mao.length, leque = i => `style="--k:${i - (naMao - 1) / 2}"`, el = 1 - eu;
   const mao = assistindo ? G.j[eu].mao.map((c, i) => `<div class="carta virada" ${leque(i)}></div>`).join('') : G.j[eu].mao.map((c, i) => { const f = M.face(eu, c), ok = ops.some(o => o.uid === c.uid); return cartaHTML(c.id, { face: f, cls: (sel === c.uid ? 'sel ' : '') + (ok ? 'pronta' : 'cara'), estilo: `--k:${i - (naMao - 1) / 2}`, attr: `data-uid="${c.uid}"` }); }).join('');
-  $('#mesa').innerHTML = barra(el, alvos) + ladoDaMesa(el, alvos, slots) + faixa() + ladoDaMesa(eu, alvos, slots) + barra(eu, alvos) + `<div class="mao" style="--n:${naMao};--v:${Math.max(1, naMao - 1)}" ${assistindo ? `role="img" aria-label="Mão de ${G.j[eu].nome}: ${G.j[eu].mao.length} cartas"` : ''}>${mao}</div><p id="aviso" role="status" ${aviso ? '' : 'hidden'}>${aviso || ''}</p>`;
+  return barra(el, alvos) + ladoDaMesa(el, alvos, slots) + faixa() + ladoDaMesa(eu, alvos, slots) + barra(eu, alvos) + `<div class="mao" style="--n:${naMao};--v:${Math.max(1, naMao - 1)}" ${assistindo ? `role="img" aria-label="Mão de ${G.j[eu].nome}: ${G.j[eu].mao.length} cartas"` : ''}>${mao}</div><p id="aviso" role="status" ${aviso ? '' : 'hidden'}>${aviso || ''}</p>`;
+}
+function porNaMesa(html) {
+  $('#mesa').innerHTML = html;
   $('#mesa').style.setProperty('--agora', `-${Math.round(performance.now() % 60000)}ms`);   // as auras seguem de onde estavam
-  LEQUE.refazer(); anim = []; setaDoAtaque(); FX.guardar(); pintarTempo();
+  LEQUE.refazer();
+}
+function desenhar() {
+  const G = M.G, q = M.pedido, voa = FX.ligado && anim.some(e => e.t === 'dano' && e.slot === 'jogador' && e.de) ? 1400 : 0;
+  porNaMesa(mesaHTML()); anim = []; setaDoAtaque(); FX.guardar(); pintarTempo();
   if (cartaAberta && q !== cartaAberta.pedido && minhaVez() && q.tipo !== 'acao') { cartaAberta = null; fecharCamada(); }   // chegou uma pergunta
   else if (cartaAberta && cartaAberta.mesa && q !== cartaAberta.pedido) { if (sel !== null || vendo && (!vendo.n || M.achar(vendo.n.uid))) abrirDaMesa(); else { cartaAberta = null; fecharCamada(); } }   // as ações mudaram
   if (G.fim && $('.simNao')) fecharCamada();                   // a partida acabou antes da resposta
@@ -988,7 +1014,7 @@ const REPLAY_ = REPLAY({ pausa, animando: () => animando,
 });
 function rever(p, parado) { voltaASala = REPLAY_.ligado ? voltaASala : !!(rede && M && M.G.fim); voltaAoHistorico = !M || REPLAY_.ligado && voltaAoHistorico; menu(); REPLAY_.abrir(p, parado === true); }
 const VIDEO_ = VIDEO({ C, kanji, abrir, fechar: fecharCamada, rever, replay: REPLAY_, efeitos: { get ligado() { return FX.ligado; }, trocar: () => FX.trocar() } });
-const FX = EFEITOS({ C, get M() { return M; }, get eu() { return eu; }, get voce() { return voce(); }, get assistindo() { return assistindo; }, vezDe, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
+const FX = EFEITOS({ C, get M() { return M; }, get G() { return cena ? cena.G : M && M.G; }, get eu() { return eu; }, get voce() { return voce(); }, get assistindo() { return assistindo; }, vezDe, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
 window.TELA = { video: VIDEO_, efeitos, cartao, get M() { return M; }, get eu() { return eu; }, get assistindo() { return assistindo; } };
 menu();
 { // recarregou a página numa sala recente: volta sozinho

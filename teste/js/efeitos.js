@@ -137,7 +137,7 @@ function desfazer(k, areia) {
 }
 /* Maito Gai derrotado com o 8º portão aberto: a carta queima de cima para baixo e as cinzas sobem. */
 // Ninja devolvido: o vento o leva na direção da mão do dono, sem se desfazer como quem é derrotado.
-function voar(k, meu) { k.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translate(14px,${meu ? 30 : -30}px) rotate(10deg)`, offset: .4 }, { opacity: 0, transform: `translate(40px,${meu ? 190 : -190}px) rotate(38deg) scale(.55)` }], { duration: 620, easing: 'ease-in', fill: 'forwards' }).onfinish = () => k.remove(); }
+function voar(k, meu) { const e = k.img; e.style.cssText = `position:absolute;left:${k.x - k.w / 2}px;top:${k.y - k.h / 2}px;width:${k.w}px;height:${k.h}px`; $('#efeitos').append(e); e.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translate(14px,${meu ? 30 : -30}px) rotate(10deg)`, offset: .4 }, { opacity: 0, transform: `translate(40px,${meu ? 190 : -190}px) rotate(38deg) scale(.55)` }], { duration: 620, easing: 'ease-in', fill: 'forwards' }).onfinish = () => e.remove(); }
 function virarCinzas(k) {
   const cx = 9, cy = 12, w = k.w / cx, h = k.h / cy;
   for (let i = 0; i < cx; i++) for (let j = 0; j < cy; j++) solta({ forma: 'pedaco', img: k.img, sx: i * w * 1.5, sy: j * h * 1.5, sw: w * 1.5, sh: h * 1.5, w, h, x: k.x - k.w / 2 + (i + .5) * w, y: k.y - k.h / 2 + (j + .5) * h, firme: true,
@@ -179,7 +179,7 @@ async function golpeFinal(p) {                                 // clarão e câm
 // ---------- foto do estado e comparação ----------
 let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
-  const G = T.M.G;
+  const G = T.G;
   foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva })), fase: G.fase };
   clima(); caudas(); portoes(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
 }
@@ -192,7 +192,7 @@ Object.values(C).forEach(d => { const s = d.magia_de_assinatura, r = s && POR_CA
 POR_NOME.Rasengan = ['rasengan'];
 const DONO_HAB = { 'Caixão de Areia': /gaara-kazekage/, 'Máscaras Elementais': /chuva-kakuzu/, 'Kamaitachi': /temari-jonin/ };
 /* Naruto e Minato têm um Rasengan cada: o dono é o Campeão cuja carta acabou de sair da mão. */
-const donoDoRasengan = p => { const P = T.M.G.j[p], V = foto.j[p], dele = id => C[id].magia_de_assinatura && C[id].magia_de_assinatura.nome === 'Rasengan'; return V.cartas.find((id, i) => dele(id) && !P.mao.some(c => c.uid === V.mao[i])) || (P.frente.find(n => n && dele(n.id)) || {}).id; };
+const donoDoRasengan = p => { const P = T.G.j[p], V = foto.j[p], dele = id => C[id].magia_de_assinatura && C[id].magia_de_assinatura.nome === 'Rasengan'; return V.cartas.find((id, i) => dele(id) && !P.mao.some(c => c.uid === V.mao[i])) || (P.frente.find(n => n && dele(n.id)) || {}).id; };
 /* Junta cada dano à técnica que o causou. As respostas resolvem antes, da última para a primeira. */
 function ligar(novos) {
   const tiros = [];
@@ -201,14 +201,14 @@ function ligar(novos) {
     if (e.t === 'usa') { const r = POR_NOME[e.nome]; if (r) fontes.push({ p: e.p, nome: e.nome, el: r[0], n: r[1] || 1, uso: 0, dono: r[0] === 'rasengan' && donoDoRasengan(e.p) }); }
     if (e.t === 'impacto') break;
     const f = fontes[fontes.length - 1];
-    if (f && (e.t === 'dano' || e.t === 'preso' || e.t === 'barreira') && e.slot !== 'jogador') { if (!(e.t === 'preso' && !DONO_HAB[f.nome])) { if (f.el === 'rasengan' && T.M.G.j[f.p].frente.some(n => n && n.id === f.dono && n.caudas >= 4)) f.el = 'bijudama'; tiros.push({ f, p: e.p, slot: e.slot }); if (++f.uso >= f.n) fontes.pop(); } }
+    if (f && (e.t === 'dano' || e.t === 'preso' || e.t === 'barreira') && e.slot !== 'jogador') { if (!(e.t === 'preso' && !DONO_HAB[f.nome])) { if (f.el === 'rasengan' && T.G.j[f.p].frente.some(n => n && n.id === f.dono && n.caudas >= 4)) f.el = 'bijudama'; tiros.push({ f, p: e.p, slot: e.slot }); if (++f.uso >= f.n) fontes.pop(); } }
   }
   if (novos.some(e => e.t === 'impacto' || e.t === 'perdido')) fontes = [];
   if (fontes.length && fontes[fontes.length - 1].uso) fontes.pop();       // a que atinge todos já terminou
   return tiros;
 }
 function origem(f) {
-  const G = T.M.G, r = POR_NOME[f.nome], quer = DONO_HAB[f.nome], n = G.j[f.p].frente.find(q => q && (quer ? quer.test(q.id) : /DeFogo$/.test(f.el) ? (C[q.id].caracteristicas || []).includes('Katon') : q.id === (f.dono || r[3])));   // a bola e o dragão de fogo nascem no ninja de Katon
+  const G = T.G, r = POR_NOME[f.nome], quer = DONO_HAB[f.nome], n = G.j[f.p].frente.find(q => q && (quer ? quer.test(q.id) : /DeFogo$/.test(f.el) ? (C[q.id].caracteristicas || []).includes('Katon') : q.id === (f.dono || r[3])));   // a bola e o dragão de fogo nascem no ninja de Katon
   return T.lugar(f.p, n ? n.slot : 'jogador');
 }
 // ---------- selos de mão ----------
@@ -241,7 +241,7 @@ async function selos(e, junto) {
   } finally { if (!segue) d.remove(); }
 }
 async function preludio(novos) {                               // o que acontece antes de a mesa mudar
-  if (!boa()) return; const G = T.M.G, minha = T.M;
+  if (!boa()) return; const G = T.G, minha = T.M;
   for (const p of [0, 1]) for (let i = 0; i < 5; i++) { const s = foto.j[p].tras[i], a = G.j[p].tras[i]; if (s && s.virada && (!a || a.uid !== s.uid) && C[s.id].categoria === 'armadilha') { await revelar(p, i, s.id); if (T.M !== minha) return; } }
   const ligados = ligar(novos), comSelos = novos.filter(e => e.t === 'usa' && SELOS.JUTSUS[e.nome]), ultimo = comSelos[comSelos.length - 1];
   const junto = ultimo && ligados.some(t => t.f.nome === ultimo.nome && t.f.p === ultimo.p && proprio(t.f.el));
@@ -251,14 +251,14 @@ async function preludio(novos) {                               // o que acontece
   const golpes = avulsos.map(t => golpe(t.el, T.centro(t.a), T.centro(t.b)));
   if (dragao.length) golpes.push(DRAGAO_DE_FOGO.lancar(PINCEL, T.centro(dragao[0].a), [...new Set(dragao.map(t => t.b))].map(T.centro)));   // um dragão só, que se divide entre os alvos
   if (golpes.length) { await Promise.all(golpes); vibrar(30); if (T.M !== minha) return; }
-  const c = novos.find(e => e.t === 'entra' && T.M.G.j[e.p].frente[e.slot] && C[T.M.G.j[e.p].frente[e.slot].id].campeao);
+  const c = novos.find(e => e.t === 'entra' && T.G.j[e.p].frente[e.slot] && C[T.G.j[e.p].frente[e.slot].id].campeao);
   if (c) await campeao(G.j[c.p].frente[c.slot].id);
 }
 // ---------- dano à vida e chakra ----------
 /* Enquanto o golpe voa, a placa ainda mostra a vida de antes: voando[p] é o quanto falta descontar. */
 const voando = [0, 0], placa = p => T.lugar(p, 'jogador'), selo = p => { const b = placa(p); return b && b.querySelector('.selo'); };
 function mostrarVida(p) {
-  const b = placa(p); if (!b || !T.M) return; const v = Math.max(0, T.M.G.j[p].vida + voando[p]);
+  const b = placa(p); if (!b || !T.M) return; const v = Math.max(0, T.G.j[p].vida + voando[p]);
   b.querySelector('.vida').textContent = v; b.style.setProperty('--v', Math.min(100, v * 5)); b.querySelector('.selo').classList.toggle('fraca', v <= 5);
 }
 const QUEIMA = { hosenka: ['katon', 'Hōsenka'], sobrepujar: ['verde', 'Sobrepujar'], cauda: ['kyubi', 'Fúria da Kyūbi'], nunchaku: ['metal', 'Nunchaku'], fadiga: ['negro', 'Fadiga'], ritual: ['negro', 'Ritual de Jashin'], selo: ['katon', 'Selo Explosivo'] };
@@ -303,7 +303,7 @@ function descer(p, de, ate) {                                  // a parte perdid
   const b = placa(p); if (b) b.querySelector('.perdeu').animate([[de, 0], [de, .4], [ate, 1]].map(([v, offset]) => ({ width: Math.max(0, Math.min(100, v * 5)) + '%', offset })), { duration: 900, easing: 'ease-out' });
 }
 async function ferirJogadores(novos, V) {
-  const l = novos.filter(e => e.t === 'dano' && e.slot === 'jogador'), G = T.M.G, minha = T.M; if (!l.length) return;
+  const l = novos.filter(e => e.t === 'dano' && e.slot === 'jogador'), G = T.G, minha = T.M; if (!l.length) return;
   const longe = l.filter(e => e.de && QUEIMA[e.de.por]);
   longe.forEach(e => { voando[e.p] += e.v; });
   [0, 1].forEach(p => { mostrarVida(p); const perto = l.filter(e => e.p === p && !longe.includes(e)).reduce((s, e) => s + e.v, 0), q = selo(p), velho = q && q.querySelector('.num'); if (velho && longe.some(e => e.p === p)) velho.remove(); if (perto) { acertarVida(p, perto); descer(p, V.j[p].vida, G.j[p].vida + voando[p]); } });
@@ -314,7 +314,7 @@ async function ferirJogadores(novos, V) {
   }));
 }
 function mexerChakra(V) {                                      // gastar apaga as gotas; o turno novo acende uma a uma
-  T.M.G.j.forEach((P, p) => {
+  T.G.j.forEach((P, p) => {
     const r = $(`[data-reserva="${p}"]`), de = V.j[p].reserva, ate = P.reserva;
     if (r && de !== ate) {                                     // a gema entra ou se parte em faíscas azuis
       const l = r.querySelectorAll('.gema');
@@ -331,12 +331,12 @@ function mexerChakra(V) {                                      // gastar apaga a
   });
 }
 function antesDeMudar() {                                      // copia as cartas que vão sair da mesa
-  if (!boa()) return null; const G = T.M.G, r = { foto, saem: [] };
+  if (!boa()) return null; const G = T.G, r = { foto, saem: [] };
   foto.j.forEach((P, p) => P.frente.forEach((n, s) => { if (!n || G.j[p].frente.some(a => a && a.uid === n.uid)) return; const l = T.lugar(p, s), c = l && l.querySelector('.carta'), k = c && copiar(c); if (k) r.saem.push({ k, p, slot: s, id: n.id, cinzas: n.portoes === 8 }); }));
   return r;
 }
 function depois(r, novos) {                                    // a mesa já mostra o estado novo
-  if (!r) return; const G = T.M.G, V = r.foto;
+  if (!r) return; const G = T.G, V = r.foto;
   const g = window.ESCUDO_DE_AREIA && novos.find(e => e.t === 'impacto' && e.escudo), caido = g && r.saem.find(s => s.p !== g.p && s.slot === g.alvo), espera = g ? ESCUDO_DE_AREIA.golpear(caido && caido.k) : 0;
   r.saem.forEach(s => { const volta = novos.some(e => e.t === 'devolve' && e.p === s.p && e.slot === s.slot), some = () => volta ? voar(s.k, s.p === T.eu) : s.cinzas ? virarCinzas(s.k) : desfazer(s.k, C[s.id].pais === 'vento'); if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && !volta && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
   let k = 0; const caiu = new Set();
@@ -365,7 +365,7 @@ function depois(r, novos) {                                    // a mesa já mos
 const ar = [0, 1].map(i => { const d = document.createElement('div'); d.className = 'clima ' + (i ? 'embaixo' : 'emcima'); d.setAttribute('aria-hidden', 'true'); $('#efeitos').before(d); return d; });
 const bordas = document.createElement('div'); bordas.id = 'bordas'; bordas.setAttribute('aria-hidden', 'true'); $('#efeitos').before(bordas);
 function clima() {
-  const M = T.M, G = M && !$('#mesa').hidden ? M.G : null;
+  const G = T.M && !$('#mesa').hidden ? T.G : null;
   ar.forEach((d, i) => {
     const c = G && ligado && G.j[i ? T.eu : 1 - T.eu].campo, q = c ? (C[c.id].pais === 'vento' ? 'areia' : 'folhas') : ''; if ((d.dataset.q || '') === q) return; d.dataset.q = q;
     d.innerHTML = q ? Array.from({ length: q === 'areia' ? 14 : 9 }, () => `<i style="top:${rnd(2, 96).toFixed(0)}%;--d:${rnd(q === 'areia' ? 1.6 : 6, q === 'areia' ? 3.6 : 12).toFixed(1)}s;--a:-${rnd(0, 12).toFixed(1)}s;--t:${rnd(.6, 1.3).toFixed(2)}"></i>`).join('') : '';
