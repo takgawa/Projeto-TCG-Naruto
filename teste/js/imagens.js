@@ -104,6 +104,7 @@ window.IMAGENS = [
   'vento-vila-da-areia',
   'vento-yashamaru-cuidador',
   'chuva-hanzo',
+  'chuva-hanzo--perto',
   'chuva-hanzo--assinatura',
   'chuva-salamandra-filhote',
   'chuva-salamandra-ancia',
