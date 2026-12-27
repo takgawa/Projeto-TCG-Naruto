@@ -144,12 +144,12 @@ function criarPartida(cfg) {
   // grupo: 0 ninjas, 1 suportes, 2 campo, 3 cemitério
   const enfileirar = (p, grupo, ord, fx) => G.fila.push({ p, grupo, ord, seq: seq++, fx });
   function* rodarFila() {
-    limparMortos(); verificar();
+    yield* limpar(); verificar();
     while (G.fila.length) {
       G.fila.sort((a, b) => (a.p === G.ativo ? 0 : 1) - (b.p === G.ativo ? 0 : 1) || a.grupo - b.grupo || a.ord - b.ord || a.seq - b.seq);
       const e = G.fila.shift();
       yield* e.fx();
-      limparMortos(); verificar();
+      yield* limpar(); verificar();
     }
   }
 
@@ -181,10 +181,10 @@ function criarPartida(cfg) {
       if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'efeito' }); } });
     }
     if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); reg(`${nome(n)} perde um Coração Roubado e continua de pé.`); }
-    // Núcleo Vivo: age na hora, uma vez por entrada em campo. Cai a marionete que vale menos.
+    // Núcleo Vivo: salva na hora, uma vez por entrada em campo. A marionete que cai no lugar dele é escolhida logo depois do golpe, em limpar().
     if (n.hp <= 0 && n.id === SASORI && !n.nucleo && efetivo(n)) {
-      const m = marionetes(n.dono).sort((x, y) => atk(x) + x.hp - atk(y) - y.hp || def(x).custo - def(y).custo)[0];
-      if (m) { n.nucleo = true; n.hp = 1; m.hp = 0; m.golpe = {}; reg(`Núcleo Vivo: ${nome(m)} é destruída no lugar de Sasori.`); }
+      const l = marionetes(n.dono);
+      if (l.length) { n.nucleo = true; n.hp = 1; nucleos.push({ n, l }); }
     }
     if (n.hp <= 0) n.golpe = o;
     else if (n.id === NARUTO && era) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(n)) ganharCauda(n, false); });
@@ -232,6 +232,18 @@ function criarPartida(cfg) {
 
   const fortalecer = (n, v) => { n.atkB += v; n.hpB += v; n.hp += v; };
   function roubarCoracao(k) { if (k.coracoes < CORACOES.max) { k.coracoes++; reg(`Kakuzu ganha um Coração Roubado (${k.coracoes}).`); } }
+  const nucleos = [];                                    // Sasoris salvos agora, com as marionetes que ele tinha na hora
+  const maisFraca = l => l.slice().sort((x, y) => atk(x) + x.hp - atk(y) - y.hp || def(x).custo - def(y).custo);
+  // Toda limpeza de derrotados passa por aqui. Com uma marionete só, ela cai sem perguntar; a mais fraca vem primeiro, para quem deixa o tempo acabar.
+  function* limpar() {
+    limparMortos();                                      // primeiro saem os que caíram no golpe
+    while (nucleos.length) {
+      const { n, l } = nucleos.shift(), v = maisFraca(l.filter(emCampo));
+      if (v.length < l.length) continue;                 // uma delas já caiu no mesmo golpe: foi ela no lugar dele
+      const m = yield* escolher(n.dono, v, 'sacrificio', 'Núcleo Vivo: qual marionete cai no lugar do Sasori?');
+      m.hp = 0; m.golpe = {}; reg(`Núcleo Vivo: ${nome(m)} é destruída no lugar de Sasori.`); limparMortos();
+    }
+  }
   function limparMortos() {
     const mortos = todos().filter(n => n.hp <= 0);
     if (!mortos.length) return;
@@ -409,7 +421,7 @@ function criarPartida(cfg) {
   function* sacrificarClone(p, fora, ctx) {
     const l = clones(p).filter(n => n.uid !== fora); let a = l[0];
     if (l.length > 1) a = achar((yield pedir(p, 'escolha', l.map(n => ({ k: 'alvo', alvo: n.uid, txt: `${rotulo(n)}, espaço ${n.slot + 1}` })), 'Escolha o clone que será sacrificado', { prop: 'sacrificio', ctx })).alvo);
-    reg(`${quem(p)} sacrifica ${nome(a)}.`); a.hp = 0; a.golpe = {}; limparMortos();
+    reg(`${quem(p)} sacrifica ${nome(a)}.`); a.hp = 0; a.golpe = {}; yield* limpar();
     const k = temNinja(p, KAKUZU); if (k) roubarCoracao(k);
   }
 
@@ -435,7 +447,7 @@ function criarPartida(cfg) {
     [CLONE_EXPLOSIVO]: { clone: true, exige: p => domina(p, 'Ninjutsu'), alvos: p => todos().filter(x => clones(p).some(c => c !== x)), prop: 'dano', valor: () => 3, fx: function* (p, a) { dano(a, 3, { modo: 'tecnica' }); } },
     [LAMINA_VOADORA]: { exige: p => domina(p, 'Ninjutsu', 'Fūton'), alvos: p => ninjas(p), prop: 'buff', fx: function* (p, a) { a.atkTurno += 2; a.furaBarreira = true; reg(`${nome(a)} ganha +2 ATK e ignora Barreira neste turno.`); } },
     [ESFERAS]: { divide: 3, alvos: qualquer, prop: 'esfera', fx: function* (p, a, ja) { [...new Set(ja)].map(achar).filter(Boolean).forEach(n => dano(n, ja.filter(u => u === n.uid).length, { modo: 'tecnica' })); } },
-    [ONDAS]: { fx: function* (p) { for (let i = 0; i < 2; i++) { ninjas(1 - p).forEach(n => dano(n, 1, { modo: 'tecnica' })); limparMortos(); } } },
+    [ONDAS]: { fx: function* (p) { for (let i = 0; i < 2; i++) { ninjas(1 - p).forEach(n => dano(n, 1, { modo: 'tecnica' })); yield* limpar(); } } },
     [FURACAO]: { alvos: p => ninjas(p).filter(n => (def(n).caracteristicas || []).includes('Taijutsu')), prop: 'buff', fx: function* (p, a) { a.atkTurno += 2; reg(`${nome(a)} ganha +2 ATK neste turno.`); } },
     [TREINO]: { exige: p => ninjas(p).some(ehNaruto), pode: p => livres(p).length > 0, fx: function* (p) { criar(p, CLONE, 2); } },
     [PO_DE_OURO]: { pode: p => G.j[p].maxCh < 10, fx: function* (p) { maisChakra(p); } },
@@ -667,7 +679,7 @@ function criarPartida(cfg) {
       if (q === p) atacanteOuvido = true;
       q = 1 - q;
     }
-    while (pilha.length) { yield* pilha.pop()(); limparMortos(); verificar(); }
+    while (pilha.length) { yield* pilha.pop()(); yield* limpar(); verificar(); }
     yield* rodarFila();
     G.ctx = ant;
   }
@@ -767,7 +779,7 @@ function criarPartida(cfg) {
     if (parA && feito && alvo.hp > 0) paralisar(alvo, 1, p);
     if (parV && volta && att.hp > 0) paralisar(att, 1, 1 - p);
     if (ilude && alvo.hp > 0) iludir(alvo, p);
-    limparMortos();
+    yield* limpar();
     for (const n of [att, alvo]) if (n.id === LEE && emCampo(n) && efetivo(n) && n.crescimento < 3) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(n)) { n.crescimento++; n.atkB++; reg('Rock Lee sobrevive e ganha +1 ATK.'); } });
     yield* rodarFila();
   }

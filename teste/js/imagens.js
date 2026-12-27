@@ -104,6 +104,7 @@ window.IMAGENS = [
   'vento-vila-da-areia',
   'vento-yashamaru-cuidador',
   'vento-sasori-areia-vermelha',
+  'vento-sasori-areia-vermelha--perto',
   'vento-sasori-areia-vermelha--assinatura',
   'vento-marionetista-de-suna',
   'vento-pai-e-mae-primeiras-marionetes',

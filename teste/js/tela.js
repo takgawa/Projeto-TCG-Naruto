@@ -467,7 +467,7 @@ const RESUMO = {
   'fogo-kakashi-hatake-ninja-que-copia': [['c', 'Mil Jutsus', 'copia a 1ª Técnica do rival no turno.'], ['a', 'Olho que Copia', 'copia 1 palavra-chave de um rival.']],
   'fogo-minato-namikaze-quarto-hokage': [['c', 'Relâmpago Amarelo', '3 atacantes: Mobilizar.'], ['a', 'Hiraishin', 'outro ninja ataca direto.']],
   'vento-temari-jonin': [['c', 'Vento Contrário', 'cada ninja devolvido custa +1 e abre 1 lua: +1/+1 (máx. 3).'], ['a', 'Kamaitachi', 'devolve 1 rival de custo até 3 + luas; 1 de dano nos outros.']],
-  'vento-sasori-areia-vermelha': [['c', 'Cem Marionetes', 'marionete que entra ganha +1/+1.'], ['c', 'Núcleo Vivo', '1ª vez que cairia: perde a marionete mais fraca e fica com 1.'], ['a', 'Marionete Humana', '1 ninja do cemitério rival vira sua marionete.']],
+  'vento-sasori-areia-vermelha': [['c', 'Cem Marionetes', 'marionete que entra ganha +1/+1.'], ['c', 'Núcleo Vivo', '1ª vez que cairia: perde 1 marionete à sua escolha e fica com 1.'], ['a', 'Marionete Humana', '1 ninja do cemitério rival vira sua marionete.']],
   'vento-rasa-quarto-kazekage': [['c', 'Tesouro da Vila', 'jogou custo 7+: +1 carta.'], ['a', 'Garimpar Ouro', '+1 Chakra máximo.']],
 };
 const NOME_CONTINUA = { 'fogo-naruto-uzumaki-jinchuriki-da-kyubi': 'Fúria da Kyūbi', 'fogo-rock-lee-genin': 'Gênio do Esforço', 'fogo-maito-gai-jonin': 'Mestre do Lee' };

@@ -3550,10 +3550,10 @@
     }
    ],
    "efeitos": [],
-   "texto": "Gedō Mazō. Contínua, Cem Marionetes: Marionetes que entram no seu campo com ele presente ganham +1/+1. Núcleo Vivo: na primeira vez que ele seria derrotado, se você tiver uma marionete em campo, a mais fraca é destruída no lugar dele, e ele fica com 1 de HP. Ativa, Marionete Humana [4], 1 vez por turno: Escolha um ninja de qualquer custo no cemitério do adversário. Ele entra no seu campo como marionete, com o mesmo ATK, HP e palavras-chave, mas sem os outros efeitos. A carta original é banida. Campeões podem virar marionetes, sem contínua, ativa nem assinatura.",
+   "texto": "Gedō Mazō. Contínua, Cem Marionetes: Marionetes que entram no seu campo com ele presente ganham +1/+1. Núcleo Vivo: na primeira vez que ele seria derrotado, se você tiver uma marionete em campo, uma à sua escolha é destruída no lugar dele, e ele fica com 1 de HP. Ativa, Marionete Humana [4], 1 vez por turno: Escolha um ninja de qualquer custo no cemitério do adversário. Ele entra no seu campo como marionete, com o mesmo ATK, HP e palavras-chave, mas sem os outros efeitos. A carta original é banida. Campeões podem virar marionetes, sem contínua, ativa nem assinatura.",
    "habilidade_continua": {
     "nome": "Cem Marionetes",
-    "texto": "Marionetes que entram no seu campo com ele presente ganham +1/+1. Núcleo Vivo: na primeira vez que ele seria derrotado, se você tiver uma marionete em campo, a mais fraca é destruída no lugar dele, e ele fica com 1 de HP."
+    "texto": "Marionetes que entram no seu campo com ele presente ganham +1/+1. Núcleo Vivo: na primeira vez que ele seria derrotado, se você tiver uma marionete em campo, uma à sua escolha é destruída no lugar dele, e ele fica com 1 de HP."
    },
    "habilidade_ativa": {
     "nome": "Marionete Humana",

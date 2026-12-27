@@ -349,7 +349,7 @@ Quando há X, o número vem escrito na carta.
 
 **Cem Marionetes (Sasori):** vale para qualquer marionete que entra no campo do dono com o Sasori já presente, seja carta ou criada por efeito. O +1/+1 fica mesmo se ele sair depois. As que já estavam em campo não ganham.
 
-**Núcleo Vivo (Sasori):** vale uma vez para cada vez que ele entra em campo. Cai a marionete mais fraca, pela soma de ATK e HP. Ela conta como derrotada, então o Ao morrer dela ativa. Se ele estava defendendo, sobreviveu e revida.
+**Núcleo Vivo (Sasori):** vale uma vez para cada vez que ele entra em campo. O dono escolhe qual marionete cai, logo depois do golpe, entre as que estavam em campo quando ele seria derrotado; se só havia uma, ela cai sem perguntar. Se uma delas já caiu no mesmo golpe (Golpe em Área, Dragão de Fogo), foi ela no lugar dele, e o jogo não pergunta. Ela conta como derrotada, então o Ao morrer dela ativa. Se ele estava defendendo, sobreviveu e revida.
 
 **Marionete Humana (Sasori):** a escolha é feita ao usar a habilidade. A marionete tem o custo do ninja original, entra com enjoo de invocação e não ativa o Ao entrar dele. Só a característica Marionete vale nela. Ao sair de campo, ela some, e a carta original continua banida.
 
