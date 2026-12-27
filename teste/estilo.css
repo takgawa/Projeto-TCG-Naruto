@@ -581,6 +581,8 @@ body:not(.calmo) .dorDividida .num{animation-delay:.2s;animation-fill-mode:both}
 .olhar{position:absolute;left:0;right:0;top:50%;height:clamp(165px,32vh,280px);translate:0 -50%;background:linear-gradient(90deg,#1c0308,#000 22% 78%,#1c0308);clip-path:inset(50% 0)}
 .olhar canvas{position:absolute;inset:0;width:100%;height:100%}
 .olhar b{position:absolute;right:5%;bottom:13%;font:italic 700 clamp(1.05rem,4.4vw,1.6rem)/1 var(--estreita);text-shadow:0 2px 0 #000,0 0 10px #c01018}
+/* Hiraishin do Minato (js/hiraishin.js): o selo no chão, atrás da carta de quem está marcado */
+.hiraChao{position:absolute;z-index:1;pointer-events:none;opacity:.8}.hiraChao canvas{display:block;width:100%;height:100%}
 /* impacto do genjutsu comum (js/genjutsu.js) */
 .onda{position:absolute;left:0;top:0;width:100%;height:calc(var(--h) - var(--c)*.32);z-index:3;pointer-events:none;border-radius:6px 6px 0 0}
 .susto{position:absolute;inset:0;box-shadow:inset 0 0 90px 26px #5a178ad9;animation:susto .72s ease-out both}
