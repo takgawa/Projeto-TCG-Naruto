@@ -3,6 +3,7 @@
    difícil: ensaia as melhores opções até o próximo turno dele e fica com a que termina melhor. */
 (function (raiz) {
 'use strict';
+const KANKURO = 'vento-kankuro-marionetista';
 function avaliar(M) {
   const q = M.pedido, G = M.G, p = q.j, P = G.j[p], O = G.j[1 - p], C = raiz.MOTOR.C;
   const val = n => n ? M.atk(n) * 1.5 + Math.min(n.hp, 8) + (M.def(n).campeao ? 4 : 0) + n.caudas + n.coracoes * 2.5 : 0;
@@ -88,6 +89,11 @@ function avaliar(M) {
         if (f.categoria === 'campo') return P.campo ? -5 : 6;
         if (f.id === 'neutra-pesos-de-treino') return soltavel(a) ? 8 + M.atk(a) : forcaNoTurno(a, 2);
         if (f.id === 'neutra-nunchaku' || f.id === 'neutra-bandagens-da-lotus') return 5 + M.atk(a) * 0.4 + (M.def(a).campeao ? 2 : 0);
+        if (f.id === 'neutra-kunai' || f.id === 'vento-mecanismo-oculto') {   // com o Kankurō, a marionete ganha mais e devolve o equipamento
+          const fios = M.marionetes(p).includes(a) && M.ninjas(p).some(x => x.id === KANKURO && M.efetivo(x));
+          if (!fios && P.mao.some(x => x.id === KANKURO) && P.maxCh <= 5) return -2;
+          return 5 + M.atk(a) * .4 + (M.def(a).campeao ? 1 : 0) + (fios ? 4 : 0) + (M.podeAtacar(a) && G.fase === 'principal1' ? 2 : 0) - (a.par || a.ilusao ? 3 : 0);
+        }
         if (f.subtipo === 'equipamento') return a.enjoo && !M.kw(a, 'impeto') ? 6 + M.atk(a) : 3;
         if (f.subtipo === 'jutsu_continuo') return P.tras.some(s => s && s.id === f.id) ? -5 : 7;
         const quei = M.ninjas(p).some(x => x.id.includes('sasuke-uchiha-genin')) ? 2 : 0;
@@ -128,6 +134,11 @@ function avaliar(M) {
         const id = n.id;
         if (id === 'chuva-kakuzu') return danoEm(a, 3) - (a.hp <= 3 && !a.barreira && !a.coracoes ? 0 : 5);
         if (id === 'chuva-konan') return 5;
+        if (id === KANKURO) {                          // Karasu para bater já, Sanshōuo para segurar, Kuroari para fechar o Kuro Higi
+          if (q.tipo === 'resposta') return -3;
+          const ini = M.ninjas(1 - p), eq = P.mao.filter(c => C[c.id].subtipo === 'equipamento').length;
+          return 13 + (o.carta === 'ficha-karasu' ? (G.fase === 'principal1' && (!ini.length || eq) ? 3 : 1) : o.carta === 'ficha-sanshouo' ? (ini.length > M.ninjas(p).length || P.vida <= 10 ? 3 : 1.5) : P.mao.some(c => c.id === KANKURO) ? 2.5 : .5);
+        }
         if (id.includes('sasori')) { const d = C[o.carta]; return q.tipo === 'resposta' ? -3 : 6 + d.atk * 1.5 + Math.min(d.hp, 8) + d.palavras_chave.length * 1.5; }
         if (id.includes('temari')) {                   // a lufada fere todos os outros ninjas, os dois lados
           const meu = x => x.barreira ? 1 : x.hp <= 1 ? val(x) : .6;
@@ -193,7 +204,7 @@ function avaliar(M) {
           const d = M.def({ id: o.id }), tenho = P.mao.some(c => c.id === o.id) || M.ninjas(p).some(x => x.id === o.id);
           return o.id === 'chuva-konan' ? (tenho ? 4 : 9) : o.id === 'chuva-kakuzu' ? (tenho ? 3 : 8) : o.id === 'chuva-hidan' ? (tenho ? 1 : 5) : d.custo <= P.maxCh + 1 ? 2 + d.custo * .4 : 1;
         }
-        if (M.def({ id: o.id }).subtipo === 'equipamento') return (P.mao.some(c => c.id === o.id) ? 0 : 2) + (o.id === 'neutra-bandagens-da-lotus' ? .5 : 0) - (o.id === 'neutra-pesos-de-treino' ? 1 : 0);
+        if (M.def({ id: o.id }).subtipo === 'equipamento') return (P.mao.some(c => c.id === o.id) ? 0 : 2) + (o.id === 'vento-mecanismo-oculto' ? 1 : 0) + (o.id === 'neutra-bandagens-da-lotus' ? .5 : 0) - (o.id === 'neutra-pesos-de-treino' ? 1 : 0);
         return o.id === 'fogo-dragao-de-fogo' && P.maxCh >= 4 ? 2 : 1;
     }
     return 0;

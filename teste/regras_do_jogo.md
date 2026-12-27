@@ -305,6 +305,12 @@ Quando há X, o número vem escrito na carta.
 ### 12.3 Regras de cartas específicas
 **Marionetes sem o Kankurō:** sem ele em campo, só não atacam as que ele cria (Karasu, Kuroari e Sanshōuo). As outras atacam normalmente.
 
+**Fios de Chakra (Kankurō):** o +1/+1 por equipamento vale enquanto ele está em campo, e some se ele sair ou cair em ilusão. Ao perder o bônus, a vida da marionete só cai se passar do novo máximo. Os equipamentos só voltam para a mão se o Kankurō continuar em campo: se ele cair no mesmo golpe que a marionete, vão para o cemitério. Com a mão cheia (10 cartas), também.
+
+**Invocar Marionete (Kankurō):** o equipamento vem do deck, à escolha do dono, e o deck é embaralhado. Sem equipamento que sirva no deck ou sem espaço livre na fileira de trás, a marionete entra sem ele.
+
+**Kuro Higi (Kankurō):** olha se Karasu e Kuroari estão em campo quando a magia resolve.
+
 **Formas do Killer Bee:** ao mudar de forma, ele mantém o dano sofrido e os bônus. Só soma a diferença de ATK e HP entre as formas. Exemplo: um 4/6 com 3 de HP que vira 5/7 fica com 4 de HP.
 
 **Portões do Rock Lee:** quando se fecham, ele perde o +3 de ATK dos portões e pode abri-los de novo, desde o início. O bônus da contínua por sobreviver a combates fica. Com o 5º portão aberto, os dois ataques têm Sobrepujar.

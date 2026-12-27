@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const { criarPartida, C, D } = MOTOR, $ = s => document.querySelector(s);
-const KANJI = { 'sasori': '蠍', 'marionetista-de': '糸', 'pai-e-mae': '親', 'mestre-marionetista': '操', 'hiruko': '甲', 'marionete-escudo': '盾', 'terceiro-kazekage': '鉄', 'temari-jonin': '扇', 'temari-genin': '扇', 'kamatari': '鎌', 'baki-jonin': '刃', 'reto-primeiro': '初', 'grande-rajada': '風', 'redemoinho-cortante': '渦', 'konan-jovem': '折', 'konan': '紙', 'mestre-dos-selos': '印', 'shuriken-de-papel': '紙', 'desfazer-em': '散', 'kakuzu': '心', 'hidan': '儀', 'amegakure': '雨', 'envenenador': '毒', 'protetor-da': '傘', 'recrutador': '誘', 'cacador-de': '賞', 'guarda-costas': '盾', 'zetsu': '根', 'destilador': '瓶', 'hanzo': '霧', 'campo-de-selos': '符', 'pacto-de': '血', 'livro-de': '帳', 'pele-de-ferro': '鉄', 'nunchaku': '棍', 'bandagens': '帯', 'pesos-de': '重', 'substituicao': '替', 'neji': '柔', 'tenten': '具', 'maito-gai': '猛', 'furacao': '旋', 'modo-sabio': '仙', 'fukasaku': '蛙', 'treino-de-clones': '分', 'ino-yamanaka': '花', 'shisui': '瞬', 'visao-do': '獄', 'hashirama': '木', 'kurama': '九', 'po-de-ouro': '粉', 'matsuri': '祭', 'minato-namikaze': '閃', 'rock-lee': '蓮', 'naruto-uzumaki-jin': '狐', 'naruto-uzumaki-genin': '影', 'clone-das': '影', 'clone-na-frente': '盾', 'clone-explosivo': '爆', 'esferas-de-vacuo': '空', 'ondas-de-vacuo': '波', 'sasuke': '雷', 'itachi-uchiha-akatsuki': '月', 'itachi-uchiha-renegado': '烏', 'gaara': '砂', 'rasa': '金', 'garimpeiro': '金', 'konohamaru': '孫', 'hayate': '剣', 'iwashi': '衛', 'genma': '針', 'raido': '刀', 'ficha-guarda': '兵', 'guarda-do-kaz': '衛', 'kiba': '牙', 'tsume': '爪', 'kakashi': '写', 'genin-da': '学', 'iruka': '師', 'kurenai': '幻', 'choji': '丸', 'choza': '棍', 'kotetsu': '門', 'matilha': '犬', 'sakura': '桜', 'gamakichi': '蛙', 'policial': '警', 'membro-do': '眼', 'fugaku': '長', 'marionete': '偶', 'maki': '布', 'yashamaru': '夜', 'sentinela': '壁', 'pakura': '灼', 'shamon': '紋', 'shukaku': '狸', 'golpe-surpresa': '襲', 'kunai-do': '苦', 'convocar': '召', 'grande-bola': '火', 'dragao': '龍', 'vila-da-folha': '葉', 'shuriken': '手', 'fio-com': '罠', 'jutsu-da-sombra': '縛', 'pergaminho': '巻', 'casulo': '繭', 'lamina': '風', 'vila-da-areia': '里', 'quatro-pilares': '結' };
+const KANJI = { 'kankuro': '傀', 'karasu': '烏', 'kuroari': '蟻', 'sanshouo': '魚', 'mecanismo-oculto': '仕', 'neutra-kunai': '苦', 'sasori': '蠍', 'marionetista-de': '糸', 'pai-e-mae': '親', 'mestre-marionetista': '操', 'hiruko': '甲', 'marionete-escudo': '盾', 'terceiro-kazekage': '鉄', 'temari-jonin': '扇', 'temari-genin': '扇', 'kamatari': '鎌', 'baki-jonin': '刃', 'reto-primeiro': '初', 'grande-rajada': '風', 'redemoinho-cortante': '渦', 'konan-jovem': '折', 'konan': '紙', 'mestre-dos-selos': '印', 'shuriken-de-papel': '紙', 'desfazer-em': '散', 'kakuzu': '心', 'hidan': '儀', 'amegakure': '雨', 'envenenador': '毒', 'protetor-da': '傘', 'recrutador': '誘', 'cacador-de': '賞', 'guarda-costas': '盾', 'zetsu': '根', 'destilador': '瓶', 'hanzo': '霧', 'campo-de-selos': '符', 'pacto-de': '血', 'livro-de': '帳', 'pele-de-ferro': '鉄', 'nunchaku': '棍', 'bandagens': '帯', 'pesos-de': '重', 'substituicao': '替', 'neji': '柔', 'tenten': '具', 'maito-gai': '猛', 'furacao': '旋', 'modo-sabio': '仙', 'fukasaku': '蛙', 'treino-de-clones': '分', 'ino-yamanaka': '花', 'shisui': '瞬', 'visao-do': '獄', 'hashirama': '木', 'kurama': '九', 'po-de-ouro': '粉', 'matsuri': '祭', 'minato-namikaze': '閃', 'rock-lee': '蓮', 'naruto-uzumaki-jin': '狐', 'naruto-uzumaki-genin': '影', 'clone-das': '影', 'clone-na-frente': '盾', 'clone-explosivo': '爆', 'esferas-de-vacuo': '空', 'ondas-de-vacuo': '波', 'sasuke': '雷', 'itachi-uchiha-akatsuki': '月', 'itachi-uchiha-renegado': '烏', 'gaara': '砂', 'rasa': '金', 'garimpeiro': '金', 'konohamaru': '孫', 'hayate': '剣', 'iwashi': '衛', 'genma': '針', 'raido': '刀', 'ficha-guarda': '兵', 'guarda-do-kaz': '衛', 'kiba': '牙', 'tsume': '爪', 'kakashi': '写', 'genin-da': '学', 'iruka': '師', 'kurenai': '幻', 'choji': '丸', 'choza': '棍', 'kotetsu': '門', 'matilha': '犬', 'sakura': '桜', 'gamakichi': '蛙', 'policial': '警', 'membro-do': '眼', 'fugaku': '長', 'marionete': '偶', 'maki': '布', 'yashamaru': '夜', 'sentinela': '壁', 'pakura': '灼', 'shamon': '紋', 'shukaku': '狸', 'golpe-surpresa': '襲', 'kunai-do': '苦', 'convocar': '召', 'grande-bola': '火', 'dragao': '龍', 'vila-da-folha': '葉', 'shuriken': '手', 'fio-com': '罠', 'jutsu-da-sombra': '縛', 'pergaminho': '巻', 'casulo': '繭', 'lamina': '風', 'vila-da-areia': '里', 'quatro-pilares': '結' };
 const kanji = id => { const b = id.startsWith('vento-braco') ? '腕' : null; if (b) return b; const k = Object.keys(KANJI).find(x => id.includes(x)); return k ? KANJI[k] : '忍'; };
 // Ilustrações de js/imagens.js; carta sem imagem continua com o kanji.
 const IMG = new Set(window.IMAGENS || []), LARG = { ilus: '(orientation:landscape) 130px, min(18.2vw, 112px)', capa: '(min-width:700px) 200px, 45vw', retrato: '84px', grande: '(orientation:landscape) 300px, 82vw', mini: '(min-width:560px) 130px, 19vw' };
@@ -11,7 +11,7 @@ const fontes = id => [120, 240, 480].map(w => `imagens/${id}-${w}.webp ${w}w`).j
 const dePerto = id => IMG.has(id + '--perto') ? id + '--perto' : id;
 // Carrega antes as artes dos dois decks, para não piscar a cada redesenho.
 let prontas = [];
-const preparar = decks => { const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras', 'ficha-marionete', 'ficha-terceiro-kazekage']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(dePerto).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
+const preparar = decks => { const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras', 'ficha-marionete', 'ficha-terceiro-kazekage', 'ficha-karasu', 'ficha-kuroari', 'ficha-sanshouo']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(dePerto).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
 const daArte = id => (C[id] && C[id].de) || id;                 // a marionete humana usa a arte do ninja original
 const daFace = (id, f) => f && f.assinatura && IMG.has(id + '--assinatura') ? id + '--assinatura' : id;
 const arte = (id, cl, perto = cl !== 'grande') => { id = daArte(id); if (!IMG.has(id)) return ''; const f = perto ? dePerto(id) : id; return `<img class="${cl}" sizes="${LARG[cl]}" srcset="${fontes(f)}" src="imagens/${f}-240.webp" alt="" draggable="false" decoding="sync">`; };
@@ -467,6 +467,7 @@ const RESUMO = {
   'fogo-kakashi-hatake-ninja-que-copia': [['c', 'Mil Jutsus', 'copia a 1ª Técnica do rival no turno.'], ['a', 'Olho que Copia', 'copia 1 palavra-chave de um rival.']],
   'fogo-minato-namikaze-quarto-hokage': [['c', 'Relâmpago Amarelo', '3 atacantes: Mobilizar.'], ['a', 'Hiraishin', 'outro ninja ataca direto.']],
   'vento-temari-jonin': [['c', 'Vento Contrário', 'cada ninja devolvido custa +1 e abre 1 lua: +1/+1 (máx. 3).'], ['a', 'Kamaitachi', 'devolve 1 rival de custo até 3 + luas; 1 de dano nos outros.']],
+  'vento-kankuro-marionetista': [['c', 'Fios de Chakra', 'marionete: +1/+1 por equipamento; se sair, eles voltam à mão.'], ['a', 'Invocar Marionete', 'cria 1 das três, já com um equipamento do deck.']],
   'vento-sasori-areia-vermelha': [['c', 'Cem Marionetes', 'marionete que entra ganha +1/+1.'], ['c', 'Núcleo Vivo', '1ª vez que cairia: perde 1 marionete à sua escolha e fica com 1.'], ['a', 'Marionete Humana', '1 ninja do cemitério rival vira sua marionete.']],
   'vento-rasa-quarto-kazekage': [['c', 'Tesouro da Vila', 'jogou custo 7+: +1 carta.'], ['a', 'Garimpar Ouro', '+1 Chakra máximo.']],
 };
@@ -512,6 +513,7 @@ function estados(n) {
   if (n.enjoo && !M.kw(n, 'impeto')) est.push('Chegou agora: ataca no próximo turno');
   n.copias.forEach(c => est.push(`Copiou ${MOTOR.PALAVRAS[c.id]} até o fim do ${n.dono === eu ? 'seu ' : ''}${M.G.ativo === n.dono && c.ate === M.G.j[n.dono].turnos ? 'turno' : 'próximo turno'}${n.dono === eu ? '' : ' dele'}`));
   M.G.j[n.dono].tras.forEach(s => { if (s && s.ligado === n.uid) est.push('Equipado com ' + C[s.id].nome); });
+  if (n.fios) est.push(`Fios de Chakra: +${n.fios}/+${n.fios}`);
   return est;
 }
 /* Carta grande, com moldura: custo e ataque em cima, efeitos no meio, nome, palavras-chave e vida no rodapé. */
@@ -585,6 +587,7 @@ function resumo(id, n, f, acoes, naCarta) {
   return `<h3>${ac ? f.nome : d.nome} <small>[${ac ? f.custo : d.custo}]${n ? ` · ${M.atk(n)}/${n.hp}` : (d.categoria === 'personagem' || d.ficha) && !ac ? ` · ${d.atk}/${d.hp}` : ''}</small></h3>${acoes || ''}${est.length ? `<p class="dica est">${est.join('. ')}.</p>` : ''}`;
 }
 const faltaChakra = (c, res) => { const x = M.G.j[eu].ch + (res || 0); return `Falta${c - x > 1 ? 'm' : ''} ${c - x} de chakra: custa ${c} e você tem ${x}.`; };
+const KANKURO = 'vento-kankuro-marionetista';
 const USO = {                                                  // o que o jutsu faz, em uma frase
   'fogo-itachi-uchiha-akatsuki': 'Deixa 1 ninja rival em ilusão e causa 2 de dano no fim do turno dele. Dano não o desperta.',
   'vento-gaara-kazekage': 'Paralisa 1 ninja rival. Repetido no mesmo ninja no turno seguinte, causa 5 de dano.',
@@ -595,6 +598,7 @@ const USO = {                                                  // o que o jutsu 
   'fogo-kakashi-hatake-ninja-que-copia': 'Copia uma palavra-chave de um ninja rival até o fim do seu próximo turno.',
   'fogo-minato-namikaze-quarto-hokage': 'Outro ninja seu pode atacar o jogador direto.',
   'vento-temari-jonin': 'Devolve 1 ninja rival de custo 3 ou menor, mais 1 por lua aberta. Depois, 1 de dano em todos os outros ninjas, os seus também.',
+  'vento-kankuro-marionetista': 'Cria Karasu (ataca já), Kuroari (paralisa) ou Sanshōuo (protege), com um equipamento do seu deck, sem pagar.',
   'vento-sasori-areia-vermelha': 'Transforma em marionete sua 1 ninja do cemitério do rival. Ela ataca no próximo turno.',
   'vento-rasa-quarto-kazekage': 'Aumenta em 1 o seu chakra máximo.',
 };
@@ -604,7 +608,7 @@ function jutsu(n) {
   if (h) {
     const ops = minhasOps().filter(o => o.k === 'ativa' && o.uid === n.uid), q = M.pedido, faz = USO[n.id] || termo(h.texto), custo = M.custoAtiva(n);
     const nao = ops.length ? '' : M.G.ativo !== eu || !q || q.j !== eu || q.tipo !== 'acao' ? 'Só dá para usar no seu turno.' : n.par ? 'Não dá para usar: ele está paralisado.' : n.ilusao ? 'Não dá para usar: ele está em ilusão.'
-      : n.ativaTurno === M.G.turno ? 'Já usado neste turno.' : M.G.j[eu].ch < custo ? faltaChakra(custo) : n.id === 'vento-sasori-areia-vermelha' ? (M.ninjas(eu).length > 4 ? 'Sem espaço livre no seu campo.' : 'Nenhum ninja no cemitério do rival.') : !M.ninjas(1 - eu).length && /advers/.test(h.texto) ? 'O rival não tem ninjas para receber.' : 'Sem alvo possível agora.';
+      : n.ativaTurno === M.G.turno ? 'Já usado neste turno.' : M.G.j[eu].ch < custo ? faltaChakra(custo) : ['vento-sasori-areia-vermelha', KANKURO].includes(n.id) ? (M.ninjas(eu).length > 4 ? 'Sem espaço livre no seu campo.' : n.id === KANKURO ? 'As três marionetes já estão em campo.' : 'Nenhum ninja no cemitério do rival.') : !M.ninjas(1 - eu).length && /advers/.test(h.texto) ? 'O rival não tem ninjas para receber.' : 'Sem alvo possível agora.';
     r += `<div class="jutsu"><button class="bt" ${nao ? 'disabled' : ops[0].carta ? 'data-faz="escolherCarta"' : ops[0].alvo === undefined ? `data-op="${ops[0].i}"` : 'data-modo="ativa"'}>Usar ${h.nome}<small>${custo} chakra</small></button><p>${faz}${nao ? ` <b>${nao}</b>` : ''}</p></div>`;
   }
   if (s && M.G.j[eu].mao.some(c => c.id === n.id)) r += `<p class="dica">${s.nome} está na sua mão: toque na outra cópia de ${d.nome}.</p>`;
@@ -619,6 +623,8 @@ const PRECISA = {                                              // por que a cart
   'neutra-jutsu-de-substituicao': 'Use quando um ninja rival atacar um ninja seu.',
   'fogo-treino-de-clones': 'Precisa de um Naruto seu e de um espaço livre em campo.',
   'vento-grande-rajada': 'Precisa de um ninja seu com Fūton em campo e de um ninja rival de custo 2 ou menor.',
+  'vento-mecanismo-oculto': 'Precisa de uma marionete sua em campo e de um espaço livre atrás.',
+  'neutra-kunai': 'Precisa de um ninja seu em campo e de um espaço livre atrás.',
   'vento-marionete-escudo': 'Use quando um ninja rival atacar. Precisa de uma marionete sua em campo, além de quem foi atacado.',
   'vento-sasori-areia-vermelha': 'Precisa de um espaço livre no seu campo.',
   'vento-po-de-ouro': 'Seu chakra máximo já é 10.',
@@ -708,7 +714,7 @@ function telaCemiterio(p, ban) { const c = ban ? M.G.j[p].banidas || [] : M.G.j[
 // Marionete Humana: a escolha é entre cartas do cemitério, e não entre ninjas da mesa.
 function telaEscolherCarta() {
   const ops = minhasOps().filter(o => o.k === 'ativa' && o.uid === sel && o.carta); if (!ops.length) return;
-  abrir(`<h2>${ops[0].nome}</h2><p>Escolha o ninja que vira sua marionete. Custa ${ops[0].custo} de chakra.</p><div class="troca">${ops.map(o => cartaHTML(o.carta, { face: { nome: C[o.carta].nome, custo: C[o.carta].custo, categoria: C[o.carta].categoria }, attr: `data-usa="${o.i}" data-carta="${o.carta}"` })).join('')}</div><button class="bt forte" data-faz="voltar">Cancelar</button>`);
+  abrir(`<h2>${ops[0].nome}</h2><p>${C[ops[0].carta].ficha ? 'Escolha a marionete.' : 'Escolha o ninja que vira sua marionete.'} Custa ${ops[0].custo} de chakra.</p><div class="troca">${ops.map(o => cartaHTML(o.carta, { face: { nome: C[o.carta].nome, custo: C[o.carta].custo, categoria: C[o.carta].categoria }, attr: `data-usa="${o.i}" data-carta="${o.carta}"` })).join('')}</div><button class="bt forte" data-faz="voltar">Cancelar</button>`);
 }
 
 // ---------- toques ----------
