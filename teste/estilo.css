@@ -1064,3 +1064,6 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 @media(orientation:landscape) and (min-width:1240px){:root:has(body.filmando){--doca:0px}.replay.filmando #mesa{margin-right:0}}
 #cartela{position:fixed;z-index:60;left:0;right:0;top:50%;transform:translateY(-50%);display:grid;gap:6px;padding:26px 16px;text-align:center;background:#0a151ce8;border-block:3px solid #f3a63b;color:#fff}
 #cartela b{font:800 clamp(1.7rem,5vw,3.2rem)/1.1 var(--estreita)}#cartela span{font:600 clamp(1rem,2vw,1.35rem)/1.2 var(--estreita);color:#e6b566}
+/* Noite Gai (js/noite-gai.js): parado, o dragão fica atrás de todas as cartas; ao se formar, por cima das vizinhas */
+.telaDragao{position:absolute;pointer-events:none;max-width:none}.telaDragao.naFrente{z-index:3}
+.comDragao:not(.flutua){z-index:4}
