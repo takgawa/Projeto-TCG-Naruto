@@ -10,6 +10,7 @@ window.RINNE_TENSEI = (() => {
 const LW = 250, LH = 400, BASE = 367, AW = 384, AH = 168, PONTA = 327;   // células; a base da luz; a ponta da alma
 const E = 640, FX = 155, FY = 295, FW = 330, FH = 345, BOCA = [320, 452];   // a estátua, o lugar do rosto e o meio da boca
 const VERDES = ['#eafff2', '#9dffc4', '#4be08a', '#1fa862'], FINAL = 'Sacrifício Final';
+const VERDE = { cores: VERDES, halo: '#2fbf74', anel: '#8dffc0', fundo: '#02100a' };   // o tom da luz; js/kisho-tensei.js traz o dela, com as folhas em outra cor
 const limita = v => Math.max(0, Math.min(1, v)), suave = v => { const k = limita(v); return k * k * (3 - 2 * k); }, passou = v => { const k = limita(v) - 1; return 1 + 1.9 * k * k * k + .9 * k * k; };
 let im = null, chamando = 0, vigia = 0;
 addEventListener('load', () => setTimeout(() => {
@@ -20,8 +21,8 @@ addEventListener('load', () => setTimeout(() => {
 // ---------- desenho ----------
 const laco = (ms, passo) => 8 + ms / passo % 21, depoisDe = i => i === 28 ? 8 : Math.min(36, i + 1);
 /* O pilar com a base em px, py. v: quadro com fração; o que sai e o que entra somam sempre a mesma luz. */
-function luz(x, v, px, py, alto, larg, alfa) {
-  if (alfa <= .01) return; const i = Math.floor(v), f = v - i, e = alto / BASE, um = (n, a) => { if (a <= .01) return; x.globalAlpha = alfa * a; x.drawImage(im.luz, n % 8 * LW, Math.floor(n / 8) * LH, LW, LH, px - LW / 2 * e * larg, py - BASE * e, LW * e * larg, LH * e); };
+function luz(x, v, px, py, alto, larg, alfa, tom) {
+  if (alfa <= .01) return; const i = Math.floor(v), f = v - i, e = alto / BASE, um = (n, a) => { if (a <= .01) return; x.globalAlpha = alfa * a; x.drawImage((tom && tom.luz) || im.luz, n % 8 * LW, Math.floor(n / 8) * LH, LW, LH, px - LW / 2 * e * larg, py - BASE * e, LW * e * larg, LH * e); };
   x.globalCompositeOperation = 'lighter'; um(i, 1 - f); um(depoisDe(i), f);
 }
 /* Caminho curvo de A a B, medido em pixels, para a alma se dobrar sobre ele. */
@@ -33,13 +34,13 @@ function caminho(A, B, sobe) {
 }
 /* A alma, em fatias ao longo do caminho. frente: onde está a ponta; só aparece o que já saiu de A e ainda não entrou em B. */
 const FATIAS = 32;
-function alma(x, v, C, frente, comp, gross, alfa) {
+function alma(x, v, C, frente, comp, gross, alfa, tom) {
   const i = Math.floor(v), f = v - i, sw = AW / FATIAS, e = comp / PONTA, beira = Math.min(26, C.total * .12); x.globalCompositeOperation = 'lighter';
   for (let k = 0; k < FATIAS; k++) {
     const d = frente - (PONTA - (k + .5) * sw) * e; if (d <= 0 || d >= C.total) continue;
     const q = C.em(d), a = alfa * limita(d / beira) * limita((C.total - d) / beira); if (a <= .01) continue;
     x.save(); x.translate(q.x, q.y); x.rotate(q.g);
-    for (const [n, b] of [[i, 1 - f], [depoisDe(i), f]]) if (b > .01) { x.globalAlpha = a * b; x.drawImage(im.alma, n % 6 * AW + k * sw, Math.floor(n / 6) * AH, sw, AH, -sw * e / 2 - .3, -gross / 2, sw * e + .6, gross); }
+    for (const [n, b] of [[i, 1 - f], [depoisDe(i), f]]) if (b > .01) { x.globalAlpha = a * b; x.drawImage((tom && tom.alma) || im.alma, n % 6 * AW + k * sw, Math.floor(n / 6) * AH, sw, AH, -sw * e / 2 - .3, -gross / 2, sw * e + .6, gross); }
     x.restore();
   }
 }
@@ -80,7 +81,7 @@ const TEMPO = {                                                // nasce: a luz s
   leve: { nasce: 220, carta: 0, sobe: 0, solta: 560, fim: 480, alto: 1.35 },
 };
 /* A promessa termina quando a carta pousa; a luz acaba de se desfazer por cima do jogo. */
-function erguer(Q, T, p, slot, modo, at) {
+function erguer(Q, T, p, slot, modo, at, tom = VERDE) {
   const l = T.lugar(p, slot); if (!l) return Promise.resolve(); const t = TEMPO[modo], { x, bola, rnd, solta, um } = Q, minha = T.M, c = T.centro(l), vel = T.vel || 1, pe = c.y + c.h * .56, TOTAL = at + t.solta + t.fim, pousa = at + t.carta + t.sobe;
   if (t.sobe) {
     l.style.zIndex = 20; const claro = (b, s) => `brightness(${b}) saturate(${s})`;
@@ -90,14 +91,14 @@ function erguer(Q, T, p, slot, modo, at) {
   const tarefa = Q.correr(TOTAL, (k, dt) => {
     if (T.M !== minha) { livre(); return; } const ms = k * TOTAL - at; if (ms <= 0) return;
     const some = suave((ms - t.solta) / t.fim), chega = suave(ms / t.nasce), coberta = t.sobe ? suave((ms - t.carta) / (t.sobe * .5)) : 1, r = c.w * 1.25;
-    x.globalCompositeOperation = 'source-over'; x.globalAlpha = .7 * chega * (1 - coberta); if (x.globalAlpha > .01) x.drawImage(bola('#02100a'), c.x - r, c.y - c.h * 1.15, r * 2, c.h * 2.3);   // escurece o lugar vazio, para a luz aparecer
-    x.globalCompositeOperation = 'lighter'; x.globalAlpha = .55 * chega * (1 - some); x.drawImage(bola('#2fbf74'), c.x - r, pe - c.h * .3, r * 2, c.h * .6);
-    luz(x, ms < t.nasce ? ms / t.nasce * 8 : ms < t.solta ? laco(ms - t.nasce, 46) : Math.min(36, 29 + (ms - t.solta) / t.fim * 7), c.x, pe, c.h * t.alto, c.w * 1.5 / (c.h * t.alto * .42), (t.sobe ? 1 - .3 * coberta : .8) * (1 - .5 * some));
-    if (rnd(0, 1) < dt * 34 * (1 - some)) solta({ x: c.x + rnd(-.5, .5) * c.w, y: pe - rnd(0, .3) * c.h, vx: rnd(-8, 8), vy: -rnd(70, 190), vida: rnd(.5, 1), tam: rnd(2, 5), cor: um(VERDES), luz: 1 });
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = .7 * chega * (1 - coberta); if (x.globalAlpha > .01) x.drawImage(bola(tom.fundo), c.x - r, c.y - c.h * 1.15, r * 2, c.h * 2.3);   // escurece o lugar vazio, para a luz aparecer
+    x.globalCompositeOperation = 'lighter'; x.globalAlpha = .55 * chega * (1 - some); x.drawImage(bola(tom.halo), c.x - r, pe - c.h * .3, r * 2, c.h * .6);
+    luz(x, ms < t.nasce ? ms / t.nasce * 8 : ms < t.solta ? laco(ms - t.nasce, 46) : Math.min(36, 29 + (ms - t.solta) / t.fim * 7), c.x, pe, c.h * t.alto, c.w * 1.5 / (c.h * t.alto * .42), (t.sobe ? 1 - .3 * coberta : .8) * (1 - .5 * some), tom);
+    if (rnd(0, 1) < dt * 34 * (1 - some)) solta({ x: c.x + rnd(-.5, .5) * c.w, y: pe - rnd(0, .3) * c.h, vx: rnd(-8, 8), vy: -rnd(70, 190), vida: rnd(.5, 1), tam: rnd(2, 5), cor: um(tom.cores), luz: 1 });
     if (!pousou && ms >= pousa - at) {
       pousou = true; livre(); if (!t.sobe) return;
-      solta({ x: c.x, y: pe - c.h * .06, forma: 'anel', tam: c.w * .34, cor: '#8dffc0', vida: .4 }); if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) { /* aparelho sem vibração */ }
-      for (let i = 0; i < 18; i++) { const s = i % 2 ? 1 : -1; solta({ x: c.x + s * rnd(.1, .5) * c.w, y: pe - c.h * .06, vx: s * rnd(40, 190), vy: -rnd(10, 90), freio: 2.6, vida: rnd(.35, .8), tam: rnd(2, 6), cor: um(VERDES), luz: 1 }); }
+      solta({ x: c.x, y: pe - c.h * .06, forma: 'anel', tam: c.w * .34, cor: tom.anel, vida: .4 }); if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) { /* aparelho sem vibração */ }
+      for (let i = 0; i < 18; i++) { const s = i % 2 ? 1 : -1; solta({ x: c.x + s * rnd(.1, .5) * c.w, y: pe - c.h * .06, vx: s * rnd(40, 190), vy: -rnd(10, 90), freio: 2.6, vida: rnd(.35, .8), tam: rnd(2, 6), cor: um(tom.cores), luz: 1 }); }
     }
   });
   return Promise.race([chao, tarefa]);
@@ -165,7 +166,7 @@ function banir(Q, k) {
   for (let i = 0; i < 44; i++) Q.solta({ x: k.x + Q.rnd(-.5, .5) * k.w, y: k.y + Q.rnd(-.5, .5) * k.h, vx: Q.rnd(-14, 14), vy: -Q.rnd(30, 130), vida: Q.rnd(.5, 1.1), atraso: Q.rnd(0, .6), tam: Q.rnd(2, 5), cor: Q.um(VERDES), luz: 1 });
 }
 const pares = l => l.filter((e, i) => l.findIndex(o => o.p === e.p && o.slot === e.slot) === i);
-const revividos = novos => im ? pares(novos.filter(e => e.t === 'revive')) : [];
+const revividos = novos => im ? pares(novos.filter(e => e.t === 'revive' && e.por !== 'Kishō Tensei')) : [];   // a Chiyo tem a luz dela
 /* A Força Vital desta jogada: de quem saiu e quem se curou. */
 function vital(novos) { const i = novos.findIndex(e => e.t === 'usa' && e.nome === 'Força Vital'); if (i < 0) return null; const p = novos[i].p, de = novos.slice(i).find(e => e.t === 'dano' && e.p === p && typeof e.slot === 'number'), para = novos.slice(i).find(e => e.t === 'cura' && e.p === p && typeof e.slot === 'number'); return de && para && de.slot !== para.slot ? { p, de: de.slot, para: para.slot } : null; }
 /* Antes de a mesa mudar. slot: onde o Nagato estava. */
@@ -180,5 +181,5 @@ function contar(Q, T, novos) {
   if (fim.length) tarefas.push(chamar(Q, T, fim)); if (v) tarefas.push(erguer(Q, T, v.p, v.para, 'leve', 0)); return tarefas.length ? Promise.all(tarefas) : null;
 }
 function limpar() { vigia++; chamando = 0; fundo.alvo = fundo.alfa = 0; if (fundo.c) fundo.c.remove(); fundo.c = null; }
-return { antes, contar, banir, banido: (novos, s) => !!im && s.id === 'chuva-nagato' && novos.some(e => e.t === 'usa' && e.p === s.p && e.nome === FINAL), mesa, limpar, ergue: (novos, p, slot) => revividos(novos).some(e => e.p === p && e.slot === slot), get pronta() { return !!im; } };
+return { antes, contar, banir, erguer, alma, caminho, laco, folha: n => im && im[n], banido: (novos, s) => !!im && s.id === 'chuva-nagato' && novos.some(e => e.t === 'usa' && e.p === s.p && e.nome === FINAL), mesa, limpar, ergue: (novos, p, slot) => revividos(novos).some(e => e.p === p && e.slot === slot), get pronta() { return !!im; } };
 })();
