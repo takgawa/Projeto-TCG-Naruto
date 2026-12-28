@@ -504,7 +504,7 @@ function criarPartida(cfg) {
   // hp: com quanto ele volta, se não for com o HP cheio. O Vínculo da Vida soma 2, sem passar do HP original.
   function reviver(p, id, hp, por) {                           // por: só para a tela saber o que animar
     const P = G.j[p], i = P.cemiterio.lastIndexOf(id), l = livres(p);
-    if (i < 0 || !l.length || (C[id].campeao && ninjas(p).some(n => n.id === id))) { reg(`${C[id].nome} não consegue voltar.`); return; }
+    if (i < 0 || !l.length || (C[id].campeao && ninjas(p).some(n => n.id === id))) { reg(`${C[id].nome} não consegue voltar.`); if (por) ev({ t: 'semVolta', p, por }); return; }
     P.cemiterio.splice(i, 1); reg(`${C[id].nome} volta do cemitério de ${quem(p)}.`);
     const n = entrar(p, id, l[0]); if (por) ev({ t: 'revive', p, slot: n.slot, por, fraco: !!hp }); if (hp) n.hp = Math.min(def(n).hp, hp + (P.tras.some(s => s && s.id === VINCULO) ? 2 : 0));
   }
@@ -618,11 +618,12 @@ function criarPartida(cfg) {
   const ATIVA = {
     [CHIYO]: { alvos: n => ninjas(n.dono).filter(a => podeVoltar(n, a).length), paga: function* (n, a) {
       const p = n.dono, P = G.j[p], max = a === n ? 99 : def(a).custo + 2;
+      ev({ t: 'vida', p, slot: a.slot, de: n.slot });         // só para a tela: a vida que sai do sacrificado
       yield* sacrificar(p, a);
       const id = yield* escolherDoCemiterio(p, reviviveis(p, max).filter(i => a !== n || i !== CHIYO || P.cemiterio.filter(x => x === CHIYO).length > 1), 'Kishō Tensei: quem volta à vida?');
       if (a === n) { P.cemiterio.splice(P.cemiterio.lastIndexOf(CHIYO), 1); P.banidas = (P.banidas || []).concat(CHIYO); reg('Chiyo deu a própria vida e é banida.'); }
       return { id };
-    }, fx: function* (n, pago) { if (pago.id) reviver(n.dono, pago.id); } },
+    }, fx: function* (n, pago) { if (pago.id) reviver(n.dono, pago.id, 0, 'Kishō Tensei'); } },
     [KANKURO]: { cartas: n => livres(n.dono).length ? TRIO.filter(i => !ninjas(n.dono).some(x => x.id === i)) : [], fx: function* (n, a, op) {
       const p = n.dono; if (!livres(p).length || ninjas(p).some(x => x.id === op.carta)) return;
       criar(p, op.carta, 1); yield* armar(p, ninjas(p).find(x => x.id === op.carta));
