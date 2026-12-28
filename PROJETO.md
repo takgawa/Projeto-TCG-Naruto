@@ -13,6 +13,7 @@ Atualizado em 26/12/2026. Leia este arquivo primeiro ao continuar o projeto em o
 - Duelo online por sala com código de 6 caracteres ou link de convite, com volta à sala se a conexão cair.
 - Chat dentro da partida.
 - Relógio de 20 segundos por jogada, na barra de quem está com a vez. Estourar passa o turno (ou só a resposta, no turno do outro) e tira 5 segundos do limite, até 10; cada ação no prazo devolve 5. Vale também contra o computador, onde para se o jogo ficar em segundo plano.
+- Na versão de teste, o relógio está suspenso desde 28/12/2026, sem limite de tempo. Para religar: `RELOGIO_LIGADO` em `teste/js/tela.js`.
 - Desistir pede confirmação, com Sim ou Não. A partida continua enquanto a janela está aberta.
 - Contra o computador, em três níveis: Fácil, Normal e Difícil.
 - Todas as cartas dos onze decks funcionam conforme o texto delas.

@@ -29,7 +29,7 @@
 | Ataques por ninja | 1 por turno próprio |
 | Marcadores de Maldição | até 3 no mesmo jogador |
 | Caudas para vencer | 9 |
-| Tempo por jogada | 20 segundos, com mínimo de 10 depois de ausências (seção 13.3) |
+| Tempo por jogada | sem limite: o relógio de 20 segundos está suspenso durante os testes (seção 13.3) |
 | Tempo para reconectar | 60 segundos |
 
 O tempo para reconectar é ponto de partida para testes e ainda não é cobrado na partida.
@@ -425,6 +425,8 @@ Quando há X, o número vem escrito na carta.
 - O contador é do jogador e continua mesmo que o ninja seja derrotado.
 
 ### 13.3 Tempo e conexão
+**Relógio suspenso por tempo indeterminado (decisão de 28/12/2026).** Durante os testes, não há limite de tempo em jogada nenhuma, nem na troca inicial, nem nas respostas. Vale contra o computador e online. As regras 1 a 6 abaixo ficam guardadas e podem voltar; na regra 7, o tempo também não corre.
+
 1. Cada jogada tem no máximo 20 segundos. O relógio recomeça a cada jogada e não corre durante as animações.
 2. Se o tempo acaba no turno do próprio jogador, o turno passa para o outro. Uma escolha que estava pendente fica com a primeira opção.
 3. Se o tempo acaba numa resposta durante o turno do adversário, só a resposta é passada. O turno do adversário continua.

@@ -33,7 +33,7 @@ const PARTES = {
   turno: ['O turno', () => p('Cada turno seu passa por estas etapas, nesta ordem:')
     + passos([['Início', 'O chakra se recupera e seu máximo sobe 1. Seus ninjas podem atacar de novo.'], ['Compra', 'Você compra 1 carta.'], ['Principal', 'Jogue ninjas, Técnicas, Armadilhas, Suportes e Campo, na ordem que quiser.'], ['Batalha', 'Ataque com seus ninjas, um por vez. É opcional.'], ['Principal 2', 'Use o chakra que sobrou para jogar mais cartas.'], ['Fim', 'A vez passa ao rival.']])
     + dica('Não há limite de cartas por turno: jogue quantas o seu chakra e os espaços livres permitirem.')
-    + '<h3>O relógio</h3>' + p('Você tem 20 segundos para cada jogada. Se o tempo acabar no seu turno, a vez passa; se acabar numa resposta, só ela é pulada. Cada atraso tira 5 segundos das próximas jogadas, até o mínimo de 10. Jogar no prazo devolve o tempo.')],
+    + '<h3>O relógio</h3>' + p('Por enquanto, não há limite de tempo: cada um pensa o quanto quiser em cada jogada, na troca inicial e nas respostas. O relógio de 20 segundos está suspenso durante os testes e pode voltar.')],
   chakra: ['Chakra', () => p('Chakra é a energia que paga suas cartas e habilidades. O custo aparece no canto de cima da carta.')
     + lista(['Você tem 1 de chakra no primeiro turno, 2 no segundo e assim por diante, até 10.', 'No início do seu turno, ele se recupera por completo.', 'O que sobrar no seu turno ainda pode pagar Respostas no turno do rival.'])
     + '<h3>Reserva</h3>' + p('O chakra que não foi usado vai para a reserva no início do seu próximo turno, até 3. Ela paga <b>só Técnicas e Respostas</b>, inclusive as magias de assinatura, e é gasta primeiro.')
