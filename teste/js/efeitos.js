@@ -318,6 +318,8 @@ async function preludio(novos) {                               // o que acontece
     if (T.M !== minha) return;
   }
   if (window.RINNE_TENSEI && RINNE_TENSEI.pronta) { await RINNE_TENSEI.antes(PINCEL, T, novos, p => { const i = foto.j[p].frente.findIndex(n => n && n.id === 'chuva-nagato'); return i < 0 ? undefined : i; }, (nome, l) => { const o = T.centro(l); rotular(nome, { x: Math.max(80, Math.min(innerWidth - 80, o.x)), y: o.y + o.h * .3 }); }); if (T.M !== minha) return; }   // js/rinne-tensei.js: Força Vital e Sacrifício Final
+  const fere = window.JASHIN && JASHIN.pronta && novos.find(e => e.t === 'sacrificio'), ali = fere && T.lugar(fere.p, fere.slot);   // js/jashin.js: Autossacrifício
+  if (ali) { const o = T.centro(ali); rotular('Autossacrifício', { x: Math.max(80, Math.min(innerWidth - 80, o.x)), y: o.y + o.h * .7 }); await JASHIN.sacrificar(PINCEL, T, fere.p, fere.slot); vibrar(40); if (T.M !== minha) return; }
   const c = novos.find(e => e.t === 'entra' && T.G.j[e.p].frente[e.slot] && C[T.G.j[e.p].frente[e.slot].id].campeao);
   if (c) await campeao(G.j[c.p].frente[c.slot].id);
 }
@@ -345,7 +347,7 @@ const VOO = 760, DEPOIS_DO_JUTSU = 420;                          // a explosão 
 async function queimar(e) {
   const [el, nome] = QUEIMA[e.de.por], E = DE[el], o = e.de.slot === 'deck' ? $(`.terreno.${e.de.p === T.eu ? 'meu' : 'dele'} .zdeck`) : T.lugar(e.de.p, e.de.slot), s = selo(e.p); if (!o || !s) return;
   const A = T.centro(o), n = Math.min(7, 2 + e.v), L = A.w * .5;
-  rotular(nome, A);
+  rotular(nome, e.de.por === 'ritual' ? acima(A) : A);        // o Hidan mostra o próprio dano no meio da carta
   if (e.de.por === 'hosenka' && window.HOSENKA && HOSENKA.pronta) return HOSENKA.lancar(PINCEL, A, () => pontoVida(e.p), e.v);   // js/hosenka.js: uma bola por ponto de dano
   solta({ x: A.x, y: A.y, forma: 'anel', tam: 40, cor: E.c[1], vida: .35 });
   const B0 = pontoVida(e.p), dx = B0.x - A.x, dy = B0.y - A.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
@@ -454,7 +456,8 @@ function depois(r, novos) {                                    // a mesa já mos
   const papeis = window.PAPEL ? PAPEL.contar(PINCEL, T, novos) : null;   // js/papel.js: selos escondidos no deck
   const volta = window.RINNE_TENSEI ? RINNE_TENSEI.contar(PINCEL, T, novos) : null;   // js/rinne-tensei.js: quem volta do cemitério pelo Nagato
   const amarelo = window.RELAMPAGO_AMARELO ? RELAMPAGO_AMARELO.contar(PINCEL, T, novos) : null;   // js/relampago-amarelo.js: a segunda batalha do Minato
-  return Promise.all([ferirJogadores(novos, V), experiencia(r.saem, V), dor, areia, empurrao, kunai, iris, nevoa, papeis, volta, amarelo, cauda, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
+  const imortais = window.JASHIN ? JASHIN.contar(PINCEL, T, novos, rotular) : null;   // js/jashin.js: Imortal, do Hidan
+  return Promise.all([ferirJogadores(novos, V), experiencia(r.saem, V), dor, imortais, areia, empurrao, kunai, iris, nevoa, papeis, volta, amarelo, cauda, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
 
 // ---------- mesa ----------
