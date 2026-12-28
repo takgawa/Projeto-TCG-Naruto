@@ -142,5 +142,5 @@ async function atacar(Q, T, marca, o) {
 function limpar() { for (const a of ativos.values()) a.c.soltar(); ativos.clear(); vistos = new Set(); novos = []; partida = ultima = null; }
 addEventListener('resize', () => { if (ultima && ativos.size) mesa(...ultima); });
 folha.decode().then(() => { if (ultima) mesa(...ultima); }).catch(() => { /* fica só a etiqueta */ });
-return { mesa, contar, marcado, atacar, limpar, get pronta() { return pronta(); } };
+return { mesa, contar, marcado, atacar, limpar, clarao, get pronta() { return pronta(); } };
 })();
