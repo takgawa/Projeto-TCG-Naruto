@@ -9,7 +9,7 @@ const pausa = T.pausa, C = T.C;
 let ligado = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 try { const g = localStorage.getItem('efeitos'); if (g) ligado = g === 'completos'; } catch (e) { /* sem armazenamento */ }
 const aplicar = () => document.body.classList.toggle('calmo', !ligado); aplicar();
-function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); } clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); }
+function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); } clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); }
 const vibrar = p => { if (ligado && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* aparelho sem vibração */ } };
 
 // ---------- partículas (uma só tela, parada quando vazia) ----------
@@ -199,7 +199,7 @@ let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
   const G = T.G;
   foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes, leitura: n.leitura, veneno: n.veneno }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva })), fase: G.fase };
-  clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
+  clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
 }
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
 const portoes = () => { if (window.PORTOES && T.M && !$('#mesa').hidden) window.PORTOES.mesa(T, !ligado); };   // js/portoes.js: aura do Rock Lee e do Maito Gai
@@ -208,6 +208,7 @@ const hiraishin = () => { if (window.HIRAISHIN && T.M && !$('#mesa').hidden) HIR
 const caixoes = () => { if (window.CAIXAO_DE_AREIA && T.M && !$('#mesa').hidden) CAIXAO_DE_AREIA.mesa(T, !ligado); };   // js/caixao-de-areia.js: ninja preso pelo Gaara
 const fogoNegro = () => { if (window.AMATERASU && T.M && !$('#mesa').hidden) AMATERASU.mesa(T, !ligado); };   // js/amaterasu.js: ninjas em chamas negras
 const nevoas = () => { if (window.NEVOA_VENENOSA && T.M && !$('#mesa').hidden) NEVOA_VENENOSA.mesa(T, !ligado); };   // js/nevoa-venenosa.js: ninjas envenenados
+const rinne = () => { if (window.RINNE_TENSEI && T.M && !$('#mesa').hidden) RINNE_TENSEI.mesa(T, !ligado); };   // js/rinne-tensei.js: a estátua ao fundo, durante o Sacrifício Final
 /* Hanzō: o que ele fez pode resolver só depois de uma resposta do rival, então fica guardado até o veneno pegar. */
 let doHanzo = null, nevoaNoCampo = null;
 function venenoDoHanzo(novos) {
@@ -301,6 +302,7 @@ async function preludio(novos) {                               // o que acontece
     if (sopra) { if (a && b) await IBUSE.soprar(PINCEL, T, a, b); } else await IBUSE.invocar(PINCEL, T, h.p, h.slot);
     if (T.M !== minha) return;
   }
+  if (window.RINNE_TENSEI && RINNE_TENSEI.pronta) { await RINNE_TENSEI.antes(PINCEL, T, novos, p => { const i = foto.j[p].frente.findIndex(n => n && n.id === 'chuva-nagato'); return i < 0 ? undefined : i; }, (nome, l) => { const o = T.centro(l); rotular(nome, { x: Math.max(80, Math.min(innerWidth - 80, o.x)), y: o.y + o.h * .3 }); }); if (T.M !== minha) return; }   // js/rinne-tensei.js: Força Vital e Sacrifício Final
   const c = novos.find(e => e.t === 'entra' && T.G.j[e.p].frente[e.slot] && C[T.G.j[e.p].frente[e.slot].id].campeao);
   if (c) await campeao(G.j[c.p].frente[c.slot].id);
 }
@@ -403,11 +405,11 @@ function copiarJutsu(p, c, V, copias) {
 function depois(r, novos) {                                    // a mesa já mostra o estado novo
   if (!r) return; const G = T.G, V = r.foto;
   const g = window.ESCUDO_DE_AREIA && novos.find(e => e.t === 'impacto' && e.escudo), caido = g && r.saem.find(s => s.p !== g.p && s.slot === g.alvo), espera = g ? ESCUDO_DE_AREIA.golpear(caido && caido.k) : 0;
-  r.saem.forEach(s => { const volta = novos.some(e => e.t === 'devolve' && e.p === s.p && e.slot === s.slot), some = () => window.CAIXAO_DE_AREIA && CAIXAO_DE_AREIA.despedacar(PINCEL, s.p, s.slot, s.k) ? null : volta ? voar(s.k, s.p === T.eu) : s.cinzas ? virarCinzas(s.k) : desfazer(s.k, C[s.id].pais === 'vento' && !s.negro, s.negro); if (window.SHINRA_TENSEI && SHINRA_TENSEI.empurra(s.p, s.slot) && !volta) s.cair = some; else if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && !volta && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
+  r.saem.forEach(s => { const volta = novos.some(e => e.t === 'devolve' && e.p === s.p && e.slot === s.slot), some = () => window.CAIXAO_DE_AREIA && CAIXAO_DE_AREIA.despedacar(PINCEL, s.p, s.slot, s.k) ? null : window.RINNE_TENSEI && RINNE_TENSEI.banido(novos, s) ? RINNE_TENSEI.banir(PINCEL, s.k) : volta ? voar(s.k, s.p === T.eu) : s.cinzas ? virarCinzas(s.k) : desfazer(s.k, C[s.id].pais === 'vento' && !s.negro, s.negro); if (window.SHINRA_TENSEI && SHINRA_TENSEI.empurra(s.p, s.slot) && !volta) s.cair = some; else if (s === caido && espera) setTimeout(() => { if (boa()) some(); }, espera); else some(); const z = !C[s.id].ficha && !volta && $(`.terreno.${s.p === T.eu ? 'meu' : 'dele'} .zcem`); if (z) z.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2)', transform: 'scale(1.12)' }, { filter: 'none', transform: 'none' }], { duration: 420, delay: 620 }); });
   let k = 0; const caiu = new Set(), copias = [];
   novos.forEach(e => {
     const n = typeof e.slot === 'number' && G.j[e.p].frente[e.slot], l = e.slot !== undefined && T.lugar(e.p, e.slot), c = l && T.centro(l); if (!c) return;
-    if (e.t === 'entra' && n && !caiu.has(n.uid)) { caiu.add(n.uid); pousar(e.p, e.slot, n.id, k++); }
+    if (e.t === 'entra' && n && !caiu.has(n.uid)) { caiu.add(n.uid); if (!(window.RINNE_TENSEI && RINNE_TENSEI.ergue(novos, e.p, e.slot))) pousar(e.p, e.slot, n.id, k++); }
     if (e.t === 'barreira') { const quebra = () => { for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), v = rnd(60, 260); solta({ x: c.x + Math.cos(a) * c.w * .4, y: c.y + Math.sin(a) * c.h * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, g: 520, vida: rnd(.45, .8), tam: rnd(4, 11), cor: um(['#8fdcffaa', '#c8f0ffaa', '#5fb8e8aa']), forma: 'caco', giro: rnd(0, 6), vg: rnd(-9, 9), firme: true }); } solta({ x: c.x, y: c.y, forma: 'anel', tam: 46, cor: '#bfeaff', vida: .35 }); }; if (!(window.SHINRA_TENSEI && SHINRA_TENSEI.depoisDaBorda(e.p, e.slot, c, quebra))) quebra(); }
     if (e.t === 'cura') for (let i = 0; i < 14; i++) solta({ x: c.x + rnd(-c.w * .45, c.w * .45), y: c.y + rnd(0, c.h * .5), vy: rnd(-90, -35), vida: rnd(.5, 1), tam: i % 3 ? rnd(3, 7) : rnd(8, 13), cor: um(VERDE), luz: i % 3 ? 1 : 0, forma: i % 3 ? 'bola' : 'mais', atraso: rnd(0, .25) });
     if (e.t === 'preso' && n && n.ilusao && window.GENJUTSU && GENJUTSU.pronta) { GENJUTSU.atingir(PINCEL, l, c, copiar(l.querySelector('.carta'))); if (e.p === T.eu && !T.assistindo) { GENJUTSU.susto($('#efeitos')); vibrar(40); } }   // js/genjutsu.js
@@ -433,7 +435,8 @@ function depois(r, novos) {                                    // a mesa já mos
   const olho = window.COPIA_DO_KAKASHI && COPIA_DO_KAKASHI.pronta && novos.find(e => e.t === 'copiou'), daqui = olho && (() => T.lugar(olho.de.p, olho.de.slot)), ali = olho && (() => T.lugar(olho.p, olho.slot));   // js/copia-do-kakashi.js
   if (olho && daqui() && ali()) { rotular('Olho que Copia', acima(T.centro(ali()))); copias.push(COPIA_DO_KAKASHI.palavra(PINCEL, T, daqui, ali, MOTOR.PALAVRAS[olho.id])); }
   const papeis = window.PAPEL ? PAPEL.contar(PINCEL, T, novos) : null;   // js/papel.js: selos escondidos no deck
-  return Promise.all([ferirJogadores(novos, V), dor, areia, empurrao, kunai, iris, nevoa, papeis, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
+  const volta = window.RINNE_TENSEI ? RINNE_TENSEI.contar(PINCEL, T, novos) : null;   // js/rinne-tensei.js: quem volta do cemitério pelo Nagato
+  return Promise.all([ferirJogadores(novos, V), dor, areia, empurrao, kunai, iris, nevoa, papeis, volta, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
 
 // ---------- mesa ----------
@@ -448,7 +451,7 @@ function clima() {
   const oito = !!G && !G.fim && G.j.some(P => P.frente.some(n => n && n.caudas === 8)), pouca = !!G && !G.fim && !T.assistindo && G.j[T.eu].vida <= 5;
   bordas.className = oito ? 'oito' : pouca ? 'pouca' : '';
 }
-function limpar() { foto = null; compras.clear(); voando[0] = voando[1] = 0; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.CIRCULO_DA_MALDICAO) CIRCULO_DA_MALDICAO.limpar(); if (window.AMATERASU) AMATERASU.limpar(); if (window.CAIXAO_DE_AREIA) CAIXAO_DE_AREIA.limpar(); if (window.HIRAISHIN) HIRAISHIN.limpar(); if (window.NEVOA_VENENOSA) NEVOA_VENENOSA.limpar(); doHanzo = nevoaNoCampo = null; clima(); }
+function limpar() { foto = null; compras.clear(); voando[0] = voando[1] = 0; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.CIRCULO_DA_MALDICAO) CIRCULO_DA_MALDICAO.limpar(); if (window.AMATERASU) AMATERASU.limpar(); if (window.CAIXAO_DE_AREIA) CAIXAO_DE_AREIA.limpar(); if (window.HIRAISHIN) HIRAISHIN.limpar(); if (window.NEVOA_VENENOSA) NEVOA_VENENOSA.limpar(); if (window.RINNE_TENSEI) RINNE_TENSEI.limpar(); doHanzo = nevoaNoCampo = null; clima(); }
 const seguro = f => async (...a) => { try { return await f(...a); } catch (e) { console.warn('efeito', e); } };   // um efeito com defeito não pode parar o duelo
 const seguroJa = f => (...a) => { try { return f(...a); } catch (e) { console.warn('efeito', e); return null; } };
 return { get ligado() { return ligado; }, trocar, limpar, acompanhar: seguroJa(() => { if (window.CAUDAS) window.CAUDAS.acompanhar(); if (window.PORTOES) window.PORTOES.acompanhar(); }), guardar: seguroJa(guardar), preludio: seguro(preludio), antes: seguroJa(antesDeMudar), depois: seguroJa(depois), rastro: seguroJa(rastro), escudo: seguroJa(escudo), marcado: seguroJa(e => ligado && !document.hidden && e.alvo === 'jogador' && window.HIRAISHIN ? HIRAISHIN.marcado(e.p, e.slot) : null), hiraishin: seguro((marca, o) => HIRAISHIN.atacar(PINCEL, T, marca, o)), get escudado() { return !!window.ESCUDO_DE_AREIA && ESCUDO_DE_AREIA.ativo; }, impacto: seguroJa(impacto), golpeFinal: seguro(p => ligado && !document.hidden ? golpeFinal(p) : null) };

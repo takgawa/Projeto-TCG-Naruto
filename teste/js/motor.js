@@ -435,7 +435,7 @@ function criarPartida(cfg) {
     [DEVOTO]: dorAliada,
     [TESOUREIRO]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.amaterasu && x.hp < maxHp(x)), 'cura', 'Kakuzu: um aliado recupera todo o HP'); if (a) { curar(a, maxHp(a)); reg(`${nome(a)} recupera todo o HP.`); } },
     [MEDICA]: function* (p, n) { const a = yield* escolher(p, ninjas(p).filter(x => x !== n && !x.amaterasu && x.hp < maxHp(x)), 'cura', 'Médica de Ame: cure 3 de HP de um aliado'); if (a) { curar(a, 3); reg(`Médica de Ame cuida de ${nome(a)}.`); } },
-    [NAGATO]: function* (p) { if (!livres(p).length) return; const id = yield* escolherDoCemiterio(p, reviviveis(p, RINNE), 'Rinne Tensei: quem volta com o HP cheio?'); if (id) reviver(p, id); },
+    [NAGATO]: function* (p) { if (!livres(p).length) return; const id = yield* escolherDoCemiterio(p, reviviveis(p, RINNE), 'Rinne Tensei: quem volta com o HP cheio?'); if (id) reviver(p, id, 0, 'Rinne Tensei'); },
     [HANZO]: function* (p) { ninjas(1 - p).forEach(envenenar); },
     'chuva-salamandra-ancia': function* (p) { ninjas(1 - p).filter(x => x.veneno).forEach(x => dano(x, 2, { modo: 'efeito' })); },
     'chuva-cacador-de-recompensas': function* (p) {
@@ -502,16 +502,16 @@ function criarPartida(cfg) {
     return (yield pedir(p, 'escolha', ids.map(i => ({ k: 'busca', id: i, txt: `${C[i].nome} [${C[i].custo}]` })), txt, { prop: 'reviver', hp })).id;
   }
   // hp: com quanto ele volta, se não for com o HP cheio. O Vínculo da Vida soma 2, sem passar do HP original.
-  function reviver(p, id, hp) {
+  function reviver(p, id, hp, por) {                           // por: só para a tela saber o que animar
     const P = G.j[p], i = P.cemiterio.lastIndexOf(id), l = livres(p);
     if (i < 0 || !l.length || (C[id].campeao && ninjas(p).some(n => n.id === id))) { reg(`${C[id].nome} não consegue voltar.`); return; }
     P.cemiterio.splice(i, 1); reg(`${C[id].nome} volta do cemitério de ${quem(p)}.`);
-    const n = entrar(p, id, l[0]); if (hp) n.hp = Math.min(def(n).hp, hp + (P.tras.some(s => s && s.id === VINCULO) ? 2 : 0));
+    const n = entrar(p, id, l[0]); if (por) ev({ t: 'revive', p, slot: n.slot, por, fraco: !!hp }); if (hp) n.hp = Math.min(def(n).hp, hp + (P.tras.some(s => s && s.id === VINCULO) ? 2 : 0));
   }
   // Rinne Tensei, no início do turno: um dos que caíram desde o começo do turno anterior do dono. Quem já saiu do cemitério não conta.
   function* rinneTensei(p, caidos) {
     const ids = livres(p).length ? reviviveis(p, RINNE).filter(i => caidos.includes(i)) : [], id = yield* escolherDoCemiterio(p, ids, 'Rinne Tensei: quem volta com 1 de HP?', 1);
-    if (id) reviver(p, id, 1);
+    if (id) reviver(p, id, 1, 'Rinne Tensei');
   }
 
   // Esferas de Vácuo: o jogador distribui os 3 pontos ao jogar, um por vez; cada ninja recebe o total dele de uma vez só.
@@ -563,7 +563,7 @@ function criarPartida(cfg) {
     [ass(NAGATO)]: { pode: p => reviviveis(p, 99).length > 0, fx: function* (p) {
       const n = ninjas(p).find(x => x.id === NAGATO), P = G.j[p]; if (!n) { reg('Sem o Nagato em campo, o Sacrifício Final falha.'); return; }
       P.frente[n.slot] = null; ev({ t: 'morte', p, slot: n.slot }); soltarEquipes(n); P.banidas = (P.banidas || []).concat(NAGATO); auras(); reg('Nagato dá a própria vida e é banido.');
-      for (let i = 1; i <= 3 && livres(p).length; i++) { const id = yield* escolherDoCemiterio(p, reviviveis(p, 99), `Sacrifício Final: quem volta à vida? (${i} de 3)`); if (!id) break; reviver(p, id); }
+      for (let i = 1; i <= 3 && livres(p).length; i++) { const id = yield* escolherDoCemiterio(p, reviviveis(p, 99), `Sacrifício Final: quem volta à vida? (${i} de 3)`); if (!id) break; reviver(p, id, 0, 'Sacrifício Final'); }
     } },
     [ass(HANZO)]: { fx: function* (p) { criar(p, IBUSE, 1); ninjas(1 - p).forEach(envenenar); } },
     [RAJADA]: { alvos: p => ateCusto(p, 2), prop: 'devolver', fx: function* (p, a) { devolver(a, p); } },
