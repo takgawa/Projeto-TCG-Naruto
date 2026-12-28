@@ -197,7 +197,7 @@ function criarPartida(cfg) {
     // Núcleo Vivo: salva na hora, uma vez por entrada em campo. A marionete que cai no lugar dele é escolhida logo depois do golpe, em limpar().
     if (n.hp <= 0 && n.id === SASORI && !n.nucleo && efetivo(n)) {
       const l = marionetes(n.dono);
-      if (l.length) { n.nucleo = true; n.hp = 1; nucleos.push({ n, l }); }
+      if (l.length) { n.nucleo = true; n.hp = 1; nucleos.push({ n, l }); ev({ t: 'nucleo', p: n.dono, slot: n.slot }); }
     }
     if (n.hp <= 0) n.golpe = o;
     else if (n.id === NARUTO && era) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(n)) ganharCauda(n, false); });
@@ -257,9 +257,9 @@ function criarPartida(cfg) {
     limparMortos();                                      // primeiro saem os que caíram no golpe
     while (nucleos.length) {
       const { n, l } = nucleos.shift(), v = maisFraca(l.filter(emCampo));
-      if (v.length < l.length) continue;                 // uma delas já caiu no mesmo golpe: foi ela no lugar dele
+      if (v.length < l.length) { ev({ t: 'nucleoCai', p: n.dono, slot: l.find(m => !emCampo(m)).slot }); continue; }   // uma delas já caiu no mesmo golpe: foi ela no lugar dele. Os avisos nucleo e nucleoCai são só para a tela
       const m = yield* escolher(n.dono, v, 'sacrificio', 'Núcleo Vivo: qual marionete cai no lugar do Sasori?');
-      m.hp = 0; m.golpe = {}; reg(`Núcleo Vivo: ${nome(m)} é destruída no lugar de Sasori.`); limparMortos();
+      ev({ t: 'nucleoCai', p: n.dono, slot: m.slot }); m.hp = 0; m.golpe = {}; reg(`Núcleo Vivo: ${nome(m)} é destruída no lugar de Sasori.`); limparMortos();
     }
   }
   // Equipamentos de quem sai de campo: cemitério, ou a mão do dono se era marionete e o Kankurō continua de pé.
