@@ -46,5 +46,5 @@ function contar(Q, T, V, novos) {
   }));
   return Promise.all(l);
 }
-return { get pronta() { return folha.complete && folha.naturalWidth > 0; }, contar };
+return { get pronta() { return folha.complete && folha.naturalWidth > 0; }, contar, celula, brilho, fundo, anel, COMPLETA, ACESA };   // js/copia-do-kakashi.js usa a mesma íris
 })();

@@ -585,6 +585,8 @@ body:not(.calmo) .dorDividida .num{animation-delay:.2s;animation-fill-mode:both}
 .hiraChao{position:absolute;z-index:1;pointer-events:none;opacity:.8}.hiraChao canvas{display:block;width:100%;height:100%}
 /* Leitura do Sharingan (js/sharingan.js): a íris gira na frente do Sasuke e só depois aparece o dano que sobrou. */
 body:not(.calmo) .lendo .num{animation-delay:.58s;animation-fill-mode:both}
+/* Mil Jutsus do Kakashi (js/copia-do-kakashi.js): a cópia sai do olho ainda em brasa */
+.copiada{filter:drop-shadow(0 0 12px #ff2a1a)}.copiada .frente{position:absolute;inset:0}.copiada .chama{position:absolute;inset:0;background:radial-gradient(circle,#ffd9c8,#ff3b26 45%,#7a0a10);mix-blend-mode:screen}
 /* Névoa Venenosa e Ibuse do Hanzō (js/nevoa-venenosa.js e js/ibuse.js): o resto da névoa atrás de toda a fileira e dentro da carta */
 .nevoaAtras,.nevoaDentro{position:absolute;pointer-events:none;max-width:none}
 .nevoaAtras{z-index:0}.esperaNevoa .marca.ruim{visibility:hidden}

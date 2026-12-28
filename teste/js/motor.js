@@ -658,6 +658,7 @@ function criarPartida(cfg) {
       let id = l[0];
       if (l.length > 1) id = (yield pedir(n.dono, 'escolha', l.map(i => ({ k: 'palavra', id: i, txt: PALAVRAS[i] })), `Olho que Copia: o que copiar de ${nome(a)}?`, { prop: 'palavra', de: n.uid })).id;
       n.copias.push({ id, ate: G.j[n.dono].turnos + 1 }); if (id === 'barreira') n.barreira = true;
+      ev({ t: 'copiou', p: n.dono, slot: n.slot, de: { p: a.dono, slot: a.slot }, id });   // só para a animação
       reg(`${nome(n)} copia ${PALAVRAS[id]} de ${nome(a)}.`);
     } },
     [GAARA]: { alvos: n => ninjas(1 - n.dono), fx: function* (n, a) {
