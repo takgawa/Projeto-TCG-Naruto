@@ -115,6 +115,9 @@ function entrarSala(s) {
   prepararSala();
 }
 // ---------- relógio da jogada ----------
+/* Suspenso a pedido do dono do projeto, para testar sem pressa. Para religar: true aqui, a parte "O relógio" de js/regras.js,
+   a seção 13.3 das regras e um número a mais em VERSAO, de js/rede.js. */
+const RELOGIO_LIGADO = false;
 /* Cada pedido do motor tem o seu prazo, que só começa quando a animação acaba.
    Online, quem joga conta o próprio tempo. O rival conta junto e, se o outro aparelho sumiu, encerra por ele:
    FOLGA depois do prazo se viu a contagem começar, SEM_SINAL se nem isso chegou. */
@@ -123,7 +126,7 @@ let prazo = null;
 const esgotou = () => !!(prazo && prazo.pedido && M && prazo.M === M && prazo.n === M.respostas.length);
 function contar() {
   const q = M && M.pedido, agora = Date.now(), n = M ? M.respostas.length : 0;
-  if (!q || M.G.fim || REPLAY_.ligado || !rede && q.j !== eu) { prazo = null; pintarTempo(); return; }
+  if (!RELOGIO_LIGADO || !q || M.G.fim || REPLAY_.ligado || !rede && q.j !== eu) { prazo = null; pintarTempo(); return; }
   if (!prazo || prazo.M !== M || prazo.n !== n) prazo = { M, n, j: q.j, lim: M.G.j[q.j].tempo * 1000, usado: 0, ult: agora, comecou: false, visto: false, pedido: false };
   const p = prazo, meu = p.j === eu && !assistindo, passou = Math.max(0, agora - p.ult); p.ult = agora;
   if (!p.comecou) {
