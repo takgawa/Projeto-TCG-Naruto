@@ -193,7 +193,7 @@ function criarPartida(cfg) {
       if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'circulo', de: { p: n.dono, slot: n.slot, por: 'circulo' } }); } });   // de: só para a animação
     }
     if (n.hp <= 0 && n.id === HIDAN && !n.imortal && efetivo(n)) { n.imortal = true; n.hp = 1; ev({ t: 'imortal', p: n.dono, slot: n.slot }); reg('Hidan é imortal: continua de pé com 1 de vida.'); }
-    if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); reg(`${nome(n)} perde um Coração Roubado e continua de pé.`); }
+    if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); ev({ t: 'coracao', p: n.dono, slot: n.slot, v: -1 }); reg(`${nome(n)} perde um Coração Roubado e continua de pé.`); }
     // Núcleo Vivo: salva na hora, uma vez por entrada em campo. A marionete que cai no lugar dele é escolhida logo depois do golpe, em limpar().
     if (n.hp <= 0 && n.id === SASORI && !n.nucleo && efetivo(n)) {
       const l = marionetes(n.dono);
@@ -248,7 +248,7 @@ function criarPartida(cfg) {
   }
 
   const fortalecer = (n, v) => { n.atkB += v; n.hpB += v; n.hp += v; };
-  function roubarCoracao(k) { if (k.coracoes < CORACOES.max) { k.coracoes++; reg(`Kakuzu ganha um Coração Roubado (${k.coracoes}).`); } }
+  function roubarCoracao(k) { if (k.coracoes < CORACOES.max) { k.coracoes++; ev({ t: 'coracao', p: k.dono, slot: k.slot, v: 1 }); reg(`Kakuzu ganha um Coração Roubado (${k.coracoes}).`); } }
   const nucleos = [];                                    // Sasoris salvos agora, com as marionetes que ele tinha na hora
   const maisFraca = l => l.slice().sort((x, y) => atk(x) + x.hp - atk(y) - y.hp || def(x).custo - def(y).custo);
   // Toda limpeza de derrotados passa por aqui. Com uma marionete só, ela cai sem perguntar; a mais fraca vem primeiro, para quem deixa o tempo acabar.
