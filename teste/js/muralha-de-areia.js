@@ -94,9 +94,11 @@ function erguer(Q, T, p) {
     });
   };
   const fim = Q.correr(total, (k, dt) => { if (T.M === minha) desenha(k * total, dt); });
-  caindo = { M: minha, fim: Promise.race([fim, T.pausa(total + 200)]) }; return T.pausa(PRONTA + 60);
+  caindo = { M: minha, p, ini: performance.now(), quando: s => { const q = T.lugar(p, s); return q ? espera(T.centro(q)) + VOLTA * .6 : 0; }, fim: Promise.race([fim, T.pausa(total + 200)]) }; return T.pausa(PRONTA + 60);
 }
+/* Quanto falta para a areia envolver o ninja, em ms: é quando js/barreira.js fecha a moldura dele. */
+function falta(p, s) { const c = caindo; return c && c.p === p ? Math.max(0, c.ini + c.quando(s) - performance.now()) : 0; }
 /* Chamada depois de a mesa mudar: a jogada seguinte espera a areia baixar. */
 function contar(T) { const c = caindo; caindo = null; return c && c.M === T.M ? c.fim : null; }
-return { erguer, contar, get pronta() { return pronta(); } };
+return { erguer, contar, falta, get pronta() { return pronta(); } };
 })();

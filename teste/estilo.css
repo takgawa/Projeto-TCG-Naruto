@@ -1070,3 +1070,5 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 /* Noite Gai (js/noite-gai.js): parado, o dragão fica atrás de todas as cartas; ao se formar, por cima das vizinhas */
 .telaDragao{position:absolute;pointer-events:none;max-width:none}.telaDragao.naFrente{z-index:3}
 .comDragao:not(.flutua){z-index:4}
+/* Barreira ativa (js/barreira.js) */
+.telaBarreira{position:absolute;z-index:2;pointer-events:none;max-width:none}.comBarreira .carta.barreira{outline:none}
