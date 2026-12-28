@@ -875,7 +875,7 @@ function desenhar() {
   if (G.fim && $('.simNao')) fecharCamada();                   // a partida acabou antes da resposta
   if (REPLAY_.ligado) return;                                  // sem perguntas nem tela de fim
   if (minhaVez() && q.tipo === 'mulligan') telaTroca();
-  else if (G.fim) setTimeout(telaFim, (FX.ligado && G.fim.vencedor >= 0 ? 1500 : 700) + voa);
+  else if (G.fim) setTimeout(telaFim, (FX.ligado && G.fim.vencedor >= 0 ? FX.esperaFim : 700) + voa);
 }
 const abrir = h => { $('#camada').innerHTML = `<div class="folha" role="dialog">${M && M.pedido ? tempoHTML(eu) : ''}${h}</div>`; $('#camada').hidden = false; pintarTempo(); };
 const fecharCamada = () => { cartaAberta = null; SEGURAR.fechar(); $('#camada').hidden = true; };
