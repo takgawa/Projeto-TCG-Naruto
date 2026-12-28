@@ -651,7 +651,7 @@ function criarPartida(cfg) {
     [TEMARI]: { alvos: n => ateCusto(n.dono, 3 + n.luas), fx: function* (n, a) { devolver(a, n.dono); reg('A lufada fere todos os outros ninjas em campo.'); todos().filter(x => x !== n).forEach(x => dano(x, 1, { por: n, modo: 'habilidade' })); } },
     [MINATO]: { alvos: n => ninjas(n.dono).filter(x => x !== n && !x.hira), fx: function* (n, a) { a.hira = true; } },
     [SASUKE]: { pode: n => !n.leitura, fx: function* (n) { if (emCampo(n)) n.leitura = true; } },
-    [RASA]: { pode: n => G.j[n.dono].maxCh < 10, fx: function* (n) { maisChakra(n.dono); } },
+    [RASA]: { pode: n => G.j[n.dono].maxCh < 10, fx: function* (n) { maisChakra(n.dono); ev({ t: 'garimpo', p: n.dono, slot: n.slot }); } },   // garimpo: só para a animação
     [SABIO]: { pode: n => livres(n.dono).length > 0, fx: function* (n) { criar(n.dono, CLONE, 2); } },
     [COPIA]: { alvos: n => ninjas(1 - n.dono).filter(a => copiaveis(n, a).length), fx: function* (n, a) {
       const l = emCampo(n) ? copiaveis(n, a) : []; if (!l.length) return;
