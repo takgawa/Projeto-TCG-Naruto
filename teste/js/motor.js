@@ -587,7 +587,7 @@ function criarPartida(cfg) {
     [ass(ITACHI)]: { alvos: qualquer, prop: 'dano', valor: () => 3, fx: function* (p, a) { a.amaterasu = true; dano(a, 3, { modo: 'tecnica' }); } },
     [ass(LEE)]: { alvos: p => ninjas(p).filter(n => n.id === LEE), prop: 'buff', fx: function* (p, a) { a.duplo = true; a.lotus = true; } },
     [ass(GAI)]: { alvos: qualquer, prop: 'dano', valor: () => 2, fx: function* (p, a) { const viz = vizinhos(a); dano(a, 2, { modo: 'tecnica' }); viz.forEach(n => dano(n, 1, { modo: 'tecnica' })); } },
-    [ass(GAARA)]: { fx: function* (p) { ninjas(p).forEach(n => { n.barreira = true; }); } },
+    [ass(GAARA)]: { fx: function* (p) { ninjas(p).forEach(n => { n.barreira = true; }); ev({ t: 'muralha', p }); } },   // muralha: só para a animação
     [ass(RASA)]: { fx: function* (p) { ninjas(1 - p).forEach(n => dano(n, 3, { modo: 'tecnica' })); } },
   };
   const maisChakra = p => { const P = G.j[p]; P.maxCh = Math.min(10, P.maxCh + 1); };

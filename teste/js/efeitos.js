@@ -318,6 +318,8 @@ async function preludio(novos) {                               // o que acontece
     if (T.M !== minha) return;
   }
   if (window.RINNE_TENSEI && RINNE_TENSEI.pronta) { await RINNE_TENSEI.antes(PINCEL, T, novos, p => { const i = foto.j[p].frente.findIndex(n => n && n.id === 'chuva-nagato'); return i < 0 ? undefined : i; }, (nome, l) => { const o = T.centro(l); rotular(nome, { x: Math.max(80, Math.min(innerWidth - 80, o.x)), y: o.y + o.h * .3 }); }); if (T.M !== minha) return; }   // js/rinne-tensei.js: Força Vital e Sacrifício Final
+  const muralha = window.MURALHA_DE_AREIA && MURALHA_DE_AREIA.pronta && novos.find(e => e.t === 'muralha');   // js/muralha-de-areia.js: a mesa muda atrás dela
+  if (muralha) { vibrar(40); await MURALHA_DE_AREIA.erguer(PINCEL, T, muralha.p); if (T.M !== minha) return; }
   const c = novos.find(e => e.t === 'entra' && T.G.j[e.p].frente[e.slot] && C[T.G.j[e.p].frente[e.slot].id].campeao);
   if (c) await campeao(G.j[c.p].frente[c.slot].id);
 }
@@ -454,7 +456,8 @@ function depois(r, novos) {                                    // a mesa já mos
   const papeis = window.PAPEL ? PAPEL.contar(PINCEL, T, novos) : null;   // js/papel.js: selos escondidos no deck
   const volta = window.RINNE_TENSEI ? RINNE_TENSEI.contar(PINCEL, T, novos) : null;   // js/rinne-tensei.js: quem volta do cemitério pelo Nagato
   const amarelo = window.RELAMPAGO_AMARELO ? RELAMPAGO_AMARELO.contar(PINCEL, T, novos) : null;   // js/relampago-amarelo.js: a segunda batalha do Minato
-  return Promise.all([ferirJogadores(novos, V), experiencia(r.saem, V), dor, areia, empurrao, kunai, iris, nevoa, papeis, volta, amarelo, cauda, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
+  const muralha = window.MURALHA_DE_AREIA ? MURALHA_DE_AREIA.contar(T) : null;   // js/muralha-de-areia.js
+  return Promise.all([ferirJogadores(novos, V), experiencia(r.saem, V), dor, areia, empurrao, kunai, iris, nevoa, papeis, volta, amarelo, muralha, cauda, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
 
 // ---------- mesa ----------
