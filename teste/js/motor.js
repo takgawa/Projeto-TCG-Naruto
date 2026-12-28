@@ -907,7 +907,7 @@ function criarPartida(cfg) {
   // O combate em si, depois das respostas. puxado: Banshō Ten'in, que não conta como ataque (sem Golpe em Área, Genjutsu nem Sobrepujar).
   function* golpear(att, alvo, ctx, primeiro) {
     const p = att.dono, O = G.j[1 - p];
-    ev({ t: 'impacto', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador', escudo: ctx.escudo });   // escudo: só para a animação
+    ev({ t: 'impacto', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador', escudo: ctx.escudo, puxado: !!ctx.puxado });   // escudo e puxado: só para a animação
     const forca = n => atk(n) + (ctx.bonus.get(n.uid) || 0);
     if (!alvo) { danoJogador(1 - p, forca(att)); if (forca(att) > 0) marDePapel(att); yield* rodarFila(); return; }
 
