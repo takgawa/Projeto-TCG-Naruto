@@ -254,7 +254,6 @@ function tremer(e, ux, uy) {                                   // a mesa e o alv
 async function investida(e, mostrar) {
   const a = lugar(e.p, e.slot), b = lugar(1 - e.p, e.alvo);
   if (!a || !b || !a.querySelector('.carta')) { mostrar(); return; }
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { seta(centro(a), centro(b)); await pausa(500); semSeta(); mostrar(); return; }
   const pn = $('.painel'); if (pn) pn.remove();
   a.classList.remove('flutua');
   const A = centro(a), B = centro(b), dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
@@ -267,6 +266,7 @@ async function investida(e, mostrar) {
     if (M.G.fim && M.G.fim.vencedor >= 0) { await bateu; await FX.golpeFinal(A); }
     return;
   }
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { seta(centro(a), centro(b)); await pausa(500); semSeta(); mostrar(); return; }
   a.style.zIndex = 24; b.classList.add('mirado'); seta(A, B); const dragao = FX.acompanhar(e); if (e.escudo) FX.escudo(1 - e.p, e.alvo);
   const minha = M, T = (x, y, s, r) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
   // flutua
