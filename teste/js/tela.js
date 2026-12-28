@@ -259,6 +259,14 @@ async function investida(e, mostrar) {
   a.classList.remove('flutua');
   const A = centro(a), B = centro(b), dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
   const d = Math.max(0, L - (e.alvo === 'jogador' ? A.h * .35 : A.h * .55)), X = ux * d, Y = uy * d, giro = Math.max(-14, Math.min(14, ux * 16));
+  if (e.puxado && FX.puxa) {                                   // Banshō Ten'in: quem atravessa a mesa é o rival, até o Caminho (js/atracao.js)
+    const minha = M; let bateu = null;
+    const bater = p => { explosao(p); FX.impacto(a.querySelector('.carta').dataset.id, p); bateu = mostrar() || Promise.resolve(); $('#mesa').animate([0, -7, 5, -3, 0].map(i => ({ transform: `translate(${ux * i}px,${uy * i}px)` })), { duration: 260 }); return lugar(1 - e.p, e.alvo); };
+    semSeta(); await FX.puxar(e, { a, b, bater });
+    if (M !== minha) return; if (!bateu) bater(B);             // o efeito falhou no meio: o golpe aparece mesmo assim
+    if (M.G.fim && M.G.fim.vencedor >= 0) { await bateu; await FX.golpeFinal(A); }
+    return;
+  }
   a.style.zIndex = 24; b.classList.add('mirado'); seta(A, B); const dragao = FX.acompanhar(e); if (e.escudo) FX.escudo(1 - e.p, e.alvo);
   const minha = M, T = (x, y, s, r) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
   // flutua
