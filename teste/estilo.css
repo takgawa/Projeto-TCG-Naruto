@@ -562,6 +562,8 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 .abrindoCirculo:not(.flutua){z-index:4}
 .riscando>.carta{filter:brightness(.62)}.lugar>.carta{transition:filter .4s}
 body:not(.calmo) .dorDividida .num{animation-delay:.2s;animation-fill-mode:both}
+/* Autossacrifício (js/jashin.js): o número aparece quando a lança se desfaz */
+body:not(.calmo) .cravado .num{animation-delay:.24s;animation-fill-mode:both}
 /* Caixão de Areia do Gaara (js/caixao-de-areia.js): o casulo por cima da carta; a areia que fica, atrás dela, no lugar dos raios */
 .caixaoFrente,.caixaoResto{position:absolute;pointer-events:none;max-width:none}
 .caixaoFrente{z-index:3}
@@ -1065,3 +1067,6 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 /* Lótus Primária do Rock Lee (js/lotus.js): as faixas ficam atrás da carta; subindo e caindo, passam também na frente */
 .lotusFaixa{position:absolute;z-index:-1;pointer-events:none;max-width:none}.lotusFaixa.naFrente{z-index:3}
 .lugar:has(>.lotusFaixa.naFrente):not(.flutua){z-index:4}
+/* Noite Gai (js/noite-gai.js): parado, o dragão fica atrás de todas as cartas; ao se formar, por cima das vizinhas */
+.telaDragao{position:absolute;pointer-events:none;max-width:none}.telaDragao.naFrente{z-index:3}
+.comDragao:not(.flutua){z-index:4}

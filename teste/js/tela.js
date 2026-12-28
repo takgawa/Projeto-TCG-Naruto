@@ -259,7 +259,7 @@ async function investida(e, mostrar) {
   a.classList.remove('flutua');
   const A = centro(a), B = centro(b), dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
   const d = Math.max(0, L - (e.alvo === 'jogador' ? A.h * .35 : A.h * .55)), X = ux * d, Y = uy * d, giro = Math.max(-14, Math.min(14, ux * 16));
-  a.style.zIndex = 24; b.classList.add('mirado'); seta(A, B); FX.acompanhar(e); if (e.escudo) FX.escudo(1 - e.p, e.alvo);
+  a.style.zIndex = 24; b.classList.add('mirado'); seta(A, B); const dragao = FX.acompanhar(e); if (e.escudo) FX.escudo(1 - e.p, e.alvo);
   const minha = M, T = (x, y, s, r) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
   // flutua
   await animar(a, [{ transform: T(0, 0, 1, 0), filter: 'drop-shadow(0 0 0 #0000)' }, { transform: T(0, -9, 1.13, -1.5), filter: 'drop-shadow(0 18px 9px #000a)', offset: .45 }, { transform: T(0, -4, 1.12, 1.2), filter: 'drop-shadow(0 13px 8px #000a)', offset: .75 }, { transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }], { duration: 560, easing: 'ease-in-out' });
@@ -275,9 +275,9 @@ async function investida(e, mostrar) {
     return;
   }
   // recua e dispara, cada vez mais rápido
-  await animar(a, [{ transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }, { transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5), filter: 'drop-shadow(0 20px 10px #000a)' }], { duration: 170, easing: 'ease-out' });
+  await animar(a, [{ transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }, { transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5), filter: 'drop-shadow(0 20px 10px #000a)' }], { duration: dragao ? 400 : 170, easing: 'ease-out' });   // com o dragão da Noite Gai, junta força por mais tempo
   if (M !== minha) return;
-  const fim = FX.ligado && M.G.fim && M.G.fim.vencedor >= 0, vel = fim ? 420 : 210, quem = a.querySelector('.carta').dataset.id;
+  const fim = FX.ligado && M.G.fim && M.G.fim.vencedor >= 0, vel = fim ? 420 : dragao ? 330 : 210, quem = a.querySelector('.carta').dataset.id;
   FX.rastro(quem, a, vel + 170);
   await animar(a, [{ transform: T(-ux * 24, -uy * 24, 1.16, -giro * .5) }, { transform: T(X, Y, 1.08, giro) }], { duration: vel, easing: 'cubic-bezier(.75,0,1,.45)' });
   if (M !== minha) return;
