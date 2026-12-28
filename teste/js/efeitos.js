@@ -426,7 +426,8 @@ function depois(r, novos) {                                    // a mesa já mos
   const iris = window.SHARINGAN && SHARINGAN.pronta ? SHARINGAN.contar(PINCEL, T, V, novos) : null;   // js/sharingan.js
   const papeis = window.PAPEL ? PAPEL.contar(PINCEL, T, novos) : null;   // js/papel.js: selos escondidos no deck
   const volta = window.RINNE_TENSEI ? RINNE_TENSEI.contar(PINCEL, T, novos) : null;   // js/rinne-tensei.js: quem volta do cemitério pelo Nagato
-  return Promise.all([ferirJogadores(novos, V), dor, areia, empurrao, kunai, iris, nevoa, papeis, volta]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
+  const amarelo = window.RELAMPAGO_AMARELO ? RELAMPAGO_AMARELO.contar(PINCEL, T, novos) : null;   // js/relampago-amarelo.js: a segunda batalha do Minato
+  return Promise.all([ferirJogadores(novos, V), dor, areia, empurrao, kunai, iris, nevoa, papeis, volta, amarelo]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
 
 // ---------- mesa ----------
