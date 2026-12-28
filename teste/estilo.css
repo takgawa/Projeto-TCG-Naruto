@@ -564,6 +564,10 @@ body:has(#mesa .terreno)::before{content:"";position:fixed;left:0;right:0;top:0;
 body:not(.calmo) .dorDividida .num{animation-delay:.2s;animation-fill-mode:both}
 /* Autossacrifício (js/jashin.js): o número aparece quando a lança se desfaz */
 body:not(.calmo) .cravado .num{animation-delay:.24s;animation-fill-mode:both}
+/* Kuro Higi do Kankurō (js/marionetes.js): o número espera a Kuroari se abrir */
+.naMarionete .num{display:none}
+/* Fios de Chakra (js/fios-de-chakra.js): o equipamento que volta para a mão */
+.presaNosFios{filter:drop-shadow(0 0 8px #4db8ff)}.presaNosFios .frente{position:absolute;inset:0}
 /* Caixão de Areia do Gaara (js/caixao-de-areia.js): o casulo por cima da carta; a areia que fica, atrás dela, no lugar dos raios */
 .caixaoFrente,.caixaoResto{position:absolute;pointer-events:none;max-width:none}
 .caixaoFrente{z-index:3}
