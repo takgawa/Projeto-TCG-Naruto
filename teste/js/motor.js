@@ -192,7 +192,7 @@ function criarPartida(cfg) {
         const f = o.por; if (f && f.dono !== n.dono && emCampo(f)) { reg(`${nome(f)} sente a mesma dor: ${q} de dano.`); dano(f, q, { por: n, modo: 'habilidade' }); } }); }
       if (c) enfileirar(n.dono, 0, n.ordem, function* () { if (emCampo(c)) { reg(`Círculo da Maldição fere ${nome(c)}.`); dano(c, v, { modo: 'circulo', de: { p: n.dono, slot: n.slot, por: 'circulo' } }); } });   // de: só para a animação
     }
-    if (n.hp <= 0 && n.id === HIDAN && !n.imortal && efetivo(n)) { n.imortal = true; n.hp = 1; reg('Hidan é imortal: continua de pé com 1 de vida.'); }
+    if (n.hp <= 0 && n.id === HIDAN && !n.imortal && efetivo(n)) { n.imortal = true; n.hp = 1; ev({ t: 'imortal', p: n.dono, slot: n.slot }); reg('Hidan é imortal: continua de pé com 1 de vida.'); }
     if (n.hp <= 0 && n.coracoes > 0 && efetivo(n)) { n.coracoes--; n.hp = Math.min(CORACOES.volta, maxHp(n)); reg(`${nome(n)} perde um Coração Roubado e continua de pé.`); }
     // Núcleo Vivo: salva na hora, uma vez por entrada em campo. A marionete que cai no lugar dele é escolhida logo depois do golpe, em limpar().
     if (n.hp <= 0 && n.id === SASORI && !n.nucleo && efetivo(n)) {
@@ -645,7 +645,7 @@ function criarPartida(cfg) {
     } },
     [HANZO]: { alvos: n => ninjas(1 - n.dono).filter(a => !a.veneno), fx: function* (n, a) { envenenar(a); } },
     [KONAN]: { pode: n => G.j[1 - n.dono].deck.length > 0, fx: function* (n) { esconderSelos(1 - n.dono, 2, { p: n.dono, slot: n.slot }, 'Dança do Papel'); } },
-    [HIDAN]: { fx: function* (n) { if (emCampo(n)) dano(n, 2, { por: n, modo: 'habilidade' }); } },
+    [HIDAN]: { fx: function* (n) { if (!emCampo(n)) return; ev({ t: 'sacrificio', p: n.dono, slot: n.slot }); dano(n, 2, { por: n, modo: 'habilidade' }); } },
     [NARUTO]: { pode: n => livres(n.dono).length > 0, fx: function* (n) { criar(n.dono, CLONE, 1); } },
     // Kamaitachi: o limite olha as luas ao usar. A lufada vem depois e poupa só a própria Temari.
     [TEMARI]: { alvos: n => ateCusto(n.dono, 3 + n.luas), fx: function* (n, a) { devolver(a, n.dono); reg('A lufada fere todos os outros ninjas em campo.'); todos().filter(x => x !== n).forEach(x => dano(x, 1, { por: n, modo: 'habilidade' })); } },
