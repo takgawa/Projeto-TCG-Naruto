@@ -1,10 +1,10 @@
 /* Dez Marionetes, da Chiyo. O pergaminho se desenrola na frente do campo, os dez selos se acendem do meio para as pontas e uma marionete salta
-   dele para cada espaço vazio; a carta aparece na fumaça de js/clones.js. Só visual: não muda regra nenhuma.
+   dele para cada espaço vazio, presa aos fios de chakra dela; a carta aparece na fumaça de js/clones.js. Só visual: não muda regra nenhuma.
    Folhas em imagens/efeitos/: pergaminho-marionetes.webp, 2 x 2 quadros de 512 px (amarrado, cordão solto, aberto, selos vermelhos);
    dez-marionetes.webp, 4 x 4 de 384 px, uma linha por marionete (encolhida, abrindo, combate, pendurada). Sem elas, as cartas pousam. */
 window.DEZ_MARIONETES = (() => {
 'use strict';
-const NOME = 'Dez Marionetes', FICHA = 'ficha-marionete', P = 512, L = 384;
+const NOME = 'Dez Marionetes', FICHA = 'ficha-marionete', CHIYO = 'vento-chiyo-ancia-de-suna', P = 512, L = 384;
 const X0 = 24, X1 = 488, ROLO = 48, Y0 = 122, Y1 = 390;        // no quadro aberto: as pontas, a largura de cada rolo e a altura do desenho
 const SELOS = 1000, PRONTO = 1430, ENTRE = 190, SALTO = 780, FECHA = 380;   // em ms. SELOS: já aberto; PRONTO: a mesa muda; SALTO: do pergaminho ao espaço
 const limita = v => Math.max(0, Math.min(1, v)), suave = v => { const k = limita(v); return k * k * (3 - 2 * k); }, passa = k => 1 + 2.2 * Math.pow(limita(k) - 1, 3) + 1.2 * Math.pow(limita(k) - 1, 2);
@@ -26,7 +26,9 @@ function saltar(Q, s, ms) {
   const { x, bola } = Q, u = limita(ms / SALTO), c = s.c, v = 1 - (1 - u) ** 1.7, sobe = Math.sin(Math.PI * Math.min(1, u * 1.08)) * c.h * .85, px = s.A.x + (c.x - s.A.x) * v, py = s.A.y + (c.y - s.A.y) * v - sobe, lado = c.x < s.A.x ? -1 : 1, some = 1 - suave((ms - SALTO - 110) / 90);
   const t = c.h * (.55 + 1.35 * suave(u / .45) - .3 * suave((u - .7) / .3)), POSE = [0, .24, .46, .8]; let i = 3; while (u < POSE[i]) i--; const f = i ? suave((u - POSE[i]) / .07) : 1, giro = lado * (i < 2 ? (1 - u / .46) * -1.6 : .22 * Math.sin((u - .46) * 5) * (1 - suave((u - .75) / .2)));
   const b = c.w * .5 * suave(u); x.globalCompositeOperation = 'source-over'; x.globalAlpha = .4 * suave((u - .4) / .5) * some; x.drawImage(bola('#000000'), c.x - b, c.y + c.h * .42 - b * .3, b * 2, b * .6);   // a sombra no chão
+  const fios = window.FIOS && s.mao && u > .2 ? { ms: ms + s.i * 90, cresce: suave((u - .2) / .24), frouxo: .7 * (1 - suave((u - .5) / .35)), brilho: suave((u - .72) / .2), alfa: some, grossura: 1.1 } : null;
   if (f < 1) boneca(x, i - 1, s.i % 4, px, py, t, giro, some * Math.min(1, (1 - f) * 2.2), lado < 0); boneca(x, i, s.i % 4, px, py, t, giro, some * suave(u * 9) * Math.min(1, f * 1.8), lado < 0);
+  if (fios) FIOS.feixe(Q, s.mao, FIOS.pontas(s.mao, { x: px, y: py - t * .12, w: t * .62, h: t * .3 }, .9), fios);   // js/fios-de-chakra.js: a Chiyo as segura no ar até pousarem
 }
 /* As marionetes que esta jogada criou. Se o rival ainda pode responder, elas vêm em outra leva de eventos. */
 function criadas(T, novos) {
@@ -54,7 +56,8 @@ async function antes(Q, T, novos, rotular) {
 /* Depois de a mesa mudar: as cartas esperam escondidas até a marionete delas chegar. */
 function contar(Q, T, novos) {
   const s = cena; if (!s || s.saltos || s.M !== T.M) return null; const vel = T.vel || 1, minha = T.M, l = novos.filter(e => entra(T, novos, e));
-  s.saltos = l.map((e, i) => ({ c: T.centro(T.lugar(e.p, e.slot)), A: { x: s.O.x + (i - (l.length - 1) / 2) * 26, y: s.O.y }, i: i + T.G.turno }));
+  const k = T.G.j[s.p].frente.find(n => n && n.id === CHIYO), dela = k && T.lugar(s.p, k.slot), mao = dela && window.FIOS ? FIOS.mao(T.centro(dela)) : null;
+  s.saltos = l.map((e, i) => ({ mao, c: T.centro(T.lugar(e.p, e.slot)), A: { x: s.O.x + (i - (l.length - 1) / 2) * 26, y: s.O.y }, i: i + T.G.turno }));
   return Promise.all(l.map((e, i) => {
     const o = T.lugar(e.p, e.slot), carta = o.querySelector('.carta'), at = i * ENTRE + SALTO; if (carta) carta.animate([{ opacity: 0 }, { opacity: 0 }], { duration: at / vel + 30 });
     return T.pausa(at).then(() => { if (T.M !== minha || !o.isConnected) return null; if (window.CLONES && CLONES.pronta) CLONES.surgir(Q, T, o, 0); return T.pausa(420); });
