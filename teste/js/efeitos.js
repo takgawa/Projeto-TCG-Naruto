@@ -9,7 +9,7 @@ const pausa = T.pausa, C = T.C;
 let ligado = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 try { const g = localStorage.getItem('efeitos'); if (g) ligado = g === 'completos'; } catch (e) { /* sem armazenamento */ }
 const aplicar = () => document.body.classList.toggle('calmo', !ligado); aplicar();
-function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); } clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); noite(); }
+function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); } clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); noite(); lotus(); }
 const vibrar = p => { if (ligado && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* aparelho sem vibração */ } };
 
 // ---------- partículas (uma só tela, parada quando vazia) ----------
@@ -102,7 +102,7 @@ const elemento = id => { const r = LUTA.find(l => l[0].test(id)); return r ? r[1
 /* Noite Gai (js/noite-gai.js): se quem ataca é o Maito Gai com o 8º portão aberto, a direção do golpe. Decidido antes de a mesa mudar. */
 let doDragao = null;
 function acompanhar(e) {
-  if (window.CAUDAS) window.CAUDAS.acompanhar(); if (window.PORTOES) window.PORTOES.acompanhar(); doDragao = null;
+  if (window.CAUDAS) window.CAUDAS.acompanhar(); if (window.PORTOES) window.PORTOES.acompanhar(); doDragao = null; if (e) mirar(e);
   const n = e && ligado && !document.hidden && window.NOITE_GAI && NOITE_GAI.pronta && foto && foto.j[e.p].frente[e.slot]; if (!n || n.portoes !== 8) return false;
   const a = T.lugar(e.p, e.slot), b = T.lugar(1 - e.p, e.alvo); if (!a || !b) return false; const A = T.centro(a), B = T.centro(b), ang = Math.atan2(B.y - A.y, B.x - A.x); if (!NOITE_GAI.atacar(n.uid, a, ang)) return false;
   doDragao = { ang, w: a.offsetWidth }; return true;
@@ -114,7 +114,9 @@ function rastro(id, a, ms) {                                   // segue a carta 
 }
 /* Escudo de Areia do Gaara (js/escudo-de-areia.js): sobe enquanto o atacante flutua e recebe o golpe quando a mesa muda. */
 function escudo(p, slot) { if (ligado && !document.hidden && window.ESCUDO_DE_AREIA && ESCUDO_DE_AREIA.pronta) ESCUDO_DE_AREIA.erguer(() => T.lugar(p, slot)); }
-function impacto(id, p) { if (!ligado) return; const d = doDragao; doDragao = null; if (d) { NOITE_GAI.bater(p, d.ang, d.w); vibrar([40, 30, 70]); return; } const el = elemento(id); if (el) estouro(el, p, 26, 300); vibrar(35); }
+let florDoGolpe = null;                                         // js/lotus.js: o golpe que vai cair agora abre uma flor? Decidido antes de a mesa mudar
+function mirar(e) { const n = e && typeof e.slot === 'number' && foto && foto.j[e.p].frente[e.slot]; florDoGolpe = window.LOTUS && ligado && !document.hidden ? LOTUS.tipo(n) : null; }
+function impacto(id, p) { if (!ligado) return; const d = doDragao; doDragao = null; if (d) { NOITE_GAI.bater(p, d.ang, d.w); vibrar([40, 30, 70]); return; } const el = elemento(id), flor = florDoGolpe; florDoGolpe = null; if (flor) { const l = $('.linha .lugar'); LOTUS.florir(PINCEL, p, l ? l.offsetWidth : 80, flor); } else if (el) estouro(el, p, 26, 300); vibrar(35); }
 
 // ---------- cartas ----------
 const folha = (cl, html) => { const d = document.createElement('div'); d.className = cl; d.innerHTML = html || ''; $('#efeitos').append(d); return d; };
@@ -220,8 +222,8 @@ function experiencia(saem, V) {
 let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
   const G = T.G;
-  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes, leitura: n.leitura, veneno: n.veneno }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva, clones: P.clones })), fase: G.fase };
-  clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); noite(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
+  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes, lotus: n.lotus, leitura: n.leitura, veneno: n.veneno }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva, clones: P.clones })), fase: G.fase };
+  clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); noite(); lotus(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
 }
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
 const portoes = () => { if (window.PORTOES && T.M && !$('#mesa').hidden) window.PORTOES.mesa(T, !ligado); };   // js/portoes.js: aura do Rock Lee e do Maito Gai
@@ -230,6 +232,7 @@ const hiraishin = () => { if (window.HIRAISHIN && T.M && !$('#mesa').hidden) HIR
 const caixoes = () => { if (window.CAIXAO_DE_AREIA && T.M && !$('#mesa').hidden) CAIXAO_DE_AREIA.mesa(T, !ligado); };   // js/caixao-de-areia.js: ninja preso pelo Gaara
 const fogoNegro = () => { if (window.AMATERASU && T.M && !$('#mesa').hidden) AMATERASU.mesa(T, !ligado); };   // js/amaterasu.js: ninjas em chamas negras
 const nevoas = () => { if (window.NEVOA_VENENOSA && T.M && !$('#mesa').hidden) NEVOA_VENENOSA.mesa(T, !ligado); };   // js/nevoa-venenosa.js: ninjas envenenados
+const lotus = () => { if (window.LOTUS && T.M && !$('#mesa').hidden) LOTUS.mesa(T, !ligado); };   // js/lotus.js: faixas da Lótus Primária do Rock Lee
 const noite = () => { if (window.NOITE_GAI && T.M && !$('#mesa').hidden) NOITE_GAI.mesa(T, !ligado, PINCEL); };   // js/noite-gai.js: o dragão do 8º portão do Maito Gai
 const rinne = () => { if (window.RINNE_TENSEI && T.M && !$('#mesa').hidden) RINNE_TENSEI.mesa(T, !ligado); };   // js/rinne-tensei.js: a estátua ao fundo, durante o Sacrifício Final
 /* Hanzō: o que ele fez pode resolver só depois de uma resposta do rival, então fica guardado até o veneno pegar. */
@@ -456,6 +459,7 @@ function depois(r, novos) {                                    // a mesa já mos
   const tarde = novos.some(e => e.t === 'tempo');
   if (!G.fim && G.turno && (t || seg || tarde)) faixa(tarde ? 'Tempo esgotado' : seg ? 'Segunda Batalha' : T.vezDe(t.p), G.ativo === T.voce);
   mexerChakra(V);
+  const lee = window.LOTUS && LOTUS.pronta && novos.find(e => e.t === 'usa' && e.nome === 'Lótus Primária'), ele = lee && G.j[lee.p].frente.find(n => n && n.lotus), daLotus = ele && T.lugar(lee.p, ele.slot); if (daLotus) rotular(lee.nome, acima(T.centro(daLotus)));
   if (window.AMATERASU) AMATERASU.contar(T, novos);
   let nevoa = null; if (window.NEVOA_VENENOSA) { NEVOA_VENENOSA.contar(PINCEL, T, novos); const h = nevoaNoCampo; nevoaNoCampo = null; const l = h && h.nome === 'Névoa Venenosa' && h.dono && T.lugar(h.p, h.dono.slot); if (l) { const cai = h.pousa ? 300 : 0; NEVOA_VENENOSA.atrasar(1 - h.p, cai + NEVOA_VENENOSA.COBRE); nevoa = NEVOA_VENENOSA.tomar(PINCEL, T, 1 - h.p, T.centro(l), cai).livre; } }
   const dor = window.CIRCULO_DA_MALDICAO && CIRCULO_DA_MALDICAO.pronta ? CIRCULO_DA_MALDICAO.contar(PINCEL, T, novos) : null;
@@ -466,11 +470,12 @@ function depois(r, novos) {                                    // a mesa já mos
   const olho = window.COPIA_DO_KAKASHI && COPIA_DO_KAKASHI.pronta && novos.find(e => e.t === 'copiou'), daqui = olho && (() => T.lugar(olho.de.p, olho.de.slot)), ali = olho && (() => T.lugar(olho.p, olho.slot));   // js/copia-do-kakashi.js
   if (olho && daqui() && ali()) { rotular('Olho que Copia', acima(T.centro(ali()))); copias.push(COPIA_DO_KAKASHI.palavra(PINCEL, T, daqui, ali, MOTOR.PALAVRAS[olho.id])); }
   const dragao = window.NOITE_GAI && ligado ? NOITE_GAI.contar() : null; if (dragao) dragao.lugares.forEach(([p, s]) => { const l = T.lugar(p, s); if (l) rotular('Noite Gai', { x: Math.max(80, Math.min(innerWidth - 80, T.centro(l).x)), y: T.centro(l).y + T.centro(l).h * .72 }); });   // js/noite-gai.js
+  const panos = window.LOTUS ? LOTUS.contar() : null;   // js/lotus.js: as faixas subindo
   const papeis = window.PAPEL ? PAPEL.contar(PINCEL, T, novos) : null;   // js/papel.js: selos escondidos no deck
   const volta = window.RINNE_TENSEI ? RINNE_TENSEI.contar(PINCEL, T, novos) : null;   // js/rinne-tensei.js: quem volta do cemitério pelo Nagato
   const amarelo = window.RELAMPAGO_AMARELO ? RELAMPAGO_AMARELO.contar(PINCEL, T, novos) : null;   // js/relampago-amarelo.js: a segunda batalha do Minato
   const imortais = window.JASHIN ? JASHIN.contar(PINCEL, T, novos, rotular) : null;   // js/jashin.js: Imortal, do Hidan
-  return Promise.all([ferirJogadores(novos, V), experiencia(r.saem, V), dor, imortais, areia, empurrao, kunai, iris, nevoa, papeis, volta, amarelo, cauda, dragao && dragao.espera, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
+  return Promise.all([ferirJogadores(novos, V), experiencia(r.saem, V), dor, imortais, areia, empurrao, kunai, iris, nevoa, papeis, volta, amarelo, cauda, dragao && dragao.espera, panos, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
 
 // ---------- mesa ----------
@@ -485,7 +490,7 @@ function clima() {
   const oito = !!G && !G.fim && G.j.some(P => P.frente.some(n => n && n.caudas === 8)), pouca = !!G && !G.fim && !T.assistindo && G.j[T.eu].vida <= 5;
   bordas.className = oito ? 'oito' : pouca ? 'pouca' : '';
 }
-function limpar() { foto = null; compras.clear(); voando[0] = voando[1] = 0; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.CIRCULO_DA_MALDICAO) CIRCULO_DA_MALDICAO.limpar(); if (window.AMATERASU) AMATERASU.limpar(); if (window.CAIXAO_DE_AREIA) CAIXAO_DE_AREIA.limpar(); if (window.HIRAISHIN) HIRAISHIN.limpar(); if (window.NEVOA_VENENOSA) NEVOA_VENENOSA.limpar(); if (window.RINNE_TENSEI) RINNE_TENSEI.limpar(); if (window.NOITE_GAI) NOITE_GAI.limpar(); doDragao = null; doHanzo = nevoaNoCampo = null; clima(); }
+function limpar() { foto = null; compras.clear(); voando[0] = voando[1] = 0; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.CIRCULO_DA_MALDICAO) CIRCULO_DA_MALDICAO.limpar(); if (window.AMATERASU) AMATERASU.limpar(); if (window.CAIXAO_DE_AREIA) CAIXAO_DE_AREIA.limpar(); if (window.HIRAISHIN) HIRAISHIN.limpar(); if (window.NEVOA_VENENOSA) NEVOA_VENENOSA.limpar(); if (window.RINNE_TENSEI) RINNE_TENSEI.limpar(); if (window.NOITE_GAI) NOITE_GAI.limpar(); doDragao = null; if (window.LOTUS) LOTUS.limpar(); florDoGolpe = null; doHanzo = nevoaNoCampo = null; clima(); }
 const seguro = f => async (...a) => { try { return await f(...a); } catch (e) { console.warn('efeito', e); } };   // um efeito com defeito não pode parar o duelo
 const seguroJa = f => (...a) => { try { return f(...a); } catch (e) { console.warn('efeito', e); return null; } };
 return { get ligado() { return ligado; }, trocar, limpar, acompanhar: seguroJa(acompanhar), guardar: seguroJa(guardar), preludio: seguro(preludio), antes: seguroJa(antesDeMudar), depois: seguroJa(depois), rastro: seguroJa(rastro), escudo: seguroJa(escudo), marcado: seguroJa(e => ligado && !document.hidden && e.alvo === 'jogador' && window.HIRAISHIN ? HIRAISHIN.marcado(e.p, e.slot) : null), hiraishin: seguro((marca, o) => HIRAISHIN.atacar(PINCEL, T, marca, o)), get escudado() { return !!window.ESCUDO_DE_AREIA && ESCUDO_DE_AREIA.ativo; }, impacto: seguroJa(impacto), get puxa() { return ligado && !document.hidden && !!window.ATRACAO && ATRACAO.pronta; }, puxar: seguro((e, o) => { const n = T.G.j[e.p].frente.find(q => q && q.id === 'chuva-pain'), l = n && T.lugar(e.p, n.slot); if (l) { const c = T.centro(l); rotular(C[n.id].habilidade_ativa.nome, { x: acima(c).x, y: c.y + c.h * .62 }); } return ATRACAO.puxar(PINCEL, T, e, o); }), golpeFinal: seguro(p => { const v = nove(); return v ? NONA_CAUDA.vitoria(PINCEL, T, v) : ligado && !document.hidden ? golpeFinal(p) : null; }), get esperaFim() { return nove() ? NONA_CAUDA.T_VITORIA + 1600 : 1500; } };
