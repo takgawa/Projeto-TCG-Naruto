@@ -335,6 +335,8 @@ async function preludio(novos) {                               // o que acontece
   if (window.RINNE_TENSEI && RINNE_TENSEI.pronta) { await RINNE_TENSEI.antes(PINCEL, T, novos, p => { const i = foto.j[p].frente.findIndex(n => n && n.id === 'chuva-nagato'); return i < 0 ? undefined : i; }, (nome, l) => { const o = T.centro(l); rotular(nome, { x: Math.max(80, Math.min(innerWidth - 80, o.x)), y: o.y + o.h * .3 }); }); if (T.M !== minha) return; }   // js/rinne-tensei.js: Força Vital e Sacrifício Final
   const fere = window.JASHIN && JASHIN.pronta && novos.find(e => e.t === 'sacrificio'), ali = fere && T.lugar(fere.p, fere.slot);   // js/jashin.js: Autossacrifício
   if (ali) { const o = T.centro(ali); rotular('Autossacrifício', { x: Math.max(80, Math.min(innerWidth - 80, o.x)), y: o.y + o.h * .7 }); await JASHIN.sacrificar(PINCEL, T, fere.p, fere.slot); vibrar(40); if (T.M !== minha) return; }
+  const muralha = window.MURALHA_DE_AREIA && MURALHA_DE_AREIA.pronta && novos.find(e => e.t === 'muralha');   // js/muralha-de-areia.js: a mesa muda atrás dela
+  if (muralha) { vibrar(40); await MURALHA_DE_AREIA.erguer(PINCEL, T, muralha.p); if (T.M !== minha) return; }
   const c = novos.find(e => e.t === 'entra' && T.G.j[e.p].frente[e.slot] && C[T.G.j[e.p].frente[e.slot].id].campeao);
   if (c) await campeao(G.j[c.p].frente[c.slot].id);
 }
@@ -474,8 +476,9 @@ function depois(r, novos) {                                    // a mesa já mos
   const papeis = window.PAPEL ? PAPEL.contar(PINCEL, T, novos) : null;   // js/papel.js: selos escondidos no deck
   const volta = window.RINNE_TENSEI ? RINNE_TENSEI.contar(PINCEL, T, novos) : null;   // js/rinne-tensei.js: quem volta do cemitério pelo Nagato
   const amarelo = window.RELAMPAGO_AMARELO ? RELAMPAGO_AMARELO.contar(PINCEL, T, novos) : null;   // js/relampago-amarelo.js: a segunda batalha do Minato
+  const muralha = window.MURALHA_DE_AREIA ? MURALHA_DE_AREIA.contar(T) : null;   // js/muralha-de-areia.js
   const imortais = window.JASHIN ? JASHIN.contar(PINCEL, T, novos, rotular) : null;   // js/jashin.js: Imortal, do Hidan
-  return Promise.all([ferirJogadores(novos, V), experiencia(r.saem, V), dor, imortais, areia, empurrao, kunai, iris, nevoa, papeis, volta, amarelo, cauda, dragao && dragao.espera, panos, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
+  return Promise.all([ferirJogadores(novos, V), experiencia(r.saem, V), dor, imortais, areia, empurrao, kunai, iris, nevoa, papeis, volta, amarelo, muralha, cauda, dragao && dragao.espera, panos, ...copias]).catch(e => console.warn('efeito', e));   // termina quando o último golpe chega à vida
 }
 
 // ---------- mesa ----------
