@@ -380,7 +380,7 @@ function criarPartida(cfg) {
     }
     auras();
     const t = por !== n.dono && temNinja(por, TEMARI);   // Vento Contrário: cada devolução abre 1 lua do leque
-    if (t && t.luas < LUAS) { t.luas++; fortalecer(t, 1); reg(`Temari abre a ${t.luas}ª lua do leque e ganha +1/+1.`); }
+    if (t && t.luas < LUAS) { t.luas++; fortalecer(t, 1); ev({ t: 'lua', p: por, slot: t.slot, v: t.luas }); reg(`Temari abre a ${t.luas}ª lua do leque e ganha +1/+1.`); }
     if (por !== n.dono) ninjas(por).filter(k => k.id === KAMATARI && efetivo(k)).forEach(k => enfileirar(por, 0, k.ordem, function* () { if (emCampo(k)) { k.atkB++; reg(`${nome(k)} ganha +1 ATK.`); } }));
     return true;
   }
@@ -571,6 +571,7 @@ function criarPartida(cfg) {
       const us = [], a = yield* escolher(p, ateCusto(p, 5), 'devolver', 'Kirikiri Mai: devolva um ninja de custo 5 ou menor'); if (!a) return; us.push(a);
       const l = ateCusto(p, 5).filter(x => x !== a);
       if (l.length) { const r = yield pedir(p, 'escolha', l.map(x => ({ k: 'alvo', alvo: x.uid, txt: rotulo(x) })).concat({ k: 'passar', txt: 'Não devolver outro' }), 'Kirikiri Mai: devolva mais um ninja?', { prop: 'devolver' }); if (r.k !== 'passar') us.push(achar(r.alvo)); }
+      const k = ninjas(p).find(x => x.id === TEMARI); ev({ t: 'kirikiri', p, slot: k ? k.slot : 'jogador', alvos: us.map(x => ({ p: x.dono, slot: x.slot })) });   // só para a animação
       us.forEach(x => devolver(x, p));
     } },
     [ass(CHIYO)]: { pode: p => livres(p).length > 0, fx: function* (p) { criar(p, MARIONETE, livres(p).length); } },
@@ -649,7 +650,7 @@ function criarPartida(cfg) {
     [HIDAN]: { fx: function* (n) { if (!emCampo(n)) return; ev({ t: 'sacrificio', p: n.dono, slot: n.slot }); dano(n, 2, { por: n, modo: 'habilidade' }); } },
     [NARUTO]: { pode: n => livres(n.dono).length > 0, fx: function* (n) { criar(n.dono, CLONE, 1); } },
     // Kamaitachi: o limite olha as luas ao usar. A lufada vem depois e poupa só a própria Temari.
-    [TEMARI]: { alvos: n => ateCusto(n.dono, 3 + n.luas), fx: function* (n, a) { devolver(a, n.dono); reg('A lufada fere todos os outros ninjas em campo.'); todos().filter(x => x !== n).forEach(x => dano(x, 1, { por: n, modo: 'habilidade' })); } },
+    [TEMARI]: { alvos: n => ateCusto(n.dono, 3 + n.luas), fx: function* (n, a) { ev({ t: 'kamaitachi', p: n.dono, slot: n.slot, v: n.luas, alvo: { p: a.dono, slot: a.slot } }); devolver(a, n.dono); reg('A lufada fere todos os outros ninjas em campo.'); todos().filter(x => x !== n).forEach(x => dano(x, 1, { por: n, modo: 'habilidade' })); } },
     [MINATO]: { alvos: n => ninjas(n.dono).filter(x => x !== n && !x.hira), fx: function* (n, a) { a.hira = true; } },
     [SASUKE]: { pode: n => !n.leitura, fx: function* (n) { if (emCampo(n)) n.leitura = true; } },
     [RASA]: { pode: n => G.j[n.dono].maxCh < 10, fx: function* (n) { maisChakra(n.dono); ev({ t: 'garimpo', p: n.dono, slot: n.slot }); } },   // garimpo: só para a animação
