@@ -313,7 +313,7 @@ function kuroHigi(t) { const F = T.G.j[t.de].frente, onde = id => F.findIndex(n 
 let cortado = null;                                             // quem o Rasenshuriken acertou agora
 async function preludio(novos) {                               // o que acontece antes de a mesa mudar
   cortado = null; if (!boa()) return; const G = T.G, minha = T.M;
-  for (const p of [0, 1]) for (let i = 0; i < 5; i++) { const s = foto.j[p].tras[i], a = G.j[p].tras[i]; if (s && s.virada && (!a || a.uid !== s.uid) && C[s.id].categoria === 'armadilha') { await revelar(p, i, s.id); if (T.M !== minha) return; } }
+  for (const p of [0, 1]) for (let i = 0; i < 5; i++) { const s = foto.j[p].tras[i], a = G.j[p].tras[i]; if (s && s.virada && (!a || a.uid !== s.uid) && C[s.id].categoria === 'armadilha' && !novos.some(e => e.t === 'destroi' && e.uid === s.uid)) { await revelar(p, i, s.id); if (T.M !== minha) return; } }
   const ligados = ligar(novos), comSelos = novos.filter(e => e.t === 'usa' && SELOS.JUTSUS[e.nome]), ultimo = comSelos[comSelos.length - 1];
   const junto = ultimo && ligados.some(t => t.f.nome === ultimo.nome && t.f.p === ultimo.p && proprio(t.f.el));
   for (const e of comSelos) { await selos(e, junto && e === ultimo); if (T.M !== minha) return; }
