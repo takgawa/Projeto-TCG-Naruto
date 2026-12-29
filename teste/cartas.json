@@ -1,6 +1,6 @@
 {
- "versao": "2.11",
- "data": "2026-12-26",
+ "versao": "2.12",
+ "data": "2026-12-29",
  "base": "cartas/*.md e decisões aprovadas até 25/12/2026",
  "regras": "regras_do_jogo.md",
  "leia_me": [
@@ -10,11 +10,11 @@
   "apoia, arquetipo e fonte são anotações de design e não aparecem na carta.",
   "Marcadores: maldicao (no jogador, limite 3), selo_explosivo (em cartas do deck), cauda, sintonia, coracao, veneno (no ninja, não acumula)."
  ],
- "total": 373,
+ "total": 383,
  "contagem": {
   "campeoes": 44,
   "ninjas": 210,
-  "outras": 119
+  "outras": 129
  },
  "contagem_por_pais": {
   "fogo": {
@@ -55,7 +55,7 @@
   "neutra": {
    "campeoes": 0,
    "ninjas": 0,
-   "outras": 21
+   "outras": 31
   }
  },
  "paises": [
@@ -11797,6 +11797,246 @@
    "aprovacao": "aprovada",
    "pendencias": [],
    "fonte": "cartas/neutras_tecnicas_suportes_v1.md",
+   "apoia": null
+  },
+  {
+   "id": "neutra-contragolpe",
+   "nome": "Contragolpe",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando um ninja seu for atacado.",
+     "texto": "Ele revida este golpe mesmo se for derrotado."
+    }
+   ],
+   "texto": "Quando um ninja seu for atacado: ele revida este golpe mesmo se for derrotado.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-quebra-armas",
+   "nome": "Quebra-Armas",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando um ninja adversário com equipamento atacar.",
+     "texto": "Destrua todos os equipamentos dele."
+    }
+   ],
+   "texto": "Quando um ninja adversário com equipamento atacar: destrua todos os equipamentos dele.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-chuva-de-kunais",
+   "nome": "Chuva de Kunais",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 3,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando o segundo ninja adversário atacar no mesmo turno.",
+     "texto": "Cause 2 de dano a todos os ninjas adversários que já atacaram neste turno."
+    }
+   ],
+   "texto": "Quando o segundo ninja adversário atacar no mesmo turno: cause 2 de dano a todos os ninjas adversários que já atacaram neste turno.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-correntes-de-aco",
+   "nome": "Correntes de Aço",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando um ninja adversário com ATK 5 ou mais atacar.",
+     "texto": "Ele tem -3 ATK neste turno."
+    }
+   ],
+   "texto": "Quando um ninja adversário com ATK 5 ou mais atacar: ele tem -3 ATK neste turno.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-ultima-defesa",
+   "nome": "Última Defesa",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando um ninja adversário atacar você diretamente.",
+     "texto": "Cancele o ataque e compre 1 carta."
+    }
+   ],
+   "texto": "Quando um ninja adversário atacar você diretamente: cancele o ataque e compre 1 carta.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-selo-protetor",
+   "nome": "Selo Protetor",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando o adversário jogar uma Técnica com alvo em um ninja seu.",
+     "texto": "Esse ninja ganha Barreira antes de ela resolver."
+    }
+   ],
+   "texto": "Quando o adversário jogar uma Técnica com alvo em um ninja seu: esse ninja ganha Barreira antes de ela resolver.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-selo-de-exaustao",
+   "nome": "Selo de Exaustão",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 1,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando o adversário usar a ativa de um Campeão.",
+     "texto": "Depois que ela resolver, cause 2 de dano a ele."
+    }
+   ],
+   "texto": "Quando o adversário usar a ativa de um Campeão: depois que ela resolver, cause 2 de dano a ele.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-selo-de-gravidade",
+   "nome": "Selo de Gravidade",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando o adversário jogar da mão um ninja de custo 5 ou maior.",
+     "texto": "Ele perde 2 de ATK permanente."
+    }
+   ],
+   "texto": "Quando o adversário jogar da mão um ninja de custo 5 ou maior: ele perde 2 de ATK permanente.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-sabotagem",
+   "nome": "Sabotagem",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando o adversário jogar um Suporte ou Campo.",
+     "texto": "Destrua-o."
+    }
+   ],
+   "texto": "Quando o adversário jogar um Suporte ou Campo: destrua-o.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-brecha-na-defesa",
+   "nome": "Brecha na Defesa",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "armadilha",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "gatilho_da_armadilha",
+     "condicao": "Quando um ninja seu atacar um ninja com Guardião.",
+     "texto": "O alvo perde a Barreira, e também o Guardião até o fim do turno."
+    }
+   ],
+   "texto": "Quando um ninja seu atacar um ninja com Guardião: o alvo perde a Barreira, e também o Guardião até o fim do turno.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
    "apoia": null
   },
   {

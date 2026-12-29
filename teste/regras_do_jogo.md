@@ -138,6 +138,7 @@ Cada jogador tem:
 5. O dono não pode descartá-la por vontade própria. Ela ocupa o espaço até ser ativada ou destruída.
 6. Destruída virada para baixo, não faz efeito.
 7. Ativada por um ataque, ela resolve por inteiro antes do combate: o dano e os efeitos dela vêm antes de o atacante avançar. Se o atacante for derrotado, sair de campo ou tiver o ataque cancelado, não há combate, e o ataque se perde (seção 9.3).
+8. **Clone Falso** é a exceção: o dono decide no momento em que o ninja cairia em combate, depois do golpe e antes do revide (seção 10.1).
 
 ### 7.5 Suporte
 1. Fica virado para cima na fileira de trás. Paga o custo ao ser colocado e abre resposta.
@@ -377,6 +378,22 @@ Quando há X, o número vem escrito na carta.
 **Nunchaku:** o adversário perde a vida se o primeiro ataque do ninja no turno derrotar pelo menos um ninja, inclusive por Golpe em Área. Dois Nunchakus no mesmo ninja somam.
 
 **Pesos de Treino:** tirar os pesos só é possível no próprio turno, não custa Chakra e não abre resposta. Funciona mesmo com o ninja paralisado ou em ilusão. Não livra o Rock Lee da paralisia que vem do 5º portão.
+
+**Contragolpe:** se o ninja cair, ele revida com tudo o que vem do dano dele, como a Paralisia ou o Mar de Papel. Em ilusão ou sob Genjutsu, ele não revida.
+
+**Quebra-Armas e Sabotagem:** a carta destruída vai para o cemitério, mesmo com o Kankurō em campo. O ninja perde o bônus na hora, sem ser derrotado por isso. A Sabotagem não anula nada: o Suporte ou o Campo entra e é destruído em seguida. Não vale para equipamento colocado por habilidade.
+
+**Chuva de Kunais:** conta ninjas diferentes. Só pode ser ativada no ataque do segundo ninja do turno, e fere todos os que já atacaram e continuam em campo, inclusive ele.
+
+**Correntes de Aço:** o ATK 5 conta com os bônus que o ninja tem ao declarar o ataque.
+
+**Selo Protetor:** vale quando o alvo é escolhido ao jogar a carta, inclusive na magia de assinatura. Técnicas que atingem todos, ou que escolhem o alvo só ao resolver, não a ativam. A Barreira só segura dano: outros efeitos da Técnica acontecem, e a Barreira que sobrar fica no ninja.
+
+**Selo de Exaustão:** só pode responder logo depois da ativa. Se o Campeão sair de campo antes, não acontece nada.
+
+**Brecha na Defesa:** é a única armadilha usada no próprio ataque. O Guardião volta no fim do turno; a Barreira, não.
+
+**Clone Falso:** o ninja salvo sobreviveu: se defendia, revida, e o Naruto (Jinchūriki) ganha a cauda. Vale para os dois ninjas do combate, inclusive no Banshō Ten'in, mas não para quem é atingido por Golpe em Área.
 
 **Neji (Genin):** o ninja que sofre dano dele perde as palavras-chave que tem, inclusive a Barreira, até o fim do próximo turno do dono. Se o dano aconteceu no turno do próprio dono, esse turno não entra na conta. Uma Barreira ou um Ataque Duplo ganhos depois valem normalmente. Vale quando ele ataca e quando revida.
 
