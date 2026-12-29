@@ -173,6 +173,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `arte/gravura.pl`, `arte/svg/` | Gerador e desenhos originais |
 | `imagens/` | Artes usadas no jogo, em 120, 240 e 480 pixels |
 | `ferramentas/servidor.pl` | Servidor de testes |
+| `teste/medir.html`, `teste/js/medir.js`, `teste/js/medir-trabalho.js` | Página para medir decks e mudanças de carta (só no teste) |
 | `teste/`, `MUDANCAS.md` | Versão de teste do jogo e a lista do que está em teste |
 | `ferramentas/levar.sh` | Leva uma mudança do teste para a oficial, ou da oficial para o teste |
 | `ferramentas/firebase-regras.json` | Cópia das regras de acesso do banco |
