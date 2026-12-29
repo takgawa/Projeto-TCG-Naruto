@@ -10,7 +10,8 @@ onmessage = e => {
     importScripts(cfg.arquivos.dados);
     // Antes do motor: ele copia custo, ATK e HP ao abrir.
     for (const c of self.DADOS.cartas) {
-      const { ativa, assinatura, ...resto } = cfg.cartas[c.id] || {}; Object.assign(c, resto);
+      const { ativa, assinatura, palavras, ...resto } = cfg.cartas[c.id] || {}; Object.assign(c, resto);
+      if (palavras) c.palavras_chave = palavras;
       if (ativa != null) c.habilidade_ativa.custo = ativa;
       if (assinatura != null) c.magia_de_assinatura.custo = assinatura;
     }

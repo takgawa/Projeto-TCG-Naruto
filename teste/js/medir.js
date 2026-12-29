@@ -18,6 +18,10 @@ document.title = 'Medir decks · Duelo de Vilas';
 const { C, D } = MOTOR, GUARDA = 'medir', NIVEIS = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' };
 const TIPO = { personagem: 'Ninja', tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' };
 const LIMITE = { custo: [1, 12], atk: [0, 20], hp: [1, 20], ativa: [0, 12], assinatura: [1, 12] }, ROTULO = { custo: 'Custo', atk: 'Ataque', hp: 'Vida', ativa: 'Ativa', assinatura: 'Assinatura' };
+/* Palavras-chave que o motor de hoje faz valer em qualquer ninja. O número é o maior valor aceito nas que têm X.
+   Sensor fica de fora: sem Camuflagem no jogo, tirar ou pôr não muda nenhuma partida. */
+const PALAVRAS = { guardiao: 0, impeto: 0, ataque_duplo: 0, sobrepujar: 0, barreira: 0, paralisia: 0, regeneracao: 5, golpe_em_area: 5, genjutsu: 12, gedo_mazo: 0 };
+const nomeP = id => MOTOR.PALAVRAS[id].replace(/ \d+$/, ''), listaP = l => l.map(p => nomeP(p.id) + (p.valor ? ` ${p.valor}` : '')).join(', ');
 // O que dá para mudar em cada carta. A ativa e a assinatura são os custos delas; null: a carta não tem.
 const doJogo = (id, k) => { const c = C[id], x = k === 'ativa' ? c.habilidade_ativa : k === 'assinatura' ? c.magia_de_assinatura : null; return k === 'ativa' || k === 'assinatura' ? x ? x.custo : null : c[k] ?? null; };
 const campos = id => Object.keys(LIMITE).filter(k => doJogo(id, k) != null);
@@ -41,7 +45,14 @@ const guardar = () => { try { localStorage.setItem(GUARDA, JSON.stringify(E)); }
 const lista = () => E.lista || original();
 const val = (id, k) => (E.cartas[id] || {})[k] ?? doJogo(id, k);
 // O texto da carta mostra o custo da ativa entre colchetes: acompanha o que a pessoa mudou.
-const texto = id => { const c = C[id], a = c.habilidade_ativa; return a ? c.texto.replace(`${a.nome} [${a.custo}]`, `${a.nome} [${val(id, 'ativa')}]`) : c.texto; };
+// E começa pelas palavras-chave: troca esse começo pelas de agora.
+const texto = id => {
+  const c = C[id], a = c.habilidade_ativa; let t = c.texto || '';
+  if (a) t = t.replace(`${a.nome} [${a.custo}]`, `${a.nome} [${val(id, 'ativa')}]`);
+  if ((E.cartas[id] || {}).palavras) { const velho = listaP(c.palavras_chave || []), novo = listaP(palavras(id)); if (velho && t.startsWith(velho)) t = t.slice(velho.length).replace(/^[.;]\s*/, ''); t = [novo && novo + '.', t].filter(Boolean).join(' '); }
+  return t;
+};
+const palavras = id => (E.cartas[id] || {}).palavras || C[id].palavras_chave || [];
 const pares = l => Object.entries(l).filter(([, q]) => q > 0);
 const trocas = () => { const o = original(), l = lista(); return [...new Set([...Object.keys(o), ...Object.keys(l)])].map(id => [id, (l[id] || 0) - (o[id] || 0)]).filter(x => x[1]); };
 const alteradas = () => Object.keys(E.cartas);
@@ -56,8 +67,17 @@ function mudar(id, k, x) {
   if (Object.keys(m).length) E.cartas[id] = m; else delete E.cartas[id];
 }
 
+const igualP = (a, b) => a.length === b.length && a.every(p => b.some(q => q.id === p.id && (q.valor || 0) === (p.valor || 0)));
+// valor 0 tira a palavra-chave; nas que não têm X, qualquer outro valor põe.
+function mudarPalavra(id, p, valor) {
+  const max = PALAVRAS[p], nova = max ? { id: p, valor: Math.min(max, valor) } : { id: p }, l = palavras(id), tem = l.some(x => x.id === p);
+  const r = !valor ? l.filter(x => x.id !== p) : tem ? l.map(x => x.id === p ? nova : x) : l.concat(nova), m = Object.assign({}, E.cartas[id], { palavras: r });
+  if (igualP(r, C[id].palavras_chave || [])) delete m.palavras;
+  if (Object.keys(m).length) E.cartas[id] = m; else delete E.cartas[id];
+}
+
 // ---------- desenho ----------
-const atributos = id => { const c = C[id]; return `${TIPO[c.categoria]} · custo ${val(id, 'custo')}${c.atk == null ? '' : ` · ${val(id, 'atk')}/${val(id, 'hp')}`}`; };
+const atributos = id => { const c = C[id]; return `${TIPO[c.categoria]} · custo ${val(id, 'custo')}${c.atk == null ? '' : ` · ${val(id, 'atk')}/${val(id, 'hp')}`}${(E.cartas[id] || {}).palavras ? ` · ${listaP(palavras(id)) || 'sem palavras-chave'}` : ''}`; };
 function linha(id, dif) {
   const q = lista()[id] || 0;
   return `<li class="${E.cartas[id] ? 'mudou' : ''}"><button class="nome" data-abre="${id}"><b>${C[id].campeao ? '★ ' : ''}${esc(nome(C[id]))}</b><small>${atributos(id)}${dif ? ` <span class="dif">${dif > 0 ? '+' : '−'}${Math.abs(dif)}</span>` : ''}</small></button>
@@ -72,7 +92,7 @@ function achados() {
 }
 function blocoDeck() {
   const l = lista(), dif = Object.fromEntries(trocas()), ids = [...new Set([...Object.keys(l), ...Object.keys(dif)])].sort(ordem), t = DECKS.total(pares(l)), p = DECKS.problemas(pares(l)), foraDele = alteradas().filter(id => !ids.includes(id));
-  return `<h2>Cartas do deck: ${t} de ${DECKS.TOTAL}</h2><p class="nota">Toque no nome para ler a carta e mudar custo, ataque, vida e o custo das habilidades.</p>
+  return `<h2>Cartas do deck: ${t} de ${DECKS.TOTAL}</h2><p class="nota">Toque no nome para ler a carta e mudar custo, ataque, vida, palavras-chave e o custo das habilidades.</p>
   ${p.length ? `<div class="aviso">${p.map(esc).join('.<br>')}.</div>` : ''}<ul class="cartas">${ids.map(id => linha(id, dif[id])).join('')}</ul>
   ${foraDele.length ? `<h2>Alteradas, fora deste deck</h2><p class="nota">Valem nos rivais que usam a carta.</p><ul class="cartas">${foraDele.map(id => linha(id)).join('')}</ul>` : ''}
   ${temMudanca() ? '<p style="margin-top:14px"><button class="bt" data-f="limpar">Desfazer todas as mudanças</button></p>' : ''}`;
@@ -145,17 +165,31 @@ function pe() {
 }
 
 // ---------- carta aberta ----------
+function blocoPalavras(id) {
+  if (C[id].categoria !== 'personagem') return '';
+  const l = palavras(id), antes = C[id].palavras_chave || [], mudou = (E.cartas[id] || {}).palavras;
+  return `<h3>Palavras-chave${mudou ? ` <small class="dif">era ${esc(listaP(antes) || 'nenhuma')}</small>` : ''}</h3>
+  <div class="fila">${Object.keys(PALAVRAS).map(p => `<button class="bt" data-p="${p}" aria-pressed="${l.some(x => x.id === p)}">${nomeP(p)}</button>`).join('')}</div>
+  ${l.filter(x => PALAVRAS[x.id]).map(x => `<div class="ajuste"><span>${nomeP(x.id)}</span><span class="conta"><button data-p="${x.id}" data-v="${x.valor - 1}" data-d="-1" aria-label="Menos ${nomeP(x.id)}" ${x.valor <= 1 ? 'disabled' : ''}>−</button><output>${x.valor}</output><button data-p="${x.id}" data-v="${x.valor + 1}" data-d="1" aria-label="Mais ${nomeP(x.id)}" ${x.valor >= PALAVRAS[x.id] ? 'disabled' : ''}>+</button></span></div>`).join('')}`;
+}
 function abrir(id) {
   const c = C[id], arte = (window.IMAGENS || []).includes(id) ? `<img class="arte" src="imagens/${id}-240.webp" alt="" width="92">` : '', ks = campos(id), usam = D.decks.filter(d => d.cartas.some(x => x[0] === id)).map(curto), a = c.magia_de_assinatura;
   $('#ficha').innerHTML = `${arte}<h2 id="fichaNome">${esc(nome(c))}</h2><p class="nota">${TIPO[c.categoria]}${c.campeao ? ', Campeão' : ''}</p><p>${esc(texto(id) || 'Sem efeito.')}</p>${a ? `<p><b>${esc(a.nome)}</b> (assinatura, custo ${val(id, 'assinatura')}): ${esc(a.texto)}</p>` : ''}
   ${ks.map(k => `<div class="ajuste"><span>${rotulo(id, k)}${val(id, k) !== doJogo(id, k) ? ` <small class="dif">era ${doJogo(id, k)}</small>` : ''}</span><span class="conta"><button data-k="${k}" data-d="-1" aria-label="Menos ${ROTULO[k]}" ${val(id, k) <= LIMITE[k][0] ? 'disabled' : ''}>−</button><output>${val(id, k)}</output><button data-k="${k}" data-d="1" aria-label="Mais ${ROTULO[k]}" ${val(id, k) >= LIMITE[k][1] ? 'disabled' : ''}>+</button></span></div>`).join('')}
+  ${blocoPalavras(id)}
   <p class="nota" style="margin-top:8px">${usam.length ? `A mudança vale em todos os decks que usam a carta: ${esc(usam.join(', '))}.` : 'Nenhum deck pronto usa esta carta.'}</p>
   <p class="fila" style="margin:0"><button class="bt forte" data-k="fechar">Pronto</button>${E.cartas[id] ? '<button class="bt" data-k="voltar">Voltar ao original</button>' : ''}</p>`;
   $('#ficha').dataset.id = id; if (!$('#ficha').open) $('#ficha').showModal();
 }
 $('#ficha').addEventListener('click', e => {
   if (e.target === $('#ficha')) return $('#ficha').close();
-  const b = e.target.closest('[data-k]'); if (!b) return; const id = $('#ficha').dataset.id, k = b.dataset.k;
+  const id = $('#ficha').dataset.id, pal = e.target.closest('[data-p]');
+  if (pal) {
+    const { p, v, d } = pal.dataset; mudarPalavra(id, p, v ? +v : palavras(id).some(x => x.id === p) ? 0 : 1);
+    guardar(); const y = $('#ficha').scrollTop; abrir(id); $('#ficha').scrollTop = y;
+    const f = $(`#ficha [data-p="${p}"]${d ? `[data-d="${d}"]` : ''}`); if (f && !f.disabled) f.focus({ preventScroll: true }); atualizar(); return;
+  }
+  const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
   if (k === 'fechar') return $('#ficha').close();
   if (k === 'voltar') delete E.cartas[id]; else mudar(id, k, val(id, k) + +b.dataset.d);
   guardar(); abrir(id); const f = $(`#ficha [data-k="${k}"][data-d="${b.dataset.d}"]`); if (f && !f.disabled) f.focus(); atualizar();
@@ -183,7 +217,7 @@ function medir() {
   const cabem = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)), cada = Math.max(1, Math.floor(cabem / versoes.length));
   const eu = rodando = { feitas: 0, total: rv.length * E.partidas * versoes.length, t0: Date.now(), grupos: [] }; let abertos = versoes.length * cada, desenho = 0;
   for (const q of versoes) eu.grupos.push(Array.from({ length: cada }, () => {
-    const w = new Worker('js/medir-trabalho.js?v=2');
+    const w = new Worker('js/medir-trabalho.js?v=3');
     const mais = () => { const j = filas[q].shift(); if (j) w.postMessage(j); else { w.terminate(); if (!--abertos) parar(false); } };
     w.onmessage = e => {
       if (rodando !== eu) return; const m = e.data;
@@ -202,6 +236,7 @@ function medir() {
 $('#medir').addEventListener('click', () => rodando ? parar(true) : medir());
 
 // ---------- Gemini ----------
+const EXPLICA = { guardiao: 'o adversário precisa atacá-lo antes dos outros.', impeto: 'pode atacar no turno em que entra.', ataque_duplo: 'pode atacar duas vezes por turno.', sobrepujar: 'no primeiro ataque do turno contra um ninja, o dano que passar do HP dele vai para a vida do adversário.', barreira: 'anula o primeiro dano que receber.', paralisia: 'quem sofre dano dele em combate não ataca nem usa a ativa no próximo turno.', regeneracao: 'cura X no início do seu turno.', golpe_em_area: 'ao atacar, causa X também aos vizinhos do alvo.', genjutsu: 'ninja atacado de custo X ou menor não revida e fica em ilusão.', gedo_mazo: 'sela 1 cauda ao derrotar um ninja (2 se for Bijū ou Jinchūriki); com 9, você vence.' };
 const descreve = id => { const c = C[id], a = c.magia_de_assinatura; return `${nome(c)} | ${TIPO[c.categoria]}${c.campeao ? ' Campeão' : ''} | custo ${val(id, 'custo')}${c.atk == null ? '' : ` | ${val(id, 'atk')}/${val(id, 'hp')}`}${(c.caracteristicas || []).length ? ` | ${c.caracteristicas.join(', ')}` : ''} | ${texto(id) || 'sem efeito'}${a ? ` Assinatura ${a.nome} (custo ${val(id, 'assinatura')}): ${a.texto}` : ''}`; };
 function pedido() {
   const l = pares(lista()).sort((a, b) => ordem(a[0], b[0])), tem = new Set(l.map(x => x[0])), paises = new Set(l.filter(([id]) => C[id].campeao).map(([id]) => C[id].pais)), t = trocas();
@@ -216,7 +251,7 @@ REGRAS RESUMIDAS
 
 DECK: ${nomeDeck(base())}
 ${l.map(([id, q]) => `${q}x ${descreve(id)}`).join('\n')}
-${t.length ? `\nTROCAS QUE JÁ FIZ\n${t.map(([id, q]) => `${q > 0 ? '+' : '-'}${Math.abs(q)} ${nome(C[id])}`).join('\n')}\n` : ''}${alteradas().length ? `\nCARTAS QUE JÁ ALTEREI\n${alteradas().map(id => `${nome(C[id])}: ${Object.keys(E.cartas[id]).map(k => `${{ ativa: 'custo da ativa', assinatura: 'custo da assinatura' }[k] || ROTULO[k].toLowerCase()} ${doJogo(id, k)} -> ${E.cartas[id][k]}`).join(', ')}`).join('\n')}\n` : ''}
+${t.length ? `\nTROCAS QUE JÁ FIZ\n${t.map(([id, q]) => `${q > 0 ? '+' : '-'}${Math.abs(q)} ${nome(C[id])}`).join('\n')}\n` : ''}${alteradas().length ? `\nCARTAS QUE JÁ ALTEREI\n${alteradas().map(id => `${nome(C[id])}: ${Object.keys(E.cartas[id]).map(k => k === 'palavras' ? `palavras-chave: ${listaP(C[id].palavras_chave || []) || 'nenhuma'} -> ${listaP(palavras(id)) || 'nenhuma'}` : `${{ ativa: 'custo da ativa', assinatura: 'custo da assinatura' }[k] || ROTULO[k].toLowerCase()} ${doJogo(id, k)} -> ${E.cartas[id][k]}`).join(', ')}`).join('\n')}\n` : ''}
 VITÓRIAS MEDIDAS
 ${medido ? `${num(pct(soma(R.depois)))}% no geral (computador no ${NIVEIS[R.nivel]}, ${milhar(soma(R.depois).n)} partidas).${R.compara ? ` Antes das mudanças: ${mostra(pct(soma(R.antes)))}.` : ''}\nContra cada deck: ${vale}.` : 'Ainda não medi esta versão.'}
 
@@ -228,8 +263,10 @@ Sugira de 1 a 3 ideias de troca para o deck vencer mais, principalmente nos pior
 No fim, escreva a sua ideia preferida neste formato, uma por linha, sem mais nada na linha. O total que sai deve ser igual ao que entra:
 -2 Nome da Carta (Título)
 +2 Nome da Carta (Título)
-Se quiser mudar custo, ataque ou vida de uma carta, ou o custo da habilidade ativa ou da assinatura de um Campeão, escreva assim, só com o que muda:
-MUDAR Nome da Carta (Título): custo 3, ataque 4, vida 5, ativa 2, assinatura 4`;
+Se quiser mudar custo, ataque, vida ou palavras-chave de um ninja, ou o custo da habilidade ativa ou da assinatura de um Campeão, escreva assim, só com o que muda, com + para pôr e - para tirar uma palavra-chave:
+MUDAR Nome da Carta (Título): custo 3, ataque 4, vida 5, ativa 2, assinatura 4, +Guardião, -Ímpeto
+Palavras-chave que posso pôr ou tirar (as que têm X pedem um número, como +Regeneração 2):
+${Object.keys(PALAVRAS).map(p => `${nomeP(p)}${PALAVRAS[p] ? ' X' : ''}: ${EXPLICA[p]}`).join('\n')}`;
 }
 async function copiar() {
   const t = pedido();
@@ -249,6 +286,12 @@ function aplicar(texto) {
     } else if ((m = s.match(/^[-–]?\s*MUDAR\s+(.+?):\s*(.+)$/i))) {
       const c = acha(m[1]); if (!c) { erros.push(`não achei a carta "${m[1]}"`); continue; }
       let leu = 0; for (const parte of m[2].split(/[,;]| e /)) {   // a ativa e a assinatura antes: "custo da ativa 2" não é o custo da carta
+        const pt = parte.trim().match(/^(\+|[-−–]|p[ôo]r\s|tirar\s)\s*(.*?)\s*(\d+)?$/i), pal = pt && Object.keys(PALAVRAS).find(p => limpa(nomeP(p)) === limpa(pt[2]));
+        if (pal && c.categoria === 'personagem') {
+          const poe = /^(\+|p)/i.test(pt[1]); if (poe && PALAVRAS[pal] && !+pt[3]) { leu = 0; break; }
+          muda.push([c.id, 'palavra', pal, poe ? +pt[3] || 1 : 0]); leu++; continue;
+        }
+        if (/[+−-]\s*\d/.test(parte) || pt) { leu = 0; break; }          // "+1 ataque" não diz o valor final
         const k = [['ativa', /ativa/i], ['assinatura', /assinatura/i], ['custo', /custo/i], ['atk', /ataque|atk|atq/i], ['hp', /vida|hp/i]].find(x => x[1].test(parte)), x = parte.match(/(\d+)\D*$/);
         if (k && x && doJogo(c.id, k[0]) != null) { muda.push([c.id, k[0], +x[1]]); leu++; } else if (parte.trim()) { leu = 0; break; }
       }
@@ -257,7 +300,7 @@ function aplicar(texto) {
   }
   if (erros.length) return `Não apliquei nada: ${erros.map(esc).join('; ')}.`;
   if (!n) return 'Não achei trocas nesse texto. Elas precisam vir em linhas como "-2 Nome da Carta (Título)".';
-  E.lista = Object.fromEntries(pares(l)); if (!trocas().length) E.lista = null; muda.forEach(x => mudar(...x));
+  E.lista = Object.fromEntries(pares(l)); if (!trocas().length) E.lista = null; muda.forEach(x => x[1] === 'palavra' ? mudarPalavra(x[0], x[2], x[3]) : mudar(...x));
   return `Apliquei ${n} linha${n > 1 ? 's' : ''}. Confira o deck acima e toque em Medir.`;
 }
 
