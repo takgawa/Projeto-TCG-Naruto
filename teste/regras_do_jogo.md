@@ -379,6 +379,12 @@ Quando há X, o número vem escrito na carta.
 
 **Pesos de Treino:** tirar os pesos só é possível no próprio turno, não custa Chakra e não abre resposta. Funciona mesmo com o ninja paralisado ou em ilusão. Não livra o Rock Lee da paralisia que vem do 5º portão.
 
+**Desarmar Armadilhas:** o alvo é escolhido ao jogar a carta. Uma carta virada é escolhida sem ser vista e, destruída, vai para o cemitério virada para cima, sem fazer efeito.
+
+**Reconhecimento:** só quem jogou vê as cartas, e continua vendo enquanto elas ficarem viradas. Armadilhas colocadas depois não são vistas. Sem carta virada, ele só compra.
+
+**Algemas de Chakra:** o ninja não ataca nem usa a ativa no próximo turno do dono. Ele ainda revida.
+
 **Contragolpe:** se o ninja cair, ele revida com tudo o que vem do dano dele, como a Paralisia ou o Mar de Papel. Em ilusão ou sob Genjutsu, ele não revida.
 
 **Quebra-Armas e Sabotagem:** a carta destruída vai para o cemitério, mesmo com o Kankurō em campo. O ninja perde o bônus na hora, sem ser derrotado por isso. A Sabotagem não anula nada: o Suporte ou o Campo entra e é destruído em seguida. Não vale para equipamento colocado por habilidade.

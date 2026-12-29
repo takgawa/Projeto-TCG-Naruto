@@ -1,5 +1,5 @@
 {
- "versao": "2.12",
+ "versao": "2.13",
  "data": "2026-12-29",
  "base": "cartas/*.md e decisões aprovadas até 25/12/2026",
  "regras": "regras_do_jogo.md",
@@ -10,11 +10,11 @@
   "apoia, arquetipo e fonte são anotações de design e não aparecem na carta.",
   "Marcadores: maldicao (no jogador, limite 3), selo_explosivo (em cartas do deck), cauda, sintonia, coracao, veneno (no ninja, não acumula)."
  ],
- "total": 383,
+ "total": 386,
  "contagem": {
   "campeoes": 44,
   "ninjas": 210,
-  "outras": 129
+  "outras": 132
  },
  "contagem_por_pais": {
   "fogo": {
@@ -55,7 +55,7 @@
   "neutra": {
    "campeoes": 0,
    "ninjas": 0,
-   "outras": 31
+   "outras": 34
   }
  },
  "paises": [
@@ -11517,6 +11517,75 @@
    "aprovacao": "aprovada",
    "pendencias": [],
    "fonte": "cartas/neutras_tecnicas_suportes_v1.md",
+   "apoia": null
+  },
+  {
+   "id": "neutra-reconhecimento",
+   "nome": "Reconhecimento",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "ao_resolver",
+     "texto": "Veja as cartas viradas do adversário e compre 1 carta."
+    }
+   ],
+   "texto": "Veja as cartas viradas do adversário e compre 1 carta.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-pedido-de-reforcos",
+   "nome": "Pedido de Reforços",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "ao_resolver",
+     "texto": "Busque no deck um ninja de custo 2 ou menor."
+    }
+   ],
+   "texto": "Busque no deck um ninja de custo 2 ou menor.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "neutra-algemas-de-chakra",
+   "nome": "Algemas de Chakra",
+   "titulo": null,
+   "pais": "neutra",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 3,
+   "caracteristicas": [],
+   "efeitos": [
+    {
+     "gatilho": "ao_resolver",
+     "texto": "Paralise um ninja adversário por 1 turno."
+    }
+   ],
+   "texto": "Paralise um ninja adversário por 1 turno.",
+   "cria": [],
+   "aprovacao": "aprovada",
+   "pendencias": [],
+   "fonte": "pedido do dono do projeto em 29/12/2026",
    "apoia": null
   },
   {

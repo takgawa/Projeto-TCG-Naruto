@@ -54,7 +54,8 @@ const PAIN = 'chuva-pain', YAHIKO = 'chuva-yahiko-lider-da-akatsuki', REI = 'chu
 // Armadilhas neutras. As que respondem a um ataque, a um ninja, a uma carta ou a uma ativa estão em armadilhas(); o Clone Falso age no golpe.
 const CONTRAGOLPE = 'neutra-contragolpe', QUEBRA_ARMAS = 'neutra-quebra-armas', CHUVA_KUNAIS = 'neutra-chuva-de-kunais', CORRENTES = 'neutra-correntes-de-aco', ULTIMA_DEFESA = 'neutra-ultima-defesa',
   SELO_PROTETOR = 'neutra-selo-protetor', EXAUSTAO = 'neutra-selo-de-exaustao', GRAVIDADE = 'neutra-selo-de-gravidade', SABOTAGEM = 'neutra-sabotagem', BRECHA = 'neutra-brecha-na-defesa',
-  REDE_CAPTURA = 'neutra-rede-de-captura', CLONE_FALSO = 'neutra-clone-falso';
+  REDE_CAPTURA = 'neutra-rede-de-captura', CLONE_FALSO = 'neutra-clone-falso',
+  DESARMAR = 'neutra-desarmar-armadilhas', RECONHECIMENTO = 'neutra-reconhecimento', REFORCOS = 'neutra-pedido-de-reforcos', ALGEMAS = 'neutra-algemas-de-chakra';
 class Fim extends Error {}
 
 function sorteador(a) {
@@ -533,6 +534,8 @@ function criarPartida(cfg) {
   const vizinhos = n => [n.slot - 1, n.slot + 1].map(s => G.j[n.dono].frente[s]).filter(Boolean);
   const danoTec = v => ({ alvos: qualquer, prop: 'dano', valor: () => v, fx: function* (p, a) { dano(a, v, { modo: 'tecnica' }); } });
   // exige: ninja pedido pela carta, que a cópia dos Mil Jutsus ignora. pode: o que nem a cópia dispensa.
+  const reforco = c => c.categoria === 'personagem' && c.custo <= 2;
+  const cartasNaMesa = p => { const P = G.j[p], l = P.tras.map((s, i) => s && { k: 'carta', carta: s.uid, virada: !!s.virada, txt: s.virada ? `Carta virada no espaço ${i + 1}` : C[s.id].nome }).filter(Boolean); if (P.campo) l.push({ k: 'carta', carta: P.campo.uid, virada: false, txt: `Campo: ${C[P.campo.id].nome}` }); return l; };
   const TEC = {
     'neutra-shuriken': danoTec(1),
     'fogo-grande-bola-de-fogo': danoTec(3),
@@ -545,6 +548,14 @@ function criarPartida(cfg) {
     [TREINO]: { exige: p => ninjas(p).some(ehNaruto), pode: p => livres(p).length > 0, fx: function* (p) { criar(p, CLONE, 2); } },
     [PO_DE_OURO]: { pode: p => G.j[p].maxCh < 10, fx: function* (p) { maisChakra(p); } },
     [TROCA_VIDA]: { sacrifica: true, alvos: p => ninjas(p), prop: 'sacrificio', fx: function* (p) { comprar(p); comprar(p); } },
+    // escolhe: alvo que não é ninja, escolhido ao jogar a carta. Uma carta virada aparece só pelo espaço em que está.
+    [DESARMAR]: { pode: p => cartasNaMesa(1 - p).length > 0, escolhe: function* (p) {
+      const l = cartasNaMesa(1 - p); if (l.length === 1) return l[0].carta;
+      return (yield pedir(p, 'escolha', l, 'Desarmar Armadilhas: qual carta será destruída?', { prop: 'desarmar' })).carta;
+    }, fx: function* (p, a, ja, u) { if (naMesa({ p: 1 - p, uid: u })) destruirCarta(1 - p, u); else reg('Desarmar Armadilhas perde o alvo.'); } },
+    [RECONHECIMENTO]: { fx: function* (p) { const l = G.j[1 - p].tras.filter(s => s && s.virada); l.forEach(s => { s.vista = true; }); if (l.length) reg(`${quem(p)} vê as cartas viradas de ${quem(1 - p)}.`); comprar(p); } },
+    [REFORCOS]: { pode: p => G.j[p].deck.some(c => reforco(C[c.id])), fx: p => buscar(p, reforco, 'Pedido de Reforços: escolha um ninja de custo 2 ou menor do deck') },
+    [ALGEMAS]: { alvos: p => ninjas(1 - p), prop: 'par', fx: function* (p, a) { paralisar(a, 1, p); } },
     'neutra-pergaminho-secreto': { fx: function* (p) { comprar(p); comprar(p); } },
     'fogo-convocar-a-guarda': { pode: p => livres(p).length > 0, fx: function* (p) { criar(p, GUARDA, temMinato(p) ? 3 : 2); } },
     'vento-braco-do-shukaku': { alvos: p => ninjas(p).filter(n => kw(n, 'guardiao')), prop: 'buff', fx: function* (p, a) { a.atkB += 2; a.hpB += 2; a.hp += 2; a.areaB = 1; } },
@@ -809,7 +820,7 @@ function criarPartida(cfg) {
   function destruirCarta(p, u) {
     const P = G.j[p], i = P.tras.findIndex(s => s && s.uid === u), s = i < 0 ? P.campo : P.tras[i]; if (!s || s.uid !== u) return;
     if (i < 0) P.campo = null; else P.tras[i] = null;
-    P.cemiterio.push(s.id); reg(`${C[s.id].nome} é destruído.`); auras();
+    P.cemiterio.push(s.id); reg(`Carta destruída: ${C[s.id].nome}.`); ev({ t: 'destroi', p, uid: u }); auras();   // o aviso é só para a tela
     ninjas(p).forEach(n => { n.hp = Math.min(n.hp, maxHp(n)); });   // o bônus de HP acaba sem derrotar ninguém
   }
 
@@ -914,10 +925,11 @@ function criarPartida(cfg) {
       const oferta = TEC[f.id].sacrifica ? achar(op.alvo) : null;
       if (oferta) yield* sacrificar(p, oferta);
       if (TEC[f.id].clone) yield* sacrificarClone(p, op.alvo);
+      const mira = TEC[f.id].escolhe ? yield* TEC[f.id].escolhe(p) : null;
       const ja = TEC[f.id].divide ? yield* dividir(p, op.alvo, TEC[f.id].divide) : null, em = ja ? [...new Set(ja)].map(u => nome(achar(u))).join(', ') : oferta ? nome(oferta) : op.alvo ? nome(achar(op.alvo)) : '';
       yield* cadeia(p, function* () {
         const a = op.alvo ? achar(op.alvo) : null, falhou = ja ? !ja.some(achar) : op.alvo && !oferta && !a;
-        if (falhou) reg(`${f.nome} perde o alvo.`); else yield* TEC[f.id].fx(p, a, ja);
+        if (falhou) reg(`${f.nome} perde o alvo.`); else yield* TEC[f.id].fx(p, a, ja, mira);
         if (f.assinatura) { P.deck.push(carta); embaralhar(P.deck); } else if (!f.copia) P.cemiterio.push(carta.id);
         const s = temNinja(p, SASUKE);
         if (s && !falhou) { const v = f.caracteristicas.some(c => c === 'Katon' || c === 'Raiton') ? 2 : 1; enfileirar(p, 0, s.ordem, function* () { reg(`Hōsenka: ${v} de dano ao jogador.`); danoJogador(1 - p, v, { p, slot: s.slot, por: 'hosenka' }); }); }

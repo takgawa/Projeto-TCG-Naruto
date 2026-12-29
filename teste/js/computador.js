@@ -188,6 +188,10 @@ function avaliar(M) {
         if (o.prop === 'buff') return buff(a) + 2;
         if (f.id === 'fogo-dragao-de-fogo') return ini.reduce((s, x) => s + (x.hp <= 2 ? val(x) : 1.5), 0) - 4 + quei * 2;
         if (f.id.includes('rasa')) return ini.reduce((s, x) => s + (x.hp <= 3 ? val(x) : 2), 0) - 4;
+        if (f.id === 'neutra-desarmar-armadilhas') return O.campo || O.tras.some(Boolean) ? 7 : -2;
+        if (f.id === 'neutra-reconhecimento') return P.mao.length < 9 && P.deck.length > 4 ? 5 : -2;
+        if (f.id === 'neutra-pedido-de-reforcos') return P.mao.length < 9 ? 6 : -2;
+        if (o.prop === 'par') return a.par || a.ilusao || M.atk(a) < 2 ? -2 : 1 + val(a) * .5;
         if (f.id === 'neutra-pergaminho-secreto') return P.mao.length < 8 && P.deck.length > 4 ? 8 : -2;
         if (f.id.includes('gaara')) return M.ninjas(p).filter(x => !x.barreira).length * 3 - 2;
         return 9;                                  // Convocar a Guarda e Treino de Clones
@@ -281,6 +285,7 @@ function avaliar(M) {
         return -1;
       }
       case 'alvo': return q.prop === 'puxar' ? trocar(a, achar(q.valor)).saldo : q.prop === 'dor' ? dor(a, q.valor) : q.prop === 'devolver' ? devolvido(a) : q.prop === 'ate1' ? (a.barreira ? 2 : a.hp <= 1 ? (a.coracoes ? 4 : 4 + val(a)) : a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') ? -3 : 1 + (a.hp <= 3 ? .5 : 0)) : q.prop === 'veneno' ? (a.barreira ? 1 : 3 + val(a) - a.hp * .2) : q.prop === 'esfera' ? esferas(q.ja.concat(a.uid)) : q.prop === 'sacrificio' ? -val(a) - (M.podeAtacar(a) ? 1 : 0) : q.prop === 'dano' ? danoEm(a, q.valor) : q.prop === 'cura' ? Math.min(2, M.maxHp(a) - a.hp) * 2 + val(a) * 0.1 : q.prop === 'par' ? val(a) - (a.par ? 9 : 0) : buff(a);
+      case 'carta': { if (o.virada) return 4; const s = O.tras.find(x => x && x.uid === o.carta); if (!s) return 5; const e = s.ligado && achar(s.ligado); return s.id === 'neutra-pesos-de-treino' ? 0 : e ? 3 + M.atk(e) * .4 : 5; }
       case 'palavra': return palavra(achar(q.de), o.id);
       case 'busca': if (q.prop === 'reviver') return volta(o.id, q.hp);
         if (q.prop === 'caminho') return caminho(o.id);
