@@ -238,6 +238,18 @@ function avaliar(M) {
       case 'resposta': case 'armadilha': {
         const x = q.ctx;
         if (o.id === 'neutra-fio-com-kunais' || o.id === 'chuva-campo-de-selos') return 6;
+        if (o.id === 'neutra-contragolpe') return trocar(x.att, x.alvo).mata && danoEm(x.att, M.atk(x.alvo)) > (M.atk(x.alvo) >= 3 ? 3 : 4) ? 6 : -1;
+        if (o.id === 'neutra-quebra-armas') return O.tras.some(s => s && s.ligado === a.uid && s.id !== 'neutra-pesos-de-treino') ? 7 : -1;
+        if (o.id === 'neutra-chuva-de-kunais') return M.ninjas(1 - p).filter(n => G.atacantes.has(n.uid)).reduce((t, n) => t + danoEm(n, 2), 0) > 1.5 ? 6 : -1;
+        if (o.id === 'neutra-correntes-de-aco') { if (!x.alvo) return 6; const s0 = trocar(x.att, x.alvo), s1 = trocar(x.att, x.alvo, -3); return (s0.mata && !s1.mata) || (s1.morre && !s0.morre) ? 6 : -1; }
+        if (o.id === 'neutra-ultima-defesa') return M.atk(x.att) >= Math.min(2, P.vida) ? 7 : -1;
+        if (o.id === 'neutra-brecha-na-defesa') { if (a.barreira) return 6; const outros = M.ninjas(1 - p).filter(n => n !== a); return outros.length && !outros.some(n => M.kw(n, 'guardiao')) && M.ninjas(p).some(n => n !== x.att && M.podeAtacar(n)) ? 4 : -1; }
+        if (o.id === 'neutra-rede-de-captura') return M.def(a).custo >= 3 || M.def(a).campeao || (M.kw(a, 'impeto') && M.atk(a) >= 3) ? 6 : -1;
+        if (o.id === 'neutra-selo-de-gravidade') return M.atk(a) >= 2 ? 6 : -1;
+        if (o.id === 'neutra-selo-protetor') return x.prop === 'dano' ? (a.hp <= x.valor || x.valor >= 3 || val(a) > 9 ? 6 : -1) : x.prop === 'esfera' ? 5 : -1;
+        if (o.id === 'neutra-selo-de-exaustao') return a.id.startsWith('fogo-naruto-uzumaki-jinchuriki') && a.hp > 2 ? -1 : 5;
+        if (o.id === 'neutra-sabotagem') return 6;
+        if (o.id === 'neutra-clone-falso') return M.def(a).custo >= 3 || M.def(a).campeao ? 6 : -1;
         if (o.id === 'chuva-pacto-de-sangue') {      // 2 de dano nos dois antes do combate
           const meu = x.att.dono === p ? x.att : x.alvo, dele = meu === x.att ? x.alvo : x.att, cai = (n, v) => !n.barreira && !n.coracoes && n.hp <= v;
           const fm = M.atk(meu), fd = dele.ilusao ? 0 : M.atk(dele); if (meu.barreira && !dele.barreira) return cai(dele, 2) || (!cai(dele, fm) && cai(dele, fm + 2)) ? 6 : -1;
