@@ -54,7 +54,7 @@ dialog{background:var(--mata);color:var(--claro);border:1px solid var(--linha);b
 dialog::backdrop{background:#0b1211cc}
 dialog h2{margin:0 0 4px}
 .arte{float:right;width:92px;border-radius:6px;margin:0 0 8px 12px}
-.ajuste{display:flex;justify-content:space-between;align-items:center;padding:4px 0;clear:both}
+.ajuste{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:4px 0;clear:both}
 .ajuste+.ajuste{clear:none}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}summary::before{content:"▸";margin-right:8px;color:var(--suave)}details[open]>summary::before{content:"▾"}
 textarea{min-height:130px;font-size:.92rem}
@@ -64,6 +64,6 @@ textarea{min-height:130px;font-size:.92rem}
 <main id="pagina"><h1>Medir decks</h1><p id="abrindo">Carregando as cartas do beta…</p></main>
 <footer id="pe" hidden><div><p id="conta" role="status"></p><button class="bt forte" id="medir" type="button">Medir</button><progress id="barra" hidden max="1" value="0"></progress></div></footer>
 <dialog id="ficha" aria-labelledby="fichaNome"></dialog>
-<script src="js/medir.js?v=1"></script>
+<script src="js/medir.js?v=2"></script>
 </body>
 </html>
