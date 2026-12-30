@@ -206,14 +206,15 @@ async function seguir() {
   const minha = M, desde = lido, q0 = momento; let novos = M.G.eventos.slice(lido); lido = M.G.eventos.length; momento = null;
   clearTimeout(relogio);
   if (M.G.fim && rede) REDE.acabou(true);
+  let selou = false;                                           // o Selamento já desfez as cartas
   let chegou = null;                                           // o dano à vida ainda voando
-  const mostrar = () => { if (M === minha) { anim = novos; const era = FX.antes(); desenhar(); chegou = FX.depois(era, novos); } return chegou; }, imp = novos.find(e => e.t === 'impacto');
+  const mostrar = () => { if (M === minha) { anim = novos; const era = FX.antes(); if (era && selou) era.saem = []; desenhar(); chegou = FX.depois(era, novos); } return chegou; }, imp = novos.find(e => e.t === 'impacto');
   if (novos.length && !document.hidden) {
     animando = true;
     try {
       if (q0 && imp && novos[q0.n - desde] === imp) { await mostrarArmadilha(q0, novos.slice(0, q0.n - desde), imp); if (M !== minha) return; novos = novos.slice(q0.n - desde); }
       const sl = novos.find(e => e.t === 'selamento');
-      if (sl) { const z = $(`.terreno.${sl.p === eu ? 'dele' : 'meu'} .tras`); await SELAMENTO.tocar(lugar(sl.p, sl.slot), sl.ninjas.map(i => lugar(1 - sl.p, i)).concat(sl.tras.map(i => z && z.children[i]))); if (M !== minha) return; }
+      if (sl) { const z = $(`.terreno.${sl.p === eu ? 'dele' : 'meu'} .tras`); await SELAMENTO.tocar(lugar(sl.p, sl.slot), sl.ninjas.map(i => lugar(1 - sl.p, i)).concat(sl.tras.map(i => z && z.children[i]))); if (M !== minha) return; if (FX.ligado) { selou = true; novos = novos.filter(e => e.t !== 'morte'); } }
       await FX.preludio(novos); if (M !== minha) return;
       if (imp) await investida(imp, mostrar); else mostrar();
       await chegou;
