@@ -41,6 +41,7 @@ h1,h2,h3,p{margin:0}
 .carta .marcas{position:absolute;left:0;right:0;bottom:calc(var(--c)*.34);display:flex;flex-wrap:wrap-reverse;gap:2px;justify-content:center}
 .marca{background:var(--tinta);color:#fff;border-radius:3px;font-size:clamp(.5rem,calc(var(--c)*.105),.68rem);line-height:1;padding:2px 3px;font-weight:600}
 .marca.ruim{background:#7b2d8b}
+.marca.some{background:#3d4a57}.carta.camuflado .ilus,.carta.camuflado>.kanji{opacity:.55}.quem .info.selado{color:#ffb3a8;font-weight:600}
 .carta.barreira{outline:3px double #6cc3f2;outline-offset:-1px}
 .carta.preso{filter:grayscale(.75) brightness(.8)}
 .pronta:not(.alvo):not(.sel){box-shadow:0 0 0 2px var(--ok)}

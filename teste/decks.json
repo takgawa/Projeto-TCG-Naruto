@@ -1430,8 +1430,8 @@
       "mudancas_depois_do_teste": [],
       "teste": {
         "contra": "os outros dezenove decks",
-        "partidas": 9500,
-        "vitorias_pct": 54.5,
+        "partidas": 24700,
+        "vitorias_pct": 51.2,
         "regras_do_teste": "motor do teste com a regra do revide, computador no nível normal"
       },
       "cartas": [

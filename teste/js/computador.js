@@ -31,7 +31,7 @@ function avaliar(M) {
   // Olho que Copia: quanto vale cada palavra-chave para o Kakashi agora.
   const palavra = (n, id) => {
     const bate = G.fase === 'principal1' && !n.par && M.ninjas(1 - p).length;
-    return { ataque_duplo: bate && M.podeAtacar(n) ? 7 : 1, impeto: n.enjoo && G.fase === 'principal1' ? 7 : 0, barreira: 6, gedo_mazo: 4, paralisia: bate ? 4 : 2, golpe_em_area: bate ? 3 : 1, guardiao: 2, regeneracao: 2, genjutsu: 1, sobrepujar: bate ? 3 : 1 }[id] || 0;
+    return { ataque_duplo: bate && M.podeAtacar(n) ? 7 : 1, impeto: n.enjoo && G.fase === 'principal1' ? 7 : 0, barreira: 6, gedo_mazo: 4, paralisia: bate ? 4 : 2, golpe_em_area: bate ? 3 : 1, guardiao: 2, regeneracao: 2, genjutsu: 1, sobrepujar: bate ? 3 : 1, camuflagem: 3, dreno_de_chakra: bate ? 2 : 0 }[id] || 0;
   };
   // Dor em um ninja do próprio lado: com o Hidan, vira dano no jogador rival.
   const dor = (n, v) => {

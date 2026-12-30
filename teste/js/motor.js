@@ -29,7 +29,7 @@ const EQUIPA = { [KUNAI4]: { atk: 1 }, [NUNCHAKU]: { atk: 1 }, [BANDAGENS]: { at
 const ELEMENTOS = ['Katon', 'Fūton', 'Raiton', 'Doton', 'Suiton', 'Jiton'];
 const pede = f => f.assinatura || !['tecnica', 'resposta'].includes(f.categoria) ? [] : (f.caracteristicas || []).filter(x => ELEMENTOS.includes(x));
 // Palavras-chave que o Olho que Copia alcança.
-const PALAVRAS = { ataque_duplo: 'Ataque Duplo', impeto: 'Ímpeto', barreira: 'Barreira', gedo_mazo: 'Gedō Mazō', paralisia: 'Paralisia', golpe_em_area: 'Golpe em Área 1', guardiao: 'Guardião', regeneracao: 'Regeneração 1', genjutsu: 'Genjutsu 1', sensor: 'Sensor', sobrepujar: 'Sobrepujar' };
+const PALAVRAS = { ataque_duplo: 'Ataque Duplo', impeto: 'Ímpeto', barreira: 'Barreira', gedo_mazo: 'Gedō Mazō', paralisia: 'Paralisia', golpe_em_area: 'Golpe em Área 1', guardiao: 'Guardião', regeneracao: 'Regeneração 1', genjutsu: 'Genjutsu 1', sensor: 'Sensor', sobrepujar: 'Sobrepujar', camuflagem: 'Camuflagem', desgaste: 'Desgaste 1', dreno_de_chakra: 'Dreno de Chakra 1' };
 // Segundos que cada um tem por jogada. Estourar tira um passo do limite; agir no prazo devolve um.
 const TEMPO = { max: 20, min: 10, passo: 5 };
 const ass = id => id + '--assinatura';
@@ -513,7 +513,7 @@ function criarPartida(cfg) {
   // Todo sacrifício passa por aqui. Nada se Perde olha quem estava em campo na hora: vale também quando a Chiyo se sacrifica.
   function* sacrificar(p, a) {
     const P = G.j[p], c = p === G.ativo && !P.nadaSePerde && temNinja(p, CHIYO);
-    reg(`${quem(p)} sacrifica ${nome(a)}.`); a.hp = 0; a.golpe = {};
+    reg(`${quem(p)} sacrifica ${nome(a)}.`); a.hp = 0; a.golpe = {}; a.semIzanagi = true;   // sacrificar é custo: o Izanagi não salva
     if (c) { P.nadaSePerde = true; enfileirar(p, 0, c.ordem, function* () { reg(`Nada se Perde: ${quem(p)} compra 1 carta e recupera 1 de Chakra.`); comprar(p); if (P.ch < P.maxCh) P.ch++; }); }
     yield* limpar();
     const k = temNinja(p, KAKUZU); if (k) roubarCoracao(k);
@@ -990,7 +990,7 @@ function criarPartida(cfg) {
     if (alvo && !O.escudoUsado && temNinja(1 - p, GAARA)) { O.escudoUsado = true; ctx.escudo = true; }
     if (escondido(att)) {                                // só quem enxerga pode bloquear; sem bloqueio, o alvo não revida
       const l = ninjas(1 - p).filter(x => x !== alvo && enxerga(x) && !x.par && !x.ilusao); ctx.furtivo = true;
-      if (l.length) { const r = yield pedir(1 - p, 'escolha', l.map(x => ({ k: 'alvo', alvo: x.uid, txt: `Bloquear com ${rotulo(x)}` })).concat({ k: 'passar', txt: 'Não bloquear' }), `${txt}, camuflado`, { prop: 'bloquear', att: att.uid, alvo: alvo ? alvo.uid : null }); if (r.k !== 'passar') { ctx.alvo = alvo = achar(r.alvo); ctx.furtivo = false; reg(`${nome(alvo)} bloqueia.`); } }
+      if (l.length) { const r = yield pedir(1 - p, 'escolha', l.map(x => ({ k: 'alvo', alvo: x.uid, txt: `Bloquear com ${rotulo(x)}` })).concat({ k: 'passar', txt: 'Não bloquear' }), `Ataque camuflado: ${txt}`, { prop: 'bloquear', att: att.uid, alvo: alvo ? alvo.uid : null }); if (r.k !== 'passar') { ctx.alvo = alvo = achar(r.alvo); ctx.furtivo = false; reg(`${nome(alvo)} bloqueia.`); } }
     }
     att.revelado = true;
     for (let i = kw(att, 'desgaste'); i > 0 && O.deck.length; i--) { const c = O.deck.pop(); O.cemiterio.push(c.id); reg(`Desgaste: ${quem(1 - p)} descarta ${C[c.id].nome}.`); }

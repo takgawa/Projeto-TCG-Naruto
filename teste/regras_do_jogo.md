@@ -377,6 +377,14 @@ Quando há X, o número vem escrito na carta.
 
 **Nunchaku:** o adversário perde a vida se o primeiro ataque do ninja no turno derrotar pelo menos um ninja, inclusive por Golpe em Área. Dois Nunchakus no mesmo ninja somam.
 
+**Izanagi (Danzō):** vale uma vez por turno, seu ou do adversário. Ele não sai de campo nem conta como derrotado. Sem Olhos, a carta da Raiz banida é a primeira que caiu no cemitério. Em ilusão, o Danzō não usa o Izanagi. Ele também não o salva de efeito que devolve à mão, bane ou sacrifica.
+
+**Transplante de Sharingan (Danzō):** o ninja é sacrificado ao pagar a habilidade, e o Danzō não pode sacrificar a si mesmo. Com 3 Olhos, ainda dá para usar, só para comprar a carta.
+
+**Selamento dos Quatro Símbolos Reverso:** destruir não é dano, então Barreira e reduções não protegem. O próprio Danzō é sacrificado, sem Izanagi. Até o fim do próximo turno dele, o adversário não põe ninjas em campo de nenhum jeito: nem da mão, nem do cemitério, nem criados por efeito.
+
+**Fū e Olho de Shisui:** o ninja escolhido não ataca no próximo turno do dono. Ele ainda revida, bloqueia e usa a habilidade ativa.
+
 **Pesos de Treino:** tirar os pesos só é possível no próprio turno, não custa Chakra e não abre resposta. Funciona mesmo com o ninja paralisado ou em ilusão. Não livra o Rock Lee da paralisia que vem do 5º portão.
 
 **Desarmar Armadilhas:** o alvo é escolhido ao jogar a carta. Uma carta virada é escolhida sem ser vista e, destruída, vai para o cemitério virada para cima, sem fazer efeito.
