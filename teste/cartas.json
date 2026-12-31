@@ -10,17 +10,17 @@
   "apoia, arquetipo e fonte são anotações de design e não aparecem na carta.",
   "Marcadores: maldicao (no jogador, limite 3), selo_explosivo (em cartas do deck), cauda, sintonia, coracao, veneno (no ninja, não acumula)."
  ],
- "total": 398,
+ "total": 407,
  "contagem": {
-  "campeoes": 45,
-  "ninjas": 216,
-  "outras": 137
+  "campeoes": 46,
+  "ninjas": 220,
+  "outras": 141
  },
  "contagem_por_pais": {
   "fogo": {
-   "campeoes": 9,
-   "ninjas": 72,
-   "outras": 23
+   "campeoes": 10,
+   "ninjas": 76,
+   "outras": 27
   },
   "vento": {
    "campeoes": 6,
@@ -12678,6 +12678,271 @@
    ],
    "fonte": "conversa com o dono do projeto, 31/12/2026",
    "apoia": "Minato"
+  },
+  {
+   "id": "fogo-kushina-uzumaki-pimenta-sangrenta",
+   "nome": "Kushina Uzumaki",
+   "titulo": "Pimenta Sangrenta",
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": true,
+   "custo": 5,
+   "atk": 4,
+   "hp": 6,
+   "personagens": [
+    "kushina-uzumaki"
+   ],
+   "caracteristicas": [
+    "Uzumaki"
+   ],
+   "palavras_chave": [],
+   "texto": "Contínua, Correntes de Adamantina: Ao entrar, ponha 1 Corrente em um ninja adversário. Cada Corrente em um ninja adversário tira 1 de ATK dele e faz ele valer 1 de custo a menos para os seus selos. Máximo de 3 por ninja. Quem guarda um preso é Jinchūriki: no início de cada turno seu, +1 de Fúria e +1 ATK. Com 3 de Fúria, o preso volta ao dono com o HP cheio. Ativa, Acorrentar [2], 1 vez por turno: Ponha 1 Corrente em um ninja adversário.",
+   "habilidade_continua": {
+    "nome": "Correntes de Adamantina",
+    "texto": "Ao entrar, ponha 1 Corrente em um ninja adversário. Cada Corrente em um ninja adversário tira 1 de ATK dele e faz ele valer 1 de custo a menos para os seus selos. Máximo de 3 por ninja. Quem guarda um preso é Jinchūriki: no início de cada turno seu, +1 de Fúria e +1 ATK. Com 3 de Fúria, o preso volta ao dono com o HP cheio."
+   },
+   "habilidade_ativa": {
+    "nome": "Acorrentar",
+    "custo": 2,
+    "limite_por_turno": 1,
+    "quando_usar": "proprio_turno",
+    "texto": "Ponha 1 Corrente em um ninja adversário."
+   },
+   "magia_de_assinatura": {
+    "id": "fogo-kushina-uzumaki-pimenta-sangrenta--assinatura",
+    "nome": "Shiki Fūjin",
+    "categoria": "tecnica",
+    "custo": 4,
+    "caracteristicas": [],
+    "texto": "Sacrifique um ninja seu e escolha um ninja adversário. Se o sacrifício custa menos que ele: braços selados, ele perde a ativa e a contínua para sempre. Se custa mais: ele fica preso em um Uzumaki seu, que ganha +2/+2 e as palavras-chave dele. Se custa exatamente igual, Selo Perfeito: o Uzumaki soma todo o ATK e o HP do preso.",
+    "apos_uso": "volta_embaralhada_ao_deck"
+   },
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [],
+   "fonte": "conversa com o dono do projeto, 30/12/2026",
+   "apoia": null
+  },
+  {
+   "id": "fogo-mensageira-de-uzushio",
+   "nome": "Mensageira de Uzushio",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "atk": 2,
+   "hp": 2,
+   "personagens": [
+    "mensageira-de-uzushio"
+   ],
+   "caracteristicas": [
+    "Uzumaki"
+   ],
+   "palavras_chave": [],
+   "texto": "Ao entrar: procure a Kushina ou uma Técnica, Resposta ou Suporte do clã Uzumaki no seu deck e coloque a carta na mão.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [],
+   "fonte": "conversa com o dono do projeto, 30/12/2026",
+   "apoia": "Kushina"
+  },
+  {
+   "id": "fogo-ninja-de-uzushio",
+   "nome": "Ninja de Uzushio",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "atk": 2,
+   "hp": 3,
+   "personagens": [
+    "ninja-de-uzushio"
+   ],
+   "caracteristicas": [
+    "Uzumaki"
+   ],
+   "palavras_chave": [],
+   "texto": "Ao entrar: ponha 1 Corrente em um ninja adversário ferido.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [],
+   "fonte": "conversa com o dono do projeto, 30/12/2026",
+   "apoia": "Kushina"
+  },
+  {
+   "id": "fogo-sacerdotisa-do-redemoinho",
+   "nome": "Sacerdotisa do Redemoinho",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 3,
+   "atk": 3,
+   "hp": 3,
+   "personagens": [
+    "sacerdotisa-do-redemoinho"
+   ],
+   "caracteristicas": [
+    "Uzumaki"
+   ],
+   "palavras_chave": [],
+   "texto": "Contínuo: vale custo 5 como sacrifício do Shiki Fūjin.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [],
+   "fonte": "conversa com o dono do projeto, 30/12/2026",
+   "apoia": "Kushina"
+  },
+  {
+   "id": "fogo-mito-uzumaki-primeira-jinchuriki",
+   "nome": "Mito Uzumaki",
+   "titulo": "Primeira Jinchūriki",
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 4,
+   "atk": 3,
+   "hp": 6,
+   "personagens": [
+    "mito-uzumaki"
+   ],
+   "caracteristicas": [
+    "Uzumaki"
+   ],
+   "palavras_chave": [
+    {
+     "id": "sensor"
+    }
+   ],
+   "texto": "Sensor. Contínuo: enquanto guarda um ninja preso, tem Guardião e Regeneração 2.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [],
+   "fonte": "conversa com o dono do projeto, 30/12/2026",
+   "apoia": "Kushina"
+  },
+  {
+   "id": "fogo-correntes-seladoras",
+   "nome": "Correntes Seladoras",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "atk": null,
+   "hp": null,
+   "personagens": null,
+   "caracteristicas": [
+    "Uzumaki"
+   ],
+   "palavras_chave": null,
+   "texto": "Exige um Uzumaki em campo: compre 1 carta e ponha 2 Correntes, divididas como quiser entre ninjas adversários.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [],
+   "fonte": "conversa com o dono do projeto, 30/12/2026",
+   "apoia": "Kushina"
+  },
+  {
+   "id": "fogo-romper-o-selo",
+   "nome": "Romper o Selo",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 3,
+   "atk": null,
+   "hp": null,
+   "personagens": null,
+   "caracteristicas": [
+    "Uzumaki"
+   ],
+   "palavras_chave": null,
+   "texto": "Exige um Jinchūriki seu com um ninja preso: o preso vai para o cemitério do dono. Divida entre os ninjas adversários um dano igual ao custo dele, mais 2 por Fúria. Se o selo era Perfeito, parte do dano pode ir no jogador adversário.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [],
+   "fonte": "conversa com o dono do projeto, 30/12/2026",
+   "apoia": "Kushina"
+  },
+  {
+   "id": "fogo-heranca-da-kyubi",
+   "nome": "Herança da Kyūbi",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "resposta",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "atk": null,
+   "hp": null,
+   "personagens": null,
+   "caracteristicas": [
+    "Uzumaki"
+   ],
+   "palavras_chave": null,
+   "texto": "Passe o ninja preso de um Uzumaki seu para outro Uzumaki seu. A Fúria volta a 0.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [],
+   "fonte": "conversa com o dono do projeto, 30/12/2026",
+   "apoia": "Kushina"
+  },
+  {
+   "id": "fogo-selo-dos-oito-trigramas",
+   "nome": "Selo dos Oito Trigramas",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "suporte",
+   "subtipo": "jutsu_continuo",
+   "campeao": false,
+   "custo": 2,
+   "atk": null,
+   "hp": null,
+   "personagens": null,
+   "caracteristicas": [
+    "Uzumaki"
+   ],
+   "palavras_chave": null,
+   "texto": "Jutsu contínuo: quando um Jinchūriki seu cair, o ninja preso nele vai para o cemitério do dono em vez de voltar. Depois, esta carta também vai para o cemitério.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [],
+   "fonte": "conversa com o dono do projeto, 30/12/2026",
+   "apoia": "Kushina"
   }
  ],
  "cartas_criadas_por_efeito": [

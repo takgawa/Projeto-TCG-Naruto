@@ -393,6 +393,20 @@ Quando há X, o número vem escrito na carta.
 
 **Fū e Olho de Shisui:** o ninja escolhido não ataca no próximo turno do dono. Ele ainda revida, bloqueia e usa a habilidade ativa.
 
+**Correntes (clã Uzumaki):** ficam no ninja até ele sair de campo, até 3. Tiram ATK só enquanto a Kushina estiver em campo e com a contínua valendo; o desconto no custo para o Shiki Fūjin vale sempre.
+
+**Shiki Fūjin (Kushina):** o ninja é sacrificado ao pagar a magia, e pode ser a própria Kushina. O custo do alvo é o impresso, menos 1 por Corrente. Para prender, é preciso um Uzumaki seu em campo sem ninguém preso; sem ele, a magia sela só os braços. O preso sai de campo sem ser derrotado: não ativa Ao morrer, e os bônus, equipamentos e Correntes dele acabam.
+
+**Braços selados:** o ninja perde a contínua e a ativa enquanto estiver em campo, e não serve de exigência para jutsu de elemento ou estilo. Ele mantém as palavras-chave, ataca, revida e ainda permite usar a magia de assinatura.
+
+**Jinchūriki e Fúria:** a Fúria sobe no início do turno do dono do Jinchūriki. Com 3, o preso volta com o HP cheio. Se o Jinchūriki cair ou voltar para a mão, o preso volta com o HP que tinha ao ser preso. Nos dois casos ele não ativa Ao entrar. Sem espaço, ou com o mesmo Campeão já em campo, ele vai para a mão do dono. Um Jinchūriki derrotado com o preso vale 2 caudas para o Gedō Mazō.
+
+**Romper o Selo:** quem joga escolhe os alvos e quanto dano vai em cada um. O dano é de Técnica, então Barreira e reduções valem.
+
+**Herança da Kyūbi:** pode ser usada em resposta a um ataque ou a uma carta. O selo continua Perfeito se era Perfeito. Se o Uzumaki que ia receber sair de campo antes, a carta se perde.
+
+**Selo dos Oito Trigramas:** só vale quando o Jinchūriki é derrotado ou sacrificado, não quando a Fúria chega a 3 nem quando ele volta para a mão.
+
 **Pesos de Treino:** tirar os pesos só é possível no próprio turno, não custa Chakra e não abre resposta. Funciona mesmo com o ninja paralisado ou em ilusão. Não livra o Rock Lee da paralisia que vem do 5º portão.
 
 **Desarmar Armadilhas:** o alvo é escolhido ao jogar a carta. Uma carta virada é escolhida sem ser vista e, destruída, vai para o cemitério virada para cima, sem fazer efeito.
