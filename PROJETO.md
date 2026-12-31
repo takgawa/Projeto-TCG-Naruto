@@ -70,6 +70,8 @@ Não mudar sem uma nova decisão do dono do projeto.
 
 **Rumo do projeto:** liberdade para montar decks e variedade de jutsus, sem prender a pessoa a um país.
 
+**No teste (30/12/2026):** `teste/cartas.json` tem 390 cartas, com 45 Campeões, e `teste/decks.json` tem 44 decks. Vinte deles já podem ser jogados; o mais novo é o do Danzō Shimura.
+
 **O que já existe no papel:** `cartas.json` tem 373 cartas, com 44 Campeões de 7 países, e `decks.json` tem 43 decks: um para cada Campeão, com Rock Lee e Maito Gai no mesmo. Os 32 decks que não estão no jogo ainda precisam de:
 1. a lista de elementos dos ninjas;
 2. o código de cada efeito em `js/motor.js`;
