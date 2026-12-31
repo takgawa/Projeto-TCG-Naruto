@@ -243,4 +243,13 @@ window.IMAGENS = [
   'fogo-kushina-uzumaki-pimenta-sangrenta--assinatura--perto',
   'fogo-danzo-shimura-lider-da-raiz--perto',
   'fogo-danzo-shimura-lider-da-raiz--assinatura--perto',
+  'fogo-shin-raiz--perto',
+  'fogo-anbu-de-konoha--perto',
+  'fogo-sai-raiz--perto',
+  'fogo-fuu-yamanaka-raiz--perto',
+  'fogo-agente-da-raiz--perto',
+  'fogo-tsuchinoto-raiz--perto',
+  'fogo-capitao-anbu--perto',
+  'fogo-torune-aburame-raiz--perto',
+  'fogo-olho-de-shisui--perto',
 ];
