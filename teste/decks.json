@@ -56,7 +56,7 @@
       "campeoes": ["fogo-rock-lee-genin", "fogo-maito-gai-jonin"],
       "aprovacao": "aprovado",
       "montagem": "igual_a_testada",
-      "ajuste": "Aprovado em 25/12/2026: deck novo de Taijutsu, no lugar do antigo deck do Rock Lee. Depois do primeiro teste, saíram 3 Golpe Surpresa e entraram 3 Tsume, e o Rock Lee passou a custar 3, com 4/4. É também o deck do Campeão Maito Gai.",
+      "ajuste": "Aprovado em 25/12/2026: deck novo de Taijutsu, no lugar do antigo deck do Rock Lee. Depois do primeiro teste, saíram 3 Golpe Surpresa e entraram 3 Tsume, e o Rock Lee passou a custar 3, com 4/4. Em 31/12/2026, no teste: Rock Lee 3/3, só com Ímpeto e portões de custo crescente; saíram 3 Bandagens da Lótus e entraram 3 Jōnin de Konoha. É também o deck do Campeão Maito Gai.",
       "mudancas_depois_do_teste": [],
       "teste": {"contra": "os outros sete decks do jogo", "partidas": 2100, "vitorias_pct": 45.8, "regras_do_teste": "motor do jogo com Sobrepujar, computador no nível normal"},
       "cartas": [
@@ -64,6 +64,7 @@
         {"id": "fogo-maito-gai-jonin", "copias": 3, "nome": "Maito Gai (Jōnin)"},
         {"id": "fogo-konohamaru-sarutobi-aprendiz", "copias": 2, "nome": "Konohamaru Sarutobi (Aprendiz)"},
         {"id": "fogo-tenten-genin", "copias": 3, "nome": "Tenten (Genin)"},
+        {"id": "fogo-jonin-de-konoha", "copias": 3, "nome": "Jōnin de Konoha"},
         {"id": "fogo-iruka-umino-chunin", "copias": 3, "nome": "Iruka Umino (Chūnin)"},
         {"id": "fogo-kotetsu-e-izumo-guardas-do-portao", "copias": 3, "nome": "Kotetsu e Izumo (Guardas do Portão)"},
         {"id": "fogo-sakura-haruno-genin", "copias": 2, "nome": "Sakura Haruno (Genin)"},
@@ -73,8 +74,7 @@
         {"id": "fogo-furacao-da-folha", "copias": 3, "nome": "Furacão da Folha"},
         {"id": "neutra-jutsu-de-substituicao", "copias": 2, "nome": "Jutsu de Substituição"},
         {"id": "neutra-pesos-de-treino", "copias": 2, "nome": "Pesos de Treino"},
-        {"id": "neutra-nunchaku", "copias": 3, "nome": "Nunchaku"},
-        {"id": "neutra-bandagens-da-lotus", "copias": 3, "nome": "Bandagens da Lótus"}
+        {"id": "neutra-nunchaku", "copias": 3, "nome": "Nunchaku"}
       ]
     },
     {

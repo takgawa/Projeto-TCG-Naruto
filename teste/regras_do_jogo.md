@@ -188,7 +188,7 @@ Cada jogador tem:
 8. Quem ficou com 0 de HP ou menos é derrotado. Um defensor que um efeito mantém em campo, como um Coração Roubado do Kakuzu, sobreviveu e revida. O dano de efeitos do combate, como o 1 do Escudo de Areia do Gaara, não é revide: fere o atacante mesmo que o defensor caia.
 9. Um atacante com Camuflagem a perde, mesmo que o ataque tenha sido cancelado (seção 11.1).
 
-Exemplo: Rock Lee 4/4 ataca Kotetsu e Izumo 2/4 sem Barreira. Kotetsu e Izumo são derrotados e não revidam, e o Rock Lee continua com 4 de HP. Se eles tivessem 5 de HP, ficariam com 1, revidariam, e o Rock Lee ficaria com 2.
+Exemplo: Tsume 4/5 ataca Kotetsu e Izumo 2/4 sem Barreira. Kotetsu e Izumo são derrotados e não revidam, e a Tsume continua com 5 de HP. Se eles tivessem 5 de HP, ficariam com 1, revidariam, e a Tsume ficaria com 3.
 
 ### 9.3 Ataques alterados
 - **Combate sem ataque (Banshō Ten'in):** os dois ninjas causam dano ao mesmo tempo, porque ninguém atacou, e não conta como ataque nem gasta o ataque de ninguém.
@@ -325,9 +325,9 @@ Quando há X, o número vem escrito na carta.
 
 **Formas do Killer Bee:** ao mudar de forma, ele mantém o dano sofrido e os bônus. Só soma a diferença de ATK e HP entre as formas. Exemplo: um 4/6 com 3 de HP que vira 5/7 fica com 4 de HP.
 
-**Portões do Rock Lee:** quando se fecham, ele perde o +3 de ATK dos portões e pode abri-los de novo, desde o início. O bônus da contínua por sobreviver a combates fica. Com o 5º portão aberto, os dois ataques têm Sobrepujar.
+**Portões do Rock Lee:** o primeiro uso custa 3 de Chakra e abre o 1º e o 2º; o 3º custa 4, o 4º custa 5 e o 5º custa 6. Com o Maito Gai em campo, cada uso custa 1 a menos. Quando se fecham, ele perde o +3 de ATK dos portões e pode abri-los de novo, desde o início e pelo custo inicial. O bônus da contínua por sobreviver a combates fica. Rock Lee só tem Sobrepujar com o 5º portão aberto, e aí vale nos dois ataques.
 
-**Lótus Primária (Rock Lee):** o segundo ataque não tem Sobrepujar, a menos que o 5º portão esteja aberto.
+**Lótus Primária (Rock Lee):** dá só o Ataque Duplo. Os dois ataques têm Sobrepujar apenas se o 5º portão estiver aberto.
 
 **Desenho do Sai (Chōjū Giga):** não é um ninja. Ocupa um espaço da fileira da frente até o fim do turno, não ataca e não pode ser atacado.
 
