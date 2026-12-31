@@ -36,7 +36,8 @@ function jutsus(Q, T, novos, ligados) {
     let l = ligados.filter(t => t.f.nome === e.nome && t.f.p === e.p);
     if (!l.length) for (let j = i + 1; j < novos.length && !['usa', 'impacto', 'turno'].includes(novos[j].t); j++) if (ALVO.has(novos[j].t) && typeof novos[j].slot === 'number') l.push(novos[j]);
     const depois = novos.slice(i + 1), fim = depois.findIndex(x => x.t === 'usa' || x.t === 'turno'), fere = (fim < 0 ? depois : depois.slice(0, fim)).find(x => x.t === 'dano' && x.slot === 'jogador' && x.p !== e.p), noJogador = fere && T.lugar(fere.p, 'jogador');
-    const A = T.centro(de), casas = [...new Set(l.map(t => `${t.p}-${t.slot}`))].map(k => k.split('-')).map(([p, s]) => T.lugar(+p, +s)).filter(Boolean).map(T.centro);
+    const A = T.centro(de), casa = !dono && T.lugar(e.p, 0); if (casa) A.w = T.centro(casa).w;   // tamanho em larguras de carta, também quando quem usou já caiu
+    const casas = [...new Set(l.map(t => `${t.p}-${t.slot}`))].map(k => k.split('-')).map(([p, s]) => T.lugar(+p, +s)).filter(Boolean).map(T.centro);
     r.push(...(a.onde === 'tela' ? [{ x: innerWidth / 2, y: innerHeight / 2, w: A.w }] : a.onde === 'dono' ? [A] : casas.length ? casas : [noJogador ? T.centro(noJogador) : A]).map(B => tocar(Q, a, A, B)));
   });
   return r;

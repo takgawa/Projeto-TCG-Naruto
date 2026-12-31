@@ -41,7 +41,7 @@ async function editor() {
   const topo = () => '<header class="edCab"><img src="imagens/inicio/logo.svg?v=1" alt="Duelo de Vilas" width="190" height="62"><h1>Editor</h1></header>';
   $('#menu').innerHTML = `<div class="ini">${topo()}<p role="status">Abrindo o editor…</p></div>`; abrindo = true;
   try {
-    if (!window.EDITOR) for (const f of ['edicoes.js?v=2', 'recorte.js?v=1', 'editor.js?v=5']) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/' + f; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error(f)); }; document.head.append(s); });
+    if (!window.EDITOR) for (const f of ['edicoes.js?v=2', 'recorte.js?v=1', 'editor.js?v=6']) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/' + f; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error(f)); }; document.head.append(s); });
     if (!M && $('#menu .ini [role=status]')) await EDITOR.abrir({ topo, cartaHTML, cartao, arte, kanji, cor, menu, testar, apelido: FX.apelido, vestir: FX.vestir, termo });
   } catch (e) { console.warn('editor', e); if (!M && $('#menu .ini [role=status]')) $('#menu .ini [role=status]').textContent = 'Não consegui abrir o editor. Confira a internet e tente de novo.'; }
   finally { abrindo = false; }
@@ -232,8 +232,8 @@ async function seguir() {
     animando = true;
     try {
       if (q0 && imp && novos[q0.n - desde] === imp) { await mostrarArmadilha(q0, novos.slice(0, q0.n - desde), imp); if (M !== minha) return; novos = novos.slice(q0.n - desde); }
-      const sl = novos.find(e => e.t === 'selamento');
-      if (sl) { const z = $(`.terreno.${sl.p === eu ? 'dele' : 'meu'} .tras`); await SELAMENTO.tocar(lugar(sl.p, sl.slot), sl.ninjas.map(i => lugar(1 - sl.p, i)).concat(sl.tras.map(i => z && z.children[i]))); if (M !== minha) return; if (FX.ligado) { selou = true; novos = novos.filter(e => e.t !== 'morte'); } }
+      const sl = novos.find(e => e.t === 'selamento');   // com a folha feita no editor, quem toca é o prelúdio
+      if (sl && !(window.FOLHA_ANIMADA && FOLHA_ANIMADA.minhas.usar.has('Selamento dos Quatro Símbolos Reverso'))) { const z = $(`.terreno.${sl.p === eu ? 'dele' : 'meu'} .tras`); await SELAMENTO.tocar(lugar(sl.p, sl.slot), sl.ninjas.map(i => lugar(1 - sl.p, i)).concat(sl.tras.map(i => z && z.children[i]))); if (M !== minha) return; if (FX.ligado) { selou = true; novos = novos.filter(e => e.t !== 'morte'); } }
       await FX.preludio(novos); if (M !== minha) return;
       if (imp) await investida(imp, mostrar); else mostrar();
       await chegou;
