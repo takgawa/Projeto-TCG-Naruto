@@ -205,7 +205,7 @@ function formaCarta(id) {
 }
 
 /* ---------- arte ---------- */
-const imgs = new Map(), abreImg = async u => { if (!imgs.has(u)) imgs.set(u, await R.abrir(u)); return imgs.get(u); };
+const imgs = new Map(), abrindo = new Map(), abreImg = async u => { if (imgs.has(u)) return imgs.get(u); if (!abrindo.has(u)) abrindo.set(u, R.abrir(u).then(i => { imgs.set(u, i); return i; }).finally(() => abrindo.delete(u))); return abrindo.get(u); };
 const chaveArte = id => alvoArte && C[id].campeao ? id + '--assinatura' : id;
 function secaoArte(id) {
   const k = chaveArte(id), a = artes[k];
@@ -220,7 +220,7 @@ async function assaArte(k) {
   a.grande = faz(480, 640, a.g); a.perto = faz(240, 320, a.p); por_('arte:' + k, a); aplicar(); lado();
 }
 let tArte = 0; const assaDepois = k => { clearTimeout(tArte); tArte = setTimeout(() => assaArte(k), 180); };
-async function pintaCortes() { const a = sel && artes[chaveArte(sel)]; if (!a) return; const i = await abreImg(a.src).catch(() => null); if (i) document.querySelectorAll('.edi .edCorte').forEach(c => pintaCorte(c.getContext('2d'), 240, 320, i, a[c.dataset.q])); }
+async function pintaCortes() { const a = sel && artes[chaveArte(sel)]; if (!a) return; const i = await abreImg(a.src).catch(() => null); if (i && sel && artes[chaveArte(sel)] === a) document.querySelectorAll('.edi .edCorte').forEach(c => pintaCorte(c.getContext('2d'), 240, 320, i, a[c.dataset.q])); }
 
 /* ---------- deck ---------- */
 const ordemC = ([a], [b]) => (C[b].campeao - C[a].campeao) || Object.keys(TIPO).indexOf(C[a].categoria) - Object.keys(TIPO).indexOf(C[b].categoria) || C[a].custo - C[b].custo || C[a].nome.localeCompare(C[b].nome, 'pt');
@@ -236,9 +236,12 @@ function formaDeck() {
 
 /* ---------- animação ---------- */
 let modoFolha = 'seq', bateMao = false, janela = { x: null, y: null, fechada: false };   // modoFolha: 'seq' escolhe a sequência, 'caixa' acerta o corte
-let anim = null, ponto = 0, pronta = null, chavePronta = '', tAssa = 0, vel = 1, tocando = true, relogio = 0, antesT = 0, raf = 0, preso = null, caixaSel = 0, dono = null;
+let anim = null, ponto = 0, pronta = null, donaPronta = null, chavePronta = '', tAssa = 0, vel = 1, tocando = true, relogio = 0, antesT = 0, raf = 0, preso = null, caixaSel = 0, dono = null;
 const fonteDe = f => f.jogo ? `imagens/efeitos/${f.jogo}.webp?v=1` : folhas[f.folha], imgDe = f => { const u = fonteDe(f); return u ? abreImg(u) : Promise.reject(new Error('sem folha')); };
 const corte = () => E.anims[anim].corte;
+/* A folha da animação aberta, com o corte de agora. Abrir a imagem demora no celular: se a pessoa trocou de animação nesse meio tempo, devolve null,
+   para a folha de uma não ser pintada nos quadros da outra. */
+async function folhaAberta() { const id = anim; if (!id || !E.anims[id]) return null; const f = JSON.stringify(corte().fonte), i = await imgDe(corte().fonte).catch(() => null); return i && aberto && anim === id && E.anims[id] && JSON.stringify(corte().fonte) === f ? i : null; }
 const momentos = c => c.categoria === 'personagem' ? [c.habilidade_ativa && 'ativa', c.magia_de_assinatura && 'assinatura', 'entrar', 'atacar', ...((c.caracteristicas || []).includes('Uzumaki') ? ['prender', 'escapar'] : []), c.id === FA.DANZO && 'salvar'].filter(Boolean) : ['usar'];
 const mexeAnim = (f, o) => mexer(() => { f(corte(), E.anims[anim]); }, o);
 function formaAnim() {
@@ -272,12 +275,12 @@ function pintaJanela(dentro) {
   let i = 0, r = relogio; while (i < pronta.seq.length - 1 && r >= pronta.seq[i]) r -= pronta.seq[i++]; $('span', j).textContent = `${i + 1}/${pronta.seq.length}`;
 }
 async function assaAnim() {
-  if (!anim || !E.anims[anim]) return; const c = corte(), ch = anim + JSON.stringify(c); if (ch === chavePronta) return;
-  try { const i = await imgDe(c.fonte), p = R.assar(c, i); if (anim && E.anims[anim]) { pronta = p; chavePronta = ch; if (relogio > FA.total(p)) relogio = 0; const n = $('#edSemFolha'); if (n) n.hidden = true; } } catch (e) { pronta = null; const n = $('#edSemFolha'); if (n) n.hidden = false; }
+  if (!anim || !E.anims[anim]) return; const id = anim; if (id !== donaPronta) { pronta = null; chavePronta = ''; donaPronta = id; } if (id + JSON.stringify(corte()) === chavePronta) return;
+  try { const i = await imgDe(corte().fonte); if (anim === id && E.anims[id]) { const c = corte(), p = R.assar(c, i); pronta = p; chavePronta = id + JSON.stringify(c); if (relogio > FA.total(p)) relogio = 0; const n = $('#edSemFolha'); if (n) n.hidden = true; } } catch (e) { if (anim !== id) return; pronta = null; const n = $('#edSemFolha'); if (n) n.hidden = false; }
 }
 const assaAnimDepois = () => { clearTimeout(tAssa); tAssa = setTimeout(assaAnim, 90); };
 async function pintaFolha() {
-  const t = $('#edFolhaC'); if (!t || !anim) return; const c = corte(), i = await imgDe(c.fonte).catch(() => null); if (!i || !t.isConnected) return;
+  const t = $('#edFolhaC'); if (!t || !anim) return; const i = await folhaAberta(); if (!i || !t.isConnected) return; const c = corte();
   const W = Math.min(900, Math.max(240, t.clientWidth) * Math.min(2, devicePixelRatio)), e = W / i.naturalWidth; t.width = W; t.height = Math.round(i.naturalHeight * e); const x = t.getContext('2d'); x.drawImage(i, 0, 0, t.width, t.height);
   const usados = new Set(c.ordem.map(o => o.f)); x.font = `700 ${Math.round(W / 34)}px sans-serif`; x.textBaseline = 'top';
   for (let k = 0; k < c.col * c.lin; k++) { const [a, b, w, h] = R.caixa(c, k, i.naturalWidth, i.naturalHeight).map(v => v * e); if (!usados.has(k)) { x.fillStyle = '#0009'; x.fillRect(a, b, w, h); } x.lineWidth = k === caixaSel ? 4 : 1.5; x.strokeStyle = '#000a'; x.strokeRect(a + 1, b + 1, w, h); x.strokeStyle = k === caixaSel ? '#ffcf5a' : '#8fd19e'; x.strokeRect(a, b, w, h); if (modoFolha === 'caixa' || inteira(c)) { x.fillStyle = '#000b'; x.fillText(k + 1, a + 7, b + 7); x.fillStyle = '#fff'; x.fillText(k + 1, a + 6, b + 6); }
@@ -286,12 +289,12 @@ async function pintaFolha() {
   const [a, b, w, h] = R.caixa(c, caixaSel, i.naturalWidth, i.naturalHeight).map(v => v * e), q = W / 32; x.fillStyle = '#ffcf5a'; x.fillRect(a + w - q, b + h - q, q, q);
 }
 async function pintaFita() {
-  const c = corte(), i = await imgDe(c.fonte).catch(() => null); if (!i) return; const f = document.querySelectorAll('#edFita canvas'), feitos = {};
+  const i = await folhaAberta(); if (!i) return; const c = corte(), f = document.querySelectorAll('#edFita canvas'), feitos = {};
   f.forEach(t => { const k = +t.dataset.f, [, , w, h] = R.caixa(c, k, i.naturalWidth, i.naturalHeight), e = 64 / Math.max(w, h); t.getContext('2d').clearRect(0, 0, 64, 64); t.getContext('2d').drawImage(feitos[k] = feitos[k] || R.quadro(i, c, k, 64, 64, e), 0, 0); });
   pintaQuadro(i);
 }
 async function pintaQuadro(i) {
-  const t = $('#edQuadro'); if (!t || !anim) return; const c = corte(); i = i || await imgDe(c.fonte).catch(() => null); if (!i) return; const x = t.getContext('2d'); x.clearRect(0, 0, 240, 240);
+  const t = $('#edQuadro'); if (!t || !anim) return; i = i || await folhaAberta(); if (!i) return; const c = corte(), x = t.getContext('2d'); x.clearRect(0, 0, 240, 240);
   const o = c.ordem[ponto], v = c.ordem[ponto - 1], m = Math.max(...[o, v].filter(Boolean).map(q => { const b = R.caixa(c, q.f, i.naturalWidth, i.naturalHeight); return Math.max(b[2], b[3]); })), e = 200 / m; t.dataset.e = e;
   for (const [q, a] of [[v, .3], [o, 1]]) if (q) { x.globalAlpha = a; x.drawImage(R.quadro(i, c, q.f, 240, 240, e), q.dx * e, q.dy * e); } x.globalAlpha = .5; x.strokeStyle = '#8fd19e'; x.beginPath(); x.moveTo(120, 0); x.lineTo(120, 240); x.moveTo(0, 120); x.lineTo(240, 120); x.stroke(); x.globalAlpha = 1;
 }
@@ -302,7 +305,7 @@ function palcoHTML() {
   <div class="edBts"><button class="bt fino" data-ed="toca">${tocando ? 'Pausar' : 'Tocar'}</button><div class="segmento">${[.25, .5, 1].map(v => `<button data-ed="vel" data-v="${v}" aria-pressed="${vel === v}">${v === 1 ? 'Normal' : v === .5 ? 'Metade' : 'Um quarto'}</button>`).join('')}</div></div>`;
 }
 function volta(agora) {
-  raf = 0; const p = $('#edPalco'); if (!p || !aberto) return; raf = requestAnimationFrame(volta); const dt = Math.min(60, agora - antesT); antesT = agora; if (!pronta) return;
+  raf = 0; const p = $('#edPalco'); if (!p || !aberto) return; raf = requestAnimationFrame(volta); const dt = Math.min(60, agora - antesT); antesT = agora; if (!pronta || donaPronta !== anim) { for (const t of [$('canvas', p), $('#edJanela canvas')]) if (t) t.getContext('2d').clearRect(0, 0, t.width, t.height); return; }
   const T_ = FA.total(pronta), era = relogio, b = FA.ateBater(pronta); if (tocando) relogio = (relogio + dt * vel) % (T_ + 500);
   const t = $('canvas', p), r = p.getBoundingClientRect(), z = Math.min(2, devicePixelRatio), W = Math.round(r.width * z), H = Math.round(r.height * z); if (t.width !== W || t.height !== H) { t.width = W; t.height = H; } const x = t.getContext('2d'); x.setTransform(z, 0, 0, z, 0, 0); x.clearRect(0, 0, r.width, r.height);
   const meio = s => { const q = $(s, p).getBoundingClientRect(); return { x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2, w: $(s, p).offsetWidth, h: q.height }; }, A = meio('.edA'), B0 = meio('.edBb'), B = pronta.onde === 'tela' ? { x: r.width / 2, y: r.height / 2, w: B0.w } : pronta.onde === 'dono' || ['prender', 'escapar', 'salvar'].includes(E.anims[anim].momento) ? A : B0;
