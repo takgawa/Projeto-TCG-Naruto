@@ -8,7 +8,7 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, x => ({ '&': '&am
 const num = (x, c = 1) => x.toFixed(c).replace('.', ','), semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), novoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const TIPO = { personagem: 'Ninja', tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' }, PAIS = { fogo: 'País do Fogo', vento: 'País do Vento', chuva: 'País da Chuva', neutra: 'Neutra, sem país' };
 const VISUAL = { '': 'Só o brilho comum', katon: 'Fogo', bolaDeFogo: 'Bola de fogo', dragaoDeFogo: 'Dragão de fogo', raiton: 'Raio', chidori: 'Chidori', raikiri: 'Raikiri', rasengan: 'Rasengan', vento: 'Vento', areia: 'Areia', ouro: 'Ouro', chakra: 'Chakra', negro: 'Chamas negras', metal: 'Lâminas', genjutsu: 'Genjutsu' };
-const MOMENTO = { usar: 'Ao usar a carta', ativa: 'Ao usar a habilidade ativa', assinatura: 'Ao usar a assinatura', entrar: 'Quando o ninja entra em campo', atacar: 'Quando o ninja acerta um ataque', prender: 'Quando prende um ninja com o selo', escapar: 'Quando o preso escapa ou o selo é rompido' };
+const MOMENTO = { usar: 'Ao usar a carta', ativa: 'Ao usar a habilidade ativa', assinatura: 'Ao usar a assinatura', entrar: 'Quando o ninja entra em campo', atacar: 'Quando o ninja acerta um ataque', prender: 'Quando prende um ninja com o selo', escapar: 'Quando o preso escapa ou o selo é rompido', salvar: 'Quando o Izanagi salva o ninja' };
 const copia = o => JSON.parse(JSON.stringify(o)), vazio = o => !Object.keys(o).length, celular = () => matchMedia('(max-width:899px)').matches;
 let T = null, E = null, artes = {}, folhas = {}, aberto = false, aba = 'cartas', sel = null, alvoArte = 0, busca = '', filtro = 'todas', aviso = '';
 
@@ -239,7 +239,7 @@ let modoFolha = 'seq', bateMao = false, janela = { x: null, y: null, fechada: fa
 let anim = null, ponto = 0, pronta = null, chavePronta = '', tAssa = 0, vel = 1, tocando = true, relogio = 0, antesT = 0, raf = 0, preso = null, caixaSel = 0, dono = null;
 const fonteDe = f => f.jogo ? `imagens/efeitos/${f.jogo}.webp?v=1` : folhas[f.folha], imgDe = f => { const u = fonteDe(f); return u ? abreImg(u) : Promise.reject(new Error('sem folha')); };
 const corte = () => E.anims[anim].corte;
-const momentos = c => c.categoria === 'personagem' ? [c.habilidade_ativa && 'ativa', c.magia_de_assinatura && 'assinatura', 'entrar', 'atacar', ...((c.caracteristicas || []).includes('Uzumaki') ? ['prender', 'escapar'] : [])].filter(Boolean) : ['usar'];
+const momentos = c => c.categoria === 'personagem' ? [c.habilidade_ativa && 'ativa', c.magia_de_assinatura && 'assinatura', 'entrar', 'atacar', ...((c.caracteristicas || []).includes('Uzumaki') ? ['prender', 'escapar'] : []), c.id === FA.DANZO && 'salvar'].filter(Boolean) : ['usar'];
 const mexeAnim = (f, o) => mexer(() => { f(corte(), E.anims[anim]); }, o);
 function formaAnim() {
   const l = Object.entries(E.anims), a = anim && E.anims[anim], folhasTuas = Object.keys(folhas);
@@ -305,7 +305,7 @@ function volta(agora) {
   raf = 0; const p = $('#edPalco'); if (!p || !aberto) return; raf = requestAnimationFrame(volta); const dt = Math.min(60, agora - antesT); antesT = agora; if (!pronta) return;
   const T_ = FA.total(pronta), era = relogio, b = FA.ateBater(pronta); if (tocando) relogio = (relogio + dt * vel) % (T_ + 500);
   const t = $('canvas', p), r = p.getBoundingClientRect(), z = Math.min(2, devicePixelRatio), W = Math.round(r.width * z), H = Math.round(r.height * z); if (t.width !== W || t.height !== H) { t.width = W; t.height = H; } const x = t.getContext('2d'); x.setTransform(z, 0, 0, z, 0, 0); x.clearRect(0, 0, r.width, r.height);
-  const meio = s => { const q = $(s, p).getBoundingClientRect(); return { x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2, w: $(s, p).offsetWidth, h: q.height }; }, A = meio('.edA'), B0 = meio('.edBb'), B = pronta.onde === 'tela' ? { x: r.width / 2, y: r.height / 2, w: B0.w } : pronta.onde === 'dono' || ['prender', 'escapar'].includes(E.anims[anim].momento) ? A : B0;
+  const meio = s => { const q = $(s, p).getBoundingClientRect(); return { x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2, w: $(s, p).offsetWidth, h: q.height }; }, A = meio('.edA'), B0 = meio('.edBb'), B = pronta.onde === 'tela' ? { x: r.width / 2, y: r.height / 2, w: B0.w } : pronta.onde === 'dono' || ['prender', 'escapar', 'salvar'].includes(E.anims[anim].momento) ? A : B0;
   if (relogio < T_) FA.desenhar(x, pronta, relogio, A, B); pintaJanela(relogio < T_);
   if (tocando && era < b && relogio >= b) { const c = $(B === A ? '.edA' : '.edBb', p); c.classList.remove('bateu'); void c.offsetWidth; c.classList.add('bateu'); }
 }

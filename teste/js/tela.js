@@ -41,7 +41,7 @@ async function editor() {
   const topo = () => '<header class="edCab"><img src="imagens/inicio/logo.svg?v=1" alt="Duelo de Vilas" width="190" height="62"><h1>Editor</h1></header>';
   $('#menu').innerHTML = `<div class="ini">${topo()}<p role="status">Abrindo o editor…</p></div>`; abrindo = true;
   try {
-    if (!window.EDITOR) for (const f of ['edicoes.js?v=2', 'recorte.js?v=1', 'editor.js?v=3']) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/' + f; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error(f)); }; document.head.append(s); });
+    if (!window.EDITOR) for (const f of ['edicoes.js?v=2', 'recorte.js?v=1', 'editor.js?v=4']) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/' + f; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error(f)); }; document.head.append(s); });
     if (!M && $('#menu .ini [role=status]')) await EDITOR.abrir({ topo, cartaHTML, cartao, arte, kanji, cor, menu, testar, apelido: FX.apelido, vestir: FX.vestir, termo });
   } catch (e) { console.warn('editor', e); if (!M && $('#menu .ini [role=status]')) $('#menu .ini [role=status]').textContent = 'Não consegui abrir o editor. Confira a internet e tente de novo.'; }
   finally { abrindo = false; }

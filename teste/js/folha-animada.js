@@ -18,7 +18,7 @@ function desenhar(x, a, t, A, B) {
 const tocar = (Q, a, A, B) => new Promise(ok => { const T = total(a), b = ateBater(a); Q.correr(T, k => { desenhar(Q.x, a, Math.min(T - 1, k * T), A, B); if (k * T >= b) ok(); }).then(ok); });
 
 /* As que valem agora: usar, pelo nome do jutsu; as outras, pela carta. Vazias fora do duelo de teste. */
-const minhas = { usar: new Map(), entrar: new Map(), atacar: new Map(), prender: new Map(), escapar: new Map() };
+const minhas = { usar: new Map(), entrar: new Map(), atacar: new Map(), prender: new Map(), escapar: new Map(), salvar: new Map() };
 const limpar = () => Object.values(minhas).forEach(m => m.clear());
 /* As animações publicadas (js/do-editor.js). ids são as cartas do duelo; sem eles, todas. Quem já está em minhas fica: no editor, vale a da pessoa. */
 const prontas = new Map();
@@ -43,15 +43,16 @@ function jutsus(Q, T, novos, ligados) {
 }
 /* O selo do Shiki Fūjin, no ninja que guarda o preso: ao prender e ao escapar (Romper o Selo, 3 de Fúria ou o Jinchūriki derrotado).
    A animação posta na Kushina vale para todo Uzumaki que não tenha a sua. */
-const KUSHINA = 'fogo-kushina-uzumaki-pimenta-sangrenta';
+const KUSHINA = 'fogo-kushina-uzumaki-pimenta-sangrenta', DANZO = 'fogo-danzo-shimura-lider-da-raiz';   // só ele tem o Izanagi
 function selos(Q, T, novos) {
   const r = [];
   for (const e of novos) {
+    if (e.t === 'izanagi') { const a = minhas.salvar.get(DANZO), l = a && T.lugar(e.p, e.slot); if (l) { const c = T.centro(l); r.push(tocar(Q, a, c, a.onde === 'tela' ? { x: innerWidth / 2, y: innerHeight / 2, w: c.w } : c)); } continue; }
     const m = e.t === 'prende' ? minhas.prender : e.t === 'rompe' || e.t === 'escapa' ? minhas.escapar : null, g = e.t === 'prende' ? e.em : e; if (!m) continue;
     const a = m.get(g.id) || m.get(KUSHINA), l = a && T.lugar(g.p, g.slot); if (!l) continue; const c = T.centro(l);
     r.push(tocar(Q, a, c, a.onde === 'tela' ? { x: innerWidth / 2, y: innerHeight / 2, w: c.w } : c));
   }
   return r;
 }
-return { desenhar, tocar, total, ateBater, minhas, limpar, publicadas, jutsus, selos };
+return { DANZO, desenhar, tocar, total, ateBater, minhas, limpar, publicadas, jutsus, selos };
 })();
