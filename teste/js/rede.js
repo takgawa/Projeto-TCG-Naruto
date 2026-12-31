@@ -13,7 +13,7 @@
  */
 (function (raiz) {
 'use strict';
-const BANCO = FIREBASE.databaseURL, VERSAO = 33, GUARDA = 'duelo-online', QUEM = 'quem-sou';
+const BANCO = FIREBASE.databaseURL, VERSAO = 34, GUARDA = 'duelo-online', QUEM = 'quem-sou';
 const AUSENTE = 45000, ABANDONOU = 120000;                   // sem sinal de quem está num lugar: avisa; depois, outra pessoa pode ficar com ele
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const url = (c, p) => `${BANCO}/salas/${c}${p ? '/' + p : ''}.json`;

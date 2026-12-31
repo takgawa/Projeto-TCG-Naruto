@@ -588,8 +588,9 @@ body:not(.calmo) .cravado .num{animation-delay:.24s;animation-fill-mode:both}
 /* olho do Itachi (js/olhos-do-itachi.js) */
 .olhoItachi{position:absolute;inset:0;background:#000}
 .olhoItachi canvas{position:absolute;inset:0;width:100%;height:100%}
-/* Hiraishin do Minato (js/hiraishin.js): o selo no chão, atrás da carta de quem está marcado */
+/* Hiraishin do Minato (js/hiraishin.js): o selo no chão, no espaço marcado, atrás da carta */
 .hiraChao{position:absolute;z-index:1;pointer-events:none;opacity:.8}.hiraChao canvas{display:block;width:100%;height:100%}
+.marca.hira{background:#8a5a00;color:#fff3c4}.linha .esp.hira{--z:#e0a52a}.linha .esp.hira::before{content:"Marca";color:#ffe27a;opacity:1;font-weight:600;position:relative;z-index:2}
 /* Leitura do Sharingan (js/sharingan.js): a íris gira na frente do Sasuke e só depois aparece o dano que sobrou. */
 body:not(.calmo) .lendo .num{animation-delay:.58s;animation-fill-mode:both}
 /* Mil Jutsus do Kakashi (js/copia-do-kakashi.js): a cópia sai do olho ainda em brasa */

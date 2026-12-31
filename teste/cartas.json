@@ -1,6 +1,6 @@
 {
  "versao": "2.13",
- "data": "2026-12-29",
+ "data": "2026-12-31",
  "base": "cartas/*.md e decisões aprovadas até 25/12/2026",
  "regras": "regras_do_jogo.md",
  "leia_me": [
@@ -10,17 +10,17 @@
   "apoia, arquetipo e fonte são anotações de design e não aparecem na carta.",
   "Marcadores: maldicao (no jogador, limite 3), selo_explosivo (em cartas do deck), cauda, sintonia, coracao, veneno (no ninja, não acumula)."
  ],
- "total": 390,
+ "total": 398,
  "contagem": {
   "campeoes": 45,
-  "ninjas": 212,
-  "outras": 133
+  "ninjas": 216,
+  "outras": 137
  },
  "contagem_por_pais": {
   "fogo": {
    "campeoes": 9,
-   "ninjas": 68,
-   "outras": 19
+   "ninjas": 72,
+   "outras": 23
   },
   "vento": {
    "campeoes": 6,
@@ -597,14 +597,16 @@
    "categoria": "personagem",
    "subtipo": null,
    "campeao": true,
-   "custo": 6,
+   "custo": 5,
    "atk": 5,
-   "hp": 6,
+   "hp": 5,
    "personagens": [
     "minato-namikaze"
    ],
    "caracteristicas": [
     "Namikaze",
+    "Time Minato",
+    "Hiraishin",
     "Ninjutsu",
     "Katon",
     "Fūton",
@@ -616,17 +618,17 @@
     }
    ],
    "efeitos": [],
-   "texto": "Ímpeto. Contínua, Relâmpago Amarelo: Em cada turno seu, se 3 ou mais ninjas seus atacarem, Mobilizar. Ativa, Hiraishin [3], 1 vez por turno: Outro ninja seu pode atacar o jogador diretamente neste turno. Não vale para o próprio Minato.",
+   "texto": "Ímpeto. Contínua, Relâmpago Amarelo: Contra um ninja em espaço marcado, Minato ignora Guardião e Camuflagem, e o alvo não revida. Se o derrotar em combate, gaste a Marca, e Minato pode atacar de novo. Se houver um espaço marcado vazio, Minato pode gastar a Marca e atacar o jogador diretamente. Ativa, Hiraishin [2], 1 vez por turno: Marque um espaço do adversário, com ou sem ninja. Máximo de 3 Marcas.",
    "habilidade_continua": {
     "nome": "Relâmpago Amarelo",
-    "texto": "Em cada turno seu, se 3 ou mais ninjas seus atacarem, Mobilizar."
+    "texto": "Contra um ninja em espaço marcado, Minato ignora Guardião e Camuflagem, e o alvo não revida. Se o derrotar em combate, gaste a Marca, e Minato pode atacar de novo. Se houver um espaço marcado vazio, Minato pode gastar a Marca e atacar o jogador diretamente."
    },
    "habilidade_ativa": {
     "nome": "Hiraishin",
-    "custo": 3,
+    "custo": 2,
     "limite_por_turno": 1,
     "quando_usar": "proprio_turno",
-    "texto": "Outro ninja seu pode atacar o jogador diretamente neste turno. Não vale para o próprio Minato."
+    "texto": "Marque um espaço do adversário, com ou sem ninja. Máximo de 3 Marcas."
    },
    "magia_de_assinatura": {
     "id": "fogo-minato-namikaze-quarto-hokage--assinatura",
@@ -634,10 +636,10 @@
     "categoria": "tecnica",
     "custo": 3,
     "caracteristicas": [],
-    "texto": "Cause 4 de dano a um ninja.",
+    "texto": "Cause 3 de dano a um ninja, ou 5 se ele estiver em um espaço marcado.",
     "apos_uso": "volta_embaralhada_ao_deck"
    },
-   "arquetipo": "Aggro (Mobilizar)",
+   "arquetipo": "Marcas (Hiraishin)",
    "cria": [],
    "aprovacao": "aprovada",
    "pendencias": [],
@@ -12433,6 +12435,249 @@
    "pendencias": [],
    "fonte": "arquivo do dono do projeto, 30/12/2026",
    "apoia": "Danzō"
+  },
+  {
+   "id": "fogo-rin-nohara-chunin",
+   "nome": "Rin Nohara",
+   "titulo": "Time Minato",
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "atk": 1,
+   "hp": 3,
+   "personagens": [
+    "rin-nohara"
+   ],
+   "caracteristicas": [
+    "Nohara",
+    "Time Minato",
+    "Ninjutsu Médico"
+   ],
+   "palavras_chave": [],
+   "texto": "Ao entrar: procure no seu deck uma Técnica, Resposta ou Suporte do Hiraishin e coloque na mão.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [
+    "arte"
+   ],
+   "fonte": "conversa com o dono do projeto, 31/12/2026",
+   "apoia": "Minato"
+  },
+  {
+   "id": "fogo-obito-uchiha-chunin",
+   "nome": "Obito Uchiha",
+   "titulo": "Time Minato",
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "atk": 2,
+   "hp": 2,
+   "personagens": [
+    "obito-uchiha"
+   ],
+   "caracteristicas": [
+    "Uchiha",
+    "Time Minato",
+    "Katon"
+   ],
+   "palavras_chave": [],
+   "texto": "Ao morrer: marque um espaço do adversário.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [
+    "arte"
+   ],
+   "fonte": "conversa com o dono do projeto, 31/12/2026",
+   "apoia": "Minato"
+  },
+  {
+   "id": "fogo-kakashi-hatake-jonin",
+   "nome": "Kakashi Hatake",
+   "titulo": "Time Minato",
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 3,
+   "atk": 3,
+   "hp": 3,
+   "personagens": [
+    "kakashi-hatake"
+   ],
+   "caracteristicas": [
+    "Hatake",
+    "Time Minato",
+    "Ninjutsu",
+    "Raiton"
+   ],
+   "palavras_chave": [
+    {
+     "id": "impeto"
+    }
+   ],
+   "texto": "Ímpeto. Contínuo: +2 ATK ao atacar um ninja em espaço marcado.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [
+    "arte"
+   ],
+   "fonte": "conversa com o dono do projeto, 31/12/2026",
+   "apoia": "Minato"
+  },
+  {
+   "id": "fogo-formacao-do-hiraishin",
+   "nome": "Genma, Raidō e Iwashi",
+   "titulo": "Formação do Hiraishin",
+   "pais": "fogo",
+   "categoria": "personagem",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 4,
+   "atk": 3,
+   "hp": 4,
+   "personagens": [
+    "genma-raido-iwashi"
+   ],
+   "caracteristicas": [
+    "Hiraishin"
+   ],
+   "palavras_chave": [],
+   "texto": "Ao entrar: marque um espaço do adversário.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [
+    "arte"
+   ],
+   "fonte": "conversa com o dono do projeto, 31/12/2026",
+   "apoia": "Minato"
+  },
+  {
+   "id": "fogo-kunai-de-tres-pontas",
+   "nome": "Kunai de Três Pontas",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "atk": null,
+   "hp": null,
+   "personagens": null,
+   "caracteristicas": [
+    "Hiraishin"
+   ],
+   "palavras_chave": null,
+   "texto": "Marque até 2 espaços do adversário.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [
+    "arte"
+   ],
+   "fonte": "conversa com o dono do projeto, 31/12/2026",
+   "apoia": "Minato"
+  },
+  {
+   "id": "fogo-segundo-passo",
+   "nome": "Segundo Passo",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "tecnica",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 4,
+   "atk": null,
+   "hp": null,
+   "personagens": null,
+   "caracteristicas": [
+    "Hiraishin"
+   ],
+   "palavras_chave": null,
+   "texto": "Exige o Minato ou a Formação do Hiraishin em campo: gaste as Marcas dos espaços com ninjas adversários e cause 3 de dano a cada um deles.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [
+    "arte"
+   ],
+   "fonte": "conversa com o dono do projeto, 31/12/2026",
+   "apoia": "Minato"
+  },
+  {
+   "id": "fogo-barreira-de-espaco-tempo",
+   "nome": "Barreira de Espaço-Tempo",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "resposta",
+   "subtipo": null,
+   "campeao": false,
+   "custo": 2,
+   "atk": null,
+   "hp": null,
+   "personagens": null,
+   "caracteristicas": [
+    "Hiraishin"
+   ],
+   "palavras_chave": null,
+   "texto": "Quando um ninja adversário atacar: gaste a Marca de um ninja adversário e cancele o ataque. Esse ninja sofre dano igual ao ATK do atacante.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [
+    "arte"
+   ],
+   "fonte": "conversa com o dono do projeto, 31/12/2026",
+   "apoia": "Minato"
+  },
+  {
+   "id": "fogo-formula-do-hiraishin",
+   "nome": "Fórmula do Hiraishin",
+   "titulo": null,
+   "pais": "fogo",
+   "categoria": "suporte",
+   "subtipo": "jutsu_continuo",
+   "campeao": false,
+   "custo": 2,
+   "atk": null,
+   "hp": null,
+   "personagens": null,
+   "caracteristicas": [
+    "Hiraishin"
+   ],
+   "palavras_chave": null,
+   "texto": "Jutsu contínuo: no início do seu turno, marque um espaço do adversário.",
+   "habilidade_continua": null,
+   "habilidade_ativa": null,
+   "magia_de_assinatura": null,
+   "aprovacao": "a_aprovar",
+   "cria": [],
+   "pendencias": [
+    "arte"
+   ],
+   "fonte": "conversa com o dono do projeto, 31/12/2026",
+   "apoia": "Minato"
   }
  ],
  "cartas_criadas_por_efeito": [
