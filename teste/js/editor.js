@@ -307,7 +307,7 @@ function volta(agora) {
   const t = $('canvas', p), r = p.getBoundingClientRect(), z = Math.min(2, devicePixelRatio), W = Math.round(r.width * z), H = Math.round(r.height * z); if (t.width !== W || t.height !== H) { t.width = W; t.height = H; } const x = t.getContext('2d'); x.setTransform(z, 0, 0, z, 0, 0); x.clearRect(0, 0, r.width, r.height);
   const meio = s => { const q = $(s, p).getBoundingClientRect(); return { x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2, w: $(s, p).offsetWidth, h: q.height }; }, A = meio('.edA'), B0 = meio('.edBb'), B = pronta.onde === 'tela' ? { x: r.width / 2, y: r.height / 2, w: B0.w } : pronta.onde === 'dono' || ['prender', 'escapar', 'salvar'].includes(E.anims[anim].momento) ? A : B0;
   if (relogio < T_) FA.desenhar(x, pronta, relogio, A, B); pintaJanela(relogio < T_);
-  if (tocando && era < b && relogio >= b) { const c = $(B === A ? '.edA' : '.edBb', p); c.classList.remove('bateu'); void c.offsetWidth; c.classList.add('bateu'); }
+  if (tocando && era < b && relogio >= b && E.anims[anim].momento !== 'salvar') { const c = $(B === A ? '.edA' : '.edBb', p); c.classList.remove('bateu'); void c.offsetWidth; c.classList.add('bateu'); }
 }
 const rodar = () => { if (!raf) { antesT = performance.now(); raf = requestAnimationFrame(volta); } };
 /* As animações feitas aqui entram no duelo de teste. */
