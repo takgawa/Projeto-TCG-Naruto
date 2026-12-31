@@ -1,0 +1,39 @@
+/* Animações feitas no editor (js/editor.js): uma folha de quadros iguais, já recortada, tocada sobre a mesa. O mesmo desenho serve à prévia
+ * do editor e ao duelo de teste. Uma animação é { img, cw, ch, col, seq: [ms de cada quadro], bate, onde, tam, dx, dy, gira, luz, fundir }:
+ * bate é o quadro em que o golpe acerta; onde, 'alvo', 'projetil' (vai de quem usa até o alvo), 'dono' ou 'tela'; tam, em larguras de carta. */
+window.FOLHA_ANIMADA = (() => {
+'use strict';
+const suave = k => k * k * (3 - 2 * k), total = a => a.seq.reduce((s, m) => s + m, 0), ateBater = a => a.seq.slice(0, a.bate).reduce((s, m) => s + m, 0);
+/* t em ms desde o começo; A e B, os centros de quem usa e do alvo, com w e h. */
+function desenhar(x, a, t, A, B) {
+  let i = 0, r = t; while (i < a.seq.length - 1 && r >= a.seq[i]) r -= a.seq[i++];
+  const vai = a.onde === 'projetil' ? suave(Math.min(1, t / Math.max(1, ateBater(a)))) : 1, P = a.onde === 'dono' ? A : { x: A.x + (B.x - A.x) * vai, y: A.y + (B.y - A.y) * vai }, w = B.w || 90;
+  const larg = a.tam * w, e = larg / a.cw, ang = a.gira ? Math.atan2(B.y - A.y, B.x - A.x) : 0, k = Math.min(1, r / a.seq[i]);
+  const quadro = (n, alfa) => { if (alfa > 0) { x.globalAlpha = alfa; x.drawImage(a.img, n % a.col * a.cw, Math.floor(n / a.col) * a.ch, a.cw, a.ch, -a.cw / 2, -a.ch / 2, a.cw, a.ch); } };
+  x.save(); x.globalCompositeOperation = a.luz ? 'lighter' : 'source-over'; x.translate(P.x + a.dx * w, P.y + a.dy * w); x.rotate(ang); x.scale(e, Math.abs(ang) > Math.PI / 2 ? -e : e);   // virado para a esquerda, não fica de cabeça para baixo
+  quadro(i, 1); if (a.fundir && i < a.seq.length - 1) quadro(i + 1, suave(Math.max(0, (k - .4) / .6)));
+  x.restore(); return i;
+}
+/* Q são as ferramentas de js/efeitos.js. A promessa termina quando o golpe acerta; o resto segue por cima da mesa. */
+const tocar = (Q, a, A, B) => new Promise(ok => { const T = total(a), b = ateBater(a); Q.correr(T, k => { desenhar(Q.x, a, Math.min(T - 1, k * T), A, B); if (k * T >= b) ok(); }).then(ok); });
+
+/* As que valem agora: usar, pelo nome do jutsu; entrar e atacar, pela carta. Vazias fora do duelo de teste. */
+const minhas = { usar: new Map(), entrar: new Map(), atacar: new Map() };
+const limpar = () => Object.values(minhas).forEach(m => m.clear());
+const ALVO = new Set(['dano', 'preso', 'barreira', 'cura', 'devolve', 'entra', 'marca']);
+/* Quem o jutsu atinge: os tiros que js/efeitos.js já ligou a ele ou, se não há, o que aconteceu depois dele. */
+function jutsus(Q, T, novos, ligados) {
+  const C = T.C, G = T.G, r = [];
+  novos.forEach((e, i) => {
+    const a = e.t === 'usa' && minhas.usar.get(e.nome); if (!a) return;
+    const dono = G.j[e.p].frente.find(n => n && [C[n.id].habilidade_ativa, C[n.id].magia_de_assinatura].some(h => h && h.nome === e.nome)), de = T.lugar(e.p, dono ? dono.slot : 'jogador'); if (!de) return;
+    let l = ligados.filter(t => t.f.nome === e.nome && t.f.p === e.p);
+    if (!l.length) for (let j = i + 1; j < novos.length && !['usa', 'impacto', 'turno'].includes(novos[j].t); j++) if (ALVO.has(novos[j].t) && typeof novos[j].slot === 'number') l.push(novos[j]);
+    const depois = novos.slice(i + 1), fim = depois.findIndex(x => x.t === 'usa' || x.t === 'turno'), fere = (fim < 0 ? depois : depois.slice(0, fim)).find(x => x.t === 'dano' && x.slot === 'jogador' && x.p !== e.p), noJogador = fere && T.lugar(fere.p, 'jogador');
+    const A = T.centro(de), casas = [...new Set(l.map(t => `${t.p}-${t.slot}`))].map(k => k.split('-')).map(([p, s]) => T.lugar(+p, +s)).filter(Boolean).map(T.centro);
+    r.push(...(a.onde === 'tela' ? [{ x: innerWidth / 2, y: innerHeight / 2, w: A.w }] : a.onde === 'dono' ? [A] : casas.length ? casas : [noJogador ? T.centro(noJogador) : A]).map(B => tocar(Q, a, A, B)));
+  });
+  return r;
+}
+return { desenhar, tocar, total, ateBater, minhas, limpar, jutsus };
+})();

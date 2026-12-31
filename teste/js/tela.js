@@ -3,7 +3,7 @@
 'use strict';
 const { criarPartida, C, D } = MOTOR, $ = s => document.querySelector(s);
 const KANJI = { 'rin-nohara': '癒', 'obito-uchiha': '帯', 'kakashi-hatake-jonin': '雷', 'formacao-do-hiraishin': '陣', 'kunai-de-tres-pontas': '標', 'segundo-passo': '弐', 'barreira-de-espaco-tempo': '界', 'formula-do-hiraishin': '式', 'kushina-uzumaki': '縛', 'mensageira-de-uzushio': '伝', 'ninja-de-uzushio': '渦', 'sacerdotisa-do-redemoinho': '巫', 'mito-uzumaki': '器', 'correntes-seladoras': '繋', 'romper-o-selo': '破', 'heranca-da-kyubi': '継', 'oito-trigramas': '卦', 'danzo-shimura': '蔵', 'shin-raiz': '信', 'anbu-de-konoha': '暗', 'sai-raiz': '墨', 'fuu-yamanaka': '念', 'agente-da-raiz': '根', 'tsuchinoto': '己', 'capitao-anbu': '隊', 'torune': '虫', 'olho-de-shisui': '瞳', 'fera-de-tinta': '獅', 'neutra-desarmar-armadilhas': '解', 'neutra-reconhecimento': '偵', 'neutra-pedido-de-reforcos': '援', 'neutra-algemas-de-chakra': '枷', 'neutra-clone-falso': '偽', 'neutra-rede-de-captura': '網', 'neutra-contragolpe': '返', 'neutra-quebra-armas': '砕', 'neutra-chuva-de-kunais': '降', 'neutra-correntes-de-aco': '鎖', 'neutra-ultima-defesa': '守', 'neutra-selo-protetor': '護', 'neutra-selo-de-exaustao': '疲', 'neutra-selo-de-gravidade': '重', 'neutra-sabotagem': '壊', 'neutra-brecha-na-defesa': '隙', 'pain': '痛', 'yahiko': '弥', 'rei-do-inferno': '閻', 'chamado-dos': '召', 'caminho-animal': '畜', 'caminho-asura': '修', 'caminho-preta': '餓', 'caminho-humano': '人', 'caminho-naraka': '獄', 'nagato': '輪', 'medica-de': '癒', 'vinculo-da': '絆', 'tesoureiro': '銭', 'devoto-de': '徒', 'sacerdote-de': '司', 'oracao-a': '祈', 'salamandra-filhote': '蠑', 'salamandra-ancia': '竜', 'chuva-de-agulhas': '針', 'cao-de-varias': '犬', 'ficha-cao': '牙', 'ibuse': '毒', 'chiyo': '蘇', 'yukata': '花', 'ebizo': '翁', 'troca-de-vida': '命', 'pergaminho-de-marionetes': '巻', 'kankuro': '傀', 'karasu': '烏', 'kuroari': '蟻', 'sanshouo': '魚', 'mecanismo-oculto': '仕', 'neutra-kunai': '苦', 'sasori': '蠍', 'marionetista-de': '糸', 'pai-e-mae': '親', 'mestre-marionetista': '操', 'hiruko': '甲', 'marionete-escudo': '盾', 'terceiro-kazekage': '鉄', 'temari-jonin': '扇', 'temari-genin': '扇', 'kamatari': '鎌', 'baki-jonin': '刃', 'reto-primeiro': '初', 'grande-rajada': '風', 'redemoinho-cortante': '渦', 'konan-jovem': '折', 'konan': '紙', 'mestre-dos-selos': '印', 'shuriken-de-papel': '紙', 'desfazer-em': '散', 'kakuzu': '心', 'hidan': '儀', 'amegakure': '雨', 'envenenador': '毒', 'protetor-da': '傘', 'recrutador': '誘', 'cacador-de': '賞', 'guarda-costas': '盾', 'zetsu': '根', 'destilador': '瓶', 'hanzo': '霧', 'campo-de-selos': '符', 'pacto-de': '血', 'livro-de': '帳', 'pele-de-ferro': '鉄', 'nunchaku': '棍', 'bandagens': '帯', 'pesos-de': '重', 'substituicao': '替', 'neji': '柔', 'tenten': '具', 'maito-gai': '猛', 'furacao': '旋', 'modo-sabio': '仙', 'fukasaku': '蛙', 'treino-de-clones': '分', 'ino-yamanaka': '花', 'shisui': '瞬', 'visao-do': '獄', 'hashirama': '木', 'kurama': '九', 'po-de-ouro': '粉', 'matsuri': '祭', 'minato-namikaze': '閃', 'rock-lee': '蓮', 'naruto-uzumaki-jin': '狐', 'naruto-uzumaki-genin': '影', 'clone-das': '影', 'clone-na-frente': '盾', 'clone-explosivo': '爆', 'esferas-de-vacuo': '空', 'ondas-de-vacuo': '波', 'sasuke': '雷', 'itachi-uchiha-akatsuki': '月', 'itachi-uchiha-renegado': '烏', 'gaara': '砂', 'rasa': '金', 'garimpeiro': '金', 'konohamaru': '孫', 'hayate': '剣', 'iwashi': '衛', 'genma': '針', 'raido': '刀', 'ficha-guarda': '兵', 'guarda-do-kaz': '衛', 'kiba': '牙', 'tsume': '爪', 'kakashi': '写', 'genin-da': '学', 'iruka': '師', 'kurenai': '幻', 'choji': '丸', 'choza': '棍', 'kotetsu': '門', 'matilha': '犬', 'sakura': '桜', 'gamakichi': '蛙', 'policial': '警', 'membro-do': '眼', 'fugaku': '長', 'marionete': '偶', 'maki': '布', 'yashamaru': '夜', 'sentinela': '壁', 'pakura': '灼', 'shamon': '紋', 'shukaku': '狸', 'golpe-surpresa': '襲', 'kunai-do': '苦', 'convocar': '召', 'grande-bola': '火', 'dragao': '龍', 'vila-da-folha': '葉', 'shuriken': '手', 'fio-com': '罠', 'jutsu-da-sombra': '縛', 'pergaminho': '巻', 'casulo': '繭', 'lamina': '風', 'vila-da-areia': '里', 'quatro-pilares': '結' };
-const kanji = id => { const b = id.startsWith('vento-braco') ? '腕' : null; if (b) return b; const k = Object.keys(KANJI).find(x => id.includes(x)); return k ? KANJI[k] : '忍'; };
+const kanji = id => { if (C[id] && C[id].simbolo) return C[id].simbolo; const b = id.startsWith('vento-braco') ? '腕' : null; if (b) return b; const k = Object.keys(KANJI).find(x => id.includes(x)); return k ? KANJI[k] : '忍'; };
 // Ilustrações de js/imagens.js; carta sem imagem continua com o kanji.
 const IMG = new Set(window.IMAGENS || []), LARG = { ilus: '(orientation:landscape) 130px, min(18.2vw, 112px)', capa: '(min-width:700px) 200px, 45vw', retrato: '84px', grande: '(orientation:landscape) 300px, 82vw', mini: '(min-width:560px) 130px, 19vw' };
 const fontes = id => [120, 240, 480].map(w => `imagens/${id}-${w}.webp ${w}w`).join(', ');
@@ -14,7 +14,7 @@ let prontas = [];
 const preparar = decks => { const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras', 'ficha-marionete', 'ficha-terceiro-kazekage', 'ficha-karasu', 'ficha-kuroari', 'ficha-sanshouo', 'ficha-ibuse', 'ficha-cao', 'ficha-caminho-animal', 'ficha-caminho-asura', 'ficha-caminho-preta', 'ficha-caminho-humano', 'ficha-caminho-naraka', 'ficha-fera-de-tinta']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(dePerto).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
 const daArte = id => (C[id] && C[id].de) || id;                 // a marionete humana usa a arte do ninja original
 const daFace = (id, f) => f && f.assinatura && IMG.has(id + '--assinatura') ? id + '--assinatura' : id;
-const arte = (id, cl, perto = cl !== 'grande') => { id = daArte(id); if (!IMG.has(id)) return ''; const f = perto ? dePerto(id) : id; return `<img class="${cl}" sizes="${LARG[cl]}" srcset="${fontes(f)}" src="imagens/${f}-240.webp" alt="" draggable="false" decoding="sync">`; };
+const arte = (id, cl, perto = cl !== 'grande') => { id = daArte(id); const e = window.EDICOES && EDICOES.arte(id, perto); if (e) return `<img class="${cl}" src="${e}" alt="" draggable="false" decoding="sync">`; if (!IMG.has(id)) return ''; const f = perto ? dePerto(id) : id; return `<img class="${cl}" sizes="${LARG[cl]}" srcset="${fontes(f)}" src="imagens/${f}-240.webp" alt="" draggable="false" decoding="sync">`; };
 const cor = id => `var(--${C[id].pais === 'neutra' ? 'neutra' : C[id].pais})`;
 const PC = { impeto: 'Ímpeto', guardiao: 'Guardião', genjutsu: 'Genjutsu', golpe_em_area: 'Área', paralisia: 'Paralisia', ataque_duplo: '2 ataques', sobrepujar: 'Sobrepuja', regeneracao: 'Regen.' };
 const TIPO = { tecnica: 'Técnica', resposta: 'Resposta', armadilha: 'Armadilha', suporte: 'Suporte', campo: 'Campo' };
@@ -29,7 +29,24 @@ function sairDaMesa() {
 }
 function menu() {
   if (rede) { rede.fechar(); rede = null; } sairDaMesa();
+  if (emTeste) { emTeste = null; editor(); return; }
+  if (window.EDITOR) EDITOR.sair();                            // fora do editor, as cartas são as do beta
   $('#menu').innerHTML = INICIO_.html();
+}
+// ---------- editor ao vivo ----------
+/* O editor (js/editor.js) só é baixado quando a pessoa o abre. No duelo de teste valem as edições dela; emTeste guarda os dois decks. */
+let emTeste = null, abrindo = false;
+async function editor() {
+  menu(); if (abrindo) return; $('#menu').innerHTML = `<div class="ini">${INICIO_.topo('editor')}<p role="status">Abrindo o editor…</p></div>`; abrindo = true;
+  try {
+    if (!window.EDITOR) for (const f of ['edicoes.js?v=1', 'folha-animada.js?v=1', 'recorte.js?v=1', 'editor.js?v=1']) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/' + f; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error(f)); }; document.head.append(s); });
+    if (!M && $('#menu .ini [role=status]')) await EDITOR.abrir({ topo: () => INICIO_.topo('editor'), cartaHTML, cartao, arte, kanji, cor, menu, testar, apelido: FX.apelido, vestir: FX.vestir, termo });
+  } catch (e) { console.warn('editor', e); if (!M && $('#menu .ini [role=status]')) $('#menu .ini [role=status]').textContent = 'Não consegui abrir o editor. Confira a internet e tente de novo.'; }
+  finally { abrindo = false; }
+}
+function testar(meu, rival) {
+  if (meu) emTeste = [meu, rival]; vendo = null; const a = new Uint32Array(1); crypto.getRandomValues(a);
+  abrirMesa({ semente: a[0], decks: emTeste.slice() }, 0); seguir();
 }
 // ---------- tela inicial do aparelho ----------
 let convite = null;                                            // o Chrome entrega o convite; no iPhone só dá pelo menu do Safari
@@ -387,7 +404,7 @@ function avisarGuardiao(n, some = naoVe(n)) {
 // ---------- desenho ----------
 const naoAtaca = n => n.descansa >= M.G.j[n.dono].turnos;       // Shinra Tensei, Fū e Olho de Shisui
 function cartaHTML(id, o) {
-  const d = C[id], f = o.face, n = o.n, camp = d.campeao, tem = IMG.has(daArte(id));
+  const d = C[id], f = o.face, n = o.n, camp = d.campeao, tem = IMG.has(daArte(id)) || !!(window.EDICOES && EDICOES.arte(daArte(id)));
   const st = f && f.categoria !== 'personagem' ? '' : `<span class="atq">${n ? M.atk(n) : d.atk}</span><span class="hp ${n && n.hp < M.maxHp(n) ? 'ferido' : ''}">${n ? Math.max(0, n.hp) : d.hp}</span>`;
   const marcas = [];
   if (n) {
@@ -612,7 +629,7 @@ function estados(n) {
 }
 /* Carta grande, com moldura: custo e ataque em cima, efeitos no meio, nome, palavras-chave e vida no rodapé. */
 function cartao(id, f) {
-  const d = C[id], ac = f && f.assinatura, pers = (d.categoria === 'personagem' || d.ficha) && !ac, R = !ac && RESUMO[id];
+  const d = C[id], ac = f && f.assinatura, pers = (d.categoria === 'personagem' || d.ficha) && !ac, R = !ac && !d.semResumo && RESUMO[id];
   const et = (cl, t) => `<span class="et ${cl}">${t}</span>`, linha = (e, n, t) => `<p>${e}${n ? `<b>${n}:</b> ` : ''}${t}</p>`;
   const passos = l => `<div class="passos">${l.map(([n, x], i) => `<span class="${i === l.length - 1 ? 'fim' : ''}"><b>${n}</b>${x}</span>`).join('')}</div>`;
   const ks = ac ? [] : (d.palavras_chave || []).map(k => REGRA[k.id][0] + (k.valor ? ' ' + k.valor : ''));
@@ -621,7 +638,7 @@ function cartao(id, f) {
       : efeitos(id).slice(ks.length).filter(e => e.tipo !== 'Ficha' && e.tipo !== 'Exigência').map(e => /^Quando/.test(e.tipo) ? linha(et('', 'Efeito'), '', `${e.tipo}: ${e.txt.charAt(0).toLowerCase()}${e.txt.slice(1)}`) : linha(et('', e.tipo.replace('Habilidade contínua', 'Contínua')), e.nome, e.txt)).join('');
   const sep = ICONES.separar(ac ? d.magia_de_assinatura.caracteristicas : d.caracteristicas);
   const tipo = ac ? 'Assinatura' : d.campeao ? 'Campeão' : d.ficha ? 'Ficha' : pers ? 'Ninja' : d.subtipo === 'equipamento' ? 'Equipamento' : TIPO[d.categoria];
-  return `<div class="cartao" style="--cor:${cor(id)}"><div class="dentro">${arte(daFace(id, f), 'grande')}<div class="cCusto"><small>Custo</small><b>${ac ? f.custo : d.custo}</b></div>${pers ? `<div class="cAtq"><small>ATQ</small><b>${d.atk}</b></div>` : ''}<div class="cBaixo">${ef ? `<div class="cEf">${ef}</div>` : ''}<div class="cPe"><h2>${ac ? f.nome : d.nome}</h2><p>${[VILA[d.pais], ac ? d.nome : d.titulo].filter(Boolean).join(' / ')}</p><p class="car">${ac ? '' : [...sep.texto, ...ks.map(k => `<b>${k}</b>`)].join(' / ')}</p>${pers ? `<div class="cVida"><small>Vida</small>${d.hp}</div>` : ''}<div class="cTipo">${tipo}</div></div></div></div>${sep.icones.length ? `<div class="cIcones">${sep.icones.map(ICONES.svg).join('')}</div>` : ''}</div>`;
+  return `<div class="cartao" style="--cor:${cor(id)}"><div class="dentro">${arte(daFace(id, f), 'grande') || `<span class="kanji semArte" aria-hidden="true">${kanji(id)}</span>`}<div class="cCusto"><small>Custo</small><b>${ac ? f.custo : d.custo}</b></div>${pers ? `<div class="cAtq"><small>ATQ</small><b>${d.atk}</b></div>` : ''}<div class="cBaixo">${ef ? `<div class="cEf">${ef}</div>` : ''}<div class="cPe"><h2>${ac ? f.nome : d.nome}</h2><p>${[VILA[d.pais], ac ? d.nome : d.titulo].filter(Boolean).join(' / ')}</p><p class="car">${ac ? '' : [...sep.texto, ...ks.map(k => `<b>${k}</b>`)].join(' / ')}</p>${pers ? `<div class="cVida"><small>Vida</small>${d.hp}</div>` : ''}<div class="cTipo">${tipo}</div></div></div></div>${sep.icones.length ? `<div class="cIcones">${sep.icones.map(ICONES.svg).join('')}</div>` : ''}</div>`;
 }
 let naFaixa = null, cartaAberta = null;                        // carta resumida na faixa; carta aberta por extenso
 /* Com mouse, a carta se abre ao parar o ponteiro nela. No toque, o toque abre a carta, com as ações embaixo. */
@@ -958,6 +975,7 @@ function telaFim() {
     return;
   }
   $('#virar').hidden = true;                // esta tela cabe em pé: o aviso de virar não pode cobrir a revanche
+  if (emTeste) { abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>Duelo de teste, com as suas edições. Durou ${M.G.turno} turnos.</p><div class="lado"><button class="bt forte" data-faz="menu">Voltar ao editor</button><button class="bt" data-faz="testarDeNovo">Jogar de novo</button></div>`); return; }
   abrir(`<h2>${f.vencedor < 0 ? 'Empate' : f.vencedor === eu ? 'Vitória' : 'Derrota'}</h2><p>${f.motivo === 'A vida do adversário acabou' ? (f.vencedor === eu ? 'A vida do rival acabou' : 'Sua vida acabou') : f.motivo}. A partida durou ${M.G.turno} turnos.</p><div class="lado">${rede ? '' : '<button class="bt forte" data-faz="denovo">Revanche</button><button class="bt" data-faz="revancheDeck">Revanche com outro deck</button>'}${rede ? '<button class="bt" data-faz="darVez">Dar a vez a outra pessoa</button>' : ''}<button class="bt" data-faz="rever">Rever partida</button><button class="bt" data-faz="menu">${rede ? 'Sair da sala' : 'Voltar ao menu'}</button></div>`);
   if (rede) { $('#camada .lado').insertAdjacentHTML('beforebegin', '<div class="revanche"></div>'); pintarRevanche(); }
 }
@@ -971,7 +989,7 @@ function pintarRevanche() {
   if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; }
 }
 function telaRegistro() {
-  abrir(`<h2>Log de batalha</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao ${REPLAY_.ligado ? 'replay' : 'jogo'}</button>${M.G.fim || REPLAY_.ligado ? '' : (rede ? `<button class="bt" data-faz="menu">${assistindo ? 'Sair da sala' : 'Sair sem desistir'}</button>` : '') + (assistindo ? '' : '<button class="bt" data-faz="desistir">Desistir da partida</button>')}${botaoEfeitos()}</div>`);
+  abrir(`<h2>Log de batalha</h2><div class="registro">${M.G.registro.map(l => `<div class="${l.startsWith('—') ? 't' : ''}">${l}</div>`).join('')}</div><div class="lado"><button class="bt forte" data-faz="voltar">Voltar ao ${REPLAY_.ligado ? 'replay' : 'jogo'}</button>${M.G.fim || REPLAY_.ligado ? '' : emTeste ? '<button class="bt" data-faz="menu">Voltar ao editor</button>' : (rede ? `<button class="bt" data-faz="menu">${assistindo ? 'Sair da sala' : 'Sair sem desistir'}</button>` : '') + (assistindo ? '' : '<button class="bt" data-faz="desistir">Desistir da partida</button>')}${botaoEfeitos()}</div>`);
   const r = $('.registro'); r.scrollTop = r.scrollHeight;
 }
 /* Pede confirmação antes de desistir. A partida continua por trás da janela. */
@@ -1009,6 +1027,7 @@ document.addEventListener('click', e => {
   if (!M && INICIO_.toque(d)) return;
   if (d.faz === 'jogar') { preparoPC(); return; }
   if (d.faz === 'denovo') { if (DECKS.vale(DECKS.achar(op.deck))) { vendo = null; comecar(config.decks[1]); } else preparoPC(config.decks[1]); return; }
+  if (emTeste && d.faz === 'testarDeNovo') { fecharCamada(); testar(); return; }
   if (M && d.faz === 'revancheDeck') { preparoPC(config.decks[1]); return; }
   if (rede && M && (d.faz === 'revanche' || d.faz === 'aSala')) { voltarASala(d.faz === 'revanche'); return; }
   if (rede && M && d.faz === 'darVez') { rede.levantar(); voltarASala(false); return; }
@@ -1068,7 +1087,7 @@ document.addEventListener('input', e => { if (e.target.name === 'codigo') op.cod
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !M && cartaAberta) fecharCarta(); else if (e.key === 'Escape' && !M && $('.folhaRegras,.folhaDeck')) $('#camada').hidden = true; else if (e.key === 'Escape' && M && !animando) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
 const PREPARO_ = PREPARO({ C, D, arte, cor, kanji, op, termo, guardado, menu, verCarta: id => telaCarta({ id }), inicio: () => INICIO_, voltarAoInicio(id) { if (id) INICIO_.mostrar(id); menu(); scrollTo(0, 0); } });
 const INICIO_ = INICIO({ C, D, arte, kanji, op, guardado, menu, abrir, niveis: NIVEIS, tipos: TIPO, salva: () => REDE.salvo(), rever, baixar: p => VIDEO_.baixar(p), rede: () => ({ ocupado, erro: erroNet }), efeitos: () => FX.ligado, instalado: jaInstalado, palavras: () => Object.keys(REGRA).filter(k => D.cartas.some(c => (c.palavras_chave || []).some(x => x.id === k) || (c.texto || '').includes(REGRA[k][0]))).map(k => [REGRA[k][0] + (REGRA[k][1].length ? ' X' : ''), REGRA[k][1]('X')]),
-  verCarta: (id, volta) => telaCarta({ id }, volta), oficina: () => PREPARO_.oficina(), editar: id => PREPARO_.editar(id), criar: base => PREPARO_.criar(base) });
+  verCarta: (id, volta) => telaCarta({ id }, volta), oficina: () => PREPARO_.oficina(), editor, editar: id => PREPARO_.editar(id), criar: base => PREPARO_.criar(base) });
 /* Replay: a mesma mesa, comandada por js/replay.js. A cada pulo a partida é refeita do começo, sem animação. */
 let voltaAoHistorico = false, voltaASala = false;             // da tela de fim online, o replay volta para a sala, onde ainda cabe a revanche
 const voce = () => REPLAY_.ligado ? REPLAY_.meu : eu;          // no replay dá para olhar do lado do rival

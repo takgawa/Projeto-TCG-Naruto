@@ -22,13 +22,14 @@ const DES = {
   rever: '<path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/>',
   baixar: '<path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15"/>',
   arquivo: '<path d="M3.5 18.5v-13h6l2 2.5h9v10.5z"/>',
+  editor: '<path d="M4 20l1-4.5L16.2 4.3a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19z"/><path d="M14 6.5l3.5 3.5"/>',
   espada: '<path d="M20.5 3.5L9.8 16.6 7.4 14.2z" fill="currentColor"/><path d="M5.6 13.4l5 5M7.4 16.6L3.6 20.4" stroke-width="2.6"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${DES[n]}</svg>`;
 const NINJA = '<svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#22333f" stroke="#b99a62" stroke-width="3"/><path d="M12 55c2-11 10-15 20-15s18 4 20 15a30 30 0 0 1-40 0z" fill="#8a98a0"/><path d="M20 27c0 12 5 18 12 18s12-6 12-18z" fill="#cdd5d8"/><path d="M15 25l4-10 4 3 3-9 6 6 6-6 3 9 4-3 4 10z" fill="#8a98a0"/><path d="M17 23h30v7H17z" fill="#33454f"/><rect x="25" y="23.5" width="14" height="6" rx="1.5" fill="#e8ecec"/></svg>';
 
 // ---------- topo ----------
-const ABAS = { jogar: ['Jogar', 'jogar'], colecao: ['Coleção de cartas', 'cartas'], oficina: ['Meus decks', 'decks'], historico: ['Histórico', 'historico'] };
+const ABAS = { jogar: ['Jogar', 'jogar'], colecao: ['Coleção de cartas', 'cartas'], oficina: ['Meus decks', 'decks'], historico: ['Histórico', 'historico'], editor: ['Editor', 'editor'] };
 function topo(onde) {
   const conta = CONTA.html(true), nome = '<img src="imagens/inicio/logo.svg?v=1" alt="Duelo de Vilas" width="680" height="222">';
   return `<header class="iniTopo ${conta ? '' : 'semConta'}">${onde === 'jogar' ? `<div class="logo"><h1>${nome}</h1></div>` : `<button class="logo" data-ini="ir" data-id="jogar" aria-label="Duelo de Vilas, voltar ao início">${nome}</button>`}
@@ -146,7 +147,7 @@ function toque(d) {
   if (d.rival) { op.rival = d.rival; trocar('#rivais', rivais()); return true; }
   if (d.nivel) { op.nivel = d.nivel; T.guardado('nivel', d.nivel); trocar('#niveis', nivel()); return true; }
   switch (d.ini) {
-    case 'ir': if (d.id === 'oficina') T.oficina(); else { T.menu(); if (d.id === 'colecao') $('#menu').innerHTML = colecao(); if (d.id === 'historico') { erroHist = ''; $('#menu').innerHTML = historico(); HISTORICO.sincronizar(); } } scrollTo(0, 0); return true;
+    case 'ir': if (d.id === 'oficina') T.oficina(); else if (d.id === 'editor') T.editor(); else { T.menu(); if (d.id === 'colecao') $('#menu').innerHTML = colecao(); if (d.id === 'historico') { erroHist = ''; $('#menu').innerHTML = historico(); HISTORICO.sincronizar(); } } scrollTo(0, 0); return true;
     case 'rever': comBatalha(d.id, T.rever); return true;
     case 'baixar': comBatalha(d.id, T.baixar); return true;
     case 'aba': aba = d.id; trocar('#vitrine', vitrine()); return true;
