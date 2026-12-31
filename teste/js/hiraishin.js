@@ -1,12 +1,12 @@
-/* Hiraishin do Minato: a kunai crava no ninja escolhido, o selo se abre e um clarão o marca. Enquanto puder atacar direto, o selo fica
-   aceso no chão, atrás da carta. Quando ele ataca o jogador, some no clarão, surge já em cima do rival, bate e volta do mesmo jeito.
+/* Hiraishin do Minato: a kunai crava no espaço escolhido, o selo se abre e um clarão o marca. Enquanto a Marca durar, o selo fica aceso
+   no chão do espaço, atrás da carta, se houver. Quando o Minato salta até uma Marca, some no clarão, surge já em cima do rival, bate e volta do mesmo jeito.
    Só visual: não muda regra nenhuma. Sem a folha, ou com "Reduzir efeitos", o ataque é a investida comum.
    A folha imagens/efeitos/hiraishin.webp tem 12 quadros de 256 px, em 4 colunas, todos com o mesmo centro.
    O voo da kunai e a abertura do selo são feitos aqui, ponto a ponto; os outros quadros se fundem um no outro. */
 window.HIRAISHIN = (() => {
 'use strict';
 const LADO = 256, KUNAI = 0, BATIDA = 1, SELO = 2, ACESO = 3, LINHA = 4, CLARAO = 5, AUGE = 6, RISCOS = 7, FAISCAS = 11;
-const MARCA = 2.05, CLARO = 2.7, NO_CHAO = 1.95;                 // lado do quadro em relação à altura da carta: selo abrindo, clarão e selo no chão
+const MARCA = 2.05, CLARO = 2.7, NO_CHAO = 1.6;                 // lado do quadro em relação à altura da carta: selo abrindo, clarão e selo no chão
 /* Ritmo da marca, em ms: a kunai voa, crava, o selo se abre, clareia e vira clarão. */
 const VOA = 230, ABRE = 290, ABERTO = 760, CLAREIA = 960, RISCA = 1070, ESTALA = 1150, TOTAL = 1560;
 const CRAVADA = [11, 16], EIXO = [-.294, -.956], CORTE = 150;    // na folha: onde a kunai para, de que lado ela vem e até onde aparece, já enterrada
@@ -83,26 +83,26 @@ function criar() {
 }
 
 // ---------- ligação com a mesa ----------
-const ativos = new Map(); let partida = null, vistos = new Set(), novos = [], ultima = null;
+const ativos = new Map(); let partida = null, aberta = false, novos = [], ultima = null;
 /* Chamada por js/efeitos.js a cada redesenho. T: as ferramentas da tela; calmo: "Reduzir efeitos", com o selo parado. */
 function mesa(T, calmo) {
   ultima = [T, calmo]; const G = T.G; if (!pronta() || !G) return;
   if (partida !== T.M) { limpar(); partida = T.M; ultima = [T, calmo]; }   // partida nova ou pulo no replay: quem já estava marcado aparece pronto
-  const agora = new Set(), marcados = new Set();
-  G.j.forEach((P, p) => P.frente.forEach((n, s) => {
-    if (!n) return; agora.add(n.uid); if (!n.hira) return; const l = T.lugar(p, s); if (!l) return; marcados.add(n.uid);
-    let a = ativos.get(n.uid); if (a && a.fim) { a.c.soltar(); a = null; }
-    if (!a) { ativos.set(n.uid, a = { c: criar() }); if (!calmo && !document.hidden && vistos.has(n.uid)) { a.c.esperar(); novos.push(a); } }
+  const marcados = new Set();
+  G.j.forEach((P, p) => P.marcas.forEach((sim, s) => {
+    const lu = p + '-' + s, l = sim && T.lugar(p, s); if (!l) return; marcados.add(lu);
+    let a = ativos.get(lu); if (a && a.fim) { a.c.soltar(); a = null; }
+    if (!a) { ativos.set(lu, a = { c: criar() }); if (!calmo && !document.hidden && aberta) { a.c.esperar(); novos.push(a); } }
     a.p = p; a.s = s; a.c.prender(l, calmo);
   }));
-  for (const [uid, a] of ativos) if (!marcados.has(uid)) {       // o turno acabou, ou ele saiu de campo
+  for (const [uid, a] of ativos) if (!marcados.has(uid)) {       // a Marca foi gasta
     if (calmo) { a.c.soltar(); ativos.delete(uid); continue; }
     if (!a.fim) { a.fim = a.c.apagar(); a.fim.finished.catch(() => {}).then(() => { if (ativos.get(uid) === a) { a.c.soltar(); ativos.delete(uid); } }); }
     const l = document.querySelector(`#mesa .terreno.${a.p === T.eu ? 'meu' : 'dele'} .linha`); if (l) a.c.manter(l);
   }
-  vistos = agora;
+  aberta = true;
 }
-/* Depois de a mesa mudar: marca quem acabou de ser escolhido. */
+/* Depois de a mesa mudar: marca o espaço que acabou de ser escolhido. */
 function contar(Q, T) { const l = novos; novos = []; return Promise.all(l.map(a => marcar(Q, T, a))); }
 const marcado = (p, s) => { if (pronta()) for (const a of ativos.values()) if (!a.fim && a.p === p && a.s === s) return a; return null; };
 
@@ -139,7 +139,7 @@ async function atacar(Q, T, marca, o) {
     f = await animar(v, [{ transform: pos(0, 0, .04, 1.4, 0), filter: claro }, { transform: pos(0, -4, 1.14, 1.1, 0), filter: 'brightness(1.4) saturate(.9)', offset: .5 }, { transform: 'none', filter: nada }], { duration: 260, easing: 'ease-out' }); f.cancel();
   } finally { v.style.zIndex = v.style.opacity = ''; }
 }
-function limpar() { for (const a of ativos.values()) a.c.soltar(); ativos.clear(); vistos = new Set(); novos = []; partida = ultima = null; }
+function limpar() { for (const a of ativos.values()) a.c.soltar(); ativos.clear(); aberta = false; novos = []; partida = ultima = null; }
 addEventListener('resize', () => { if (ultima && ativos.size) mesa(...ultima); });
 folha.decode().then(() => { if (ultima) mesa(...ultima); }).catch(() => { /* fica só a etiqueta */ });
 return { mesa, contar, marcado, atacar, limpar, clarao, get pronta() { return pronta(); } };

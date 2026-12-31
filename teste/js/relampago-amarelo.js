@@ -1,5 +1,5 @@
-/* Relâmpago Amarelo do Minato: quando começa a segunda batalha, um raio dourado sai dele e salta de ninja em ninja do mesmo lado.
-   Cada um clareia e fica um instante com eletricidade nas bordas: pode atacar de novo. Só visual: não muda regra nenhuma.
+/* Relâmpago Amarelo do Minato: quando ele derrota um ninja em espaço marcado, carrega de eletricidade dourada: pode atacar de novo.
+   Quando um efeito manda Mobilizar, o raio também salta de ninja em ninja do mesmo lado. Só visual: não muda regra nenhuma.
    Sem a folha, ou com "Reduzir efeitos", fica só o aviso "Segunda Batalha".
    A folha imagens/efeitos/relampago-amarelo.webp tem 8 quadros de 512x192 px, em 2 colunas: 0 a 2 o raio cheio, de ponta a ponta; 3 a 7 ele se soltando.
    O clarão da chegada é o do Hiraishin (js/hiraishin.js). */
@@ -26,8 +26,8 @@ function caminho(P) {
 }
 /* Chamada por js/efeitos.js depois de a mesa mudar. A promessa termina quando o último ninja acende; o resto some sozinho por cima da mesa. */
 function contar(Q, T, novos) {
-  const e = novos.find(n => n.t === 'mobilizar'); if (!e || !pronta() || T.G.fim) return null;
-  const ordem = caminho(T.G.j[e.p]), alvos = ordem.map(s => T.lugar(e.p, s)).filter(Boolean); if (!alvos.length) return null;
+  const e = novos.find(n => n.t === 'mobilizar' || n.t === 'salto'); if (!e || !pronta() || T.G.fim) return null;
+  const ordem = e.t === 'salto' ? [e.slot] : caminho(T.G.j[e.p]), alvos = ordem.map(s => T.lugar(e.p, s)).filter(Boolean); if (!alvos.length) return null;
   const x = Q.x, minha = T.M, h = alvos[0].offsetHeight, aviso = document.querySelector('#efeitos .anuncio'), ra = aviso && aviso.getBoundingClientRect(), rc = alvos[0].getBoundingClientRect();
   const espera = ra && ra.bottom > rc.top && ra.top < rc.bottom ? DEPOIS : ESPERA;   // no computador o aviso passa por cima da sua linha
   const pontos = alvos.map((l, i) => { const c = T.centro(l); return { l, cx: c.x, cy: c.y, w: l.offsetWidth, x: c.x, y: c.y + (i ? (i % 2 ? -1 : 1) * h * DESVIO : 0), em: espera + CARGA + (i ? (i - 1) * PASSO + SALTO : 0), bateu: false }; });
