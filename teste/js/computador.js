@@ -3,6 +3,7 @@
    difícil: ensaia as melhores opções até o próximo turno dele e fica com a que termina melhor. */
 (function (raiz) {
 'use strict';
+const MINATO = 'fogo-minato-namikaze-quarto-hokage';
 const KANKURO = 'vento-kankuro-marionetista', CHIYO = 'vento-chiyo-ancia-de-suna', HANZO = 'chuva-hanzo', HIDAN = 'chuva-hidan', NAGATO = 'chuva-nagato', PAIN = 'chuva-pain', KUSHINA = 'fogo-kushina-uzumaki-pimenta-sangrenta';
 function avaliar(M) {
   const q = M.pedido, G = M.G, p = q.j, P = G.j[p], O = G.j[1 - p], C = raiz.MOTOR.C;
@@ -73,14 +74,15 @@ function avaliar(M) {
     const gen = M.kw(att, 'genjutsu');
     const cai = (n, f) => !n.barreira && n.hp <= f;
     // quem cai não revida
-    const v = alvo.ilusao || M.escondido(att) || (gen && M.def(alvo).custo <= gen) || (cai(alvo, a) && !alvo.coracoes && !alvo.circulo && !nucleo(alvo) && !imortal(alvo)) ? 0 : M.atk(alvo) + (bV || 0);
+    const v = M.raio(att, alvo) || alvo.ilusao || M.escondido(att) || (gen && M.def(alvo).custo <= gen) || (cai(alvo, a) && !alvo.coracoes && !alvo.circulo && !nucleo(alvo) && !imortal(alvo)) ? 0 : M.atk(alvo) + (bV || 0);
     // o que o Hidan sofre volta para quem o feriu
     const mata = cai(alvo, a + devolve(att, v)) && !alvo.coracoes && !nucleo(alvo) && !imortal(alvo) && !iza(alvo), morre = cai(att, v + devolve(alvo, a)) && !att.coracoes && !nucleo(att) && !imortal(att) && !iza(att);
     const extra = (cai(alvo, a) && (alvo.coracoes || nucleo(alvo)) ? 3 : 0) - (cai(att, v) && (att.coracoes || nucleo(att)) ? (att.coracoes ? 3 : 6) : 0) + (mata && att.id === 'chuva-kakuzu' && att.coracoes < 4 ? 2 : 0)
       + (cai(alvo, a) && iza(alvo) ? 4 : 0) - (cai(att, v) && iza(att) ? 5 : 0) + (cai(alvo, a) && imortal(alvo) ? 3 : 0) - (cai(att, v) && imortal(att) ? 4 : 0)
       + (att.id === 'chuva-konan' && !alvo.barreira ? 1.8 : 0) - (alvo.id === 'chuva-konan' && v && !att.barreira ? 1.5 : 0)
       + (!mata && a && nevoa(att) && !alvo.barreira ? veneno(alvo) * .4 : 0) - (!morre && v && nevoa(alvo) && !att.barreira ? veneno(att) * .3 : 0)
-      + (att.id === 'chuva-hidan' ? Math.min(v, 3) * .6 : 0) - (alvo.id === 'chuva-hidan' ? Math.min(a, 3) * .6 : 0);
+      + (att.id === 'chuva-hidan' ? Math.min(v, 3) * .6 : 0) - (alvo.id === 'chuva-hidan' ? Math.min(a, 3) * .6 : 0)
+      + (mata && M.raio(att, alvo) ? 30 : 0);                  // Relâmpago Amarelo: derrota, não leva revide e ataca de novo
     return { mata, morre, saldo: (mata ? val(alvo) + 2 : alvo.barreira ? 1.5 : a * 0.8) - (morre ? val(att) * (renasce(att) ? .5 : 1) : v * 0.4) + extra };
   }
 
@@ -151,6 +153,19 @@ function avaliar(M) {
     return s + (n.selado.perfeito ? v * .9 : 0) + 4 - (n.selado.furia >= 2 ? 0 : (n.selado.atk + n.selado.furia) * 1.5 + n.selado.hp * .7);
   };
 
+  /* Marcas do Hiraishin. Quem marca prefere o ninja que o Minato derruba agora; sem ninja, o espaço que o rival costuma ocupar primeiro. */
+  const marca = s => {
+    const x = O.frente[s], k = M.ninjas(p).find(n => n.id === MINATO && M.efetivo(n));
+    if (x) return 3 + val(x) * .5 + (k && M.podeAtacar(k) && x.hp <= M.atk(k) && !x.barreira ? 8 : 0);
+    return s === O.frente.findIndex((y, i) => !y && !O.marcas[i]) ? 3 : 1;
+  };
+  /* Quem está marcado, ao invocar: um espaço marcado vazio deixa o Minato atacar direto, e um ninja que ele derruba ali lhe dá outro ataque.
+     Então ninja barato ou que aguenta o golpe tampa o espaço, e o que vale mais fica fora dele. */
+  const espaco = (s, f) => {
+    if (!P.marcas[s]) return 0;
+    const d = f.def, cai = d.hp <= 5 && !d.palavras_chave.some(k => k.id === 'barreira');
+    return !cai || d.custo <= 2 ? (M.ninjas(1 - p).some(n => n.id === MINATO) ? .5 : -.2) : -.5;
+  };
   function nota(o) {
     const n = o.uid && achar(o.uid), a = o.alvo && o.alvo !== 'jogador' ? achar(o.alvo) : null;
     switch (o.k) {
@@ -161,7 +176,7 @@ function avaliar(M) {
       case 'colocar': return 9;
       case 'jogar': {
         const c = P.mao.find(x => x.uid === o.uid), f = M.face(p, c), ini = M.ninjas(1 - p);
-        if (f.categoria === 'personagem') return 10 + f.custo * 2 - o.slot * 0.01;
+        if (f.categoria === 'personagem') return 10 + f.custo * 2 - o.slot * 0.01 + espaco(o.slot, f);
         if (f.categoria === 'campo') return P.campo ? -5 : 6;
         if (f.id === 'neutra-pesos-de-treino') return soltavel(a) ? 8 + M.atk(a) : forcaNoTurno(a, 2);
         if (f.id === 'neutra-nunchaku' || f.id === 'neutra-bandagens-da-lotus') return 5 + M.atk(a) * 0.4 + (M.def(a).campeao ? 2 : 0);
@@ -220,6 +235,9 @@ function avaliar(M) {
         if (o.prop === 'circulo') { const h = M.ninjas(p).find(x => x.id === 'chuva-hidan'); return h && !h.circulo && G.fase === 'principal1' && M.podeAtacar(h) && ini.length ? 3 + val(a) * .4 : -2; }
         if (o.prop === 'esfera') { const s = esferas([a.uid]); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
         if (f.id === 'fogo-ondas-de-vacuo-em-serie') return ini.reduce((s, x) => s + (x.hp <= (x.barreira ? 1 : 2) ? val(x) : 1.5), 0) - 4 + quei * 2;
+        if (o.prop === 'rasengan') { const s = danoEm(a, a.dono !== p && M.marcado(a) ? 5 : 3); return s > 3 ? s : -2; }
+        if (f.id === 'fogo-kunai-de-tres-pontas') { const q = O.frente.filter((x, i) => x && !O.marcas[i]).length; return O.marcas.filter(Boolean).length < 2 && q ? 6 + Math.min(q, 2) : -2; }
+        if (f.id === 'fogo-segundo-passo') { const s = ini.filter(M.marcado).reduce((t, x) => t + danoEm(x, 3) - 1.5, 0); return s > 4 ? s : -2; }
         if (o.prop === 'dano') { const s = danoEm(a, o.valor); return s > 3 || (s > 0 && quei) ? s + quei : -2; }
         if (o.prop === 'buff') return buff(a) + 2;
         if (f.id === 'fogo-dragao-de-fogo') return ini.reduce((s, x) => s + (x.hp <= 2 ? val(x) : 1.5), 0) - 4 + quei * 2;
@@ -264,7 +282,7 @@ function avaliar(M) {
         if (id === 'chuva-hidan') return O.vida <= 2 && n.ritual < 2 ? 100 : n.barreira || n.ritual > 1 ? -3 : n.circulo ? 6 : n.hp > 2 ? 2 : -3;
         if (id.includes('ninja-que-copia')) return q.tipo === 'resposta' ? -3 : Math.max(...M.copiaveis(n, a).map(k => palavra(n, k))) - 1.5;
         if (id.includes('naruto')) return 6;
-        if (id.includes('minato')) return M.ninjas(1 - p).length && M.podeAtacar(a) ? 5 + M.atk(a) : -3;
+        if (id === MINATO) return q.tipo === 'resposta' ? -3 : 5;
         if (id.includes('sasuke')) return q.ctx && q.ctx.att && [q.ctx.att, q.ctx.alvo].includes(n) && q.ctx.alvo && !(q.ctx.att === n && trocar(n, q.ctx.alvo).mata) && M.atk(q.ctx.att === n ? q.ctx.alvo : q.ctx.att) >= 2 ? 4 : -3;
         if (id.includes('maito-gai')) return n.portoes === 7 ? noiteGai(n) : n.portoes === 6 && n.hp < 2 ? -9 : 7;
         if (id.includes('rock-lee')) return n.portoes === 4 ? (M.podeAtacar(n) && O.vida <= 12 ? 5 : -3) : n.portoes === 3 && n.hp < 3 ? -3 : 6;
@@ -277,7 +295,7 @@ function avaliar(M) {
       case 'atacar': {
         const f = M.atk(n);
         if (!f) return -5;
-        if (o.alvo === 'jogador') return f >= O.vida ? 100 : 20 + f;
+        if (o.alvo === 'jogador') return f >= O.vida ? 100 : n.id === MINATO && M.ninjas(1 - p).length ? (O.vida <= f * 2 ? 12 : O.vida <= 10 ? 4 : 1.5) : 20 + f;   // pelo espaço vazio: só depois dos ninjas que ele derruba
         const passa = M.sobrepuja(n, !n.ataques) && !a.barreira ? Math.max(0, f - a.hp) : 0; if (passa >= O.vida) return 100;
         const t = trocar(n, a); return t.saldo + passa * 0.8 + (t.mata && !t.morre ? 6 : 0);
       }
@@ -315,6 +333,7 @@ function avaliar(M) {
         if (o.id === 'vento-lamina-de-vento') return danoEm(a, 2) > 3 ? 6 : -1;
         if (o.id === 'fogo-jutsu-da-sombra') return (x.alvo ? trocar(x.att, x.alvo).mata : M.atk(x.att) >= 3) ? 6 : -1;
         if (o.id === 'chuva-desfazer-em-papel') return trocar(x.att, x.alvo).mata || M.atk(x.att) >= 4 ? 6 : -1;
+        if (o.id === 'fogo-barreira-de-espaco-tempo') { const s = danoEm(a, M.atk(x.att)) + (x.alvo ? trocar(x.att, x.alvo).saldo : M.atk(x.att)); return s > 5 ? 5 + s * .1 : -1; }
         if (o.id === 'neutra-jutsu-de-substituicao') return trocar(x.att, x.alvo).mata ? 6 : -1;
         if (o.id === 'vento-casulo-de-areia') return x.tipo === 'ataque' && a === x.alvo && trocar(x.att, x.alvo).mata ? 6 : -2;
         if (o.id === 'fogo-clone-na-frente') {    // salva o Naruto que cairia: ele vive e ganha a cauda
@@ -330,6 +349,7 @@ function avaliar(M) {
         }
         return -1;
       }
+      case 'espaco': return marca(o.slot);
       case 'quanto': { const x = q.alvo !== 'jogador' && achar(q.alvo); return x ? (o.v === Math.min(x.hp, q.valor) ? 5 : 0) : o.v; }
       case 'alvo':
         if (q.prop === 'oferenda') return selar(achar(q.valor), a, 0);

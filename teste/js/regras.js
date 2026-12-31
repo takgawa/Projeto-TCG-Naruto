@@ -59,7 +59,7 @@ const PARTES = {
       ['Maldição', 'Fica no jogador: ele perde 1 de vida por marcador no início do turno dele. No máximo 3.'],
       ['Selo Explosivo', 'Fica escondido em uma das próximas 5 cartas do deck do rival. Quem compra a carta sofre 1 de dano por selo.'],
       ['Sacrificar', 'Derrotar um ninja seu para pagar um efeito.'],
-      ['Mobilizar', 'Dá uma segunda batalha no mesmo turno, em que seus ninjas podem atacar de novo.']])],
+      ['Marca do Hiraishin', 'Fica em um espaço da frente do rival, com ou sem ninja, à vista dos dois. Vale para quem estiver ali. No máximo 3 de uma vez, e só sai quando é gasta.']])],
   deck: ['Montar um deck', () => p('Um deck precisa de:')
     + lista(['<b>Exatamente 40 cartas</b>, com até 3 cópias de cada.', '<b>De 1 a 3 Campeões diferentes</b>, que contam nas 40 cartas. Dois Campeões não podem ser o mesmo personagem.', '<b>No máximo 2 países</b>, que são os países dos seus Campeões.', 'Ninjas, Armadilhas, Suportes e Campos desses países ou neutros.', 'Técnicas e Respostas de qualquer país. Se tiverem elemento, o deck precisa de um ninja com ele.'])
     + dica('Para começar, escolha um deck pronto e use "Copiar e editar". O editor avisa o que falta ou sobra.')],

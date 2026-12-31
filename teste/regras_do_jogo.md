@@ -100,7 +100,7 @@ Cada jogador tem:
 
 **Fadiga:** quem precisa comprar com o deck vazio sofre 1 de dano na primeira vez, 2 na segunda, 3 na terceira e assim por diante. O contador nunca reinicia na partida, mesmo que cartas voltem ao deck. Só a compra causa fadiga; descartar do topo de um deck vazio não causa.
 
-**Mobilizar:** quando um efeito manda Mobilizar, o turno ganha uma segunda Fase de Batalha, em que seus ninjas podem atacar de novo. Só 1 vez por turno.
+**Mobilizar** (nenhuma carta do teste usa, desde que o Minato mudou)**:** quando um efeito manda Mobilizar, o turno ganha uma segunda Fase de Batalha, em que seus ninjas podem atacar de novo. Só 1 vez por turno.
 - A segunda Batalha vem logo depois da primeira, antes da Principal 2.
 - Nela, cada ninja ataca só 1 vez, mesmo com Ataque Duplo.
 - Quando a carta pede 3 ninjas atacando, contam 3 ninjas diferentes, mesmo os que foram derrotados.
@@ -380,6 +380,14 @@ Quando há X, o número vem escrito na carta.
 **Izanagi (Danzō):** vale uma vez por turno, seu ou do adversário. Ele não sai de campo nem conta como derrotado. Sem Olhos, a carta da Raiz banida é a primeira que caiu no cemitério. Em ilusão, o Danzō não usa o Izanagi. Ele também não o salva de efeito que devolve à mão, bane ou sacrifica.
 
 **Transplante de Sharingan (Danzō):** o ninja é sacrificado ao pagar a habilidade, e o Danzō não pode sacrificar a si mesmo. Com 3 Olhos, ainda dá para usar, só para comprar a carta.
+
+**Marcas do Hiraishin (Minato):** ficam em um espaço da frente do adversário, com ou sem ninja, à vista dos dois. Marcam o espaço, não o ninja: valem para quem estiver nele, e ficam quando o ninja sai. No máximo 3 de uma vez, uma por espaço. Só saem quando são gastas, e continuam mesmo sem o Minato em campo.
+
+**Relâmpago Amarelo (Minato):** contra um ninja em espaço marcado, o Minato pode atacá-lo mesmo com outro Guardião em campo ou camuflado, e não leva revide. A Marca só é gasta se ele derrotar o ninja em combate; aí ele pode atacar de novo, quantas vezes conseguir repetir. Com um espaço marcado vazio, ele pode atacar o jogador; a Marca gasta é a do primeiro espaço vazio, da esquerda para a direita. Se o adversário não tem ninjas, o ataque direto é o comum e não gasta Marca. Em ilusão, nada disso vale.
+
+**Barreira de Espaço-Tempo:** responde a qualquer ataque, ao jogador ou a um ninja, e pode mandar o golpe para o próprio atacante, se ele estiver marcado. O dano é o ATK do atacante quando ela resolve. Se a Marca já tiver sido gasta por outra resposta, o ataque é cancelado, mas ninguém sofre o golpe.
+
+**Segundo Passo:** gasta todas as Marcas de espaços com ninjas; as de espaços vazios ficam.
 
 **Selamento dos Quatro Símbolos Reverso:** destruir não é dano, então Barreira e reduções não protegem. O próprio Danzō é sacrificado, sem Izanagi. Até o fim do próximo turno dele, o adversário não põe ninjas em campo de nenhum jeito: nem da mão, nem do cemitério, nem criados por efeito.
 

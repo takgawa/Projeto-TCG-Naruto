@@ -58,6 +58,7 @@ Não mudar sem uma nova decisão do dono do projeto.
 - **Sobrepujar** vale só no primeiro ataque de cada turno, e em ninjas escolhidos, não em todo Taijutsu. Neji não tem.
 - **Maito Gai** sempre morre no fim do turno do 8º portão.
 - **Vila da Folha** vale também para Guardas e Clones das Sombras.
+- **Minato no teste:** desde 31/12/2026 usa as Marcas do Hiraishin, sem Mobilizar (ver `MUDANCAS.md`). O item seguinte vale só para a oficial.
 - **Mobilizar do Minato:** um ataque interrompido conta entre os 3, e o Minato precisa estar em campo quando o terceiro ninja declara o ataque.
 - **Naruto (Jinchūriki):** derrotar um ninja com Golpe em Área não dá cauda.
 - **Tempo:** vale o relógio de 20 segundos por jogada. A regra original (90 segundos por turno, 15 por resposta e derrota após três turnos estourados) está suspensa por tempo indeterminado e pode voltar; o texto está na seção 13.3 das regras.
@@ -70,7 +71,7 @@ Não mudar sem uma nova decisão do dono do projeto.
 
 **Rumo do projeto:** liberdade para montar decks e variedade de jutsus, sem prender a pessoa a um país.
 
-**No teste (31/12/2026):** `teste/cartas.json` tem 399 cartas, com 46 Campeões, e `teste/decks.json` tem 45 decks. Vinte e um deles já podem ser jogados; o mais novo é o da Kushina Uzumaki.
+**No teste (31/12/2026):** `teste/cartas.json` tem 407 cartas, com 46 Campeões, e `teste/decks.json` tem 45 decks. Vinte e um deles já podem ser jogados; o mais novo é o da Kushina Uzumaki.
 
 **O que já existe no papel:** `cartas.json` tem 373 cartas, com 44 Campeões de 7 países, e `decks.json` tem 43 decks: um para cada Campeão, com Rock Lee e Maito Gai no mesmo. Os 32 decks que não estão no jogo ainda precisam de:
 1. a lista de elementos dos ninjas;
