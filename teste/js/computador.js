@@ -44,6 +44,37 @@ function avaliar(M) {
     const cai = n.hp <= v && !n.circulo;
     return q * 2 + (n.circulo ? 2 + v : 0) - (cai ? n.coracoes || imortal(n) ? 5 : val(n) : v * .6);
   };
+  /* Efeitos por blocos (cartas do editor ao vivo): soma o que cada bloco rende agora. */
+  const bloco = (b, n, x) => {
+    const v = b.v || 0, l = M.alvosB(p, n, b, x), um = a => {
+      const meu = a.dono === p;
+      switch (b.faz) {
+        case 'dano': return meu ? -(a.barreira ? 1 : a.hp <= v ? val(a) : v * .6) : danoEm(a, v);
+        case 'curar': return (meu ? .9 : -.9) * Math.min(v, M.maxHp(a) - a.hp);
+        case 'forca': return (meu ? 1 : -1) * (v * 1.5 + (b.h || 0));
+        case 'turno': return meu ? v > 0 ? forcaNoTurno(a, v) : v : -v;
+        case 'barreira': case 'palavra': return meu ? 3.5 : -3.5;
+        case 'paralisar': case 'iludir': return meu ? -4 : a.par || a.ilusao || M.atk(a) < 2 ? 0 : 1 + val(a) * .5;
+        case 'envenenar': return meu ? -3 : veneno(a);
+        case 'devolver': return meu ? -perda(a) : devolvido(a);
+        case 'derrotar': return meu ? -perda(a) : val(a) + 2;
+      } return 0;
+    };
+    switch (b.faz) {
+      case 'comprar': return P.mao.length < 9 && P.deck.length > 4 ? v * 3.5 : 0;
+      case 'danoJogador': return v >= O.vida ? 100 : v * 1.5;
+      case 'curarJogador': return Math.min(v, 20 - P.vida) * .7;
+      case 'chakra': return v * 1.5;
+      case 'chakraMax': return P.maxCh < 8 ? 8 : 0;
+      case 'criar': return !C[b.ficha] ? 0 : Math.min(v, P.frente.filter(y => !y).length) * (C[b.ficha].atk * 1.5 + C[b.ficha].hp);
+      case 'buscar': return M.podeB(p, n, b) && P.mao.length < 9 ? 5 : 0;
+      case 'descartar': return v * .4;
+      case 'reviver': return M.podeB(p, n, b) ? Math.max(0, ...P.cemiterio.filter(i => C[i].categoria === 'personagem' && C[i].custo <= v).map(i => volta(i))) : 0;
+      case 'cancelar': return 5;
+    }
+    const s = l.map(um); return ['rival', 'aliado', 'ninja'].includes(b.em) ? s.sort((a, c) => c - a).slice(0, b.q || 1).reduce((t, y, i) => t + (i ? Math.max(0, y) : y), 0) : s.reduce((t, y) => t + y, 0);
+  };
+  const blocos = (id, q, n, x) => M.blocosDe(id, q).reduce((t, b) => t + bloco(b, n, x), 0);
   const buff = n => n && n.dono === p ? 3 + M.atk(n) * 0.5 : -9;
 
   // Preso por um efeito que os Pesos de Treino tiram.
@@ -175,9 +206,11 @@ function avaliar(M) {
       case 'moeda': return P.mao.some(c => { const f = M.face(p, c); return f.custo - M.daReserva(p, f) === P.ch + 1; }) && G.fase !== 'batalha' ? 20 : -5;
       case 'colocar': return 9;
       case 'jogar': {
-        const c = P.mao.find(x => x.uid === o.uid), f = M.face(p, c), ini = M.ninjas(1 - p);
+        const c = P.mao.find(x => x.uid === o.uid), g = M.face(p, c), f = g.categoria === 'tecnica' && !g.assinatura && MOTOR.C[g.id].efeito ? Object.assign({}, g, { id: MOTOR.C[g.id].efeito }) : g, ini = M.ninjas(1 - p);
         if (f.categoria === 'personagem') return 10 + f.custo * 2 - o.slot * 0.01 + espaco(o.slot, f);
         if (f.categoria === 'campo') return P.campo ? -5 : 6;
+        const criada = f.categoria === 'tecnica' && (C[f.def.id].criada || !f.def.efeito && M.blocosDe(f.def.id, f.assinatura ? 'assinatura' : 'usar').length && !o.alvo);
+        if (criada) { const s = blocos(f.def.id, f.assinatura ? 'assinatura' : 'usar', f.assinatura && M.ninjas(p).find(x => x.id === f.def.id)); return s > 2.5 ? s + 1 : -2; }
         if (f.id === 'neutra-pesos-de-treino') return soltavel(a) ? 8 + M.atk(a) : forcaNoTurno(a, 2);
         if (f.id === 'neutra-nunchaku' || f.id === 'neutra-bandagens-da-lotus') return 5 + M.atk(a) * 0.4 + (M.def(a).campeao ? 2 : 0);
         if (f.id === 'neutra-kunai' || f.id === 'vento-mecanismo-oculto') {   // com o Kankurō, a marionete ganha mais e devolve o equipamento
@@ -252,6 +285,7 @@ function avaliar(M) {
       }
       case 'ativa': {
         const id = n.id;
+        if (M.blocosDe(id, 'ativa').length) { const s = q.tipo === 'resposta' ? -3 : blocos(id, 'ativa', n) - M.def(n).habilidade_ativa.custo * .5; return s > 1 ? 4 + s : -3; }
         if (id === 'chuva-kakuzu') return danoEm(a, 3) - (a.hp <= 3 && !a.barreira && !a.coracoes ? 0 : 5);
         if (id === 'chuva-konan') return 5;
         if (id === DZ) {                               // Olho em troca de um aliado barato; falta Raiz no cemitério, vale mais
@@ -301,6 +335,7 @@ function avaliar(M) {
       }
       case 'resposta': case 'armadilha': {
         const x = q.ctx;
+        if (C[o.id].blocos) return blocos(o.id, x.tipo === 'invocar' ? 'invocar' : 'ataque', null, { outro: a, meu: x.alvo, ctx: x }) > 2.5 ? 6 : -1;
         if (o.id === 'neutra-fio-com-kunais' || o.id === 'chuva-campo-de-selos') return 6;
         if (o.id === 'fogo-heranca-da-kyubi') {     // o Jinchūriki vai cair, ou a Fúria rompe o selo no próximo turno
           const j = achar(o.de), cai = x.tipo === 'ataque' && x.alvo && ((j === x.alvo && trocar(x.att, x.alvo).mata) || (j === x.att && trocar(x.att, x.alvo).morre)) || (x.tipo === 'tecnica' && x.prop === 'dano' && x.alvos.includes(j) && !j.barreira && j.hp <= x.valor);

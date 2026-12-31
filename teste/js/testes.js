@@ -323,6 +323,21 @@ try {
   igual(HISTORICO.limpar({ id: 'b1', t: 1, d: [{ n: 'x' }, { n: '<b>' }], r: [], s: 1 }), null, 'arquivo inválido');
   res.push([true, 'Histórico: a partida gravada e baixada refaz a mesma batalha']);
 } catch (e) { res.push([false, 'Histórico: ' + e.message]); }
+try {
+  // Editor ao vivo (js/edicoes.js): carta criada com efeitos em blocos joga, texto de fora não vira HTML e desfazer devolve o jogo como estava.
+  const antes = JSON.stringify(C), base = MOTOR.D.decks.find(d => d.id === 'deck-sasuke');
+  const novas = { 'minha-teste1': { nome: '<img onerror=1>Lobo', categoria: 'personagem', pais: 'fogo', custo: 1, atk: 1, hp: 2, blocos: [{ quando: 'entrar', faz: 'comprar', v: 2 }, { quando: 'inventado', faz: 'dano' }, { quando: 'sempre', faz: 'forca', em: 'outros', v: 1, h: 1 }] } };
+  EDICOES.aplicar({ 'fogo-policial-uchiha': { atk: 9, nome: '<b>Guarda' }, 'nao-existe': { atk: 1 } }, novas);
+  igual(String([C['minha-teste1'].nome.includes('<'), C['fogo-policial-uchiha'].atk, C['fogo-policial-uchiha'].nome, C['minha-teste1'].blocos.length]), 'false,9,bGuarda,2', 'edição limpa');
+  igual(C['minha-teste1'].texto, 'Ao entrar: compre 2 cartas. Contínuo: os seus outros ninjas ganham +1/+1.', 'texto dos blocos');
+  const deck = { id: 'x', nome: 'x', principal: base.principal, cartas: base.cartas.map(([id, q]) => [id === 'neutra-shuriken' ? 'minha-teste1' : id, q]) };
+  const M = criarPartida({ semente: 5, decks: [deck, 'deck-gaara'], nomes: ['A', 'B'] });
+  while (M.pedido.tipo === 'mulligan') M.responder([]);
+  M.teste.entrar(0, 'fogo-policial-uchiha', 0); const forte = M.atk(M.G.j[0].frente[0]); M.teste.entrar(0, 'minha-teste1', 1); igual(String([forte, M.atk(M.G.j[0].frente[0]), M.atk(M.G.j[0].frente[1])]), '9,10,1', 'contínuo dos blocos');
+  let i = 0; while (M.pedido && i++ < 6000) M.responder(COMPUTADOR.pensar(M)); igual(!!M.G.fim, true, 'partida com carta criada');
+  EDICOES.desfazer(); igual(JSON.stringify(C) === antes, true, 'desfazer');
+  res.push([true, 'Editor: carta criada com efeitos em blocos joga, e desfazer devolve o jogo']);
+} catch (e) { EDICOES.desfazer(); res.push([false, 'Editor: ' + e.message]); }
 window.RESULTADO = { falhas: res.filter(r => !r[0]).map(r => r[1]), total: res.length, jogos, mediaTurnos: +(turnos / jogos).toFixed(1), vitorias: Object.fromEntries(Object.entries(tab).map(([k, x]) => [k, Math.round(100 * x.v / x.n) + '%'])), motivos, ms: Math.round(performance.now() - t0) };
 document.getElementById('r').innerHTML = res.map(r => `<div class="${r[0] ? 'ok' : 'erro'}">${r[0] ? '✓' : '✗'} ${r[1].replace(/</g, '&lt;')}</div>`).join('') + '<pre>' + JSON.stringify(window.RESULTADO, null, 1) + '</pre>';
 })();

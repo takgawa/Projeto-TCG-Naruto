@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Editor · Duelo de Vilas</title>
+</head>
+<body style="margin:0;background:#1d2b2a;color:#f3eddd;font:16px system-ui,sans-serif">
+<p id="abrindo" style="padding:20px">Abrindo o editor…</p>
+<script>
+/* Página separada do editor ao vivo: o mesmo index.html do beta, com SO_EDITOR ligado (js/tela.js). Como ele é lido na hora, os números ?v=
+ * são sempre os do beta. O beta não tem botão nem link para cá. */
+fetch('index.html', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => {
+  t = t.replace(/<link rel="manifest"[^>]*>/, '').replace(/<title>[^<]*<\/title>/, '<title>Editor · Duelo de Vilas</title><meta name="robots" content="noindex">')
+    .replace('</head>', '<link rel="stylesheet" href="editor.css?v=1"><script>window.SO_EDITOR = true;<\/script></head>');
+  document.open(); document.write(t); document.close();
+}).catch(() => { document.getElementById('abrindo').textContent = 'Não consegui abrir o editor. Confira a internet e recarregue a página.'; });
+</script>
+</body>
+</html>
