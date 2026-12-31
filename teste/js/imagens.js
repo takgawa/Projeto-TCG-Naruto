@@ -229,6 +229,7 @@ window.IMAGENS = [
   'fogo-torune-aburame-raiz',
   'fogo-olho-de-shisui',
   'ficha-fera-de-tinta',
+  'ficha-fera-de-tinta--perto',
   'fogo-kushina-uzumaki-pimenta-sangrenta',
   'fogo-kushina-uzumaki-pimenta-sangrenta--assinatura',
   'fogo-mensageira-de-uzushio',
