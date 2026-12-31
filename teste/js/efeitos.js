@@ -337,6 +337,7 @@ async function preludio(novos) {                               // o que acontece
   if (shinra.length) { const { f } = shinra[0], a = T.centro(origem(f)); rotular(f.nome, { x: Math.max(80, Math.min(innerWidth - 80, a.x)), y: a.y - a.h * .72 }); golpes.push(SHINRA_TENSEI.lancar(PINCEL, T, a, f.p, [...new Set(shinra.map(t => t.slot))])); }   // js/shinra-tensei.js: uma onda só; as cartas reagem em depois()
   if (FA) golpes.push(...FA.jutsus(PINCEL, T, novos, todosLigados));          // js/folha-animada.js: as feitas no editor, no duelo de teste
   if (golpes.length) { await Promise.all(golpes); vibrar(30); if (T.M !== minha) return; }
+  const doSelo = FA ? FA.selos(PINCEL, T, novos) : []; if (doSelo.length) { await Promise.all(doSelo); vibrar(30); if (T.M !== minha) return; }
   const h = nevoaNoCampo = window.NEVOA_VENENOSA && NEVOA_VENENOSA.pronta ? venenoDoHanzo(novos) : null;   // a Névoa Venenosa sai em depois(), quando o Hanzō já caiu na mesa
   if (h && h.nome !== 'Névoa Venenosa' && window.IBUSE && IBUSE.pronta) {      // js/ibuse.js
     const a = h.dono && T.lugar(h.p, h.dono.slot), b = h.pegos[0] && T.lugar(1 - h.p, h.pegos[0].slot); const sopra = h.nome === 'Sopro de Ibuse', q = sopra ? a : T.lugar(1 - h.p, 2);
