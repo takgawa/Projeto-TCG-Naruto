@@ -20,6 +20,12 @@ const tocar = (Q, a, A, B) => new Promise(ok => { const T = total(a), b = ateBat
 /* As que valem agora: usar, pelo nome do jutsu; as outras, pela carta. Vazias fora do duelo de teste. */
 const minhas = { usar: new Map(), entrar: new Map(), atacar: new Map(), prender: new Map(), escapar: new Map() };
 const limpar = () => Object.values(minhas).forEach(m => m.clear());
+/* As animações publicadas (js/do-editor.js). ids são as cartas do duelo; sem eles, todas. Quem já está em minhas fica: no editor, vale a da pessoa. */
+const prontas = new Map();
+const publicadas = ids => Promise.all(Object.values((window.DO_EDITOR || { anims: {} }).anims).filter(a => !ids || ids.has(a.carta)).map(a => {
+  if (!prontas.has(a.arquivo)) prontas.set(a.arquivo, new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(Object.assign({}, a, { img: i })); i.onerror = () => { prontas.delete(a.arquivo); erro(new Error(a.arquivo)); }; i.src = a.arquivo; }));
+  return prontas.get(a.arquivo).then(p => { if (!minhas[a.mapa].has(a.chave)) minhas[a.mapa].set(a.chave, p); }, e => console.warn('animação', e.message));
+}));
 const ALVO = new Set(['dano', 'preso', 'barreira', 'cura', 'devolve', 'entra', 'marca', 'corrente', 'prende', 'bracos']);
 /* Quem o jutsu atinge: os tiros que js/efeitos.js já ligou a ele ou, se não há, o que aconteceu depois dele. */
 function jutsus(Q, T, novos, ligados) {
@@ -47,5 +53,5 @@ function selos(Q, T, novos) {
   }
   return r;
 }
-return { desenhar, tocar, total, ateBater, minhas, limpar, jutsus, selos };
+return { desenhar, tocar, total, ateBater, minhas, limpar, publicadas, jutsus, selos };
 })();

@@ -4,7 +4,7 @@
 let atual = null;
 onmessage = e => {
   const m = e.data;
-  if (m.arquivos) { importScripts(m.arquivos.dados, m.arquivos.motor, m.arquivos.computador, m.arquivos.edicoes); postMessage({ pronto: true }); return; }
+  if (m.arquivos) { importScripts(m.arquivos.dados, m.arquivos.motor, m.arquivos.computador, m.arquivos.doEditor, m.arquivos.edicoes); EDICOES.abrir(); postMessage({ pronto: true }); return; }
   if (m.versao !== atual) { EDICOES.aplicar(m.cartas, m.novas); atual = m.versao; }
   const r = { v: 0, n: 0, erros: 0 }, rival = m.rival;
   for (let s = m.de; s < m.ate; s++) {
