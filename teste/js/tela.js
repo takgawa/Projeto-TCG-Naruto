@@ -395,7 +395,7 @@ function cartaHTML(id, o) {
     if (n.dono === eu && minhasOps().some(o => o.k === 'ativa' && o.uid === n.uid)) marcas.push(['Jutsu', 'jut']);
     if (n.par) marcas.push(['Paralisado', 1]); if (n.ilusao) marcas.push(['Em ilusão', 1]); if (n.amaterasu) marcas.push(['Amaterasu', 1]); if (n.veneno) marcas.push(['Veneno', 1]); if (n.semPalavras) marcas.push(['Sem palavras', 1]);
     if (n.olhos) marcas.push([n.olhos + (n.olhos > 1 ? ' Olhos' : ' Olho')]); if (M.escondido(n)) marcas.push(['Camuflado', 'some']); if (naoAtaca(n)) marcas.push(['Não ataca', 1]);
-    if (n.selado) marcas.push([`Fúria ${n.selado.furia}/3`, 'furia']); if (n.correntes) marcas.push([n.correntes + (n.correntes > 1 ? ' Correntes' : ' Corrente'), 'elo']); if (n.bracos) marcas.push(['Braços selados', 1]);
+    if (n.selado) marcas.push([`Fúria ${n.selado.furia}/3`, 'furia']); if (n.correntes) marcas.push([grande ? n.correntes + (n.correntes > 1 ? ' Correntes' : ' Corrente') : n.correntes, 'elo']); if (n.bracos) marcas.push(['Braços selados', 1]);
     if (n.caudas) marcas.push([n.caudas + '/9 caudas']); if (n.coracoes) marcas.push([n.coracoes + (n.coracoes > 1 ? ' Corações Roubados' : ' Coração Roubado')]); if (n.luas) marcas.push([n.luas + (n.luas > 1 ? ' luas' : ' lua')]); if (n.circulo) marcas.push(['Círculo']); if (n.portoes) marcas.push([n.portoes + 'º portão']); if (n.hira) marcas.push(['Hiraishin']); if (n.atkTurno) marcas.push([`+${n.atkTurno} ATQ`]);
     const vale = minhaVez() && M.pedido.prop === 'oferenda' && M.pedido.ops.find(o => o.alvo === n.uid);   // Shiki Fūjin: o que o sacrifício deste ninja faz
     if (vale) marcas.splice(0, 9, [maiuscula(vale.faz), vale.faz === 'Selo Perfeito' ? 'jut' : '']);
@@ -403,7 +403,7 @@ function cartaHTML(id, o) {
     if (!vale && marcas.length < 3 && n.enjoo && !M.kw(n, 'impeto')) marcas.push(['Novo']);
   } else if (f && f.copia) marcas.push(['Cópia']);
   const cls = ['carta', tem && 'arte', d.humana && 'humana', camp && 'campeao', n && M.kw(n, 'guardiao') && 'guardiao', n && n.barreira && 'barreira', n && (n.par || n.ilusao) && 'preso', n && M.escondido(n) && 'camuflado', o.cls].filter(Boolean).join(' ');
-  const nome = f ? f.nome : d.nome, elos = n && n.correntes ? `<span class="elos" aria-hidden="true">${'<i></i>'.repeat(n.correntes)}</span>` : '';
+  const nome = f ? f.nome : d.nome, elos = n && n.correntes ? `<span class="elos e${n.correntes}" aria-hidden="true"></span>` : '';
   const cativo = n && n.selado ? `<span class="cativo ${n.selado.perfeito ? 'perfeito' : ''}" title="${C[n.selado.id].nome}, preso">${arte(n.selado.id, 'retrato') || `<b>${kanji(n.selado.id)}</b>`}</span>` : '';
   return `<button class="${cls}" style="--cor:${cor(id)}${o.estilo ? `;${o.estilo}` : ''}" ${o.attr || ''} aria-label="${nome}${n ? `, ataque ${M.atk(n)}, vida ${n.hp}${n.selado ? `, guarda ${C[n.selado.id].nome}` : ''}` : f ? `, custo ${f.custo}` : ''}">${arte(daFace(id, f), 'ilus')}${elos}${cativo}<span class="n ${nome.length > 24 ? 'longo extra' : nome.length > 17 ? 'longo' : ''}">${nome}</span>${tem ? '' : `<span class="kanji" aria-hidden="true">${kanji(id)}</span>`}${st}<span class="custo">${f ? f.custo : d.custo}</span><span class="marcas">${marcas.map(m => `<span class="marca ${m[1] === 1 ? 'ruim' : m[1] || ''}">${m[0]}</span>`).join('')}</span></button>`;
 }
