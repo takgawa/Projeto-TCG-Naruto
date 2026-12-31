@@ -1,4 +1,5 @@
-/* Editor ao vivo (js/editor.js). Só é baixado quando a pessoa abre a aba. As cores e as peças comuns vêm de estilo.css. */
+/* Editor ao vivo (js/editor.js), da página editor.html. As cores e as peças comuns vêm de estilo.css. */
+.edCab{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--linha);padding-bottom:10px}#menu .edCab h1{font:700 1.6rem/1 var(--estreita);text-transform:uppercase;color:var(--ouro)}#menu .edCab h1::after{display:none!important}.edCab img{width:min(190px,45vw);height:auto}
 .edi{margin-top:14px;font-size:.95rem}
 .edTopo{display:grid;grid-template-columns:minmax(0,520px) auto minmax(0,1fr);gap:8px 12px;align-items:center;margin-bottom:12px}
 .edTopo p{color:var(--ouro);line-height:1.25}
@@ -15,7 +16,7 @@
 .edi .fino{min-height:38px;padding:6px 11px;font-size:.88rem}
 .edBts{display:flex;flex-wrap:wrap;gap:8px}.edBts .bt{cursor:pointer}
 .edi .bt[aria-pressed=true]{background:var(--ouro);color:#2a1a05;border-color:var(--ouro)}
-#menu .edi h1::after{display:none}
+#menu .edi h1::after{display:none!important}
 .edTit{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.edTit h1{flex:1 1 12ch;min-width:0;overflow-wrap:anywhere}
 
 .edi input[type=text],.edi input[type=number],.edi input[type=search],.edi select,.edi textarea{width:100%;min-height:42px;background:#0f1c26;color:var(--claro);border:1px solid var(--linha);border-radius:6px;padding:7px 10px;font:inherit;font-size:16px}
@@ -79,8 +80,8 @@ button.edL:hover{border-color:var(--linha)}.edL[aria-current]{border-color:var(-
 
 @media(max-width:1199px) and (min-width:900px){.a-cartas .edCorpo{grid-template-columns:210px minmax(0,1fr) 290px}.edVer{--w:180px}.edPeq{--c:72px}.a-anims .edCorpo{grid-template-columns:minmax(0,1fr) 330px}}
 @media(max-width:899px){
-  .edi{padding-bottom:136px}
-  #edFaixa{display:flex;position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:19;align-items:center;gap:10px;padding:7px 14px;background:#1f3342;border-top:1px solid var(--linha)}#edFaixa p{flex:1;font-size:1rem}#edFaixa b{font:700 1.4rem/1 var(--estreita)}#edFaixa small{color:var(--suave)}#menu #edFaixa .bt{min-height:42px;padding:4px 18px;font-size:1rem}
+  .edi{padding-bottom:72px}
+  #edFaixa{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:19;align-items:center;gap:10px;padding:7px 14px calc(7px + env(safe-area-inset-bottom));background:#1f3342;border-top:1px solid var(--linha)}#edFaixa p{flex:1;font-size:1rem}#edFaixa b{font:700 1.4rem/1 var(--estreita)}#edFaixa small{color:var(--suave)}#menu #edFaixa .bt{min-height:42px;padding:4px 18px;font-size:1rem}
   .edi .edCorpo{grid-template-columns:minmax(0,1fr)}.edi .edCorpo>*{grid-column:1;grid-row:auto}
   .edTopo{grid-template-columns:minmax(0,1fr) auto}.edTopo p{grid-column:1/-1}.edTopo p:empty{display:none}.edTopo .segmento button{font-size:.86rem;min-height:44px}
   #edLado{position:static;max-height:none;overflow:visible}.edLista{position:static}.edRola{max-height:none}
@@ -90,6 +91,4 @@ button.edL:hover{border-color:var(--linha)}.edL[aria-current]{border-color:var(-
   .edi #edLado{display:contents}.edVer{order:-1}.edMede{order:3}.a-anims .edPalco{position:sticky;top:0;z-index:5;order:-3;height:min(250px,34dvh);--c:62px;box-shadow:0 8px 14px #0007}.a-anims .edPalco+.edBts{order:-2}
   .edB1{grid-template-columns:1fr}.edB3{flex-wrap:wrap}.edB3 p{flex:1 1 100%}.edAjuste{flex-direction:column}.edAjuste>div{width:100%}.edR{grid-template-columns:104px minmax(0,1fr) 2.8em}
 }
-/* Entre 700 e 899 px (celular deitado) as abas do jogo ficam em cima: a faixa encosta no pé da tela. */
-@media(min-width:700px) and (max-width:899px){#edFaixa{bottom:0;padding:4px 14px calc(4px + env(safe-area-inset-bottom))}#menu #edFaixa .bt{min-height:36px}.edi{padding-bottom:60px}}
 @media(max-width:480px){.edTopo .segmento button{font-size:.8rem}}

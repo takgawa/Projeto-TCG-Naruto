@@ -27,20 +27,22 @@ const op = { nivel: NIVEIS[guardado('nivel')] ? guardado('nivel') : 'normal', de
 function sairDaMesa() {
   PREPARO_.fechar(); REPLAY_.fechar(); M = null; animando = false; clearTimeout(relogio); semSeta(); semFantasma(); LEQUE.fechar(); $('#virar').hidden = true; aviso = null; CHAT.fechar(); $('#mesa').hidden = true; $('#mesa').innerHTML = ''; FX.limpar(); fecharCamada(); $('#menu').hidden = false;
 }
+function limpar() { if (rede) { rede.fechar(); rede = null; } sairDaMesa(); }
 function menu() {
-  if (rede) { rede.fechar(); rede = null; } sairDaMesa();
-  if (emTeste) { emTeste = null; editor(); return; }
-  if (window.EDITOR) EDITOR.sair();                            // fora do editor, as cartas são as do beta
+  if (window.SO_EDITOR) { editor(); return; } limpar();
   $('#menu').innerHTML = INICIO_.html();
 }
 // ---------- editor ao vivo ----------
-/* O editor (js/editor.js) só é baixado quando a pessoa o abre. No duelo de teste valem as edições dela; emTeste guarda os dois decks. */
+/* Só na página separada, editor.html, que é este mesmo jogo com SO_EDITOR ligado: a tela inicial dela é o editor (js/editor.js). O beta não
+ * tem caminho até ela nem baixa esses arquivos. No duelo de teste valem as edições da pessoa; emTeste guarda os dois decks. */
 let emTeste = null, abrindo = false;
 async function editor() {
-  menu(); if (abrindo) return; $('#menu').innerHTML = `<div class="ini">${INICIO_.topo('editor')}<p role="status">Abrindo o editor…</p></div>`; abrindo = true;
+  limpar(); emTeste = null; if (abrindo) return; if (window.EDITOR) EDITOR.sair();
+  const topo = () => '<header class="edCab"><img src="imagens/inicio/logo.svg?v=1" alt="Duelo de Vilas" width="190" height="62"><h1>Editor</h1></header>';
+  $('#menu').innerHTML = `<div class="ini">${topo()}<p role="status">Abrindo o editor…</p></div>`; abrindo = true;
   try {
     if (!window.EDITOR) for (const f of ['edicoes.js?v=1', 'folha-animada.js?v=1', 'recorte.js?v=1', 'editor.js?v=1']) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/' + f; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error(f)); }; document.head.append(s); });
-    if (!M && $('#menu .ini [role=status]')) await EDITOR.abrir({ topo: () => INICIO_.topo('editor'), cartaHTML, cartao, arte, kanji, cor, menu, testar, apelido: FX.apelido, vestir: FX.vestir, termo });
+    if (!M && $('#menu .ini [role=status]')) await EDITOR.abrir({ topo, cartaHTML, cartao, arte, kanji, cor, menu, testar, apelido: FX.apelido, vestir: FX.vestir, termo });
   } catch (e) { console.warn('editor', e); if (!M && $('#menu .ini [role=status]')) $('#menu .ini [role=status]').textContent = 'Não consegui abrir o editor. Confira a internet e tente de novo.'; }
   finally { abrindo = false; }
 }
@@ -1087,7 +1089,7 @@ document.addEventListener('input', e => { if (e.target.name === 'codigo') op.cod
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !M && cartaAberta) fecharCarta(); else if (e.key === 'Escape' && !M && $('.folhaRegras,.folhaDeck')) $('#camada').hidden = true; else if (e.key === 'Escape' && M && !animando) { if (cartaAberta) fecharCarta(); else if (!$('#camada').hidden && !M.G.fim && !(M.pedido && M.pedido.tipo === 'mulligan')) fecharCamada(); else if (sel !== null || vendo) { sel = vendo = null; desenhar(); } } });
 const PREPARO_ = PREPARO({ C, D, arte, cor, kanji, op, termo, guardado, menu, verCarta: id => telaCarta({ id }), inicio: () => INICIO_, voltarAoInicio(id) { if (id) INICIO_.mostrar(id); menu(); scrollTo(0, 0); } });
 const INICIO_ = INICIO({ C, D, arte, kanji, op, guardado, menu, abrir, niveis: NIVEIS, tipos: TIPO, salva: () => REDE.salvo(), rever, baixar: p => VIDEO_.baixar(p), rede: () => ({ ocupado, erro: erroNet }), efeitos: () => FX.ligado, instalado: jaInstalado, palavras: () => Object.keys(REGRA).filter(k => D.cartas.some(c => (c.palavras_chave || []).some(x => x.id === k) || (c.texto || '').includes(REGRA[k][0]))).map(k => [REGRA[k][0] + (REGRA[k][1].length ? ' X' : ''), REGRA[k][1]('X')]),
-  verCarta: (id, volta) => telaCarta({ id }, volta), oficina: () => PREPARO_.oficina(), editor, editar: id => PREPARO_.editar(id), criar: base => PREPARO_.criar(base) });
+  verCarta: (id, volta) => telaCarta({ id }, volta), oficina: () => PREPARO_.oficina(), editar: id => PREPARO_.editar(id), criar: base => PREPARO_.criar(base) });
 /* Replay: a mesma mesa, comandada por js/replay.js. A cada pulo a partida é refeita do começo, sem animação. */
 let voltaAoHistorico = false, voltaASala = false;             // da tela de fim online, o replay volta para a sala, onde ainda cabe a revanche
 const voce = () => REPLAY_.ligado ? REPLAY_.meu : eu;          // no replay dá para olhar do lado do rival
@@ -1105,7 +1107,7 @@ const VIDEO_ = VIDEO({ C, kanji, abrir, fechar: fecharCamada, rever, replay: REP
 const FX = EFEITOS({ C, get M() { return M; }, get G() { return cena ? cena.G : M && M.G; }, get eu() { return eu; }, get voce() { return voce(); }, get assistindo() { return assistindo; }, vezDe, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
 window.TELA = { video: VIDEO_, efeitos, cartao, get M() { return M; }, get eu() { return eu; }, get assistindo() { return assistindo; } };
 menu();
-{ // recarregou a página numa sala recente: volta sozinho
+if (!window.SO_EDITOR) { // recarregou a página numa sala recente: volta sozinho
   const s = REDE.salvo();
   if (s && !s.saiu && Date.now() - (s.quando || 0) < (s.fim ? 3 : 30) * 60000 && (!op.codigo || op.codigo === s.codigo)) { erroNet = 'Voltando à sala…'; menu(); erroNet = ''; entrarSala(s); }
   else if (op.codigo) procurarSala();                          // abriu o link de uma sala

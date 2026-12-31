@@ -1,6 +1,6 @@
 /* Editor ao vivo: cartas, decks e animações feitos pela pessoa, com prévia, porcentagem de vitória e duelo de teste.
  * Tudo fica neste aparelho (IndexedDB) e só vale aqui e no duelo de teste. Quem mexe nas cartas é js/edicoes.js; nas folhas, js/recorte.js.
- * tela.js chama EDITOR.abrir ao entrar na aba e EDITOR.sair ao deixá-la. */
+ * Só na página editor.html: tela.js chama EDITOR.abrir ao abri-la e ao voltar do duelo de teste, e EDITOR.sair antes disso. */
 window.EDITOR = (() => {
 'use strict';
 const { C, D, PALAVRAS } = MOTOR, X = EDICOES, R = RECORTE, FA = FOLHA_ANIMADA, $ = (s, e = document) => e.querySelector(s);

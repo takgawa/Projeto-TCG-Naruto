@@ -177,7 +177,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `imagens/` | Artes usadas no jogo, em 120, 240 e 480 pixels |
 | `ferramentas/servidor.pl` | Servidor de testes |
 | `teste/medir.html`, `teste/js/medir.js`, `teste/js/medir-trabalho.js` | Página para medir decks e mudanças de carta (só no teste) |
-| `teste/js/editor.js`, `teste/editor.css`, `teste/js/edicoes.js`, `teste/js/editor-trabalho.js` | Editor ao vivo (só no teste): as telas, o que ele põe nas cartas e nos blocos de efeito, e a medição das vitórias. Os blocos rodam em `teste/js/motor.js` |
+| `teste/editor.html`, `teste/js/editor.js`, `teste/editor.css`, `teste/js/edicoes.js`, `teste/js/editor-trabalho.js` | Editor ao vivo, em página separada que nada no beta aponta: abre o `teste/index.html` com `SO_EDITOR` ligado. As telas, o que ele põe nas cartas e nos blocos de efeito, e a medição das vitórias. Os blocos rodam em `teste/js/motor.js` |
 | `teste/js/recorte.js`, `teste/js/folha-animada.js` | Cortador de folhas de quadros do editor e quem toca a animação pronta |
 | `teste/`, `MUDANCAS.md` | Versão de teste do jogo e a lista do que está em teste |
 | `ferramentas/levar.sh` | Leva uma mudança do teste para a oficial, ou da oficial para o teste |
