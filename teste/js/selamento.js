@@ -47,7 +47,7 @@ async daFolha(a, dele, rival, vazio, copiar) {
   const E = this.esfera, L = E.naturalWidth / 4, DISCO = .238, d = Math.min(1.5, devicePixelRatio || 1), W = innerWidth, H = innerHeight, c = document.createElement('canvas'), x = c.getContext('2d');   // DISCO: raio da esfera, em quadros
   c.width = W * d; c.height = H * d; c.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:999;pointer-events:none`; document.body.append(c);
   const larg = (dele || vazio).offsetWidth, meio = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }), q0 = a.onde === 'dono' && dele ? meio(dele.getBoundingClientRect()) : { x: W / 2, y: H / 2 }, O = { x: q0.x + a.dx * larg, y: q0.y + a.dy * larg };
-  const abre = 560, cresce = 2600, cheia = 260, fecha = 620, nasce = abre - 120, cobriu = nasce + cresce, volta = cobriu + cheia, some = volta + fecha;
+  const abre = 440, cresce = 1850, cheia = 180, fecha = 460, nasce = abre - 100, cobriu = nasce + cresce, volta = cobriu + cheia, some = volta + fecha;
   const longe = Math.max(...(rival.length ? rival : [vazio]).map(e => { const r = e.getBoundingClientRect(); return Math.hypot(Math.max(O.x - r.left, r.right - O.x), Math.max(O.y - r.top, r.bottom - O.y)); }));
   const R0 = larg * a.tam * .04, R1 = longe * 1.03, raio = t => t < cobriu ? R0 * Math.pow(R1 / R0, Math.max(0, (t - nasce) / cresce)) : t < volta ? R1 : R1 * (1 - Math.pow((t - volta) / fecha, 1.7));
   const golpes = [5, 11].map(q => nasce + q / 16 * cresce), pecas = [], esconder = [];
@@ -57,7 +57,7 @@ async daFolha(a, dele, rival, vazio, copiar) {
     const p = q.getImageData(0, 0, g.width, g.height).data, nx = 22, ny = Math.round(nx * r.height / r.width), w = r.width / nx, h = r.height / ny; esconder.push(e);
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
       const o = (Math.floor((j + .5) / ny * g.height) * g.width + Math.floor((i + .5) / nx * g.width)) * 4, px = r.left + (i + .5) * w, py = r.top + (j + .5) * h, solta = volta + fecha * Math.pow(Math.max(0, 1 - Math.hypot(px - O.x, py - O.y) / R1), 1 / 1.7);   // quando a borda da esfera passa por aqui
-      pecas.push({ g, sx: i / nx * g.width, sy: j / ny * g.height, sw: g.width / nx, sh: g.height / ny, x: px, y: py, w: w + .6, h: h + .6, cor: [p[o], p[o + 1], p[o + 2]], sai: solta + 60 + Math.random() * 480, vida: 550 + Math.random() * 500, vx: (Math.random() - .35) * 60, vy: -15 - Math.random() * 55, s: Math.random() * 6 });
+      pecas.push({ g, sx: i / nx * g.width, sy: j / ny * g.height, sw: g.width / nx, sh: g.height / ny, x: px, y: py, w: w + .6, h: h + .6, cor: [p[o], p[o + 1], p[o + 2]], sai: solta + 40 + Math.random() * 340, vida: 450 + Math.random() * 400, vx: (Math.random() - .35) * 60, vy: -15 - Math.random() * 55, s: Math.random() * 6 });
     }
   };
   rival.forEach(picar); if (dele) picar(dele);
