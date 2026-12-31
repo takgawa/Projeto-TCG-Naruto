@@ -232,9 +232,15 @@ async function seguir() {
     animando = true;
     try {
       if (q0 && imp && novos[q0.n - desde] === imp) { await mostrarArmadilha(q0, novos.slice(0, q0.n - desde), imp); if (M !== minha) return; novos = novos.slice(q0.n - desde); }
-      const sl = novos.find(e => e.t === 'selamento');   // com a folha feita no editor, quem toca é o prelúdio
-      if (sl && !(window.FOLHA_ANIMADA && FOLHA_ANIMADA.minhas.usar.has('Selamento dos Quatro Símbolos Reverso'))) { const z = $(`.terreno.${sl.p === eu ? 'dele' : 'meu'} .tras`); await SELAMENTO.tocar(lugar(sl.p, sl.slot), sl.ninjas.map(i => lugar(1 - sl.p, i)).concat(sl.tras.map(i => z && z.children[i]))); if (M !== minha) return; if (FX.ligado) { selou = true; novos = novos.filter(e => e.t !== 'morte'); } }
-      await FX.preludio(novos); if (M !== minha) return;
+      const sl = novos.find(e => e.t === 'selamento');
+      let antes = novos;
+      if (sl) {
+        const z = $(`.terreno.${sl.p === eu ? 'dele' : 'meu'} .tras`), dele = lugar(sl.p, sl.slot), rival = sl.ninjas.map(i => lugar(1 - sl.p, i)).concat(sl.tras.map(i => z && z.children[i])).filter(Boolean), folha = SELAMENTO.esfera.naturalWidth && window.FOLHA_ANIMADA && FOLHA_ANIMADA.minhas.usar.get(SELAMENTO.nome);
+        await (folha && FX.ligado ? SELAMENTO.daFolha(folha, dele, rival, lugar(1 - sl.p, 2), FX.copiar).catch(e => console.warn('selamento', e)) : SELAMENTO.tocar(dele, rival)); if (M !== minha) return;
+        if (FX.ligado) { selou = true; novos = novos.filter(e => e.t !== 'morte'); }
+        antes = window.FOLHA_ANIMADA ? novos.filter(e => e.t !== 'usa' || e.nome !== SELAMENTO.nome) : novos;   // a folha já tocou aqui
+      }
+      await FX.preludio(antes); if (M !== minha) return;
       if (imp) await investida(imp, mostrar); else mostrar();
       await chegou;
       if (M === minha && M.G.fim && M.G.fim.vencedor >= 0 && !imp) await FX.golpeFinal(centro(lugar(1 - M.G.fim.vencedor, 'jogador')));
