@@ -239,4 +239,6 @@ window.IMAGENS = [
   'fogo-romper-o-selo',
   'fogo-heranca-da-kyubi',
   'fogo-selo-dos-oito-trigramas',
+  'fogo-kushina-uzumaki-pimenta-sangrenta--perto',
+  'fogo-kushina-uzumaki-pimenta-sangrenta--assinatura--perto',
 ];
