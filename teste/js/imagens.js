@@ -241,4 +241,6 @@ window.IMAGENS = [
   'fogo-selo-dos-oito-trigramas',
   'fogo-kushina-uzumaki-pimenta-sangrenta--perto',
   'fogo-kushina-uzumaki-pimenta-sangrenta--assinatura--perto',
+  'fogo-danzo-shimura-lider-da-raiz--perto',
+  'fogo-danzo-shimura-lider-da-raiz--assinatura--perto',
 ];

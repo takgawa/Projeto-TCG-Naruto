@@ -109,6 +109,7 @@ O commit que criou a pasta `teste/` não vai para a oficial.
 | **Editor: animações do selo.** Todo ninja Uzumaki ganha os momentos "Quando prende um ninja" e "Quando o preso escapa"; dois botões tiram de uma vez os quadros de antes ou de depois. | Pergunta do dono do projeto: onde aplicar a folha do selo da Kushina. | `a667c1d` | Em teste desde 31/12/2026, sem ok para a oficial |
 | **Artes e animações da Kushina,** feitas pelo dono no editor: a arte dela, a do Shiki Fūjin e as animações do Acorrentar, do Shinigami, do selo que se fecha e do selo que se parte. Não muda regra nem carta, e `VERSAO` continua a mesma. | Pedido do dono do projeto. | `5efa5d2` | Em teste desde 31/12/2026, com o ok do dono para o teste; sem ok para a oficial |
 | **Editor: animação do Izanagi.** O Danzō ganha o momento "Quando o Izanagi salva o ninja". Não muda regra nem carta, e `VERSAO` continua a mesma. | O dono do projeto montou a folha do Izanagi e não havia onde aplicar. | `36d4217` | Em teste, sem ok para a oficial |
+| **Artes e animações do Danzō,** feitas pelo dono no editor: a arte dele, a do Selamento e as animações do Izanagi, do Transplante de Sharingan e do Selamento, que substitui a antiga. No editor, a carta só treme na prévia quando a animação acerta o alvo. Não muda regra nem carta, e `VERSAO` continua a mesma. | Pedido do dono do projeto. | `7895bd2` | Em teste desde 31/12/2026, com o ok do dono para o teste; sem ok para a oficial |
 
 ### Medição da regra do revide
 
