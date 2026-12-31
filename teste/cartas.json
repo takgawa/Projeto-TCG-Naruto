@@ -266,8 +266,8 @@
    "subtipo": null,
    "campeao": true,
    "custo": 3,
-   "atk": 4,
-   "hp": 4,
+   "atk": 3,
+   "hp": 3,
    "personagens": [
     "rock-lee"
    ],
@@ -277,23 +277,20 @@
    "palavras_chave": [
     {
      "id": "impeto"
-    },
-    {
-     "id": "sobrepujar"
     }
    ],
    "efeitos": [],
-   "texto": "Ímpeto, Sobrepujar. Contínua: Ganha +1 ATK permanente ao sobreviver a um combate, até +3. Ativa, Abrir Portão [2], 1 vez por turno: O primeiro uso abre o 1º e o 2º portão; cada uso seguinte abre mais um. 1º: +1 ATK. 2º: cura 2. 3º: +1 ATK e uma Barreira. 4º: +1 ATK e perde 1 HP. 5º (Lótus Reversa): Ataque Duplo neste turno, e os dois ataques têm Sobrepujar; no fim do turno os portões se fecham, ele perde o ATK ganho com eles e fica com 1 de HP e paralisado por 2 turnos.",
+   "texto": "Ímpeto. Contínua: Ganha +1 ATK permanente ao sobreviver a um combate, até +3. Ativa, Abrir Portão [3], 1 vez por turno: O primeiro uso abre o 1º e o 2º portão; cada uso seguinte abre mais um e custa 1 a mais que o anterior. 1º: +1 ATK. 2º: cura 2. 3º: +1 ATK e uma Barreira. 4º: +1 ATK e perde 1 HP. 5º (Lótus Reversa): Ataque Duplo neste turno, e os dois ataques têm Sobrepujar; no fim do turno os portões se fecham, ele perde o ATK ganho com eles e fica com 1 de HP e paralisado por 2 turnos.",
    "habilidade_continua": {
     "nome": null,
     "texto": "Ganha +1 ATK permanente ao sobreviver a um combate, até +3."
    },
    "habilidade_ativa": {
     "nome": "Abrir Portão",
-    "custo": 2,
+    "custo": 3,
     "limite_por_turno": 1,
     "quando_usar": "proprio_turno",
-    "texto": "O primeiro uso abre o 1º e o 2º portão; cada uso seguinte abre mais um. 1º: +1 ATK. 2º: cura 2. 3º: +1 ATK e uma Barreira. 4º: +1 ATK e perde 1 HP. 5º (Lótus Reversa): Ataque Duplo neste turno, e os dois ataques têm Sobrepujar; no fim do turno os portões se fecham, ele perde o ATK ganho com eles e fica com 1 de HP e paralisado por 2 turnos."
+    "texto": "O primeiro uso abre o 1º e o 2º portão; cada uso seguinte abre mais um e custa 1 a mais que o anterior. 1º: +1 ATK. 2º: cura 2. 3º: +1 ATK e uma Barreira. 4º: +1 ATK e perde 1 HP. 5º (Lótus Reversa): Ataque Duplo neste turno, e os dois ataques têm Sobrepujar; no fim do turno os portões se fecham, ele perde o ATK ganho com eles e fica com 1 de HP e paralisado por 2 turnos."
    },
    "magia_de_assinatura": {
     "id": "fogo-rock-lee-genin--assinatura",
@@ -301,7 +298,7 @@
     "categoria": "tecnica",
     "custo": 3,
     "caracteristicas": [],
-    "texto": "Rock Lee ganha Ataque Duplo neste turno e sofre 2 de dano no fim do turno. O segundo ataque não tem Sobrepujar, salvo com o 5º portão aberto.",
+    "texto": "Rock Lee ganha Ataque Duplo neste turno e sofre 2 de dano no fim do turno.",
     "apos_uso": "volta_embaralhada_ao_deck"
    },
    "arquetipo": "Crescimento",

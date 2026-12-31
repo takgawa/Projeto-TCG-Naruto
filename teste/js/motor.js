@@ -104,6 +104,7 @@ function criarPartida(cfg) {
     if (n.copias.some(c => c.id === id)) v = Math.max(v, 1);
     if (id === 'ataque_duplo' && n.duplo) v = 1;
     if (n.semPalavras) return v;                         // Neji tira as que ele tinha; as ganhas depois valem
+    if (id === 'sobrepujar' && portaoFinal(n)) v = 1;     // Rock Lee só ganha Sobrepujar no 5º portão
     if (id === 'impeto' && equipes(n).some(s => s.id === KUNAI4)) v = 1;
     if (id === 'golpe_em_area') { v = Math.max(v, n.areaB); if (n.id === NARUTO && n.caudas >= 4) v = Math.max(v, 1); }
     if (id === 'genjutsu') v = Math.max(v, n.genjutsuB);
@@ -738,7 +739,8 @@ function criarPartida(cfg) {
   const RESERVA = 3, daReserva = (p, f) => f.categoria === 'tecnica' || f.categoria === 'resposta' ? Math.min(G.j[p].reserva, f.custo) : 0;
   const podePagar = (p, f) => f.custo - daReserva(p, f) <= G.j[p].ch;
   function pagar(p, f) { const r = daReserva(p, f); G.j[p].reserva -= r; G.j[p].ch -= f.custo - r; }
-  const custoAtiva = n => def(n).habilidade_ativa.custo - (n.id === LEE && temNinja(n.dono, GAI) ? 1 : 0);
+  // Abrir Portão: cada uso custa 1 a mais (3, 4, 5 e 6); fechados os portões, volta ao começo. Com o Maito Gai, 1 a menos.
+  const custoAtiva = n => def(n).habilidade_ativa.custo + (n.id === LEE ? Math.max(0, n.portoes - 1) - (temNinja(n.dono, GAI) ? 1 : 0) : 0);
 
   // ---------- opções ----------
   function opsAtiva(p) {
