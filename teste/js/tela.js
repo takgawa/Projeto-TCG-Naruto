@@ -235,10 +235,10 @@ async function seguir() {
       const sl = novos.find(e => e.t === 'selamento');
       let antes = novos;
       if (sl) {
-        const z = $(`.terreno.${sl.p === eu ? 'dele' : 'meu'} .tras`), dele = lugar(sl.p, sl.slot), rival = sl.ninjas.map(i => lugar(1 - sl.p, i)).concat(sl.tras.map(i => z && z.children[i])).filter(Boolean), folha = window.FOLHA_ANIMADA && FOLHA_ANIMADA.minhas.usar.get(SELAMENTO.nome);
+        const z = $(`.terreno.${sl.p === eu ? 'dele' : 'meu'} .tras`), dele = lugar(sl.p, sl.slot), rival = sl.ninjas.map(i => lugar(1 - sl.p, i)).concat(sl.tras.map(i => z && z.children[i])).filter(Boolean), folha = SELAMENTO.esfera.naturalWidth && window.FOLHA_ANIMADA && FOLHA_ANIMADA.minhas.usar.get(SELAMENTO.nome);
         await (folha && FX.ligado ? SELAMENTO.daFolha(folha, dele, rival, lugar(1 - sl.p, 2), FX.copiar).catch(e => console.warn('selamento', e)) : SELAMENTO.tocar(dele, rival)); if (M !== minha) return;
         if (FX.ligado) { selou = true; novos = novos.filter(e => e.t !== 'morte'); }
-        antes = folha ? novos.filter(e => e.t !== 'usa' || e.nome !== SELAMENTO.nome) : novos;   // a folha já tocou aqui
+        antes = window.FOLHA_ANIMADA ? novos.filter(e => e.t !== 'usa' || e.nome !== SELAMENTO.nome) : novos;   // a folha já tocou aqui
       }
       await FX.preludio(antes); if (M !== minha) return;
       if (imp) await investida(imp, mostrar); else mostrar();
