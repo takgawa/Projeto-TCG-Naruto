@@ -354,6 +354,7 @@ function criarPartida(cfg) {
   const ehUzumaki = n => (def(n).caracteristicas || []).includes('Uzumaki');
   const recipientes = (p, fora) => ninjas(p).filter(n => ehUzumaki(n) && !n.selado && n !== fora);
   const custoSacrificio = n => n.id === SACERDOTISA && age(n) ? 5 : def(n).custo;
+  const efeitoDoSelo = (p, n, a) => { const v = custoSacrificio(n), c = custoSelo(a); return v < c || !recipientes(p, n).length ? 'só os braços' : v === c ? 'Selo Perfeito' : 'prende'; };
   const custoSelo = n => Math.max(0, def(n).custo - n.correntes);
   function acorrentar(n) { if (!n || !emCampo(n) || n.correntes >= MAX_CORRENTES) return; n.correntes++; ev({ t: 'corrente', p: n.dono, slot: n.slot, v: n.correntes }); reg(`${nome(n)} tem ${n.correntes} Corrente${n.correntes > 1 ? 's' : ''}.`); }
   function guardar(n, s) { n.selado = s; n.hpB += s.hp; n.hp += s.hp; if (C[s.id].palavras_chave.some(k => k.id === 'barreira')) n.barreira = true; }
@@ -656,7 +657,7 @@ function criarPartida(cfg) {
     // Shiki Fūjin: o sacrifício é parte do custo. O preso só é levado se sobrar um Uzumaki sem ninguém dentro.
     [ass(KUSHINA)]: { alvos: p => ninjas(1 - p), prop: 'selar', escolhe: function* (p, alvo) {
       const l = ninjas(p); let a = l[0];
-      if (l.length > 1) a = achar((yield pedir(p, 'escolha', l.map(n => ({ k: 'alvo', alvo: n.uid, txt: `${rotulo(n)}, custo ${custoSacrificio(n)}` })), `Shiki Fūjin: quem dá a vida? ${nome(achar(alvo))} vale ${custoSelo(achar(alvo))}`, { prop: 'oferenda', valor: alvo })).alvo);
+      if (l.length > 1) a = achar((yield pedir(p, 'escolha', l.map(n => ({ k: 'alvo', alvo: n.uid, txt: `${rotulo(n)}, custo ${custoSacrificio(n)}: ${efeitoDoSelo(p, n, achar(alvo))}`, faz: efeitoDoSelo(p, n, achar(alvo)) })), `Shiki Fūjin: quem dá a vida? ${nome(achar(alvo))} vale ${custoSelo(achar(alvo))}`, { prop: 'oferenda', valor: alvo })).alvo);
       const v = custoSacrificio(a); yield* sacrificar(p, a); return v;
     }, fx: function* (p, a, ja, v) {
       const c = custoSelo(a), n = v >= c && (yield* escolher(p, recipientes(p), 'recipiente', `Shiki Fūjin: quem guarda ${nome(a)}?`));
@@ -670,7 +671,7 @@ function criarPartida(cfg) {
         if (s.perfeito && !us.some(u => !u[0])) l.push({ k: 'alvo', alvo: 'jogador', txt: 'O jogador adversário' });
         if (!l.length) break;
         const o = l.length === 1 ? l[0] : yield pedir(p, 'escolha', l, `Romper o Selo: ${resto} de dano para dividir. Quem recebe?`, { prop: 'romper', valor: resto });
-        let v = resto; if (l.length > 1 && resto > 1) v = (yield pedir(p, 'escolha', Array.from({ length: resto }, (_, i) => ({ k: 'quanto', v: resto - i, txt: `${resto - i} de dano` })), `Quanto dano em ${o.txt}?`, { prop: 'quanto', alvo: o.alvo, valor: resto })).v;
+        let v = resto; if (l.length > 1 && resto > 1) v = (yield pedir(p, 'escolha', Array.from({ length: resto }, (_, i) => ({ k: 'quanto', v: resto - i, txt: `${resto - i} de dano` })), `Quanto dano ${o.alvo === 'jogador' ? 'no jogador adversário' : `em ${o.txt}`}?`, { prop: 'quanto', alvo: o.alvo, valor: resto })).v;
         us.push([o.alvo === 'jogador' ? null : achar(o.alvo), v]); resto -= v;
       }
       us.forEach(([x, v]) => { if (x) dano(x, v, { modo: 'tecnica' }); else danoJogador(1 - p, v, { p, slot: n.slot, por: 'rompe' }); });
