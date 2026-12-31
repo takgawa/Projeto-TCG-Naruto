@@ -180,6 +180,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `teste/editor.html`, `teste/js/editor.js`, `teste/editor.css`, `teste/js/edicoes.js`, `teste/js/editor-trabalho.js` | Editor ao vivo, em página separada que nada no beta aponta: abre o `teste/index.html` com `SO_EDITOR` ligado. As telas, o que ele põe nas cartas e nos blocos de efeito, e a medição das vitórias. Os blocos rodam em `teste/js/motor.js` |
 | `teste/js/recorte.js`, `teste/js/folha-animada.js` | Cortador de folhas de quadros do editor e quem toca a animação pronta |
 | `teste/`, `MUDANCAS.md` | Versão de teste do jogo e a lista do que está em teste |
+| `ferramentas/publicar-edicoes.js` | Passa o arquivo baixado no editor (`teste/editor.html`) para o jogo de teste: cartas, decks, artes e animações |
 | `ferramentas/levar.sh` | Leva uma mudança do teste para a oficial, ou da oficial para o teste |
 | `ferramentas/firebase-regras.json` | Cópia das regras de acesso do banco |
 
@@ -187,7 +188,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 
 - **Arquivo alterado:** aumente o número `?v=` dele no `index.html`. Sem isso, o celular pode mostrar a versão antiga.
 - **Regra ou carta alterada:** aumente `VERSAO` em `js/rede.js`. As salas abertas deixam de funcionar, e os dois jogadores precisam recarregar a página.
-- **Carta alterada:** mude em `cartas.json` e também em `js/dados.js`. Não há um programa guardado que copie de um para o outro.
+- **Carta alterada:** mude em `cartas.json` e também em `js/dados.js`. O que vem do editor ao vivo entra nos dois com `node ferramentas/publicar-edicoes.js <arquivo>`.
 - **Sorteios:** use só o sorteio do motor. Os dois navegadores rodam a mesma partida, e um sorteio diferente tira os dois de sincronia.
 - **Arte nova:** o gerador cria o desenho em `arte/svg/`. Falta converter para `.webp` nos três tamanhos e incluir o nome em `js/imagens.js`.
 - **Antes de publicar:** rode os testes e termine as partidas em andamento. O site leva alguns minutos para atualizar.

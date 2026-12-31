@@ -436,7 +436,7 @@ function criarPartida(cfg) {
   function esvaziar(n) { const s = n.selado; n.selado = null; n.hpB -= s.hp; n.hp = Math.min(n.hp, maxHp(n)); return s; }
   // O preso sai de campo sem ser derrotado e perde bônus e estados. Selo Perfeito: o Jinchūriki soma o ATK e o HP da carta dele.
   function prender(n, a, perfeito) {
-    G.j[a.dono].frente[a.slot] = null; ev({ t: 'prende', p: a.dono, slot: a.slot, em: { p: n.dono, slot: n.slot }, perfeito }); soltarEquipes(a);
+    G.j[a.dono].frente[a.slot] = null; ev({ t: 'prende', p: a.dono, slot: a.slot, em: { p: n.dono, slot: n.slot, id: n.id }, perfeito }); soltarEquipes(a);
     if (a.selado) soltarPreso(a);
     guardar(n, { id: a.id, dono: a.dono, hpTinha: Math.max(1, Math.min(a.hp, def(a).hp)), perfeito, furia: 0, atk: perfeito ? def(a).atk : 2, hp: perfeito ? def(a).hp : 2 });
     reg(`${perfeito ? 'Selo Perfeito: ' : ''}${nome(a)} fica preso em ${nome(n)}.`); auras();
@@ -447,6 +447,7 @@ function criarPartida(cfg) {
     const s = esvaziar(n), P = G.j[n.dono], O = G.j[s.dono]; n.eraJinchuriki = true;
     const t = caiu ? P.tras.findIndex(x => x && x.id === TRIGRAMAS) : -1;
     if (t >= 0) { P.tras[t] = null; P.cemiterio.push(TRIGRAMAS); reg('Selo dos Oito Trigramas segura o preso.'); aoCemiterio(s); return; }
+    ev({ t: 'escapa', p: n.dono, slot: n.slot, id: n.id });          // só para a tela
     enfileirar(s.dono, 0, n.ordem, function* () {
       const l = livres(s.dono), d = C[s.id];
       if (l.length && !(d.campeao && ninjas(s.dono).some(x => x.id === s.id))) { const v = entrar(s.dono, s.id, l[0], true); if (!cheio) v.hp = Math.min(v.hp, s.hpTinha); ev({ t: 'solta', p: s.dono, slot: v.slot }); reg(`${d.nome} se liberta e volta para ${quem(s.dono)}.`); }
@@ -754,7 +755,7 @@ function criarPartida(cfg) {
     } },
     'fogo-romper-o-selo': { pode: p => jinchurikis(p).length > 0, fx: function* (p) {
       const n = yield* escolher(p, jinchurikis(p), 'rompe', 'Romper o Selo: de qual Jinchūriki?'); if (!n) { reg('Romper o Selo: não há ninguém preso.'); return; }
-      let resto = forcaRomper(n); const s = esvaziar(n), us = []; ev({ t: 'rompe', p, slot: n.slot, v: resto }); reg(`Romper o Selo: ${resto} de dano para dividir.`); aoCemiterio(s);
+      let resto = forcaRomper(n); const s = esvaziar(n), us = []; ev({ t: 'rompe', p, slot: n.slot, v: resto, id: n.id }); reg(`Romper o Selo: ${resto} de dano para dividir.`); aoCemiterio(s);
       while (resto > 0) {
         const l = ninjas(1 - p).filter(x => !us.some(u => u[0] === x)).map(x => ({ k: 'alvo', alvo: x.uid, txt: rotulo(x) }));
         if (s.perfeito && !us.some(u => !u[0])) l.push({ k: 'alvo', alvo: 'jogador', txt: 'O jogador adversário' });

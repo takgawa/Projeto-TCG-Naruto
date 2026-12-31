@@ -11,7 +11,7 @@ const fontes = id => [120, 240, 480].map(w => `imagens/${id}-${w}.webp ${w}w`).j
 const dePerto = id => IMG.has(id + '--perto') ? id + '--perto' : id;
 // Carrega antes as artes dos dois decks, para não piscar a cada redesenho.
 let prontas = [];
-const preparar = decks => { const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras', 'ficha-marionete', 'ficha-terceiro-kazekage', 'ficha-karasu', 'ficha-kuroari', 'ficha-sanshouo', 'ficha-ibuse', 'ficha-cao', 'ficha-caminho-animal', 'ficha-caminho-asura', 'ficha-caminho-preta', 'ficha-caminho-humano', 'ficha-caminho-naraka', 'ficha-fera-de-tinta']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(dePerto).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
+const preparar = decks => { if (!window.SO_EDITOR) FOLHA_ANIMADA.publicadas(new Set(decks.map(DECKS.achar).flatMap(d => d.cartas.map(([id]) => id)))); const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras', 'ficha-marionete', 'ficha-terceiro-kazekage', 'ficha-karasu', 'ficha-kuroari', 'ficha-sanshouo', 'ficha-ibuse', 'ficha-cao', 'ficha-caminho-animal', 'ficha-caminho-asura', 'ficha-caminho-preta', 'ficha-caminho-humano', 'ficha-caminho-naraka', 'ficha-fera-de-tinta']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(dePerto).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
 const daArte = id => (C[id] && C[id].de) || id;                 // a marionete humana usa a arte do ninja original
 const daFace = (id, f) => f && f.assinatura && IMG.has(id + '--assinatura') ? id + '--assinatura' : id;
 const arte = (id, cl, perto = cl !== 'grande') => { id = daArte(id); const e = window.EDICOES && EDICOES.arte(id, perto); if (e) return `<img class="${cl}" src="${e}" alt="" draggable="false" decoding="sync">`; if (!IMG.has(id)) return ''; const f = perto ? dePerto(id) : id; return `<img class="${cl}" sizes="${LARG[cl]}" srcset="${fontes(f)}" src="imagens/${f}-240.webp" alt="" draggable="false" decoding="sync">`; };
@@ -41,7 +41,7 @@ async function editor() {
   const topo = () => '<header class="edCab"><img src="imagens/inicio/logo.svg?v=1" alt="Duelo de Vilas" width="190" height="62"><h1>Editor</h1></header>';
   $('#menu').innerHTML = `<div class="ini">${topo()}<p role="status">Abrindo o editor…</p></div>`; abrindo = true;
   try {
-    if (!window.EDITOR) for (const f of ['edicoes.js?v=1', 'folha-animada.js?v=1', 'recorte.js?v=1', 'editor.js?v=1']) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/' + f; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error(f)); }; document.head.append(s); });
+    if (!window.EDITOR) for (const f of ['edicoes.js?v=2', 'recorte.js?v=1', 'editor.js?v=3']) await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/' + f; s.onload = ok; s.onerror = () => { s.remove(); erro(new Error(f)); }; document.head.append(s); });
     if (!M && $('#menu .ini [role=status]')) await EDITOR.abrir({ topo, cartaHTML, cartao, arte, kanji, cor, menu, testar, apelido: FX.apelido, vestir: FX.vestir, termo });
   } catch (e) { console.warn('editor', e); if (!M && $('#menu .ini [role=status]')) $('#menu .ini [role=status]').textContent = 'Não consegui abrir o editor. Confira a internet e tente de novo.'; }
   finally { abrindo = false; }
@@ -1105,6 +1105,9 @@ const REPLAY_ = REPLAY({ pausa, animando: () => animando,
 function rever(p, parado) { voltaASala = REPLAY_.ligado ? voltaASala : !!(rede && M && M.G.fim); voltaAoHistorico = !M || REPLAY_.ligado && voltaAoHistorico; menu(); REPLAY_.abrir(p, parado === true); }
 const VIDEO_ = VIDEO({ C, kanji, abrir, fechar: fecharCamada, rever, replay: REPLAY_, efeitos: { get ligado() { return FX.ligado; }, trocar: () => FX.trocar() } });
 const FX = EFEITOS({ C, get M() { return M; }, get G() { return cena ? cena.G : M && M.G; }, get eu() { return eu; }, get voce() { return voce(); }, get assistindo() { return assistindo; }, vezDe, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
+/* Cartas publicadas pelo editor: o jutsu novo usa o efeito escolhido lá, e o nome trocado segue com o efeito do nome antigo. */
+D.cartas.filter(c => c.criada).forEach(c => [c.categoria !== 'personagem' && c, c.habilidade_ativa, c.magia_de_assinatura].forEach(h => { if (h) FX.vestir(h.nome, c.visual, c.id); }));
+Object.entries(window.DO_EDITOR.antes).forEach(([id, a]) => { if (C[id] && C[id].nome !== a.nome) FX.apelido(C[id].nome, a.nome); });
 window.TELA = { video: VIDEO_, efeitos, cartao, get M() { return M; }, get eu() { return eu; }, get assistindo() { return assistindo; } };
 menu();
 if (!window.SO_EDITOR) { // recarregou a página numa sala recente: volta sozinho

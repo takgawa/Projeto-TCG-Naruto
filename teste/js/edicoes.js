@@ -10,7 +10,7 @@ const LIMITE = { custo: [0, 12], atk: [0, 20], hp: [1, 20], ativa: [0, 12], assi
 const PALAVRAS = { guardiao: 0, impeto: 0, ataque_duplo: 0, sobrepujar: 0, barreira: 0, paralisia: 0, regeneracao: 5, golpe_em_area: 5, genjutsu: 12, gedo_mazo: 0, camuflagem: 0, sensor: 0, desgaste: 5, dreno_de_chakra: 5 };
 const TEXTOS = { nome: 28, titulo: 32, texto: 400, tContinua: 500, tAtiva: 500, tAssinatura: 400 };
 const nomeP = id => raiz.MOTOR.PALAVRAS[id].replace(/ \d+$/, ''), listaP = l => l.map(p => nomeP(p.id) + (p.valor ? ` ${p.valor}` : '')).join(', ');
-const guardadas = new Map(), criadas = new Set(), humana = id => 'marionete:' + id, ENTRA = /Ao entrar: .*$/;
+const guardadas = new Map(), criadas = new Map(), humana = id => 'marionete:' + id, ENTRA = /Ao entrar: .*$/;
 const original = id => guardadas.get(id) || raiz.MOTOR.C[id];
 const doDeck = () => raiz.MOTOR.D.cartas;
 const entradas = () => doDeck().filter(c => c.categoria === 'personagem' && !c.campeao && ENTRA.test(original(c.id).texto || ''));
@@ -140,15 +140,22 @@ function textoDe(id, e) {
   if (e.blocos) t = [t, textoBlocos(c, e.blocos)].filter(Boolean).join(' ');
   return t;
 }
-function desfazer() { const { C } = raiz.MOTOR; for (const [id, o] of guardadas) { for (const k of ['efeito', 'semResumo', 'blocos']) delete C[id][k]; Object.assign(C[id], o); } guardadas.clear(); criadas.forEach(id => { delete C[id]; }); criadas.clear(); API.ativo = false; }
+function desfazer() { const { C } = raiz.MOTOR; for (const [id, o] of guardadas) { for (const k of ['efeito', 'semResumo', 'blocos']) delete C[id][k]; Object.assign(C[id], o); } guardadas.clear(); criadas.forEach((era, id) => { if (era) C[id] = era; else delete C[id]; }); criadas.clear(); API.ativo = false; }
 const marionete = c => Object.assign({}, C0(), { de: c.id, id: humana(c.id), nome: c.nome, custo: c.custo, atk: c.atk, hp: c.hp, palavras_chave: c.palavras_chave }), C0 = () => { const { C, D } = raiz.MOTOR; return C[humana(D.cartas.find(x => x.categoria === 'personagem').id)]; };
+/* O que já foi publicado (js/do-editor.js, feito por ferramentas/publicar-edicoes.js) já está em js/dados.js. No editor, as cartas do jogo mudadas por ele
+   voltam ao que eram antes, e a mudança entra de novo como edição: senão, o texto e os efeitos entrariam duas vezes. */
+const publicado = () => raiz.DO_EDITOR || { cartas: {}, novas: {}, antes: {}, decks: [], anims: {} };
+function abrir() {
+  const { C } = raiz.MOTOR;
+  for (const [id, a] of Object.entries(publicado().antes)) { const c = C[id], m = C[humana(id)]; if (!c) continue; for (const k of ['efeito', 'semResumo', 'blocos']) delete c[k]; Object.assign(c, a); if (m) Object.assign(m, { nome: c.nome, custo: c.custo, atk: c.atk, hp: c.hp, palavras_chave: c.palavras_chave }); }
+}
 function aplicar(cartas, novas) {
-  const { C } = raiz.MOTOR; desfazer(); API.ativo = true;
+  const { C } = raiz.MOTOR; desfazer(); API.ativo = true; const cria = id => { if (!criadas.has(id)) criadas.set(id, C[id] || null); };
   // As novas em duas voltas: o texto de uma pode falar de outra, que ela cria em campo.
-  for (const volta of [0, 1]) for (const [id, bruta] of Object.entries(novas || {})) { const r = limparNova(id, bruta); if (!r) continue; C[id] = montar(r); criadas.add(id); if (volta && r.categoria === 'personagem') { C[humana(id)] = marionete(C[id]); criadas.add(humana(id)); } }
+  for (const volta of [0, 1]) for (const [id, bruta] of Object.entries(novas || {})) { const r = limparNova(id, bruta); if (!r) continue; cria(id); C[id] = montar(r); if (volta && r.categoria === 'personagem') { cria(humana(id)); C[humana(id)] = marionete(C[id]); } }
   for (const [id, bruta] of Object.entries(cartas || {})) {
     const c = Object.hasOwn(C, id) && C[id]; if (!c || c.ficha) continue; const e = limpar(id, bruta); if (!Object.keys(e).length) continue;
-    const guarda = x => { const { nome, titulo, texto, custo, atk, hp, palavras_chave, habilidade_continua, habilidade_ativa, magia_de_assinatura } = x; guardadas.set(x.id, { nome, titulo, texto, custo, atk, hp, palavras_chave, habilidade_continua, habilidade_ativa, magia_de_assinatura }); }; guarda(c);
+    const guarda = x => { const { nome, titulo, texto, custo, atk, hp, palavras_chave, habilidade_continua, habilidade_ativa, magia_de_assinatura } = x; guardadas.set(x.id, { nome, titulo, texto, custo, atk, hp, palavras_chave, habilidade_continua, habilidade_ativa, magia_de_assinatura }); for (const k of ['efeito', 'blocos', 'semResumo']) if (k in x) guardadas.get(x.id)[k] = x[k]; }; guarda(c);
     const texto = e.texto != null ? e.texto : textoDe(id, e);
     for (const k of ['nome', 'titulo', 'custo', 'atk', 'hp']) if (e[k] != null) c[k] = e[k];
     c.texto = texto; if (e.palavras) c.palavras_chave = e.palavras; if (e.efeito) c.efeito = e.efeito;
@@ -165,7 +172,7 @@ function aplicar(cartas, novas) {
     const m = C[humana(id)]; if (m) { guarda(m); Object.assign(m, { nome: c.nome, custo: c.custo, atk: c.atk, hp: c.hp, palavras_chave: c.palavras_chave }); }
   }
 }
-const API = raiz.EDICOES = { LIMITE, PALAVRAS, TEXTOS, ativo: false, artes: {}, nomeP, listaP, QUANDO, FAZ, EM, ESTADO, BUSCA, TIPOS, PAISES, VISUAIS, quandos, fazeres, alvos, frase, idNovo, limparNova, textoNova, limparBloco, limpar, original, valor, textoDe, doadoras, aplicar, desfazer, igualP,
+const API = raiz.EDICOES = { LIMITE, PALAVRAS, TEXTOS, ativo: false, artes: {}, nomeP, listaP, QUANDO, FAZ, EM, ESTADO, BUSCA, TIPOS, PAISES, VISUAIS, quandos, fazeres, alvos, frase, idNovo, limparNova, textoNova, limparBloco, limpar, original, valor, textoDe, doadoras, aplicar, desfazer, abrir, publicado, igualP,
   /* A arte que a pessoa pôs, se as edições estão valendo: perto é a da mesa e da mão; a outra, a da carta aberta. */
   arte(id, perto) { const a = API.ativo && Object.hasOwn(API.artes, id) && API.artes[id]; return a ? perto ? a.perto : a.grande : null; } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -336,6 +336,8 @@ try {
   M.teste.entrar(0, 'fogo-policial-uchiha', 0); const forte = M.atk(M.G.j[0].frente[0]); M.teste.entrar(0, 'minha-teste1', 1); igual(String([forte, M.atk(M.G.j[0].frente[0]), M.atk(M.G.j[0].frente[1])]), '9,10,1', 'contínuo dos blocos');
   let i = 0; while (M.pedido && i++ < 6000) M.responder(COMPUTADOR.pensar(M)); igual(!!M.G.fim, true, 'partida com carta criada');
   EDICOES.desfazer(); igual(JSON.stringify(C) === antes, true, 'desfazer');
+  const jaNoJogo = C['minha-teste1'] = { id: 'minha-teste1', atk: 7 }; EDICOES.aplicar({}, novas); const mudada = C['minha-teste1'].atk; EDICOES.desfazer();
+  const voltou = C['minha-teste1'] === jaNoJogo; delete C['minha-teste1']; igual(String([mudada, voltou, JSON.stringify(C) === antes]), '1,true,true', 'editar uma carta já publicada');
   res.push([true, 'Editor: carta criada com efeitos em blocos joga, e desfazer devolve o jogo']);
 } catch (e) { EDICOES.desfazer(); res.push([false, 'Editor: ' + e.message]); }
 window.RESULTADO = { falhas: res.filter(r => !r[0]).map(r => r[1]), total: res.length, jogos, mediaTurnos: +(turnos / jogos).toFixed(1), vitorias: Object.fromEntries(Object.entries(tab).map(([k, x]) => [k, Math.round(100 * x.v / x.n) + '%'])), motivos, ms: Math.round(performance.now() - t0) };

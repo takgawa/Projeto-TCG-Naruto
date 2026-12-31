@@ -67,7 +67,7 @@ button.edL:hover{border-color:var(--linha)}.edL[aria-current]{border-color:var(-
 .edPalco{position:relative;height:330px;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#33505c,#14222b);--c:86px;--h:calc(var(--c)*1.36)}
 .edPalco>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.edPalco .carta{pointer-events:none}
 .edA,.edBb{position:absolute;width:var(--c)}.edA{left:12%;bottom:18px}.edBb{right:12%;top:18px}
-.edBb.bateu{animation:edBate .32s}@keyframes edBate{25%{transform:translate(5px,-5px) rotate(3deg)}60%{transform:translate(-3px,2px) rotate(-2deg)}}
+.edA.bateu,.edBb.bateu{animation:edBate .32s}@keyframes edBate{25%{transform:translate(5px,-5px) rotate(3deg)}60%{transform:translate(-3px,2px) rotate(-2deg)}}
 #edSemFolha{position:absolute;inset:auto 10px 10px;background:#3a2a16;padding:8px;border-radius:6px}
 .edPalco+.edBts .segmento{flex:1}.edPalco+.edBts .segmento button{min-height:34px;font-size:.84rem}
 .soCel{display:none!important}
@@ -77,18 +77,21 @@ button.edL:hover{border-color:var(--linha)}.edL[aria-current]{border-color:var(-
 .cartao .semArte{position:absolute;inset:calc(40*var(--u)) 0 auto;text-align:center;font-size:calc(140*var(--u));color:var(--cor);opacity:.85}
 #menu .ini .cartao h2{display:block;margin:0;color:inherit;font:inherit;font-family:var(--estreita);font-weight:700;font-size:calc(19*var(--u));line-height:1.1}
 #edFaixa{display:none}
+#edJanela{position:fixed;right:18px;bottom:18px;z-index:18;width:210px;background:#12202b;border:1px solid var(--ouro);border-radius:9px;overflow:hidden;box-shadow:0 8px 26px #000a;touch-action:none;cursor:grab;user-select:none}
+#edJanela canvas{display:block;width:100%;aspect-ratio:1;background:radial-gradient(#2c4653,#101b23)}#edJanela.fechada{width:130px}#edJanela.fechada canvas{display:none}
+.edJ1{display:flex;align-items:center;gap:8px;padding-left:10px;font:600 .88rem/1 var(--estreita)}.edJ1 span{flex:1;color:var(--suave);font-variant-numeric:tabular-nums}.edJ1 button{width:42px;min-height:38px;text-align:center;font-size:1.2rem}
 
 @media(max-width:1199px) and (min-width:900px){.a-cartas .edCorpo{grid-template-columns:210px minmax(0,1fr) 290px}.edVer{--w:180px}.edPeq{--c:72px}.a-anims .edCorpo{grid-template-columns:minmax(0,1fr) 330px}}
 @media(max-width:899px){
   .edi{padding-bottom:72px}
+  #edJanela{width:138px;right:10px;bottom:72px}
   #edFaixa{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:19;align-items:center;gap:10px;padding:7px 14px calc(7px + env(safe-area-inset-bottom));background:#1f3342;border-top:1px solid var(--linha)}#edFaixa p{flex:1;font-size:1rem}#edFaixa b{font:700 1.4rem/1 var(--estreita)}#edFaixa small{color:var(--suave)}#menu #edFaixa .bt{min-height:42px;padding:4px 18px;font-size:1rem}
   .edi .edCorpo{grid-template-columns:minmax(0,1fr)}.edi .edCorpo>*{grid-column:1;grid-row:auto}
   .edTopo{grid-template-columns:minmax(0,1fr) auto}.edTopo p{grid-column:1/-1}.edTopo p:empty{display:none}.edTopo .segmento button{font-size:.86rem;min-height:44px}
   #edLado{position:static;max-height:none;overflow:visible}.edLista{position:static}.edRola{max-height:none}
   .a-cartas.edi:not(.comCarta) #edLado,.a-cartas:not(.comCarta) .edForma,.comCarta .edLista{display:none}.soCel{display:inline-flex!important}
   .edVer{--w:min(230px,54vw)}
-  /* A prévia da animação fica à vista enquanto a pessoa mexe nos quadros. */
-  .edi #edLado{display:contents}.edVer{order:-1}.edMede{order:3}.a-anims .edPalco{position:sticky;top:0;z-index:5;order:-3;height:min(250px,34dvh);--c:62px;box-shadow:0 8px 14px #0007}.a-anims .edPalco+.edBts{order:-2}
+  .edi #edLado{display:contents}.edVer{order:-1}.edMede{order:3}.a-anims .edPalco{order:-3;height:min(250px,34dvh);--c:62px;}.a-anims .edPalco+.edBts{order:-2}
   .edB1{grid-template-columns:1fr}.edB3{flex-wrap:wrap}.edB3 p{flex:1 1 100%}.edAjuste{flex-direction:column}.edAjuste>div{width:100%}.edR{grid-template-columns:104px minmax(0,1fr) 2.8em}
 }
 @media(max-width:480px){.edTopo .segmento button{font-size:.8rem}}
