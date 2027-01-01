@@ -115,6 +115,7 @@ O commit que criou a pasta `teste/` não vai para a oficial.
 | **Artes das oito cartas do clã Uzumaki,** feitas pelo dono: Mensageira, Ninja de Uzushio, Sacerdotisa, Mito, Correntes Seladoras, Romper o Selo, Herança da Kyūbi e Selo dos Oito Trigramas. Saem os símbolos provisórios. Não muda regra nem carta. | Pedido do dono do projeto. | `98cdf0f` | Em teste desde 01/01/2027, com o ok do dono para o teste; sem ok para a oficial |
 | **Artes das oito cartas novas do deck do Minato,** feitas pelo dono: Rin, Obito, Kakashi (Time Minato), Genma, Raidō e Iwashi, Kunai de Três Pontas, Segundo Passo, Barreira de Espaço-Tempo e Fórmula do Hiraishin. Saem os símbolos provisórios. Não muda regra nem carta. | Pedido do dono do projeto. | `d2a1bbd` | Em teste desde 01/01/2027, com o ok do dono para o teste; sem ok para a oficial |
 | **Editor: animação no ninja protegido.** Resposta ou Armadilha ganha o momento "No ninja protegido do ataque", que toca em cima do ninja atacado (ou da placa do jogador, no ataque direto) e antes da animação de "Ao usar a carta". A mesma carta pode ter as duas. Não muda regra nem carta. | Pedido do dono do projeto. | `d231416` | Em teste desde 01/01/2027, com o ok do dono para o teste; sem ok para a oficial |
+| **Animação da Barreira de Espaço-Tempo,** feita pelo dono: o selo engole o golpe no ninja protegido e o devolve no ninja marcado. Não muda regra nem carta. | Pedido do dono do projeto. | `55cfd6a` | Em teste desde 01/01/2027, com o ok do dono para o teste; sem ok para a oficial |
 
 ### Medição da regra do revide
 
