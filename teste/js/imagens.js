@@ -261,4 +261,12 @@ window.IMAGENS = [
   'fogo-correntes-seladoras--perto',
   'fogo-selo-dos-oito-trigramas--perto',
   'fogo-romper-o-selo--perto',
+  'fogo-obito-uchiha-chunin--perto',
+  'fogo-rin-nohara-chunin--perto',
+  'fogo-kakashi-hatake-jonin--perto',
+  'fogo-formacao-do-hiraishin--perto',
+  'fogo-kunai-de-tres-pontas--perto',
+  'fogo-segundo-passo--perto',
+  'fogo-barreira-de-espaco-tempo--perto',
+  'fogo-formula-do-hiraishin--perto',
 ];
