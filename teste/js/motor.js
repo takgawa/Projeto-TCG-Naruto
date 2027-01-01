@@ -1087,6 +1087,7 @@ function criarPartida(cfg) {
   }
   function* cadeia(p, baseFx, ctx) {
     const pilha = [baseFx], ant = G.ctx; G.ctx = ctx; ctx.depois = [];
+    const mira = r => { const n = typeof r.alvo === 'number' ? achar(r.alvo) : null; return n ? { p: n.dono, slot: n.slot } : null; };
     let q = 1 - p, atacanteOuvido = false;
     for (;;) {
       const ops = opsResposta(q, ctx);
@@ -1102,7 +1103,7 @@ function criarPartida(cfg) {
         ctx.ativa = null;                                // só responde à ativa quem vem logo depois dela
         const P = G.j[q], fx = fxResposta(q, r, ctx); if (r.custo) pagar(q, C[r.id]);   // a armadilha já foi paga ao ser colocada
         if (r.k === 'resposta') P.mao.splice(P.mao.findIndex(c => c.uid === r.uid), 1); else { P.tras[P.tras.findIndex(s => s && s.uid === r.uid)] = null; ctx.armou = true; }
-        reg(`${quem(q)} responde com ${r.nome}.`); ev({ t: 'usa', p: q, nome: r.nome });
+        reg(`${quem(q)} responde com ${r.nome}.`); ev({ t: 'usa', p: q, nome: r.nome, mira: mira(r), guarda: ctx.tipo === 'ataque' && q !== p ? { id: r.id, slot: ctx.alvo ? ctx.alvo.slot : 'jogador' } : null });   // mira e guarda: só para a animação
         if (r.id === CLONE_FRENTE) yield* sacrificarClone(q, null, ctx);
         pilha.push(function* () { yield* fx(); P.cemiterio.push(r.id); });
       }

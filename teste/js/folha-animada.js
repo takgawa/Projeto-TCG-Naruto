@@ -17,8 +17,8 @@ function desenhar(x, a, t, A, B) {
 /* Q são as ferramentas de js/efeitos.js. A promessa termina quando o golpe acerta; o resto segue por cima da mesa. */
 const tocar = (Q, a, A, B) => new Promise(ok => { const T = total(a), b = ateBater(a); Q.correr(T, k => { desenhar(Q.x, a, Math.min(T - 1, k * T), A, B); if (k * T >= b) ok(); }).then(ok); });
 
-/* As que valem agora: usar, pelo nome do jutsu; as outras, pela carta. Vazias fora do duelo de teste. */
-const minhas = { usar: new Map(), entrar: new Map(), atacar: new Map(), prender: new Map(), escapar: new Map(), salvar: new Map() };
+/* As que valem agora: usar, pelo nome do jutsu; proteger, em quem a Resposta protege do ataque; as outras, pela carta. Vazias fora do duelo de teste. */
+const minhas = { usar: new Map(), entrar: new Map(), atacar: new Map(), prender: new Map(), escapar: new Map(), salvar: new Map(), proteger: new Map() };
 const limpar = () => Object.values(minhas).forEach(m => m.clear());
 /* As animações publicadas (js/do-editor.js). ids são as cartas do duelo; sem eles, todas. Quem já está em minhas fica: no editor, vale a da pessoa. */
 const prontas = new Map();
@@ -35,11 +35,22 @@ function jutsus(Q, T, novos, ligados) {
     const dono = G.j[e.p].frente.find(n => n && [C[n.id].habilidade_ativa, C[n.id].magia_de_assinatura].some(h => h && h.nome === e.nome)), de = T.lugar(e.p, dono ? dono.slot : 'jogador'); if (!de) return;
     let l = ligados.filter(t => t.f.nome === e.nome && t.f.p === e.p);
     if (!l.length) for (let j = i + 1; j < novos.length && !['usa', 'impacto', 'turno'].includes(novos[j].t); j++) if (ALVO.has(novos[j].t) && typeof novos[j].slot === 'number') l.push(novos[j]);
+    if (!l.length && e.mira) l.push(e.mira);                     // a resposta ainda não resolveu: vale o ninja escolhido
     const depois = novos.slice(i + 1), fim = depois.findIndex(x => x.t === 'usa' || x.t === 'turno'), fere = (fim < 0 ? depois : depois.slice(0, fim)).find(x => x.t === 'dano' && x.slot === 'jogador' && x.p !== e.p), noJogador = fere && T.lugar(fere.p, 'jogador');
     const A = T.centro(de), casa = !dono && T.lugar(e.p, 0); if (casa) A.w = T.centro(casa).w;   // tamanho em larguras de carta, também quando quem usou já caiu
     const casas = [...new Set(l.map(t => `${t.p}-${t.slot}`))].map(k => k.split('-')).map(([p, s]) => T.lugar(+p, +s)).filter(Boolean).map(T.centro);
     r.push(...(a.onde === 'tela' ? [{ x: innerWidth / 2, y: innerHeight / 2, w: A.w }] : a.onde === 'dono' ? [A] : casas.length ? casas : [noJogador ? T.centro(noJogador) : A]).map(B => tocar(Q, a, A, B)));
   });
+  return r;
+}
+/* A Resposta ou Armadilha usada num ataque, em cima de quem seria atingido: o ninja atacado ou, no ataque direto, a placa do jogador. Toca antes da de "usar". */
+function protecoes(Q, T, novos) {
+  const r = [];
+  for (const e of novos) {
+    const a = e.t === 'usa' && e.guarda && minhas.proteger.get(e.guarda.id), l = a && T.lugar(e.p, e.guarda.slot); if (!l) continue;
+    const c = T.centro(l), casa = T.lugar(e.p, 0); if (e.guarda.slot === 'jogador' && casa) c.w = T.centro(casa).w;
+    r.push(tocar(Q, a, c, a.onde === 'tela' ? { x: innerWidth / 2, y: innerHeight / 2, w: c.w } : c));
+  }
   return r;
 }
 /* O selo do Shiki Fūjin, no ninja que guarda o preso: ao prender e ao escapar (Romper o Selo, 3 de Fúria ou o Jinchūriki derrotado).
@@ -55,5 +66,5 @@ function selos(Q, T, novos) {
   }
   return r;
 }
-return { DANZO, desenhar, tocar, total, ateBater, minhas, limpar, publicadas, jutsus, selos };
+return { DANZO, desenhar, tocar, total, ateBater, minhas, limpar, publicadas, jutsus, protecoes, selos };
 })();
