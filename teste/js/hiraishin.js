@@ -104,7 +104,7 @@ function mesa(T, calmo) {
 }
 /* Depois de a mesa mudar: marca o espaço que acabou de ser escolhido. */
 function contar(Q, T) { const l = novos; novos = []; return Promise.all(l.map(a => marcar(Q, T, a))); }
-const marcado = (p, s) => { if (pronta()) for (const a of ativos.values()) if (!a.fim && a.p === p && a.s === s) return a; return null; };
+const marcado = (p, s) => { if (pronta()) for (const a of ativos.values()) if (!a.fim && a.p === p && a.s === s) return a; return pronta() ? { c: { bater() {} } } : null; };   // no ataque direto a Marca já foi gasta, e o salto acontece do mesmo jeito
 
 // ---------- o ataque ----------
 /* Vem de js/tela.js, com a carta já flutuando. o: a (o lugar dela), A e B (os centros), animar, bater (mostra o golpe e devolve o lugar novo), fim (golpe da vitória). */

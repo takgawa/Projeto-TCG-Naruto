@@ -1177,7 +1177,7 @@ function criarPartida(cfg) {
     const txt = `${nome(att)} ataca ${alvo ? nome(alvo) : quem(1 - p)}`;
     reg(txt + '.'); ev({ t: 'ataque', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador', salto });
     if (att.id === NARUTO && att.caudas >= 4) { danoJogador(p, 1, { p, slot: att.slot, por: 'cauda' }); verificar(); }
-    const ctx = { tipo: 'ataque', att, alvo, segundo, cancelado: false, bonus: new Map(), protegidos: new Set(), antes: [], escudo: false, txt };
+    const ctx = { tipo: 'ataque', att, alvo, segundo, cancelado: false, bonus: new Map(), protegidos: new Set(), antes: [], escudo: false, salto, txt };
     if (alvo && !O.escudoUsado && temNinja(1 - p, GAARA)) { O.escudoUsado = true; ctx.escudo = true; }
     if (escondido(att)) {                                // só quem enxerga pode bloquear; sem bloqueio, o alvo não revida
       const l = ninjas(1 - p).filter(x => x !== alvo && enxerga(x) && !x.par && !x.ilusao); ctx.furtivo = true;
@@ -1197,7 +1197,7 @@ function criarPartida(cfg) {
   // O combate em si, depois das respostas. puxado: Banshō Ten'in, que não conta como ataque (sem Golpe em Área, Genjutsu nem Sobrepujar).
   function* golpear(att, alvo, ctx, primeiro) {
     const p = att.dono, O = G.j[1 - p];
-    ev({ t: 'impacto', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador', escudo: ctx.escudo, puxado: !!ctx.puxado });   // escudo e puxado: só para a animação
+    ev({ t: 'impacto', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador', escudo: ctx.escudo, puxado: !!ctx.puxado, salto: ctx.puxado ? null : !alvo ? ctx.salto : raio(att, alvo) ? alvo.slot : null });   // escudo, puxado e salto: só para a animação
     const forca = n => atk(n) + (ctx.bonus.get(n.uid) || 0);
     if (!alvo) { danoJogador(1 - p, forca(att)); if (forca(att) > 0) { marDePapel(att); filaB(att, 'ferir'); } yield* rodarFila(); return; }
 
