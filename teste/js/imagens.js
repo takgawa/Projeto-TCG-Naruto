@@ -253,4 +253,12 @@ window.IMAGENS = [
   'fogo-capitao-anbu--perto',
   'fogo-torune-aburame-raiz--perto',
   'fogo-olho-de-shisui--perto',
+  'fogo-mensageira-de-uzushio--perto',
+  'fogo-ninja-de-uzushio--perto',
+  'fogo-sacerdotisa-do-redemoinho--perto',
+  'fogo-mito-uzumaki-primeira-jinchuriki--perto',
+  'fogo-heranca-da-kyubi--perto',
+  'fogo-correntes-seladoras--perto',
+  'fogo-selo-dos-oito-trigramas--perto',
+  'fogo-romper-o-selo--perto',
 ];
