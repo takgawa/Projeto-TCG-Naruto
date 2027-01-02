@@ -1062,7 +1062,7 @@ function criarPartida(cfg) {
       else if (op.id === CAMPO_SELOS) dano(a, 2, { modo: 'efeito' });
       else if (op.id === HERANCA) { const x = achar(op.de); if (!x || !x.selado || a.selado) { reg('Herança da Kyūbi se perde.'); return; } const s = esvaziar(x); s.furia = 0; guardar(a, s); ev({ t: 'heranca', p, slot: a.slot, de: x.slot }); reg(`${C[s.id].nome} passa de ${nome(x)} para ${nome(a)}.`); }
       else if (op.id === PACTO) [ctx.att, ctx.alvo].forEach(n => dano(n, 2, { modo: 'efeito' }));
-      else if (op.id === 'neutra-golpe-surpresa') ctx.bonus.set(a.uid, (ctx.bonus.get(a.uid) || 0) + 2);
+      else if (op.id === 'neutra-golpe-surpresa') { ctx.bonus.set(a.uid, (ctx.bonus.get(a.uid) || 0) + 2); reg(`${nome(a)} ganha +2 ATK neste combate.`); }
       else if (op.id === CLONE_FRENTE) ctx.protegidos.add(a.uid);
       else if (op.id === 'fogo-jutsu-da-sombra') { ctx.cancelado = true; paralisar(a, 1, p); }
       else if (op.id === SUBSTITUICAO || op.id === DESFAZER) ctx.cancelado = true;
@@ -1191,19 +1191,21 @@ function criarPartida(cfg) {
     const perdeu = () => { reg('O ataque se perde.'); ev({ t: 'perdido', p, slot: att.slot }); };
     if (!vale()) { perdeu(); return; }
     if (ctx.antes.length) { while (ctx.antes.length) ctx.antes.pop()(); yield* rodarFila(); if (!vale()) { perdeu(); return; } }
-    if (ctx.armou && M.antesDoGolpe) M.antesDoGolpe();       // a armadilha já resolveu e o golpe vem agora: a tela guarda este momento
+    if (M.antesDoGolpe) {                                    // as respostas já resolveram e o golpe vem agora: a tela guarda este momento, com o ATK que cada um vai usar
+      const mais = new Map(); [att, alvo].forEach(n => { const v = n && (ctx.bonus.get(n.uid) || 0) + (n === att && alvo ? noGolpe(att, alvo) : 0); if (v) mais.set(n.uid, v); });
+      M.antesDoGolpe({ armou: !!ctx.armou, mais });
+    }
     yield* golpear(att, alvo, ctx, primeiro);
   }
   // O combate em si, depois das respostas. puxado: Banshō Ten'in, que não conta como ataque (sem Golpe em Área, Genjutsu nem Sobrepujar).
+  const noGolpe = (att, alvo) => presa(att, alvo) + (att.id === KAKASHI && age(att) && alvo.hp < maxHp(alvo) ? 1 : 0);   // ATK a mais que só existe contra este alvo
   function* golpear(att, alvo, ctx, primeiro) {
     const p = att.dono, O = G.j[1 - p];
     ev({ t: 'impacto', p, slot: att.slot, alvo: alvo ? alvo.slot : 'jogador', escudo: ctx.escudo, puxado: !!ctx.puxado, salto: ctx.puxado ? null : !alvo ? ctx.salto : raio(att, alvo) ? alvo.slot : null });   // escudo, puxado e salto: só para a animação
     const forca = n => atk(n) + (ctx.bonus.get(n.uid) || 0);
     if (!alvo) { danoJogador(1 - p, forca(att)); if (forca(att) > 0) { marDePapel(att); filaB(att, 'ferir'); } yield* rodarFila(); return; }
 
-    let a = forca(att);
-    if (att.id === KAKASHI && age(att) && alvo.hp < maxHp(alvo)) a++;
-    a += presa(att, alvo);
+    const a = forca(att) + noGolpe(att, alvo);
     const gen = ctx.puxado ? 0 : kw(att, 'genjutsu'), ilude = gen > 0 && def(alvo).custo <= gen;
     const rapido = !ctx.puxado && raio(att, alvo), casa = alvo.slot;
     let v = rapido || ilude || alvo.ilusao || ctx.furtivo ? 0 : forca(alvo);

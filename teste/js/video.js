@@ -14,11 +14,11 @@ const suave = k => k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2, limita = v => 
 const NINJAS = new Set(MOTOR.D.cartas.filter(c => c.categoria === 'personagem').map(c => c.nome));   // invocar não pede faixa: a carta já aparece entrando
 
 // ---------- foto do jogo depois de cada jogada ----------
-function foto(M) {
+function foto(M, mais) {
   const G = M.G;
   return { ativo: G.ativo, turno: G.turno, fase: G.fase, j: G.j.map((P, p) => ({ vida: Math.max(0, P.vida), ch: P.ch, maxCh: P.maxCh, reserva: P.reserva, moeda: P.moeda, deck: P.deck.length, cem: P.cemiterio.length, gedo: P.gedo, campo: P.campo && P.campo.id,
     mao: P.mao.map(c => { const f = M.face(p, c); return { id: c.id, nome: f.nome, custo: f.custo, ass: !!f.assinatura }; }), tras: P.tras.map(s => s && { id: s.id, virada: !!s.virada }),
-    frente: P.frente.map(n => n && { uid: n.uid, id: n.id, atk: M.atk(n), hp: n.hp, ferido: n.hp < M.maxHp(n), barreira: n.barreira, preso: !!(n.par || n.ilusao),
+    frente: P.frente.map(n => n && { uid: n.uid, id: n.id, atk: M.atk(n) + (mais && mais.get(n.uid) || 0), hp: n.hp, ferido: n.hp < M.maxHp(n), barreira: n.barreira, preso: !!(n.par || n.ilusao),
       marca: n.par ? 'Paralisado' : n.ilusao ? 'Em ilusão' : n.caudas ? `${n.caudas}/9 caudas` : n.portoes ? `${n.portoes}º portão` : n.coracoes ? `${n.coracoes} ${n.coracoes > 1 ? 'corações' : 'coração'}` : M.kw(n, 'guardiao') ? 'Guardião' : '' }) })) };
 }
 /* Cenas do vídeo: { a: foto antes, d: foto depois, evs, k: jogada, dura: segundos }. */
@@ -27,7 +27,7 @@ function cenas(p, vel) {
   l.push({ titulo: 1, a, d: a, evs: [], k: 0, dura: 2.2 });
   R.passos.forEach((x, i) => {
     const passou = () => { const l = M.G.eventos.slice(lidos).filter(e => e.t !== 'usa' || !NINJAS.has(e.nome)); lidos = M.G.eventos.length; return l; };
-    M.antesDoGolpe = () => { const d = foto(M), evs = passou(); l.push({ a, d, evs, k: i + 1, dura: (evs.some(e => e.t === 'usa') ? 1.6 : 1.15) / vel, vel }); a = d; };   // a armadilha tem a cena dela, antes do golpe
+    M.antesDoGolpe = o => { const d = foto(M, o.mais), era = new Map(a.j.flatMap(P => P.frente.filter(Boolean).map(n => [n.uid, n.atk]))); if (!o.armou && !d.j.some(P => P.frente.some(n => n && n.atk > era.get(n.uid)))) return; const evs = passou(); l.push({ a, d, evs, k: i + 1, dura: (evs.some(e => e.t === 'usa') ? 1.6 : 1.15) / vel, vel }); a = d; };   // a armadilha, ou o ataque que sobe, tem a cena dela, antes do golpe
     if (x.desiste !== undefined) M.desistir(x.desiste); else M.responder(x.r);
     const evs = passou(), d = foto(M);
     const turno = evs.some(e => e.t === 'turno'), usa = evs.some(e => e.t === 'usa'), imp = evs.some(e => e.t === 'impacto');
