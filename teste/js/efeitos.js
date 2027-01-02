@@ -9,7 +9,7 @@ const pausa = T.pausa, C = T.C;
 let ligado = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 try { const g = localStorage.getItem('efeitos'); if (g) ligado = g === 'completos'; } catch (e) { /* sem armazenamento */ }
 const aplicar = () => document.body.classList.toggle('calmo', !ligado); aplicar();
-function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.MARIONETES) MARIONETES.limpar(); } clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); noite(); lotus(); barreiras(); }
+function trocar() { ligado = !ligado; try { localStorage.setItem('efeitos', ligado ? 'completos' : 'reduzidos'); } catch (e) { /* idem */ } aplicar(); if (!ligado) { itens.length = tarefas.length = 0; if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.MARIONETES) MARIONETES.limpar(); } clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); noite(); lotus(); barreiras(); hologramas(); }
 const vibrar = p => { if (ligado && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* aparelho sem vibração */ } };
 
 // ---------- partículas (uma só tela, parada quando vazia) ----------
@@ -164,6 +164,7 @@ const doPergaminho = id => /^ficha-(karasu|kuroari|sanshouo)$/.test(id) && !!win
 function pousar(p, slot, id, ordem, espera) {                          // a carta cai e levanta poeira da vila dela
   const l = T.lugar(p, slot), c = l && l.querySelector('.carta'); if (!c) return; if (fumaca(id) || doPergaminho(id)) return CLONES.surgir(PINCEL, T, l, ordem); if (window.ATRACAO && ATRACAO.vem(id)) return ATRACAO.chegar(PINCEL, T, l, id, espera + ordem * 260);   // js/atracao.js: os Caminhos do Pain
   const minha = window.FOLHA_ANIMADA && FOLHA_ANIMADA.minhas.entrar.get(id); if (minha) setTimeout(() => { if (l.isConnected) { const b = T.centro(l); FOLHA_ANIMADA.tocar(PINCEL, minha, b, minha.onde === 'tela' ? { x: innerWidth / 2, y: innerHeight / 2, w: b.w } : b); } }, ordem * 110 + 200);
+  if (window.HOLOGRAMAS) HOLOGRAMAS.entrar(p, slot, ordem * 110 + 420);
   const camp = C[id].campeao, at = ordem * 110, q = camp ? 1.9 : 1.45, dur = camp ? 330 : 250;
   l.style.zIndex = 20; l.animate([{ transform: `translateY(${camp ? -70 : -34}px) scale(${q})`, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: dur, delay: at, easing: 'cubic-bezier(.6,0,1,.6)', fill: 'backwards' }).finished.then(() => { l.style.zIndex = ''; }, () => {});
   setTimeout(() => {
@@ -225,9 +226,10 @@ let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
   const G = T.G;
   foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, atq: T.atq(n), caudas: n.caudas, luas: n.luas, portoes: n.portoes, lotus: n.lotus, leitura: n.leitura, veneno: n.veneno, coracoes: n.coracoes, fios: n.fios, ilusao: n.ilusao }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada, ligado: s.ligado }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva, clones: P.clones })), fase: G.fase };
-  clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); noite(); lotus(); barreiras(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
+  clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); noite(); lotus(); barreiras(); hologramas(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
 }
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
+const hologramas = () => { if (window.HOLOGRAMAS && T.M && !$('#mesa').hidden) HOLOGRAMAS.mesa(T, !ligado); };   // js/hologramas.js: o ninja pairando sobre a carta
 const portoes = () => { if (window.PORTOES && T.M && !$('#mesa').hidden) window.PORTOES.mesa(T, !ligado); };   // js/portoes.js: aura do Rock Lee e do Maito Gai
 const circulos = () => { if (window.CIRCULO_DA_MALDICAO && T.M && !$('#mesa').hidden) CIRCULO_DA_MALDICAO.mesa(T, !ligado); };   // js/circulo-da-maldicao.js: Hidan com o Círculo
 const hiraishin = () => { if (window.HIRAISHIN && T.M && !$('#mesa').hidden) HIRAISHIN.mesa(T, !ligado); };   // js/hiraishin.js: espaços marcados pelo Minato
@@ -458,7 +460,7 @@ function mexerChakra(V) {                                      // gastar apaga a
   });
 }
 function antesDeMudar() {                                      // copia as cartas que vão sair da mesa
-  if (!boa()) return null; const G = T.G, r = { foto, saem: [] };
+  if (window.HOLOGRAMAS) HOLOGRAMAS.guardar(); if (!boa()) return null; const G = T.G, r = { foto, saem: [] };
   foto.j.forEach((P, p) => P.frente.forEach((n, s) => { if (!n || G.j[p].frente.some(a => a && a.uid === n.uid)) return; const l = T.lugar(p, s), c = l && l.querySelector('.carta'), k = c && copiar(c); if (k) r.saem.push({ k, p, slot: s, id: n.id, cinzas: n.portoes === 8, negro: !!window.AMATERASU && AMATERASU.queima(n.uid) }); }));
   return r;
 }
@@ -510,6 +512,7 @@ function depois(r, novos) {                                    // a mesa já mos
   const t = novos.filter(e => e.t === 'turno').pop(), seg = novos.some(e => e.t === 'mobilizar');
   const tarde = novos.some(e => e.t === 'tempo');
   if (!G.fim && G.turno && (t || seg || tarde)) faixa(tarde ? 'Tempo esgotado' : seg ? 'Segunda Batalha' : T.vezDe(t.p), G.ativo === T.voce);
+  if (window.HOLOGRAMAS) HOLOGRAMAS.contar(novos);
   mexerChakra(V); reforcar(V, novos);
   const lee = window.LOTUS && LOTUS.pronta && novos.find(e => e.t === 'usa' && e.nome === 'Lótus Primária'), ele = lee && G.j[lee.p].frente.find(n => n && n.lotus), daLotus = ele && T.lugar(lee.p, ele.slot); if (daLotus) rotular(lee.nome, acima(T.centro(daLotus)));
   if (window.AMATERASU) AMATERASU.contar(T, novos);
@@ -549,7 +552,7 @@ function clima() {
   const oito = !!G && !G.fim && G.j.some(P => P.frente.some(n => n && n.caudas === 8)), pouca = !!G && !G.fim && !T.assistindo && G.j[T.eu].vida <= 5;
   bordas.className = oito ? 'oito' : pouca ? 'pouca' : '';
 }
-function limpar() { foto = null; compras.clear(); voando[0] = voando[1] = 0; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.CIRCULO_DA_MALDICAO) CIRCULO_DA_MALDICAO.limpar(); if (window.BARREIRA) BARREIRA.limpar(); if (window.AMATERASU) AMATERASU.limpar(); if (window.CAIXAO_DE_AREIA) CAIXAO_DE_AREIA.limpar(); if (window.FUNERAL_DE_OURO) FUNERAL_DE_OURO.limpar(); if (window.TEMARI) TEMARI.limpar(); if (window.HIRAISHIN) HIRAISHIN.limpar(); if (window.NEVOA_VENENOSA) NEVOA_VENENOSA.limpar(); if (window.RINNE_TENSEI) RINNE_TENSEI.limpar(); if (window.KISHO_TENSEI) KISHO_TENSEI.limpar(); if (window.DEZ_MARIONETES) DEZ_MARIONETES.limpar(); if (window.SASORI) SASORI.limpar(); if (window.NOITE_GAI) NOITE_GAI.limpar(); if (window.MARIONETES) MARIONETES.limpar(); if (window.FIOS) FIOS.limpar(); doDragao = null; if (window.LOTUS) LOTUS.limpar(); florDoGolpe = null; doHanzo = nevoaNoCampo = null; clima(); }
+function limpar() { foto = null; if (window.HOLOGRAMAS) HOLOGRAMAS.limpar(); compras.clear(); voando[0] = voando[1] = 0; fontes = []; itens.length = 0; $('#efeitos').innerHTML = ''; if (window.CAUDAS) window.CAUDAS.limpar(); if (window.PORTOES) window.PORTOES.limpar(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.limpar(); if (window.SHINRA_TENSEI) SHINRA_TENSEI.limpar(); if (window.CIRCULO_DA_MALDICAO) CIRCULO_DA_MALDICAO.limpar(); if (window.BARREIRA) BARREIRA.limpar(); if (window.AMATERASU) AMATERASU.limpar(); if (window.CAIXAO_DE_AREIA) CAIXAO_DE_AREIA.limpar(); if (window.FUNERAL_DE_OURO) FUNERAL_DE_OURO.limpar(); if (window.TEMARI) TEMARI.limpar(); if (window.HIRAISHIN) HIRAISHIN.limpar(); if (window.NEVOA_VENENOSA) NEVOA_VENENOSA.limpar(); if (window.RINNE_TENSEI) RINNE_TENSEI.limpar(); if (window.KISHO_TENSEI) KISHO_TENSEI.limpar(); if (window.DEZ_MARIONETES) DEZ_MARIONETES.limpar(); if (window.SASORI) SASORI.limpar(); if (window.NOITE_GAI) NOITE_GAI.limpar(); if (window.MARIONETES) MARIONETES.limpar(); if (window.FIOS) FIOS.limpar(); doDragao = null; if (window.LOTUS) LOTUS.limpar(); florDoGolpe = null; doHanzo = nevoaNoCampo = null; clima(); }
 /* O editor muda o nome de uma carta: a animação e os selos de mão, guardados pelo nome, vão junto. */
 function apelido(novo, velho) { if (velho in POR_NOME) POR_NOME[novo] = POR_NOME[velho]; if (SELOS.JUTSUS[velho]) SELOS.JUTSUS[novo] = SELOS.JUTSUS[velho]; }
 const vestidos = new Set();

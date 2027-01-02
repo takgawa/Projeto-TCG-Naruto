@@ -165,6 +165,7 @@ Os decks criados no editor não vêm junto, porque ficam no navegador ou na cont
 | `js/genjutsu.js`, `imagens/efeitos/genjutsu.webp` | Impacto do genjutsu |
 | `js/escudo-de-areia.js`, `imagens/efeitos/escudo-de-areia.webp` | Escudo de Areia do Gaara |
 | `js/caudas.js`, `imagens/efeitos/cauda-*.webp` | Caudas e manto do Naruto (Jinchūriki) |
+| `js/hologramas.js`, `imagens/efeitos/holo-*.webp` | Hologramas dos ninjas sobre a carta (só no teste) |
 | `js/portoes.js`, `imagens/efeitos/portoes.webp` | Aura dos portões do Rock Lee e do Maito Gai |
 | `js/computador.js` | Adversário controlado pelo computador |
 | `js/rede.js`, `js/chat.js` | Duelo online e conversa |

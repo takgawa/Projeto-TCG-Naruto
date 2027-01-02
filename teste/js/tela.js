@@ -11,7 +11,7 @@ const fontes = id => [120, 240, 480].map(w => `imagens/${id}-${w}.webp ${w}w`).j
 const dePerto = id => IMG.has(id + '--perto') ? id + '--perto' : id;
 // Carrega antes as artes dos dois decks, para não piscar a cada redesenho.
 let prontas = [];
-const preparar = decks => { if (!window.SO_EDITOR) FOLHA_ANIMADA.publicadas(new Set(decks.map(DECKS.achar).flatMap(d => d.cartas.map(([id]) => id)))); const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras', 'ficha-marionete', 'ficha-terceiro-kazekage', 'ficha-karasu', 'ficha-kuroari', 'ficha-sanshouo', 'ficha-ibuse', 'ficha-cao', 'ficha-caminho-animal', 'ficha-caminho-asura', 'ficha-caminho-preta', 'ficha-caminho-humano', 'ficha-caminho-naraka', 'ficha-fera-de-tinta']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); prontas = [...ids].filter(id => IMG.has(id)).map(dePerto).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
+const preparar = decks => { if (!window.SO_EDITOR) FOLHA_ANIMADA.publicadas(new Set(decks.map(DECKS.achar).flatMap(d => d.cartas.map(([id]) => id)))); const ids = new Set(['ficha-guarda', 'ficha-clone-das-sombras', 'ficha-marionete', 'ficha-terceiro-kazekage', 'ficha-karasu', 'ficha-kuroari', 'ficha-sanshouo', 'ficha-ibuse', 'ficha-cao', 'ficha-caminho-animal', 'ficha-caminho-asura', 'ficha-caminho-preta', 'ficha-caminho-humano', 'ficha-caminho-naraka', 'ficha-fera-de-tinta']); decks.map(DECKS.achar).forEach(d => d.cartas.forEach(([id]) => ids.add(id).add(id + '--assinatura'))); if (window.HOLOGRAMAS) HOLOGRAMAS.carregar(ids); prontas = [...ids].filter(id => IMG.has(id)).map(dePerto).map(id => { const i = new Image(); i.sizes = LARG.ilus; i.srcset = fontes(id); return i; }); };
 const daArte = id => (C[id] && C[id].de) || id;                 // a marionete humana usa a arte do ninja original
 const daFace = (id, f) => f && f.assinatura && IMG.has(id + '--assinatura') ? id + '--assinatura' : id;
 const arte = (id, cl, perto = cl !== 'grande') => { id = daArte(id); const e = window.EDICOES && EDICOES.arte(id, perto); if (e) return `<img class="${cl}" src="${e}" alt="" draggable="false" decoding="sync">`; if (!IMG.has(id)) return ''; const f = perto ? dePerto(id) : id; return `<img class="${cl}" sizes="${LARG[cl]}" srcset="${fontes(f)}" src="imagens/${f}-240.webp" alt="" draggable="false" decoding="sync">`; };
@@ -325,6 +325,17 @@ async function investida(e, mostrar) {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { seta(centro(a), centro(b)); await pausa(500); semSeta(); mostrar(); return; }
   a.style.zIndex = 24; b.classList.add('mirado'); seta(A, B); const dragao = FX.acompanhar(e); if (e.escudo) FX.escudo(1 - e.p, e.alvo);
   const minha = M, T = (x, y, s, r) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+  const holo = FX.ligado && window.HOLOGRAMAS && HOLOGRAMAS.pode(e.p, e.slot) && !FX.marcado(e) && !dragao;
+  if (FX.ligado && window.HOLOGRAMAS && typeof e.alvo === 'number') HOLOGRAMAS.defender(1 - e.p, e.alvo);
+  if (holo) {                                                  // js/hologramas.js: a carta fica, quem avança é o holograma
+    const fim = !!M.G.fim && M.G.fim.vencedor >= 0, quem = a.querySelector('.carta').dataset.id; let bateu = null, onde = B;
+    const bater = p => { semSeta(); onde = p; if (!(e.escudo && FX.escudado)) explosao(p); FX.impacto(quem, p); bateu = mostrar() || Promise.resolve(); if (!fim) tremer(e, ux, uy); return bateu; };
+    setTimeout(() => { if (M === minha && !bateu) semSeta(); }, 480);
+    await HOLOGRAMAS.atacar({ p: e.p, s: e.slot, A, B, fim, bater, vale: () => M === minha, rastro: (q, ms) => FX.rastro(quem, q, ms) }).catch(x => console.warn('holograma', x));
+    if (M !== minha) return; if (!bateu) bater(B);             // o efeito falhou no caminho: o golpe aparece mesmo assim
+    a.style.zIndex = ''; if (fim) { await bateu; await FX.golpeFinal(onde); }
+    return;
+  }
   // flutua
   await animar(a, [{ transform: T(0, 0, 1, 0), filter: 'drop-shadow(0 0 0 #0000)' }, { transform: T(0, -9, 1.13, -1.5), filter: 'drop-shadow(0 18px 9px #000a)', offset: .45 }, { transform: T(0, -4, 1.12, 1.2), filter: 'drop-shadow(0 13px 8px #000a)', offset: .75 }, { transform: T(0, -8, 1.13, 0), filter: 'drop-shadow(0 18px 9px #000a)' }], { duration: 560, easing: 'ease-in-out' });
   if (M !== minha) return;                                     // saiu da partida, ou pulou de jogada no replay
