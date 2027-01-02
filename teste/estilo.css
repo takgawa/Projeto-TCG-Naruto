@@ -1095,3 +1095,9 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 .semAcao{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:34px;padding:4px 10px;border:1px solid var(--alvo);border-radius:5px;background:#101a1ad9;color:var(--alvo);font-size:.8rem;font-weight:700;line-height:1.15;text-align:center;animation:semAcao .7s ease-in-out infinite alternate}
 @keyframes semAcao{to{opacity:.6}}
 @media(prefers-reduced-motion:reduce){.semAcao{animation:none}}
+/* Hologramas (js/hologramas.js): o ninja sai da carta; os números e o nome continuam por cima dele */
+.comHolo>.carta{overflow:visible}.comHolo>.carta .ilus{filter:brightness(.42) saturate(.7)}
+.holo,.holoLuz{position:absolute;pointer-events:none;max-width:none}.holo[hidden],.holoLuz[hidden]{display:none}
+.holoLuz{left:4%;right:4%;top:6%;height:72%;background:radial-gradient(ellipse 46% 9% at 50% 95%,#d8f8ffd9,#54d4ff80 55%,#0000 100%),linear-gradient(0deg,#5cd6ff8c,#5cd6ff00 92%);clip-path:polygon(0 0,100% 0,82% 100%,18% 100%);animation:holoLuz 1.7s ease-in-out var(--agora,0s) infinite alternate}
+@keyframes holoLuz{from{opacity:.6}to{opacity:1}}
+.calmo .holoLuz{animation:none}.comHolo:not(.flutua){z-index:4}.lugar.holoSolto{z-index:24}
