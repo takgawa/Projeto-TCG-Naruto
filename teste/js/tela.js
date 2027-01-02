@@ -206,12 +206,22 @@ function responder(i) {
 /* Armadilha: tudo o que ela faz aparece antes de o atacante avançar. O motor resolve a armadilha e o golpe de uma vez, então avisa entre
    os dois, e a mesa daquele instante fica guardada: momento, até a hora de mostrar; cena, enquanto está na tela. */
 let momento = null, cena = null;
-function guardarMomento() {
+/* O mesmo vale para quem ganha ataque na hora do combate (Golpe Surpresa, ou o +ATK que só existe contra aquele alvo): o número sobe antes
+   do golpe. visto: o ataque que a mesa mostra de cada ninja; reforco: o que se soma a ele só neste combate. */
+let visto = new Map(), reforco = new Map();
+const atq = n => M.atk(n) + (reforco.get(n.uid) || 0), naFrente = () => M.G.j.flatMap(P => P.frente.filter(Boolean));
+const verAtaques = () => { visto = new Map(naFrente().map(n => [n.uid, atq(n)])); };
+function guardarMomento(o) {
+  reforco = o.mais;
+  try { if (o.armou || naFrente().some(n => visto.has(n.uid) && atq(n) > visto.get(n.uid))) fotografar(); }
+  finally { reforco = new Map(); }
+}
+function fotografar() {
   const G = M.G, n = G.eventos.length; anim = G.eventos.slice(lido); parada = true;
-  try { momento = { n, html: mesaHTML(), G: { ativo: G.ativo, turno: G.turno, fase: G.fase, fim: null, j: G.j.map(P => Object.assign({}, P, { mao: P.mao.slice(), tras: P.tras.slice(), frente: P.frente.map(x => x && Object.assign({}, x)) })) } }; }
+  try { momento = { n, html: mesaHTML(), atq: new Map(naFrente().map(x => [x.uid, atq(x)])), G: { ativo: G.ativo, turno: G.turno, fase: G.fase, fim: null, j: G.j.map(P => Object.assign({}, P, { mao: P.mao.slice(), tras: P.tras.slice(), frente: P.frente.map(x => x && Object.assign({}, x)) })) } }; }
   finally { parada = false; anim = []; }
 }
-async function mostrarArmadilha(q, novos, imp) {
+async function mostrarAntes(q, novos, imp) {
   const minha = M; cena = q;
   try {
     await FX.preludio(novos); if (M !== minha) return;
@@ -231,7 +241,7 @@ async function seguir() {
   if (novos.length && !document.hidden) {
     animando = true;
     try {
-      if (q0 && imp && novos[q0.n - desde] === imp) { await mostrarArmadilha(q0, novos.slice(0, q0.n - desde), imp); if (M !== minha) return; novos = novos.slice(q0.n - desde); }
+      if (q0 && imp && novos[q0.n - desde] === imp) { await mostrarAntes(q0, novos.slice(0, q0.n - desde), imp); if (M !== minha) return; novos = novos.slice(q0.n - desde); }
       const sl = novos.find(e => e.t === 'selamento');
       let antes = novos;
       if (sl) {
@@ -428,7 +438,7 @@ function avisarGuardiao(n, some = naoVe(n)) {
 const naoAtaca = n => n.descansa >= M.G.j[n.dono].turnos;       // Shinra Tensei, Fū e Olho de Shisui
 function cartaHTML(id, o) {
   const d = C[id], f = o.face, n = o.n, camp = d.campeao, tem = IMG.has(daArte(id)) || !!(window.EDICOES && EDICOES.arte(daArte(id)));
-  const st = f && f.categoria !== 'personagem' ? '' : `<span class="atq">${n ? M.atk(n) : d.atk}</span><span class="hp ${n && n.hp < M.maxHp(n) ? 'ferido' : ''}">${n ? Math.max(0, n.hp) : d.hp}</span>`;
+  const st = f && f.categoria !== 'personagem' ? '' : `<span class="atq ${n && reforco.get(n.uid) ? 'mais' : ''}">${n ? atq(n) : d.atk}</span><span class="hp ${n && n.hp < M.maxHp(n) ? 'ferido' : ''}">${n ? Math.max(0, n.hp) : d.hp}</span>`;
   const marcas = [];
   if (n) {
     if (d.humana) marcas.push(['Marionete']);
@@ -968,7 +978,7 @@ function porNaMesa(html) {
 }
 function desenhar() {
   const G = M.G, q = M.pedido, voa = FX.ligado && anim.some(e => e.t === 'dano' && e.slot === 'jogador' && e.de) ? 1400 : 0;
-  porNaMesa(mesaHTML()); anim = []; setaDoAtaque(); FX.guardar(); pintarTempo();
+  porNaMesa(mesaHTML()); verAtaques(); anim = []; setaDoAtaque(); FX.guardar(); pintarTempo();
   if (cartaAberta && q !== cartaAberta.pedido && minhaVez() && q.tipo !== 'acao') { cartaAberta = null; fecharCamada(); }   // chegou uma pergunta
   else if (cartaAberta && cartaAberta.mesa && q !== cartaAberta.pedido) { if (sel !== null || vendo && (!vendo.n || M.achar(vendo.n.uid))) abrirDaMesa(); else { cartaAberta = null; fecharCamada(); } }   // as ações mudaram
   if (G.fim && $('.simNao')) fecharCamada();                   // a partida acabou antes da resposta
@@ -1126,7 +1136,7 @@ const REPLAY_ = REPLAY({ pausa, animando: () => animando,
 });
 function rever(p, parado) { voltaASala = REPLAY_.ligado ? voltaASala : !!(rede && M && M.G.fim); voltaAoHistorico = !M || REPLAY_.ligado && voltaAoHistorico; menu(); REPLAY_.abrir(p, parado === true); }
 const VIDEO_ = VIDEO({ C, kanji, abrir, fechar: fecharCamada, rever, replay: REPLAY_, efeitos: { get ligado() { return FX.ligado; }, trocar: () => FX.trocar() } });
-const FX = EFEITOS({ C, get M() { return M; }, get G() { return cena ? cena.G : M && M.G; }, get eu() { return eu; }, get voce() { return voce(); }, get assistindo() { return assistindo; }, vezDe, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
+const FX = EFEITOS({ C, get M() { return M; }, get G() { return cena ? cena.G : M && M.G; }, atq: n => cena ? cena.atq.get(n.uid) : M.atk(n), get eu() { return eu; }, get voce() { return voce(); }, get assistindo() { return assistindo; }, vezDe, get vel() { return REPLAY_.vel; }, lugar, centro, pausa, arte, cor, cartaHTML });
 /* Cartas publicadas pelo editor: o jutsu novo usa o efeito escolhido lá, e o nome trocado segue com o efeito do nome antigo. */
 D.cartas.filter(c => c.criada).forEach(c => [c.categoria !== 'personagem' && c, c.habilidade_ativa, c.magia_de_assinatura].forEach(h => { if (h) FX.vestir(h.nome, c.visual, c.id); }));
 Object.entries(window.DO_EDITOR.antes).forEach(([id, a]) => { if (C[id] && C[id].nome !== a.nome) FX.apelido(C[id].nome, a.nome); });
