@@ -224,7 +224,7 @@ function experiencia(saem, V) {
 let foto = null, fontes = [], ultimoRaio = 0;
 function guardar() {
   const G = T.G;
-  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, portoes: n.portoes, lotus: n.lotus, leitura: n.leitura, veneno: n.veneno, coracoes: n.coracoes, fios: n.fios, ilusao: n.ilusao }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada, ligado: s.ligado }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva, clones: P.clones })), fase: G.fase };
+  foto = { M: T.M, j: G.j.map(P => ({ frente: P.frente.map(n => n && { uid: n.uid, id: n.id, atq: T.atq(n), caudas: n.caudas, luas: n.luas, portoes: n.portoes, lotus: n.lotus, leitura: n.leitura, veneno: n.veneno, coracoes: n.coracoes, fios: n.fios, ilusao: n.ilusao }), tras: P.tras.map(s => s && { uid: s.uid, id: s.id, virada: s.virada, ligado: s.ligado }), mao: P.mao.map(c => c.uid), cartas: P.mao.map(c => c.id), campo: P.campo && P.campo.uid, vida: P.vida, ch: P.ch, reserva: P.reserva, clones: P.clones })), fase: G.fase };
   clima(); caudas(); portoes(); circulos(); caixoes(); hiraishin(); fogoNegro(); nevoas(); rinne(); noite(); lotus(); barreiras(); if (window.ESCUDO_DE_AREIA) ESCUDO_DE_AREIA.prender(); [0, 1].forEach(mostrarVida);
 }
 const caudas = () => { if (window.CAUDAS && T.M && !$('#mesa').hidden) window.CAUDAS.mesa(T, !ligado); };   // js/caudas.js: Naruto com caudas em campo
@@ -337,6 +337,8 @@ async function preludio(novos) {                               // o que acontece
   if (shinra.length) { const { f } = shinra[0], a = T.centro(origem(f)); rotular(f.nome, { x: Math.max(80, Math.min(innerWidth - 80, a.x)), y: a.y - a.h * .72 }); golpes.push(SHINRA_TENSEI.lancar(PINCEL, T, a, f.p, [...new Set(shinra.map(t => t.slot))])); }   // js/shinra-tensei.js: uma onda só; as cartas reagem em depois()
   const guardas = FA ? FA.protecoes(PINCEL, T, novos) : []; if (guardas.length) { await Promise.all(guardas); if (T.M !== minha) return; }   // primeiro protege, depois devolve
   if (FA) golpes.push(...FA.jutsus(PINCEL, T, novos, todosLigados));          // js/folha-animada.js: as feitas no editor, no duelo de teste
+  const perde = window.ATAQUE_PERDIDO && novos.find(e => e.t === 'cancela' && !(FA && (FA.minhas.proteger.has(e.id) || FA.minhas.usar.has(e.nome))));   // js/ataque-perdido.js
+  if (perde) { await ATAQUE_PERDIDO.tocar(PINCEL, T, perde); if (T.M !== minha) return; }
   if (golpes.length) { await Promise.all(golpes); vibrar(30); if (T.M !== minha) return; }
   const doSelo = FA ? FA.selos(PINCEL, T, novos) : []; if (doSelo.length) { await Promise.all(doSelo); vibrar(30); if (T.M !== minha) return; }
   const h = nevoaNoCampo = window.NEVOA_VENENOSA && NEVOA_VENENOSA.pronta ? venenoDoHanzo(novos) : null;   // a Névoa Venenosa sai em depois(), quando o Hanzō já caiu na mesa
@@ -460,6 +462,22 @@ function antesDeMudar() {                                      // copia as carta
   foto.j.forEach((P, p) => P.frente.forEach((n, s) => { if (!n || G.j[p].frente.some(a => a && a.uid === n.uid)) return; const l = T.lugar(p, s), c = l && l.querySelector('.carta'), k = c && copiar(c); if (k) r.saem.push({ k, p, slot: s, id: n.id, cinzas: n.portoes === 8, negro: !!window.AMATERASU && AMATERASU.queima(n.uid) }); }));
   return r;
 }
+/* Ataque que sobe: uma luz dourada corre pela carta de baixo para cima, o número salta e o +N sai dele. Vale para qualquer carta que aumente
+   o ATQ de um ninja em campo. Caudas, portões e luas ficam de fora, porque já têm animação própria. */
+function reforcar(V, novos) {
+  const imp = novos.find(e => e.t === 'impacto'), minha = T.M;
+  T.G.j.forEach((P, p) => P.frente.forEach((n, s) => {
+    const v = n && V.j[p].frente.find(a => a && a.uid === n.uid), q = v ? T.atq(n) - v.atq : 0;
+    if (q <= 0 || n.caudas > v.caudas || n.portoes > v.portoes || n.luas > v.luas) return;
+    setTimeout(() => {                                         // junto com um golpe, espera o número do dano
+      const l = T.M === minha && ligado && T.lugar(p, s), k = l && l.querySelector('.carta'), b = k && k.querySelector('.atq'); if (!b) return;
+      const d = document.createElement('span'), m = document.createElement('span'), c = T.centro(k); d.className = 'sobeAtq'; d.setAttribute('aria-hidden', 'true'); m.className = 'maisAtq'; m.setAttribute('aria-hidden', 'true'); m.textContent = '+' + q;
+      k.append(d); l.append(m); setTimeout(() => { d.remove(); m.remove(); }, 1000 / T.vel);
+      b.animate([{ transform: 'none' }, { transform: 'scale(1.75)', filter: 'brightness(1.7)', offset: .35 }, { transform: 'none' }], { duration: 560 / T.vel, easing: 'ease-out' });
+      for (let i = 0; i < 16; i++) solta({ x: c.x + rnd(-c.w * .48, c.w * .48), y: c.y + rnd(0, c.h * .5), vy: rnd(-190, -80), vida: rnd(.35, .7), tam: rnd(3, 7), cor: um(['#ffd76a', '#ffb12e', '#fff0b8']), luz: 1, forma: 'bola', atraso: rnd(0, .2) });
+    }, imp ? 420 / T.vel : 0);
+  }));
+}
 const acima = c => ({ x: Math.max(80, Math.min(innerWidth - 80, c.x)), y: c.y - c.h * .62 });
 /* Mil Jutsus: a cópia sai do olho do Kakashi, e não do deck. Se ele já caiu, sai de onde estava. */
 function copiarJutsu(p, c, V, copias) {
@@ -492,7 +510,7 @@ function depois(r, novos) {                                    // a mesa já mos
   const t = novos.filter(e => e.t === 'turno').pop(), seg = novos.some(e => e.t === 'mobilizar');
   const tarde = novos.some(e => e.t === 'tempo');
   if (!G.fim && G.turno && (t || seg || tarde)) faixa(tarde ? 'Tempo esgotado' : seg ? 'Segunda Batalha' : T.vezDe(t.p), G.ativo === T.voce);
-  mexerChakra(V);
+  mexerChakra(V); reforcar(V, novos);
   const lee = window.LOTUS && LOTUS.pronta && novos.find(e => e.t === 'usa' && e.nome === 'Lótus Primária'), ele = lee && G.j[lee.p].frente.find(n => n && n.lotus), daLotus = ele && T.lugar(lee.p, ele.slot); if (daLotus) rotular(lee.nome, acima(T.centro(daLotus)));
   if (window.AMATERASU) AMATERASU.contar(T, novos);
   let nevoa = null; if (window.NEVOA_VENENOSA) { NEVOA_VENENOSA.contar(PINCEL, T, novos); const h = nevoaNoCampo; nevoaNoCampo = null; const l = h && h.nome === 'Névoa Venenosa' && h.dono && T.lugar(h.p, h.dono.slot); if (l) { const cai = h.pousa ? 300 : 0; NEVOA_VENENOSA.atrasar(1 - h.p, cai + NEVOA_VENENOSA.COBRE); nevoa = NEVOA_VENENOSA.tomar(PINCEL, T, 1 - h.p, T.centro(l), cai).livre; } }
