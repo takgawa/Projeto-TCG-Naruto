@@ -259,9 +259,24 @@ async function seguir() {
   } else mostrar();
   if (desistindo === M && !M.G.fim) { desistir(); return; }
   if (REPLAY_.ligado) return;                                  // no replay, quem anda é js/replay.js
-  if (rede) { receber(); return; }
-  const q = M.pedido;
+  if (rede) { receber(); passarSozinho(); return; }
+  passarSozinho(); const q = M.pedido;
   if (!rede && q && q.j !== eu) relogio = setTimeout(() => { if (M === minha && M.pedido) { M.responder(COMPUTADOR.pensar(M, op.nivel, config)); seguir(); } }, q.tipo === 'mulligan' ? 0 : imp ? 500 : novos.length ? 950 : 350);
+}
+
+/* Sem ataque, carta, jutsu nem outra ação possível, as fases avançam sozinhas até a vez do rival (M.semAcao, em js/motor.js).
+ * A conferência se repete a cada pedido do turno: um ataque cancelado pelo rival, por exemplo, também pode deixar tudo sem ação.
+ * Para o outro aparelho é uma resposta comum. Quem está lendo ou segurando uma carta não é interrompido. */
+const ESPERA = { fimBatalha: 700, encerrar: 1500 };            // tempo de ver a carta comprada e o aviso
+const lendo = () => sel !== null || !!vendo;
+function passarSozinho() {
+  const q = M && M.pedido, i = minhaVez() ? M.semAcao() : -1; if (i < 0) return;
+  const minha = M, tentar = () => {
+    if (M !== minha || M.pedido !== q || !minhaVez()) return;
+    if (animando || arrasto || lendo() || !$('#camada').hidden || $('#virar').getClientRects().length) { relogio = setTimeout(tentar, 700); return; }
+    const k = M.semAcao(); if (k >= 0) responder(k);
+  };
+  clearTimeout(relogio); relogio = setTimeout(tentar, ESPERA[q.ops[i].k]);
 }
 
 // ---------- ataque: mira, seta e investida ----------
@@ -547,7 +562,8 @@ function faixa() {
   let b = '';
   if (minhaVez() && q.tipo === 'acao') {
     const i = k => q.ops.findIndex(o => o.k === k), bt = (k, t, f) => i(k) >= 0 ? `<button class="bt ${f ? 'forte' : ''}" data-op="${i(k)}">${t}</button>` : '';
-    b = bt('moeda', 'Moeda +1') + bt('fimBatalha', G.mobilizar && !G.mobUsado ? 'Segunda Batalha' : 'Fim da batalha', 1) + bt('batalha', 'Batalhar', 1) + bt('encerrar', 'Encerrar', i('batalha') < 0);
+    const s = lendo() ? -1 : M.semAcao();
+    b = s >= 0 ? `<span class="semAcao" role="status">${q.ops[s].k === 'encerrar' ? 'Sem ações: passando a vez' : 'Sem ações: fim da batalha'}</span>` : bt('moeda', 'Moeda +1') + bt('fimBatalha', G.mobilizar && !G.mobUsado ? 'Segunda Batalha' : 'Fim da batalha', 1) + bt('batalha', 'Batalhar', 1) + bt('encerrar', 'Encerrar', i('batalha') < 0);
   }
   const diz = `<button class="diz" data-faz="registro" aria-label="Abrir registro da partida"><b>${replay ? REPLAY_.rotulo() + '. ' : assistindo ? 'Assistindo. ' : ''}${dono}: ${FASES[G.fase]}${q && rede && (assistindo ? q.j !== G.ativo : q.j !== eu && G.ativo === eu) ? ` (esperando ${assistindo ? G.j[q.j].nome : 'o rival'})` : ''}</b>${ult}</button>`;
   return `<div class="faixa">${grande ? '' : diz}<ol class="trilha ${G.ativo === eu ? 'minha' : ''}" aria-hidden="true"><li class="dono">${assistindo ? 'Assistindo · ' : ''}${dono}</li>${PASSOS.map(([k, t]) => `<li class="${G.fase === k ? 'agora' : ''}">${t}</li>`).join('')}</ol><div class="acoes">${replay ? REPLAY_.controles() : ''}${b}<button class="bt btLog" data-faz="registro" aria-label="Log de batalha e opções"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h8M2 13.5h5"/></svg>Log<span> e opções</span></button>${!grande && document.body.classList.contains('online') ? `<button class="bt btChat ${$('#abreChat').className}" data-faz="chat">${$('#abreChat').textContent || 'Chat'}</button>` : ''}</div>${painel()}</div>${grande ? `<div class="faixa ditos">${diz}</div>` : ''}`;

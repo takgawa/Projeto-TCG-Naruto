@@ -32,6 +32,7 @@ const PARTES = {
     + '<h3>Outras formas de terminar</h3>' + lista(['<b>9 caudas:</b> o Naruto (Jinchūriki da Kyūbi) vence a partida ao juntar 9 caudas. Quem tem ninjas com Gedō Mazō vence ao selar 9.', '<b>Deck vazio:</b> comprar sem ter cartas causa 1 de dano, depois 2, depois 3, e assim por diante.', '<b>Empate:</b> se a vida dos dois acabar ao mesmo tempo.'])],
   turno: ['O turno', () => p('Cada turno seu passa por estas etapas, nesta ordem:')
     + passos([['Início', 'O chakra se recupera e seu máximo sobe 1. Seus ninjas podem atacar de novo.'], ['Compra', 'Você compra 1 carta.'], ['Principal', 'Jogue ninjas, Técnicas, Armadilhas, Suportes e Campo, na ordem que quiser.'], ['Batalha', 'Ataque com seus ninjas, um por vez. É opcional.'], ['Principal 2', 'Use o chakra que sobrou para jogar mais cartas.'], ['Fim', 'A vez passa ao rival.']])
+    + p('Quando não há ataque, carta, jutsu nem outra ação possível, as fases avançam sozinhas até a vez do rival.')
     + dica('Não há limite de cartas por turno: jogue quantas o seu chakra e os espaços livres permitirem.')
     + '<h3>O relógio</h3>' + p('Por enquanto, não há limite de tempo: cada um pensa o quanto quiser em cada jogada, na troca inicial e nas respostas. O relógio de 20 segundos está suspenso durante os testes e pode voltar.')],
   chakra: ['Chakra', () => p('Chakra é a energia que paga suas cartas e habilidades. O custo aparece no canto de cima da carta.')
