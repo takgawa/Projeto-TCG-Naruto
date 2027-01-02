@@ -94,6 +94,8 @@ Cada jogador tem:
 | 5. Principal 2 | Igual à Principal 1, com o Chakra que sobrou. |
 | 6. Fim | Ativam os efeitos de fim de turno. A vez passa ao adversário. |
 
+**Sem ações possíveis:** quando quem joga não pode atacar, jogar carta, usar jutsu nem fazer outra escolha, a tela avança as fases sozinha até a vez do adversário. A conferência se repete durante o turno, inclusive depois de um ataque cancelado. A moeda de Chakra só conta como ação se o +1 permitir jogar algo; se não, continua guardada. Cartas de Resposta na mão não seguram o próprio turno.
+
 **Invocações:** não há limite por turno além do Chakra e dos espaços livres.
 
 **Mão cheia:** com 10 cartas na mão, a carta comprada é descartada automaticamente e vai para o cemitério. O mesmo vale para cartas buscadas ou devolvidas para a mão.

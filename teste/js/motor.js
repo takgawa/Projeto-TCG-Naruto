@@ -1370,6 +1370,15 @@ function criarPartida(cfg) {
     reg(`Tempo esgotado: ${quem(q.j)} ${q.j === G.ativo ? 'perde a vez' : 'fica sem responder'}${P.tempo < era ? ` e passa a ter ${P.tempo} segundos por jogada` : ''}.`);
     ev({ t: 'tempo', p: q.j });
   }
+  /* Sem nada a fazer: o índice da opção que leva o turno adiante, ou -1 se ainda há escolha. Só consulta; quem responde é a tela.
+   * A moeda de Chakra sozinha não conta como ação, a não ser que o +1 permita jogar algo. */
+  function semAcao() {
+    const q = M.pedido; if (!q || q.tipo !== 'acao') return -1;
+    const p = q.j, P = G.j[p], luta = G.fase === 'batalha', anda = ['encerrar', 'batalha', 'fimBatalha', 'moeda'], nada = l => l.every(o => anda.includes(o.k));
+    if (!nada(q.ops) || (G.fase === 'principal1' && opsBatalha(p).length)) return -1;
+    if (P.moeda) { P.ch++; try { if (!nada(luta ? opsAtiva(p) : opsPrincipal(p, false))) return -1; } finally { P.ch--; } }
+    return q.ops.findIndex(o => o.k === (luta ? 'fimBatalha' : 'encerrar'));
+  }
   const M = {
     G, pedido: null, respostas: [], antesDoGolpe: null,
     // resposta: índice da opção; no mulligan, lista de uids; com o tempo esgotado, 't'
@@ -1386,7 +1395,7 @@ function criarPartida(cfg) {
     },
     desistir(p) { if (!G.fim) { G.fim = { vencedor: 1 - p, motivo: `${quem(p)} desistiu` }; G.fase = 'acabou'; M.pedido = null; } },
     // consultas para a tela, o computador e os testes
-    atk, maxHp, kw, face, faltaElemento, podePagar, daReserva, custoAtiva, marionetes, copiaveis, sobrepuja, podeAtacar, podeVoltar, presa, raio, marcado, escondido, enxerga, izanagi, raizes, ninjas, achar, def, efetivo, age, custoSacrificio, custoSelo, recipientes, jinchurikis, forcaRomper, selosNoDeck, blocosDe, alvosB, podeB,
+    semAcao, atk, maxHp, kw, face, faltaElemento, podePagar, daReserva, custoAtiva, marionetes, copiaveis, sobrepuja, podeAtacar, podeVoltar, presa, raio, marcado, escondido, enxerga, izanagi, raizes, ninjas, achar, def, efetivo, age, custoSacrificio, custoSelo, recipientes, jinchurikis, forcaRomper, selosNoDeck, blocosDe, alvosB, podeB,
     teste: { atualizar() { M.pedido.ops = opsPrincipal(M.pedido.j, G.fase === 'principal1'); }, entrar, limparMortos, comprar, dano, paralisar, iludir, esconderSelos, devolver, acorrentar, prender },
   };
   M.pedido = it.next().value || null;

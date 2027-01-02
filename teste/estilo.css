@@ -1085,3 +1085,7 @@ body:not(.calmo) .lugar:has(.onda) .num.calado{animation-delay:.72s;animation-fi
 .comDragao:not(.flutua){z-index:4}
 /* Barreira ativa (js/barreira.js) */
 .telaBarreira{position:absolute;z-index:2;pointer-events:none;max-width:none}.comBarreira .carta.barreira{outline:none}
+/* Aviso de que as fases avançam sozinhas, no lugar dos botões do turno. */
+.semAcao{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:34px;padding:4px 10px;border:1px solid var(--alvo);border-radius:5px;background:#101a1ad9;color:var(--alvo);font-size:.8rem;font-weight:700;line-height:1.15;text-align:center;animation:semAcao .7s ease-in-out infinite alternate}
+@keyframes semAcao{to{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.semAcao{animation:none}}
