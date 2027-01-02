@@ -1105,7 +1105,8 @@ function criarPartida(cfg) {
         if (r.k === 'resposta') P.mao.splice(P.mao.findIndex(c => c.uid === r.uid), 1); else { P.tras[P.tras.findIndex(s => s && s.uid === r.uid)] = null; ctx.armou = true; }
         reg(`${quem(q)} responde com ${r.nome}.`); ev({ t: 'usa', p: q, nome: r.nome, mira: mira(r), guarda: ctx.tipo === 'ataque' && q !== p ? { id: r.id, slot: ctx.alvo ? ctx.alvo.slot : 'jogador' } : null });   // mira e guarda: só para a animação
         if (r.id === CLONE_FRENTE) yield* sacrificarClone(q, null, ctx);
-        pilha.push(function* () { yield* fx(); P.cemiterio.push(r.id); });
+        const q0 = q;
+        pilha.push(function* () { const valia = ctx.tipo === 'ataque' && !ctx.cancelado; yield* fx(); P.cemiterio.push(r.id); if (valia && ctx.cancelado) ev({ t: 'cancela', p: q0, id: r.id, nome: r.nome, guarda: ctx.alvo ? ctx.alvo.slot : 'jogador', de: ctx.att.slot }); });   // cancela: só para a animação
       }
       ctx.txt = `${quem(q)} respondeu com ${r.nome}`;
       if (q === p) atacanteOuvido = true;

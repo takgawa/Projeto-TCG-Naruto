@@ -67,5 +67,5 @@ function compartilhar(Q, T, O, alvos, espera) {
   (espera ? T.pausa(espera) : Promise.resolve()).then(() => { if (T.M === minha) tocar(); });
   return T.pausa(espera + (alvos.length ? SEGUE : SAI + 150));
 }
-return { get pronta() { return tem(fumaca); }, get energia() { return tem(energia); }, surgir, sumir, compartilhar };
+return { get pronta() { return tem(fumaca); }, get energia() { return tem(energia); }, surgir, sumir, compartilhar, nuvem };
 })();

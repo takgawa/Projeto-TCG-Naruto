@@ -337,6 +337,8 @@ async function preludio(novos) {                               // o que acontece
   if (shinra.length) { const { f } = shinra[0], a = T.centro(origem(f)); rotular(f.nome, { x: Math.max(80, Math.min(innerWidth - 80, a.x)), y: a.y - a.h * .72 }); golpes.push(SHINRA_TENSEI.lancar(PINCEL, T, a, f.p, [...new Set(shinra.map(t => t.slot))])); }   // js/shinra-tensei.js: uma onda só; as cartas reagem em depois()
   const guardas = FA ? FA.protecoes(PINCEL, T, novos) : []; if (guardas.length) { await Promise.all(guardas); if (T.M !== minha) return; }   // primeiro protege, depois devolve
   if (FA) golpes.push(...FA.jutsus(PINCEL, T, novos, todosLigados));          // js/folha-animada.js: as feitas no editor, no duelo de teste
+  const perde = window.ATAQUE_PERDIDO && novos.find(e => e.t === 'cancela' && !(FA && (FA.minhas.proteger.has(e.id) || FA.minhas.usar.has(e.nome))));   // js/ataque-perdido.js
+  if (perde) { await ATAQUE_PERDIDO.tocar(PINCEL, T, perde); if (T.M !== minha) return; }
   if (golpes.length) { await Promise.all(golpes); vibrar(30); if (T.M !== minha) return; }
   const doSelo = FA ? FA.selos(PINCEL, T, novos) : []; if (doSelo.length) { await Promise.all(doSelo); vibrar(30); if (T.M !== minha) return; }
   const h = nevoaNoCampo = window.NEVOA_VENENOSA && NEVOA_VENENOSA.pronta ? venenoDoHanzo(novos) : null;   // a Névoa Venenosa sai em depois(), quando o Hanzō já caiu na mesa
